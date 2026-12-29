@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Licium Waves · Stray Signals</title>
+<style>
+  :root {color-scheme:dark;--paper:#f6efd9;--dim:#adc2bb;--rule:#36484b;--accent:#ffb354}
+  * {box-sizing:border-box}
+  body {margin:0;background:#101d20;color:var(--paper);font:15px/1.53 system-ui,sans-serif}
+  main {--panel:clamp(340px,30vw,400px);--gap:clamp(30px,5vw,84px);width:min(92vw,1290px,max(510px,92svh - 72px) + var(--panel) + var(--gap));margin:auto}
+  nav,nav span,.row,.keys,label {display:flex;align-items:center;gap:12px}
+  nav,.row,label {justify-content:space-between}
+  nav {height:72px;border-bottom:1px solid var(--rule);font-size:14px}
+  nav span {font-weight:600}
+  svg {display:block;fill:none;stroke:currentColor;stroke-width:2}
+  a {color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+  a:hover,.quiet:hover {color:var(--accent)}
+  .layout {display:grid;grid-template-columns:minmax(0,1fr) var(--panel);align-items:center;gap:var(--gap);padding:clamp(22px,4svh,60px) 0}
+  #sheet {background:#1b2a2e;aspect-ratio:1}
+  h1 {font:normal clamp(50px,4.8vw,73px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:0 0 6px}
+  h1 i {color:var(--accent);font-weight:400}
+  p {color:var(--dim);margin:12px 0 21px}
+  .credit {font-size:14px;color:var(--dim)}
+  section {border-top:1px solid var(--rule);padding:19px 0}
+  section:last-child {padding-bottom:0}
+  output {color:var(--accent);font:13px/1.5 ui-monospace,monospace;white-space:nowrap}
+  button {display:inline-flex;gap:9px;align-items:center;justify-content:center;height:43px;padding:0 17px;border-radius:24px;border:1px solid #657673;color:inherit;background:none;font:500 14px system-ui,sans-serif;cursor:pointer}
+  button:hover {border-color:var(--paper);background:#27383b}
+  :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  #play {min-width:122px;background:var(--paper);color:#101d20;border:none}
+  #play:hover {background:var(--accent)}
+  #play svg {fill:currentColor;stroke:none}
+  #catch {border-color:var(--accent);color:var(--accent)}
+  .quiet {padding:0;height:auto;border:none;text-decoration:underline;text-underline-offset:4px;color:var(--dim)}
+  .quiet:hover {background:none}
+  .actions {display:flex;gap:12px}
+  input {margin:0;min-width:0;height:26px;flex:auto;cursor:pointer;accent-color:var(--accent)}
+  #time {width:100%;display:block;margin:4px 0 12px}
+  #cue {font-size:14px}
+  label {font-size:14px;margin-top:8px}
+  label span {min-width:66px}
+  label output {min-width:44px;text-align:right}
+  select {flex:1;background:#1b2a2e;color:var(--paper);border:1px solid #586c69;border-radius:6px;font:inherit;padding:5px 10px}
+  h2 {font-size:17px;line-height:1.25;margin:0;font-weight:550}
+  .keys {margin-top:14px;gap:9px}
+  .keys button {flex:1;padding:0 10px;height:38px}
+  section p {font-size:14px;margin:10px 0 12px}
+  @media(max-width:820px){
+    main {width:min(92vw,550px)}
+    nav {height:54px;font-size:13px}
+    .layout {grid-template-columns:1fr;gap:16px;padding:17px 0}
+    aside {display:contents}
+    header {grid-row:1;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px}
+    header p {display:none}
+    h1 {font-size:clamp(32px,7vw,42px);margin:0}
+    .credit {font-size:12px}
+    section {padding:16px 0 0}
+    section:first-of-type {border:0;padding:0}
+    .actions button {flex:1}
+  }
+  @media(max-width:380px){
+    .actions button {padding:0 9px}
+    header {gap:1px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <span><svg width="31" height="24" viewBox="0 0 40 30" aria-hidden="true"><path d="M2 16h5L11 6l6 21L23 3l5 20 4-7h6M2 21l7-4 4 4 4-10 6 13 5-9 4-4 6 3"/></svg>Stray Signals</span>
+    <a href="./studies/?study=Licium+Waves&compare=Licium">Compare with Licium ↗</a>
+  </nav>
+  <div class="layout">
+    <div id="sheet"></div>
+    <aside>
+      <header>
+        <h1>Licium <i>Waves</i></h1>
+        <a class="credit" href="https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/lines/licium.png">After Igor Spasić · Gȧrt ↗</a>
+        <p>Watch three voices play the same pitch. A bend spreads, splits and unwinds. All 56 threads meet in the original print.</p>
+      </header>
+      <section aria-label="Silent phrase">
+        <div class="row"><span id="cue">Straight threads</span><output for="time" id="clock" aria-live="off"></output></div>
+        <input type="range" id="time" min="0" max="14" step="0.01" value="0" aria-label="Position in the silent phrase, seconds">
+        <div class="actions">
+          <button id="play" aria-keyshortcuts="Space"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path/></svg><span>Play</span></button>
+          <button id="catch">Catch the print</button>
+        </div>
+      </section>
+      <section id="controls">
+        <div class="row"><h2>Play by hand</h2><button class="quiet" id="clear">Straighten</button></div>
+        <p>Tap or drag across the threads. Start in the top half to send waves down, or the bottom half to send them up.</p>
+        <label><span>Voice</span>
+          <select id="voice">
+            <option value="melody">Melody</option><option value="bass">Bass</option>
+            <option value="chord">Chord</option><option value="pluck">Pluck</option>
+            <option value="drum">Drum</option>
+          </select>
+        </label>
+        <label><span>Pitch</span> <input data-pitch type="range" min="-24" max="31" value="4"><output data-key></output></label>
+        <label><span>Strength</span> <input data-strength type="range" min="1" max="100" value="100"><output data-power></output></label>
+        <label><span>Duration</span> <input id="duration" type="range" min="0.05" max="2" step="0.05" value="0.5"><output for="duration" id="length"></output></label>
+        <div class="keys">
+          <button data-direction="up">↑ Up</button>
+          <button data-direction="down">↓ Down</button>
+          <button data-direction="both">Both</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+<script type="module">
+import { mountStudy } from './stray-signals.js'
+import { playThreads } from './studies/waves.js'
+
+const $ = (s) => document.querySelector(s)
+const slider = $('#time')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+// This page demonstrates motion. With reduced motion, wait for an explicit
+// request to play, and let the visitor inspect the print as a still.
+const cloth = mountStudy($('#sheet'), 'Licium Waves', { reducedMotion: false })
+cloth.canvas.setAttribute(
+  'aria-label',
+  '56 threads, one per pitch. Use the pitch slider and direction buttons to play.',
+)
+const score = []
+function hit(t, key, amount, direction, name = 'melody', duration) {
+  score.push({ t, name, pitch: key * 100, amount, direction, duration })
+}
+hit(0.12, 4, 0.95, 'down', 'melody', 0.5)
+hit(1.35, 4, 0.76, 'down', 'pluck', 0.1)
+hit(2.35, 4, 0.9, 'up', 'bass', 1.5)
+for (let j = 0; j < 4; j++) {
+  const t = 3.4 + j * 0.72
+  hit(t, [7, 0, 5, 2][j], 0.9, 'up', 'bass')
+  for (let i = 0; i < 4; i++) {
+    hit(t + 0.18 * i, (j * 5 + i * 2) % 12, [0.85, 0.35, 0.72, 0.56][i], 'down')
+    hit(t + 0.18 * i, ((j * 7 + i * 3) % 12) - 12, [0.32, 0.8, 0.55, 0.95][i], 'up', 'pluck')
+  }
+}
+const sweep = 10,
+  printAt = sweep + 1.7
+for (let i = -24; i <= 31; i++) hit(sweep, i, 1, 'up')
+const cues = [
+  [0, 'Straight threads'],
+  [0.12, 'E4 · Melody'],
+  [1.35, 'E4 · Short pluck'],
+  [2.35, 'E4 · Held bass'],
+  [3.4, 'Overlapping voices'],
+  [6.2, 'The waves pass'],
+  [9.3, 'Straight threads'],
+  [sweep, 'All 56 threads'],
+  [printAt, 'The original print'],
+  [printAt + 0.01, 'The print travels on'],
+  [13.15, 'Straight threads'],
+]
+let mode = 'phrase',
+  time = 0,
+  previous = -1,
+  last,
+  request,
+  tail
+function paint() {
+  if (time < previous) {
+    cloth.frame(null)
+    previous = -1
+  }
+  cloth.frame(
+    time,
+    score.filter((p) => p.t > previous && p.t <= time),
+  )
+  previous = time
+  slider.value = time
+  $('#clock').value = time.toFixed(2) + ' / 14 s'
+  $('#cue').textContent = cues.findLast(([t]) => t <= time)[1]
+}
+function tick(stamp) {
+  const dt = last == null ? 0 : Math.min(0.12, (stamp - last) / 1000)
+  last = stamp
+  time += dt
+  if (mode === 'hand') {
+    cloth.frame(time)
+    if (time > tail) {
+      $('#cue').textContent = 'Straight threads'
+      request = null
+      return
+    }
+  } else {
+    if (time >= 14) time = 0
+    paint()
+  }
+  request = requestAnimationFrame(tick)
+}
+function sync() {
+  cancelAnimationFrame(request)
+  const moving = mode === 'phrase'
+  $('#play span').textContent = moving ? 'Pause' : mode === 'hand' ? 'Play phrase' : 'Play'
+  $('#play path').setAttribute('d', moving ? 'M2 1h3v12H2zm7 0h3v12H9z' : 'M2 1v12l10-6z')
+  last = undefined
+  request = mode === 'paused' ? null : requestAnimationFrame(tick)
+}
+function seek(t, run = false) {
+  if (mode === 'hand') {
+    cloth.frame(null)
+    previous = -1
+  }
+  mode = run ? 'phrase' : 'paused'
+  time = t
+  paint()
+  sync()
+}
+function straighten() {
+  mode = 'hand'
+  cloth.frame(null)
+  time = tail = 0
+  slider.value = 0
+  $('#cue').textContent = 'Straight threads'
+  $('#clock').value = 'Manual'
+  sync()
+}
+const duration = $('#duration')
+duration.oninput = () => {
+  $('#length').value = duration.valueAsNumber.toFixed(2) + 's'
+}
+duration.oninput()
+playThreads($('#controls'), cloth.canvas, (hits) => {
+  if (mode !== 'hand') straighten()
+  if (request == null) sync()
+  const name = $('#voice').value
+  cloth.frame(time, hits.map((hit) => ({ ...hit, name, duration: duration.valueAsNumber })))
+  tail = time + 4.2
+  $('#cue').textContent = 'Playing by hand'
+})
+$('#clear').onclick = straighten
+$('#play').onclick = () => seek(mode === 'hand' ? 0 : time, mode !== 'phrase')
+$('#catch').onclick = () => seek(printAt)
+slider.oninput = () => seek(slider.valueAsNumber)
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !e.repeat && !e.target.matches('button,input')) {
+    e.preventDefault()
+    $('#play').click()
+  }
+})
+seek(reduced ? printAt : 0, !reduced)
+</script>
+</body>
+</html>

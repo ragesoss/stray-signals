@@ -242,137 +242,169 @@ function threadOf(pitch) {
 const keys = new Int16Array(n)
 for (let pitch = -2400; pitch <= 3100; pitch += 100) keys[threadOf(pitch)] = pitch
 
-export function pitchAtEdge(fraction, direction) {
-  const slot = min(n - 1, max(0, floor((fraction * 1024 - margin) / wide)))
-  return keys[direction === 'down' ? top[slot] : slot]
+function slotAtEdge(fraction) {
+  return min(n - 1, max(0, floor((fraction * 1024 - margin) / wide)))
 }
 
-// Keep the exact commands of the still print. Beside them, measure the
-// centreline in page units so a crest can take a long horizontal detour.
-function measureThread(i) {
-  const h = span / (passes + 0.35)
-  const x = (row) => margin + (opening[row * n + i] + 0.5) * wide
-  const points = [{ x: x(0), y: margin, s: 0 }]
-  const commands = []
-  function segment(...args) {
-    const a = points.at(-1)
-    const dx = args.at(-2) - a.x,
-      dy = args.at(-1) - a.y
-    const cubic = args.length === 6
-    const count = Math.ceil(Math.hypot(dx, dy) / (cubic ? 1.6 : 2.4))
-    const first = points.length - 1
-    for (let j = 1; j <= count; j++) {
-      const u = j / count
-      const px = a.x + dx * (cubic ? ease(u) : u)
-      // Both control points lie halfway down the bend.
-      const py = a.y + dy * (cubic ? u * (1.5 - 1.5 * u + u * u) : u)
-      const prev = points.at(-1)
-      points.push({ x: px, y: py, s: prev.s + Math.hypot(px - prev.x, py - prev.y) })
-    }
-    commands.push({ first, last: points.length - 1, args })
-  }
-  let y = margin
-  for (let r = 0; r < passes; r++) {
-    if (x(r) !== x(r + 1)) {
-      segment(x(r), y + 0.35 * h)
-      const mid = y + 0.675 * h
-      segment(x(r), mid, x(r + 1), mid, x(r + 1), y + h)
-    }
-    y += h
-  }
-  segment(x(passes), margin + span)
-  const length = points.at(-1).s
-  // Take a short chord for the tangent. This keeps a moving strand from
-  // folding over itself where the original cubic has a very tight elbow.
-  let a = 0,
-    b = 0
-  for (const p of points) {
-    while (points[a].s < p.s - 21) a++
-    while (b < points.length - 1 && points[b].s < p.s + 21) b++
-    const dx = points[b].x - points[a].x,
-      dy = points[b].y - points[a].y
-    const scale = ease(min(p.s, length - p.s) / 32) / Math.hypot(dx, dy)
-    p.nx = dy * scale
-    p.ny = -dx * scale
-  }
-  return { points, commands, length }
+export function pitchAtEdge(fraction) {
+  return keys[slotAtEdge(fraction)]
 }
 
+// Capture every string between two pointer samples, in the order played.
+export function strum(from, to) {
+  const end = slotAtEdge(to)
+  if (from == null) return [keys[end]]
+  const start = slotAtEdge(from),
+    step = Math.sign(end - start)
+  return Array.from({ length: Math.abs(end - start) }, (_, i) => keys[start + (i + 1) * step])
+}
+
+// The low voices carry broad, slowly turning lobes. A pluck gives a
+// sharper attack, with a second, faster ripple separating from it.
 const voices = {
-  bass: { direction: 'up', wavelength: 199, first: 3 },
-  melody: { direction: 'down', wavelength: 161, first: 25 },
-  chord: { direction: 'down', wavelength: 181, first: 14 },
-  pluck: { direction: 'up', wavelength: 117, first: 46 },
-  drum: { direction: 'down', wavelength: 135, first: 39 },
+  bass: { direction: 'up', length: 1.18, first: 3, phaseStep: 0.72, turn: 3.9, partial: 0.12 },
+  melody: { direction: 'down', length: 1, first: 25, phaseStep: 1.17, turn: 5.6, partial: 0.42 },
+  chord: { direction: 'down', length: 1.1, first: 14, phaseStep: 0.94, turn: 4.6, partial: 0.32 },
+  pluck: { direction: 'up', length: 0.74, first: 46, phaseStep: 1.65, turn: 7.4, partial: 0.68 },
+  drum: { direction: 'down', length: 0.64, first: 39, phaseStep: 1.1, turn: 8.2, partial: 0.25 },
+}
+const lead = 170
+const rowHeight = span / (passes + 0.35)
+const column = (i) => margin + (i + 0.5) * wide
+const turns = passes + 2
+const distance = span + lead
+
+// Each pass of the comb supplies a target displacement from the sorted
+// thread. The front has two extra turns so it can enter from a straight edge.
+// Recompute all the bends from the distance travelled, including between
+// events. The two oscillations advance at different rates and lose energy
+// at different rates, so the folds separate and change shape as they go.
+function evolve(p) {
+  const { voice, amount, i, travel, sustain, phase, tempo, bends } = p
+  const age = travel / distance
+  const weight = amount ** 2 * bell((age - 1) / 0.29)
+  const free = 1 - weight
+  const spread = ease(age / 1.35)
+  const frequency = voice.phaseStep * (1 + 0.36 * (amount - 0.7) - 0.38 * sustain)
+  const swing = age * voice.turn * tempo
+  const overtone = voice.partial * amount * (1 - 0.52 * spread)
+  const reach = (20 + 11 * amount) * (0.94 - 0.35 * spread)
+  const sign = i < n / 2 ? 1 : -1
+  let at = 0,
+    y = 0
+  for (let j = 0; j < turns; j++) {
+    const bend = bends[j]
+    const row = j - 1
+    const slot = j === 0 ? (i % 28 < 14 ? 14 : -14) : opening[row * n + i] - i
+    const angle = frequency * j
+    const main = Math.cos(angle - swing + phase)
+    const fine = sin(1.82 * angle - 2.49 * swing + phase * 0.5)
+    const envelope = exp(-j * (0.19 - 0.075 * spread - 0.12 * sustain)) * ease((turns - j - 1) / 4)
+    const displacement =
+      (sign * reach * envelope * (main + overtone * fine)) / (1 + 0.38 * overtone)
+    // Reflect at the sides of the cloth. A thread close to either edge
+    // still has the whole width of the sheet in which to answer a note.
+    const x = i + displacement
+    const reflected = x < 0 ? -x : x > n - 1 ? 2 * (n - 1) - x : x
+    const to = amount * (slot * (weight + 0.16 * free) + (reflected - i) * 0.84 * free)
+    const start = j === 0 ? 0 : j === 1 ? 92 : lead + (row - 0.65) * rowHeight
+    const end = j === 0 ? 66 : lead + row * rowHeight
+    const stretch =
+      0.39 * (spread - 0.5) * (1 - j / 7) + 0.22 * sin(angle * 0.8 - swing * 0.71 + phase)
+    const height = (end - y) * (1 + free * stretch)
+    const gap = (start - y) / (end - y)
+    bend.start = j === 0 ? 0 : bends[j - 1].end + height * gap * (1 + free * 0.5 * fine)
+    bend.end = (j === 0 ? 0 : bends[j - 1].end) + height
+    bend.from = at
+    bend.to = to
+    at = to
+    y = end
+  }
+  // Spread the folds within a packet of fixed length. Its tail can never
+  // reverse across the edge and reappear after the note has been retired.
+  const scale = p.length / (bends.at(-1).end + 0.35 * rowHeight)
+  for (const bend of bends) {
+    bend.start *= scale
+    bend.end *= scale
+  }
 }
 
-// Superpose transverse waves before limiting their displacement. The bright
-// leading crest and two darker folds behind it also read on a pale thread.
-function vibration(thread, packets) {
-  const { points, length } = thread
-  const dx = new Float32Array(points.length)
-  const ink = new Float32Array(points.length)
-  for (const p of packets) {
-    const head = p.sign === 1 ? p.travel : length - p.travel
-    const width = p.wavelength
-    const power = Math.sqrt(p.amount) * (0.53 + 0.47 * ease(p.travel / 56))
-    for (let j = 0; j < points.length; j++) {
-      const u = ((points[j].s - head) * p.sign) / width
-      if (u < -1.9 || u > 0.65) continue
-      const wave = power * ease(1 - Math.abs(u) / (u < 0 ? 1.9 : 0.65))
-      const phase = Math.cos(2 * Math.PI * u)
-      dx[j] += wave * phase
-      ink[j] += wave * (0.63 * min(0, phase) + 1.44 * bell(u / 0.32))
+// At full strength and one sheet of travel past the leading turns, every
+// displacement and handle reaches its comb position. The front keeps moving.
+function single(c, i, p) {
+  const a = p.sign > 0 ? margin : margin + span
+  const b = 1024 - a
+  let x = column(i),
+    begun = false
+  for (const bend of p.bends) {
+    if (bend.from === bend.to) continue
+    const start = p.travel - bend.start
+    if (start <= 0) break
+    const end = p.travel - bend.end
+    const next = column(i + bend.to)
+    if (end < span - 1e-8) {
+      if (!begun) {
+        c.moveTo(x, b)
+        begun = true
+      }
+      const mid = a + p.sign * (start + end) * 0.5
+      c.lineTo(x, a + p.sign * start)
+      c.bezierCurveTo(x, mid, next, mid, next, a + p.sign * end)
+    }
+    x = next
+  }
+  if (!begun) c.moveTo(x, b)
+  c.lineTo(x, a)
+}
+
+// To superpose packets, evaluate their curves at common heights. Every
+// cubic has its handles halfway down. Invert its height once on a unit grid.
+const curve = Float64Array.from({ length: 513 }, (_, j) => {
+  const y = j / 512
+  let u = y
+  for (let k = 0; k < 4; k++) u -= (u * (1.5 - 1.5 * u + u * u) - y) / (1.5 - 3 * u + 3 * u * u)
+  return ease(u)
+})
+
+function combine(c, i, notes, offsets) {
+  const [left, right] = offsets
+  left.fill(0)
+  right.fill(0)
+  for (const p of notes) {
+    let index = 0
+    for (let j = max(0, Math.ceil(span - p.travel)); j <= span; j++) {
+      const s = p.travel - span + j
+      while (index < turns && s >= p.bends[index].end) index++
+      if (index === turns) break
+      const bend = p.bends[index]
+      const f = max(0, (s - bend.start) / (bend.end - bend.start)) * 512
+      const k = min(511, floor(f))
+      const u = curve[k] + (f - k) * (curve[k + 1] - curve[k])
+      const d = bend.from * (1 - u) + bend.to * u
+      const y = p.sign > 0 ? span - j : j
+      // Opposing bends cancel. Reinforcing bends share the space left.
+      if (d > 0) right[y] += d * (1 - right[y] / (n - 1 - i))
+      if (d < 0) left[y] -= d * (1 - left[y] / i)
     }
   }
-  const trace = points.slice()
-  const marks = []
-  for (let j = 0; j < points.length; j++) {
-    if (!dx[j] && !ink[j]) {
-      if (ink[j - 1]) marks.push(points[j])
-      continue
+  let prev,
+    lastY = 0
+  for (let y = 0; y <= span; y++) {
+    const x = column(i + right[y] - left[y])
+    if (!y) c.moveTo(x, margin)
+    else if (x !== prev || y === span) {
+      if (y > lastY + 1) c.lineTo(prev, margin + y - 1)
+      c.lineTo(x, margin + y)
+      lastY = y
     }
-    const p = points[j]
-    const shift = 13 * tanh(dx[j] * 1.16)
-    trace[j] = { x: p.x + p.nx * shift, y: p.y + p.ny * shift, tone: tanh(ink[j]) }
-    marks.push(trace[j])
+    prev = x
   }
-  return { trace, marks }
 }
 
-function tint(i, level) {
-  const target = level > 0 ? [255, 254, 233] : [27, 42, 46]
-  return (
-    'rgb(' + inks[i].map((v, k) => round(v + (target[k] - v) * Math.abs(level))).join(',') + ')'
-  )
-}
-
-// Each crest lifts its thread above the weave. Draw nested strokes so
-// that the edge keeps the thread's colour even over a warmer crossing.
-function crest(c, trace, level, width, colour) {
-  let pen = false,
-    mark = false
-  c.beginPath()
-  for (const p of trace) {
-    if (!(level > 0 ? p.tone >= level : p.tone <= level)) {
-      pen = false
-    } else if (pen) {
-      c.lineTo(p.x, p.y)
-      mark = true
-    } else {
-      c.moveTo(p.x, p.y)
-      pen = true
-    }
-  }
-  if (!mark) return
-  c.lineWidth = width
-  c.strokeStyle = colour
-  c.stroke()
-}
-
+const colours = inks.map((rgb) => 'rgb(' + rgb.join(',') + ')')
 function paintWaves(c, reduced = false) {
-  const threads = top.map((_, i) => measureThread(i))
-  let last, anchor, position, speed, packets, serial, resting
+  const offsets = [new Float64Array(span + 1), new Float64Array(span + 1)]
+  let last, anchor, position, speed, packets, serial, resting, beat, tick, previous
   return ({ t, reset, resetAt, pulses = [], values }) => {
     const rate = 420 + 200 * min(1.5, max(0, values?.drift ?? 1))
     if (reset || last == null || t < last) {
@@ -380,24 +412,45 @@ function paintWaves(c, reduced = false) {
       position = 0
       speed = rate
       resting = false
+      tick = undefined
+      beat = 0.5
+      previous = new Array(n)
       packets = []
       serial = {}
     }
     const now = position + (t - anchor) * speed
     for (const p of pulses) {
-      if (p.t > t || !(p.amount > 0) || !Object.hasOwn(voices, p.name)) continue
+      if (p.t > t) continue
+      if (p.name === 'clock') {
+        if (tick != null && p.t > tick) beat = max(0.25, min(1, (p.t - tick) / (p.beats || 1)))
+        tick = p.t
+        continue
+      }
+      if (!(p.amount > 0) || !Object.hasOwn(voices, p.name)) continue
       const voice = voices[p.name]
       const i = Number.isFinite(p.pitch) ? threadOf(p.pitch) : (serial[p.name] ?? voice.first)
       if (!Number.isFinite(p.pitch)) serial[p.name] = (i + 13) % n
       const direction =
         p.direction === 'up' || p.direction === 'down' ? p.direction : voice.direction
+      // A close repeat takes up the phase of the preceding strike.
+      const lastHit = previous[i]
+      const gap = lastHit ? (p.t - lastHit.t) / beat : Infinity
+      const echo = gap > 0 && gap < 3 ? 1.6 * (1 - ease(gap / 3)) * sin(2.5 * gap) : 0
+      const phase = gap === 0 ? lastHit.phase : 0.47 * sin(i * 0.38) + echo
+      previous[i] = { t: p.t, phase }
+      const sustain = Number.isFinite(p.duration) ? 0.32 * tanh(p.duration / beat - 1) : 0
       packets.push({
         i,
         t: p.t,
         start: position + (p.t - anchor) * speed,
         sign: direction === 'up' ? -1 : 1,
-        wavelength: voice.wavelength,
-        amount: p.amount,
+        voice,
+        phase,
+        tempo: Math.sqrt(0.5 / beat),
+        sustain,
+        length: distance * voice.length * (1 + sustain),
+        bends: Array.from({ length: turns }, () => ({})),
+        amount: min(1, p.amount),
       })
     }
     if (speed !== rate) {
@@ -408,9 +461,11 @@ function paintWaves(c, reduced = false) {
     last = t
     const ringing = new Map()
     packets = packets.filter((p) => {
-      p.travel = now - p.start
-      if (reduced ? t - p.t > 1.5 : p.travel > threads[p.i].length + 1.9 * p.wavelength)
-        return false
+      // Seeking and continuous playback can differ by a rounding error at
+      // the edge. Use the same crossing decision to a millionth of a pixel.
+      p.travel = round((now - p.start) * 1e6) / 1e6
+      if (reduced ? t - p.t > 1.5 : p.travel >= span + p.length) return false
+      if (!reduced) evolve(p)
       if (!ringing.has(p.i)) ringing.set(p.i, [])
       ringing.get(p.i).push(p)
       return true
@@ -420,63 +475,39 @@ function paintWaves(c, reduced = false) {
 
     c.fillStyle = ground
     c.fillRect(0, 0, 1024, 1024)
+    c.save()
+    c.beginPath()
+    c.rect(margin, margin, span, span)
+    c.clip()
     c.lineJoin = 'round'
-    const lifted = []
-    for (let i = 0; i < n; i++) {
-      const notes = ringing.get(i)
-      const thread = threads[i]
-      const { points, commands } = thread
-      const { trace, marks } = !reduced && notes ? vibration(thread, notes) : {}
+    function stroke(i, notes) {
       c.beginPath()
-      c.moveTo(points[0].x, points[0].y)
-      for (const { first, last, args } of commands) {
-        if (
-          trace &&
-          notes.some((p) => {
-            const head = p.sign === 1 ? p.travel : thread.length - p.travel
-            return (
-              head + 1.9 * p.wavelength >= points[first].s &&
-              head - 1.9 * p.wavelength <= points[last].s
-            )
-          })
-        ) {
-          for (let j = first + 1; j <= last; j++) c.lineTo(trace[j].x, trace[j].y)
-        } else if (args.length === 6) c.bezierCurveTo(...args)
-        else c.lineTo(...args)
-      }
+      let colour = colours[i]
+      if (!notes || reduced) {
+        c.moveTo(column(i), margin)
+        c.lineTo(column(i), margin + span)
+        if (notes) {
+          const ink = notes.reduce((sum, p) => {
+            const age = t - p.t
+            return sum + p.amount * ease(age / 0.15) * (1 - ease(age / 1.5))
+          }, 0)
+          colour =
+            'rgb(' + inks[i].map((v) => round(v + (255 - v) * 0.3 * tanh(ink))).join(',') + ')'
+        }
+      } else if (notes.length === 1) single(c, i, notes[0])
+      else combine(c, i, notes, offsets)
       c.lineWidth = wide
       c.strokeStyle = ground
       c.stroke()
-      const level =
-        reduced && notes
-          ? 0.3 *
-            tanh(
-              notes.reduce((sum, p) => {
-                const age = t - p.t
-                return sum + p.amount * ease(age / 0.15) * (1 - ease(age / 1.5))
-              }, 0),
-            )
-          : 0
       c.lineWidth = wide * 0.72
-      c.strokeStyle = tint(i, level)
+      c.strokeStyle = colour
       c.stroke()
-      if (!trace) continue
-      c.lineCap = 'round'
-      crest(c, marks, -0.08, wide * 0.65, tint(i, -0.16))
-      crest(c, marks, -0.22, wide * 0.58, tint(i, -0.32))
-      c.lineCap = 'butt'
-      lifted.push({ i, trace: marks })
     }
-    c.lineCap = 'round'
-    for (const { i, trace } of lifted) {
-      crest(c, trace, 0.32, wide * 1.02, ground)
-      crest(c, trace, 0.09, wide * 0.73, tint(i, 0.1))
-      crest(c, trace, 0.26, wide * 0.73, tint(i, 0.38))
-      crest(c, trace, 0.5, wide * 0.73, tint(i, 0.63))
-      crest(c, trace, 0.67, wide * 0.73, tint(i, 0.84))
-      crest(c, trace, 0.43, wide * 0.33, '#ffffed')
-    }
-    c.lineCap = 'butt'
+    // A moving thread crosses in front of the resting warp. Between two
+    // moving threads, keep the original warm-over-cool order.
+    for (let i = 0; i < n; i++) if (!ringing.has(i)) stroke(i)
+    for (let i = 0; i < n; i++) if (ringing.has(i)) stroke(i, ringing.get(i))
+    c.restore()
   }
 }
 
@@ -502,8 +533,10 @@ export const studies = [
   {
     ...licium,
     name: 'Licium Waves',
+    description:
+      'At rest, 56 threads hang straight in colour order. Two oscillations move at different rates inside each wave. Where they coincide, a wide bend can split into smaller folds. The sideways moves of a comb sort guide the curves. At full strength the waves can line up to form Igor Spasić’s print.',
     response:
-      'Each pitch belongs to a single thread. A crest runs up from the sorted hem or down from the shuffle, bending around every crossing. Send the same pitch from both ends to watch the waves meet and pass.',
+      'Each pitch bends one thread. Try the same pitch as a held bass and a short pluck. The bass rolls upwards in broad folds. The pluck sends a tighter ripple after the first bend. Strength changes the reach, and a quick repeat catches a different part of the swing.',
     paint: paintWaves,
   },
 ]

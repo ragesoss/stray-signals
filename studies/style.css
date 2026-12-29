@@ -152,6 +152,7 @@ footer { color:var(--soft); font-size:.83rem; margin:.5rem 0 2rem}
 .waves button, #solo {padding:.32rem .62rem; font-size:.8rem}
 .waves label {font:var(--mono)}
 .waves output {min-width:3ch}
+.waves div + div {margin-top:.6rem}
 .waves p {color:var(--soft); margin:.4rem 0}
 #solo {margin-right:.4rem}
 #solo::before {display:none}

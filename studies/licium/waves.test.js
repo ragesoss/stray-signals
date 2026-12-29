@@ -1,25 +1,30 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { pitchAtEdge, studies } from './index.js'
+import { pitchAtEdge, strum, studies } from './index.js'
 
-const x = (i) => (70 + ((i + 0.5) * 884) / 56) / 1024
-const note = (i, direction, t = 0) => ({
-  pitch: pitchAtEdge(x(i), 'up'),
+const column = (i) => 70 + (i + 0.5) * (884 / 56)
+const x = (i) => column(i) / 1024
+const note = (i, direction, t = 0, amount = 1) => ({
+  pitch: pitchAtEdge(x(i)),
   direction,
   t,
-  amount: 1,
+  amount,
   name: 'melody',
 })
+const all = (t) => Array.from({ length: 56 }, (_, i) => note(i, 'up', t))
 
-// Retain the full-width ink paths and the fine illuminated crests separately.
+// Record each coloured stroke in painting order, omitting its dark outline.
 function page(reduced = false, index = 1) {
-  let threads, light, path
+  let threads, path
   const draw = studies[index].paint(
     {
       fillRect() {
         threads = []
-        light = []
       },
+      save() {},
+      restore() {},
+      clip() {},
+      rect() {},
       beginPath() {
         path = []
       },
@@ -33,84 +38,185 @@ function page(reduced = false, index = 1) {
         path.push(p)
       },
       stroke() {
-        if (this.lineWidth === (884 / 56) * 0.72) threads.push([this.strokeStyle, path])
-        if (this.strokeStyle === '#ffffed') light.push(...path)
+        if (this.lineWidth < 12) threads.push({ ink: this.strokeStyle, path })
       },
     },
     reduced,
   )
   return (t, pulses = [], reset = false, drift = 1) => {
-    draw({ t, pulses, reset, resetAt: 0, values: { drift } })
-    return { threads, light }
+    draw({ t, pulses, reset, values: { drift } })
+    return threads
   }
 }
-const still = page(false, 0)(0)
-const changed = (frame) =>
-  frame.threads.flatMap((thread, i) =>
-    JSON.stringify(thread) === JSON.stringify(still.threads[i]) ? [] : [i],
-  )
+const rest = page()(0)
+const print = page(false, 0)(0)
+const paths = (sheet) => sheet.map((thread) => thread.path)
+const lane = (sheet, i) => sheet.find((thread) => thread.ink === rest[i].ink).path
+const turns = (sheet, i) => lane(sheet, i).filter((command) => command.length === 6)
+const width = (sheet, i) =>
+  Math.max(...lane(sheet, i).map((command) => Math.abs(command.at(-2) - column(i))))
 
-test('All 56 pitches select a single strand at either end, independent of voice', () => {
-  const draw = page()
-  const keys = []
+test('The same 56 pitches hang straight at either edge, in the order a strum visits them', () => {
+  const pitches = []
+  assert.equal(rest.length, 56)
   for (let i = 0; i < 56; i++) {
-    const up = note(i, 'up')
-    const shuffled = still.threads[i][1][0][0] / 1024
-    assert.equal(pitchAtEdge(shuffled, 'down'), up.pitch)
-    keys.push(up.pitch)
-    assert.deepEqual(changed(draw(0.16, [up], true)), [i])
-    const down = { ...up, direction: 'down', name: 'bass' }
-    assert.deepEqual(changed(draw(0.16, [down], true)), [i])
+    assert.deepEqual(rest[i].path, [
+      [column(i), 70],
+      [column(i), 954],
+    ])
+    assert.equal(rest[i].ink, print[i].ink)
+    pitches.push(pitchAtEdge(x(i)))
   }
+  assert.deepEqual(strum(null, x(2)), [0])
+  assert.deepEqual(strum(x(2), x(2)), [])
+  assert.deepEqual(strum(x(0), 1), pitches.slice(1))
+  assert.deepEqual(strum(x(55), -1), pitches.slice(0, 55).reverse())
   assert.deepEqual(
-    keys.sort((a, b) => a - b),
+    pitches.sort((a, b) => a - b),
     Array.from({ length: 56 }, (_, i) => 100 * i - 2400),
   )
-  assert.equal(pitchAtEdge(-1, 'up'), -2400)
-  assert.equal(pitchAtEdge(1, 'down'), note(34).pitch)
 })
 
-test('A crest measures distance around a long bend, including the horizontal stretch', () => {
+test('Every pitch moves its own thread, including the one that never swaps in the sort', () => {
   const draw = page()
-  const a = draw(0.3, [note(26, 'down')]).light
-  const b = draw(0.6).light
-  const center = (points, axis) => points[Math.floor(points.length / 2)][axis]
-  assert.ok(Math.abs(center(a, 0) - center(b, 0) - 0.3 * 620) < 5)
-  assert.ok(Math.abs(center(a, 1) - center(b, 1)) < 25)
-  assert.ok(center(b, 1) < 150)
+  for (let i = 0; i < 56; i++) {
+    for (const direction of ['up', 'down']) {
+      const sheet = draw(0.14, [note(i, direction)], true)
+      assert.equal(sheet.length, 56)
+      assert.ok(width(sheet, i) > 8 * (884 / 56))
+      const others = sheet.filter(({ ink }) => ink !== rest[i].ink)
+      assert.deepEqual(
+        others,
+        rest.filter((_, index) => index !== i),
+      )
+    }
+  }
 })
 
-test('Two opposed waves pass through one another on the straight thread', () => {
-  const up = note(46, 'up'),
-    down = note(46, 'down')
+test('The comb print occurs in flight without a separate drawing or a switch of mode', () => {
   const draw = page()
-  const t = 442 / 620
-  const peaks = (frame) => frame.light.map((p) => p[1])
-  const start = peaks(draw(0.2, [up, down]))
-  assert.ok(Math.min(...start) < 210 && Math.max(...start) > 810)
-  const middle = peaks(draw(t))
-  assert.ok(middle.length && middle.every((y) => Math.abs(y - 512) < 72))
-  const end = peaks(draw(2 * t - 0.2))
-  assert.ok(Math.min(...end) < 210 && Math.max(...end) > 810)
-  assert.deepEqual(draw(2), still)
+  draw(0, all(0))
+  const before = draw(1.62)
+  const sheet = draw(1.7)
+  const after = draw(1.78)
+  // Compare every handle, endpoint and overpass to the original Licium.
+  const rounded = (frame) =>
+    frame.map(({ ink, path }) => [
+      ink,
+      path.map((command) => command.map((v) => Math.round(v * 1e7))),
+    ])
+  assert.deepEqual(rounded(sheet), rounded(print))
+  assert.deepEqual(sheet, page()(11.7, all(10), true))
+  assert.notDeepEqual(paths(before), paths(print))
+  assert.notDeepEqual(paths(after), paths(print))
+  assert.deepEqual(draw(3.2), rest)
 })
 
-test('The print survives the clock, drift changes, missed frames and reduced motion', () => {
+test('The front travels steadily while a single strike reshapes its folds without further input', () => {
   const draw = page()
-  assert.deepEqual(draw(0), still)
-  assert.deepEqual(draw(0.2, [{ name: 'clock', beats: 1, t: 0.1 }]), still)
+  const i = 2
+  for (const direction of ['down', 'up']) {
+    const early = draw(0.43, [note(i, direction)], true)
+    const late = draw(0.73)
+    const advance = lane(late, i)[1][1] - lane(early, i)[1][1]
+    assert.ok(Math.abs(advance - (direction === 'up' ? -186 : 186)) < 1e-6)
+    const [a, b] = turns(early, i)
+    const [c, d] = turns(late, i)
+    // The crest moves sideways, and the spacing of its first two turns
+    // changes too. A rigid translation or a simple gain pulse fails here.
+    assert.ok(Math.abs(c[4] - a[4]) > 20)
+    assert.ok(Math.abs(d[5] - c[5] - (b[5] - a[5])) > 1)
+    const soft = draw(0.73, [note(i, direction, 0, 0.25)], true)
+    assert.ok(width(late, i) > 3 * width(soft, i))
+  }
+})
+
+test('Voice, duration, strength and tempo each change the shape on a fixed pitch', () => {
+  const i = 22
+  const shape = (options = {}, beat = 0.5) => {
+    const pulse = { ...note(i, 'down', 1, 0.87), ...options }
+    const frame = page()(1.79, [
+      { name: 'clock', beats: 1, t: 0 },
+      { name: 'clock', beats: 1, t: beat },
+      pulse,
+    ])
+    const offsets = turns(frame, i).map((cmd) => cmd[4] - column(i))
+    const peak = Math.max(...offsets.map(Math.abs))
+    return offsets
+      .slice(0, 3)
+      .map((x) => Math.round((100 * x) / peak))
+      .join(',')
+  }
+  const variants = ['bass', 'melody', 'chord', 'drum', 'pluck'].map((name) => shape({ name }))
+  variants.push(
+    shape({ duration: 0.08 }),
+    shape({ duration: 1.4 }),
+    shape({ amount: 0.3 }),
+    shape({}, 0.32),
+  )
+  assert.equal(new Set(variants).size, variants.length)
+})
+
+test('A close repeat takes a different phase and produces the same folds across frame batches', () => {
+  const i = 14
+  const hit = (t) => ({ ...note(i, 'down', t, 0.78), name: 'drum', duration: 0.12 })
+  const first = hit(0),
+    next = hit(0.93)
+  const draw = page()
+  draw(0, [first])
+  draw(0.93, [next])
+  const late = draw(2.35)
+  assert.deepEqual(late, page()(2.35, [first, next]))
+  assert.notDeepEqual(late, page()(2.35, [next]))
+})
+
+test('Two opposite pulses combine along one thread, then pass through each other', () => {
+  const draw = page()
+  const i = 46
+  const peaks = (sheet) =>
+    lane(sheet, i)
+      .filter(([x]) => Math.abs(x - column(i)) > 150)
+      .map(([, y]) => y)
+  const send = [note(i, 'down'), note(i, 'up')]
+  const first = peaks(draw(0.32, send))
+  assert.ok(first.some((y) => y < 210) && first.some((y) => y > 810))
+  const middle = peaks(draw((442 + 80) / 620))
+  assert.ok(middle.length && middle.every((y) => Math.abs(y - 512) < 75))
+  const after = peaks(draw(1.38))
+  assert.ok(after.some((y) => y < 210) && after.some((y) => y > 810))
+  assert.deepEqual(draw(4), rest)
+})
+
+test('Repeated attacks stay on the page, strengthen a wave and clear with it', () => {
+  const chord = all(0).flatMap((p) => Array.from({ length: 6 }, () => ({ ...p, amount: 0.4 })))
+  const sheet = page()(0.61, chord)
+  assert.equal(sheet.length, 56)
+  const one = page()(0.61, [note(2, 'up', 0, 0.4)])
+  assert.ok(width(sheet, 2) > width(one, 2))
+  for (const { path } of sheet)
+    for (const [x, y] of path) {
+      assert.ok(x >= 70 && x <= 954 && y >= 70 && y <= 954)
+    }
+})
+
+test('Clock, drift changes, batched attacks, pause, reset and reduced motion preserve the resting warp', () => {
+  const draw = page()
+  assert.deepEqual(draw(0), rest)
+  assert.deepEqual(draw(0.2, [{ name: 'clock', beats: 1, t: 0.1 }]), rest)
   const hits = [note(10, 'down', 0.25), note(32, 'up', 0.5)]
   draw(0.4, [hits[0]])
   const busy = draw(0.9, [hits[1]])
   assert.deepEqual(busy, page()(0.9, hits, true))
   assert.deepEqual(busy, draw(0.9, [], false, 0))
-  assert.deepEqual(draw(12), still)
-  assert.deepEqual(draw(0), still)
+  assert.notDeepEqual(draw(1.02, [], false, 0), busy)
+  assert.deepEqual(draw(12), rest)
+  assert.deepEqual(draw(0), rest)
   const fixed = page(true)(0.9, hits)
-  assert.deepEqual(changed(fixed), [10, 32])
+    .slice()
+    .sort((a, b) => a.path[0][0] - b.path[0][0])
+  assert.deepEqual(paths(fixed), paths(rest))
   assert.deepEqual(
-    fixed.threads.map((l) => l[1]),
-    still.threads.map((l) => l[1]),
+    fixed.flatMap(({ ink }, i) => (ink === rest[i].ink ? [] : [i])),
+    [10, 32],
   )
-  assert.deepEqual(fixed.light, [])
 })

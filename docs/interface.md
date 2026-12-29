@@ -117,6 +117,6 @@ In [Glider](https://protonk.github.io/swirl/glider/) each slip replaces its smal
 
 ### Study room
 
-[Harmongraph](../studies/harmongraph/README.md) pairs pencils by phase. [Licium](../studies/licium/README.md) uses a comb sort to give every thread a route. Each semitone owns a thread in Licium Waves. The host can put `direction: 'up'` or `direction: 'down'` on individual attacks.
+[Harmongraph](../studies/harmongraph/README.md) pairs pencils by phase. [Licium](../studies/licium/README.md) uses a comb sort to give every thread a route. In Licium Waves, each semitone owns a straight thread. The moves of the sort guide an evolving wave. The voice, `amount`, `duration`, tempo and time since the last attack on that pitch shape its folds. The host can put `direction: 'up'` or `direction: 'down'` on individual attacks.
 
 The four other series follow different rules for a change of pattern. [Constraints](../studies/constraints/README.md) changes how branches turn. [Kaleidoblot](../studies/kaleidoblot/README.md) replaces a mirrored field from the centre. [Fractals](../studies/fractals/README.md) changes a projection. [Systems](../studies/systems/README.md) moves the change along paths. All six use the [same browser API](../release/README.md#collections-and-blends).

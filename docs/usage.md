@@ -39,7 +39,7 @@ These links select the Mode Collapse demo so that the voice names match the sugg
 | [Glider](http://127.0.0.1:8000/?demo=mc#study=Glider) | Press Play and try C, E and G. Then try F♯ before the travellers meet. Watch for 68 in place of 13. |
 | [In Passing](http://127.0.0.1:8000/?demo=mc#study=In%20Passing) | Enlarge Six. Tap F♯ and watch the last pencil slip ahead of its companions. |
 | [Harmongraph](http://127.0.0.1:8000/studies/?study=Harmongraph&grid=1) | Pick any pair of prints. Move the blend slowly through the middle of a phrase. |
-| [Licium and Licium Waves](http://127.0.0.1:8000/studies/?study=Licium+Waves&compare=Licium) | Choose Manual only and tap the top and bottom of the cloth. |
+| [Licium Waves](http://127.0.0.1:8000/licium.html) | Choose **Catch the print** and press Play to watch it unravel. Drag across the threads or [compare both versions](http://127.0.0.1:8000/studies/?study=Licium+Waves&compare=Licium). |
 | [Constraints](http://127.0.0.1:8000/studies/?study=Constraints&grid=1) | Watch the next fork as you change the turning rule. |
 | [Kaleidoblot](http://127.0.0.1:8000/studies/?study=Kaleidoblot&grid=1) | Swap the two patterns to see the other one open from the centre. |
 | [Fractals](http://127.0.0.1:8000/studies/?study=Fractals&grid=1) | Follow the small bud between Candle flame and Ornaments. |

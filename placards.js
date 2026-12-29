@@ -140,7 +140,7 @@ for (const entry of series) {
         href,
         liciumDate,
         description,
-        'One version lets notes disturb the sort. In the other, pitches send waves along the original threads.',
+        'One version lets notes disturb the sort. In the other, the threads hang straight until a wave carries the bends of the sort along them.',
       ),
     )
   }

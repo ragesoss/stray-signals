@@ -9,9 +9,9 @@ Spasić [committed the print on 9 December 2026](https://github.com/igr/gart/com
 | Credit | File | Language | Lines |
 | --- | --- | --- | ---: |
 | Igor Spasić | [Licium.kt](https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/lines/src/lines/licium/Licium.kt) · [unmodified copy](Licium.kt) | Kotlin | 113 |
-| Stray Signals | [Canvas port and both musical responses](index.js) | JavaScript | 509 |
+| Stray Signals | [Canvas port and both musical responses](index.js) | JavaScript | 542 |
 | Stray Signals | [Licium tests](index.test.js) | JavaScript | 91 |
-| Stray Signals | [Licium Waves tests](waves.test.js) | JavaScript | 116 |
+| Stray Signals | [Licium Waves tests](waves.test.js) | JavaScript | 222 |
 
 Counts include comments and blank lines. Shared toolkit files are outside the sketch count. The ink stops come from [Ocellus, palette 183](https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/gart/src/main/kotlin/dev/oblac/gart/color/palettes/cool.kt).
 
@@ -27,13 +27,19 @@ We matched the colours at both ends of the [pinned print](https://github.com/igr
 
 ### Licium Waves
 
-The performer proposed giving each thread a pitch and sending a disturbance along it in either direction. This second study uses the same print, [source](Licium.kt) and [licence](LICENSE). The stationary sort gives each pitch a permanent route. Try the same pitch from both ends. Two crests meet halfway along the thread, even when that puts their meeting high on the page.
+The performer imagined the print as an instant in the motion of a set of straight threads. Each thread hangs at its place in the sorted gradient. Subtract that position from its column at every pass of the comb. Those differences give each bend a target. The wave changes shape on the way there and keeps changing as it leaves.
 
-- The 56 pitches are semitones from −2400 to +3100 cents. Read the sorted hem by pitch class from left to right, then by octave within each group. The first eight groups have five registers each, the last four have four. A melody from 0 to 1100 cents therefore spans nearly the whole page. Other inputs round to the nearest semitone and fold by octave to the nearest available register. Unpitched events step 13 strands at a time within each voice.
-- Bass and pluck travel up from the hem. Chord, melody and drum travel down from the shuffle. A pulse can set `direction` to `'up'` or `'down'`. The exported `pitchAtEdge(fraction, direction)` returns cents for the nearest starting thread, with the horizontal fraction measured across the whole square including the margins.
-- Each path has a table of cumulative distances along the straight sections and sampled cubic bends. The crest lifts its thread above the crossing. Overlapping waves on that thread add their sideways displacements before a smooth limit keeps the neighbouring threads legible. The ends stay anchored.
-- Voice controls wavelength and strength controls displacement. Drift adjusts speed from 420 to 720 page units per second, with 620 at the default setting. Each packet leaves at the other end. A long rest restores the print and a clock tick alone leaves it still. Reduced motion changes only the selected thread’s colour.
+[Try the silent phrase](http://127.0.0.1:8000/licium.html). Choose **Catch the print**, then press Play. All 56 threads move through the print and come out straight. To try a single pitch, choose **Straighten** and tap the top or bottom half. Drag across the threads to strum them.
+
+- The 56 pitches run from −2400 to +3100 cents in semitone steps. At either edge, read across by pitch class, then by octave within each group. Other inputs round to the nearest semitone and fold by octave to the nearest available register. Unpitched events step 13 strands at a time within each voice.
+- Bass and pluck travel up. Chord, melody and drum travel down. A pulse can set `direction` to `'up'` or `'down'`. The study room uses `pitchAtEdge(fraction)` to identify a resting pitch, measuring the horizontal fraction across the whole square including the margins.
+- A broad swing and a faster ripple run through the same wave. The two advance at different rates and fade differently. A single strike can spread out, break into smaller folds and close again. The renderer recalculates both the sideways reach of each bend and the spacing between bends from the distance travelled.
+- Voice sets the two rates and their relative strengths. Stronger attacks reach farther and bring out the faster ripple. Long notes give the folds more room. Duration is measured in seconds relative to the beat at the attack. The last two clock ticks give the tempo. Repeating a pitch within three beats changes its starting phase.
+- The curves of the comb sort guide the motion throughout. Their influence peaks after the wave front travels 1,054 units. At full strength the two oscillations recede at that instant and each bend reaches its target. Two extra turns ahead of the shuffle let a wave enter from a straight edge, even on the one thread that the sort leaves in place.
+- Two waves on one thread share a centreline. We sample the cubic bends at common heights. Opposing displacements cancel and bends in the same direction reinforce each other within the width of the cloth. Moving threads pass above the resting ones. The warm colours still cross on top among active threads.
+- Voice controls the length of the wave. Drift adjusts speed from 420 to 720 page units per second, with 620 at the default setting. A melody wave with no duration has a 170-unit lead before the 884-unit print. At default speed, 56 simultaneous full-strength upward melody attacks recreate the print after (170 + 884) / 620 = 1.7 seconds. The waves keep going until they leave the page.
+- A clock tick alone leaves the threads still. Reduced motion in the player keeps the geometry straight and tints each sounding thread. The dedicated comparison opens paused on the print when reduced motion is requested.
 
 ## Checks
 
-Run `node studies/licium/index.test.js` and `node studies/licium/waves.test.js` from the repository root. To compare the print in a browser, reset with no pulses and Drift at zero. In muted Chromium the opening frame matched all 56 sampled colours at the foot. The mean absolute difference per RGB channel was below one level on a 0–255 scale. The two studies produced identical opening pixels, and Licium Waves returned to them after a long rest.
+Run `node studies/licium/index.test.js` and `node studies/licium/waves.test.js` from the repository root. The tests compare the colours, drawing order, endpoints and cubic handles at 1.7 seconds with Licium’s opening frame. They also cover both directions, strength, overlapping notes, fast strums, rests, dropped frames and reduced motion.

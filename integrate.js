@@ -71,6 +71,7 @@ export async function integrate(host, input, output) {
     'substrate.js',
     'harmonium.js',
     'harmonium.html',
+    'licium.html',
     'overtone.js',
     'lagoon.js',
     'voices.js',

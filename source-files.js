@@ -129,7 +129,7 @@ export default {
       ["Licium.kt", "Kotlin", 113, "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/lines/src/lines/licium/Licium.kt"],
     ],
     adaptation: [
-      ["studies/licium/index.js", "JavaScript", 509],
+      ["studies/licium/index.js", "JavaScript", 542],
     ],
   },
   "Licium Waves": {
@@ -137,7 +137,7 @@ export default {
       ["Licium.kt", "Kotlin", 113, "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/lines/src/lines/licium/Licium.kt"],
     ],
     adaptation: [
-      ["studies/licium/index.js", "JavaScript", 509],
+      ["studies/licium/index.js", "JavaScript", 542],
     ],
   },
   "Constraints": {

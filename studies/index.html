@@ -69,12 +69,15 @@
         </div>
         <div class="waves" hidden>
           <div>
-            <label>Pitch <input type="range" min="-24" max="31" value="0"><output></output></label>
+            <label>Pitch <input data-pitch type="range" min="-24" max="31" value="0"><output data-key></output></label>
+            <label>Strength <input data-strength type="range" min="1" max="100" value="100"><output data-power></output></label>
+          </div>
+          <div>
             <button data-direction="up">↑ Up</button>
             <button data-direction="down">↓ Down</button>
             <button data-direction="both">Both</button>
           </div>
-          <p>Tap a thread at the top or bottom to send a wave from that edge.</p>
+          <p>Tap one thread or drag across several. Start above the middle to send waves down, below it to send them up.</p>
         </div>
         <p class="rule" hidden></p>
         <div class="source"><a target="_blank" rel="noopener"></a><span></span></div>

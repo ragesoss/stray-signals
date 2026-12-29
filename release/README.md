@@ -176,9 +176,11 @@ Use `view.canvas.dataset.pattern` after a paint to get the dominant selection. P
 
 ### Licium
 
-**Licium** lets notes change the order of a comb sort. **Licium Waves** follows the original 56 routes. Use cents relative to your chosen zero. The 56 pitches run from −2400 through +3100 in semitone steps. Other pitches round to a semitone and fold by octave. Without a pitch, attacks step through the threads.
+**Licium** lets notes change the order of a comb sort. **Licium Waves** starts with 56 straight threads. Each pitch owns one thread. Its waves spread and change shape as they travel. The sideways moves from the sort guide the bends. Use cents relative to your chosen zero. The 56 pitches run from −2400 through +3100 in semitone steps. Other pitches round to a semitone and fold by octave. Without a pitch, attacks step through the threads.
 
-Bass and pluck travel up. Melody, chord and drum travel down. Set `direction` on a pulse to override this. Send the same pitch twice from opposite ends to see the waves meet. The cloth returns to the print as waves leave it.
+Bass and pluck travel up. Melody, chord and drum travel down. Set `direction` on a pulse to override this. Send the same pitch twice from opposite ends to see the waves meet. The two waves can reinforce or cancel each other. When the last wave leaves, the threads hang straight again.
+
+Try one pitch with different voices. A `bass` attack rolls into broad turns, while a `pluck` breaks into tighter folds. A stronger `amount` increases both the reach and the fine ripples. A long `duration` in seconds spreads the folds out. Clock pulses set the beat used to interpret durations and the rate of the oscillations at the next attack. A fresh strike within three beats of the previous note on that thread takes its starting phase from the gap between them. `drift` controls travel speed.
 
 ```js
 const cloth = mountStudy(element, 'Licium Waves')
@@ -187,6 +189,16 @@ cloth.frame(0, [
   { name: 'melody', pitch: 700, direction: 'down' },
 ])
 cloth.frame(0.6)
+```
+
+To catch Spasić’s print, send all 56 pitches upwards together at full strength, with no duration. With the default drift, the waves line up 1.7 seconds later. Continue advancing the clock and the print travels out of the frame. With reduced motion, pitches tint straight threads instead.
+
+```js
+cloth.frame(null)
+cloth.frame(0, Array.from({ length: 56 }, (_, i) => ({
+  name: 'melody', pitch: (i - 24) * 100, amount: 1, direction: 'up',
+})))
+cloth.frame(1.7)
 ```
 
 ### Swirl and unexpected pitches

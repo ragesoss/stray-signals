@@ -299,7 +299,7 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Keep the original sort and send a travelling wave in either direction along the thread belonging to each semitone.",
+      "changes": "Each pitch launches a travelling wave on a straight thread. Two oscillations reshape the bends in response to voice, strength, timing and duration. Full-strength waves can align with the curves of the original comb sort.",
       "files": [
         "studies/licium/index.js"
       ],
