@@ -22,6 +22,10 @@
     "type": "Motion"
   },
   {
+    "file": "harmonium.md",
+    "type": "Prints"
+  },
+  {
     "file": "ediblemonad.md",
     "type": "Prints"
   }

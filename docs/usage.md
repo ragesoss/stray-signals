@@ -54,6 +54,7 @@ The programme notes pair close observations with ideas for playing the works. So
 - [How much time fits in a print?](../collection/gart.md) looks at four drawings by Igor Spasić.
 - [Which marks belong to which voice?](../collection/studies.md) explores nine Gȧrt adaptations.
 - [Growth from a single line](../collection/substrate.md) follows Jared S Tarbell’s Substrate.
+- [What does a returning chord remember?](../collection/harmonium.md) proposes a musical interpretation of Jeff Palmer’s Harmonium.
 - [What survives a change of pattern?](../collection/ediblemonad.md) visits Akshay Nair’s Entropy, Flow and Circles.
 
 ## Use it in a music player
