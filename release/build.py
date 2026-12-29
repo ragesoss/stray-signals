@@ -44,24 +44,45 @@ def bundle(files, notice):
         return {'web/' + p.name: p.read_bytes() for p in Path(temp).glob('*.js')}
 
 
-def harmonium_preview(files, version):
-    """Run the same comparison with the release module and worker embedded for offline use."""
-    template = files['web/harmonium.html'].decode()
+def licium_demo(source):
+    """Keep the study room's pitch and strum controls in the one-page demo."""
+    template = source['licium.html'].decode()
+    entry = "import { playThreads } from './studies/waves.js'"
+    if template.count(entry) != 1:
+        raise ValueError('Missing Licium controls')
+    with tempfile.TemporaryDirectory() as temp:
+        meta = Path(temp, 'meta.json')
+        subprocess.run([
+            'node_modules/.bin/esbuild', 'studies/waves.js', '--bundle', '--charset=utf8',
+            '--format=iife', '--global-name=ThreadControls', '--target=es2022',
+            f'--metafile={meta}', f'--outfile={temp}/controls.js', '--log-level=warning',
+        ], check=True)
+        if set(json.loads(meta.read_text())['inputs']) != {'studies/waves.js', 'studies/licium/index.js'}:
+            raise ValueError('Unexpected module in Licium controls')
+        controls = Path(temp, 'controls.js').read_text()
+    if '</script' in controls.lower():
+        raise ValueError('Cannot inline Licium controls')
+    template = template.replace(entry, controls + '\nconst { playThreads } = ThreadControls')
+    return template.replace('./studies/?study=', '../study-room.html?study=').encode()
+
+
+def offline_preview(files, version, name, link_text, source):
+    """Embed the browser kit and worker so each demo also runs on its own."""
+    template = files['web/' + name].decode()
     module = files['web/stray-signals.js'].decode()
     worker = files['web/stray-signals-worker.js'].decode()
     address = 'new URL("./stray-signals-worker.js", import.meta.url)'
     entry = "import { mountStudy } from './stray-signals.js'"
-    footer = '<a href="./example.html?study=Harmonium">Play the parts ↗</a>'
-    if module.count(address) != 1 or template.count(entry) != 1 or template.count(footer) != 1:
-        raise ValueError('Missing Harmonium preview entry point')
+    if module.count(address) != 1 or template.count(entry) != 1 or template.count(link_text) != 1:
+        raise ValueError(f'Missing preview entry point in {name}')
     blob = 'URL.createObjectURL(new Blob([' + json.dumps(worker) + '], {type:"text/javascript"}))'
     module = module.replace(address, blob)
     if '</script' in module.lower() or template.count('</script>') != 1:
-        raise ValueError('Cannot inline Harmonium preview')
+        raise ValueError(f'Cannot inline {name}')
     # Scope the demo separately from the module's own top-level declarations.
     template = template.replace('</script>', '}\n</script>').replace(entry, module + '\n{')
-    link = f'https://github.com/ragesoss/stray-signals/blob/v{version}/harmonium.js'
-    return template.replace(footer, f'<a href="{link}">Read the code ↗</a>').encode()
+    link = f'https://github.com/ragesoss/stray-signals/blob/v{version}/{source}'
+    return template.replace(link_text, f'<a href="{link}">Read the code ↗</a>').encode()
 
 
 def swirl_preview(source):
@@ -99,7 +120,7 @@ def collect(selection, version):
     code = set(selection['shared'])
     sources = {'package.json', 'package-lock.json', 'release/build.py', *TESTS,
                'release/selection.json', 'release/README.md', 'release/credits.py', 'example.html', 'code-links.js',
-               'docs/phrase.html', 'voices.js', 'harmonium.html',
+               'docs/phrase.html', 'voices.js', 'harmonium.html', 'licium.html',
                'release/stray-signals.d.ts', 'release/swirl.py', 'upstream/swirl/README.md',
                'upstream/entropy/README.md', 'upstream/flow/README.md',
                'upstream/reflections/README.md', 'release/swirl-preview.html'}
@@ -187,10 +208,17 @@ def main():
     files['licences/stray-signals-source.zip'] = archive(source)
     files['web/stray-signals.d.ts'] = source['release/stray-signals.d.ts']
     files['web/harmonium.html'] = source['harmonium.html']
+    files['web/licium.html'] = licium_demo(source)
     files['web/example.html'] = source['example.html']
     files['web/docs/phrase.html'] = source['docs/phrase.html']
     files['web/code-links.js'] = source['code-links.js']
-    files['harmonium.html'] = harmonium_preview(files, version)
+    files['harmonium.html'] = offline_preview(
+        files, version, 'harmonium.html',
+        '<a href="./example.html?study=Harmonium">Play the parts ↗</a>', 'harmonium.js')
+    files['licium.html'] = offline_preview(
+        files, version, 'licium.html',
+        '<a href="../study-room.html?study=Licium+Waves&compare=Licium">Compare with Licium ↗</a>',
+        'studies/licium/index.js')
     files['swirl-preview.html'] = swirl_preview(source)
     subprocess.run(['python3', 'studies/build.py'], check=True)
     # The room has its own entry points. Keep its complete build inputs in the
@@ -209,8 +237,8 @@ def main():
     output = Path('dist', f'stray-signals-{version}.zip')
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(archive(files))
-    (output.parent / 'harmonium.html').write_bytes(files['harmonium.html'])
-    (output.parent / 'swirl-preview.html').write_bytes(files['swirl-preview.html'])
+    for name in ('harmonium.html', 'licium.html', 'swirl-preview.html'):
+        (output.parent / name).write_bytes(files[name])
     checksum = f'{digest(output.read_bytes())}  {output.name}'
     output.with_suffix('.zip.sha256').write_text(checksum + '\n')
     print(f'{output} · {output.stat().st_size:,} bytes\n{checksum}')

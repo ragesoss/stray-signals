@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.5.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.6.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 17 study names give you 63 playable selections. Open `harmonium.html` at the top level of the extracted ZIP to play two versions of the same phrase. Follow the amber lines when the drum moves from D to A. The comparison, `study-room.html` and `swirl-preview.html` all run offline.
+The 17 study names give you 63 playable selections. Open `licium.html` at the top level of the extracted ZIP. Select **Catch the print**, then press **Play** to see the threads straighten as the waves pass. You can also drag across the threads to strum them. This demo, `harmonium.html`, `study-room.html` and `swirl-preview.html` all run offline.
+
+**Upgrading from 0.5.0** — [Licium Waves](#licium) keeps its name and inputs. Its resting image is now 56 straight threads. Strength, duration, voice, tempo and repeated notes shape each travelling wave. **Licium** still plays the original comb sort.
 
 **Upgrading from 0.4.0** — [Harmonium](#harmonium) accepts all five voices and the clock. Its placard links to the artist’s essay. When `code.original.files` is empty, show that link in place of a line count. Artwork dates can now include the day.
 
@@ -175,6 +177,8 @@ view.frame(0.2, [{ name: 'pluck', pitch: 700 }], {
 Use `view.canvas.dataset.pattern` after a paint to get the dominant selection. Pass that value to `placardFor` with the study name.
 
 ### Licium
+
+[Play a thread](http://127.0.0.1:8000/web/licium.html). Watch the first three attacks on E4, then try the same pitch with a short pluck and a long bass note.
 
 **Licium** lets notes change the order of a comb sort. **Licium Waves** starts with 56 straight threads. Each pitch owns one thread. Its waves spread and change shape as they travel. The sideways moves from the sort guide the bends. Use cents relative to your chosen zero. The 56 pitches run from −2400 through +3100 in semitone steps. Other pitches round to a semitone and fold by octave. Without a pitch, attacks step through the threads.
 
