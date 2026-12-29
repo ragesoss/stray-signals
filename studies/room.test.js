@@ -1,9 +1,41 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { pictureFor } from '../frames.js'
+import { paintWorkerFrame } from '../canvas.js'
 import { sets } from './catalogue.js'
 import { studyInfo, studies, collections, collectionInfo, placardFor } from './index.js'
 import { length, score } from './score.js'
+
+test('the worker acknowledges the first frame only after the drawing has grown', (t) => {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'self')
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, 'self', saved)
+    else delete globalThis.self
+  })
+  const seen = []
+  globalThis.self = { postMessage: (msg) => seen.push(msg) }
+  let ms = 0,
+    resume
+  t.mock.method(performance, 'now', () => ms)
+  t.mock.method(globalThis, 'setTimeout', (fn, delay, ...args) => {
+    resume = () => fn(...args)
+  })
+  function* grow() {
+    seen.push('start')
+    ms += 30
+    yield
+    seen.push('finish')
+  }
+  const draw = ({ t }) => {
+    seen.push(t)
+  }
+  draw.opening = grow()
+  paintWorkerFrame(draw, { t: 0.1 })
+  assert.deepEqual(seen, ['start'])
+  resume()
+  paintWorkerFrame(draw, { t: 0.4 })
+  assert.deepEqual(seen, ['start', 'finish', 0.1, null, 0.4, null])
+})
 
 test('every selectable study has a drawing, references and playing instructions', () => {
   assert.ok(sets.size)
