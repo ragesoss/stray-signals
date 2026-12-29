@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.12.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.12.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the nine other demos all run offline.
+
+**Upgrading from 0.12.0** — [Autumn leaves composite](#autumn-leaves-composite) skips unused colour and focus calculations at the original 1280 × 1024 resolution. Update the module, worker and `web/source/` together. The photographs, inputs and pattern names are unchanged.
 
 **Upgrading from 0.11.0** — Update the module and worker together. Refresh `web/source/` and the accompanying notices. [Flow playback](#flow-renderer) now prefers WebGL 2 and falls back to Canvas. Existing hosts using `quality: 'playback'` get this automatically. The host can still [steer any pair of prints](#flow) by sending a mix value on each frame.
 
