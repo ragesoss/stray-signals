@@ -11,9 +11,13 @@ const $ = (selector, parent = document) => parent.querySelector(selector)
 const works = $('#works')
 const params = new URLSearchParams(location.search)
 // The focused Gȧrt programme puts all six drawings one tap apart.
-const programme = params.has('gart') ? sets.get('Gȧrt') : null
+const programme =
+  params.has('gart') || document.body.hasAttribute('data-gart') ? sets.get('Gȧrt') : null
 const studies = programme ? programme.map((p) => p.name) : allStudies
-if (programme) $('.edition').textContent = 'Gȧrt · Igor Spasić'
+if (programme) {
+  $('.edition').textContent = 'Gȧrt · Igor Spasić'
+  $('nav').setAttribute('aria-label', 'Gȧrt prints')
+}
 const panes = []
 const tabs = new Map()
 const voices = new Map()

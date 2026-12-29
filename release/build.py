@@ -161,7 +161,7 @@ def collect(selection, version):
         sums = original['checksums']
         expected = {name: value for value, name in
                     (line.split() for line in Path(sums).read_text().splitlines())}
-        for file in [*original['references'], original['notice']]:
+        for file in [*original['references'], *original.get('data', []), original['notice']]:
             path = Path(file)
             relative = str(path.relative_to(Path(sums).parent))
             if digest(path.read_bytes()) != expected[relative]:
@@ -233,6 +233,10 @@ def main():
         if missing := inputs - source.keys():
             raise ValueError(f'Missing study room sources: {sorted(missing)}')
         files['study-room.html'] = room.read('study-room.html')
+    # The focused programme uses the same offline worker, sources and notices.
+    if files['study-room.html'].count(b'<body>') != 1:
+        raise ValueError('Missing study room body')
+    files['gart.html'] = files['study-room.html'].replace(b'<body>', b'<body data-gart>')
     files['LICENSE'] = source['LICENSE']
     files['README.md'] = source['release/README.md']
     manifest = dict(version=version, **selection)
@@ -241,7 +245,7 @@ def main():
     output = Path('dist', f'stray-signals-{version}.zip')
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(archive(files))
-    for name in ('harmonium.html', 'licium.html', 'entropy.html', 'swirl-preview.html'):
+    for name in ('harmonium.html', 'licium.html', 'entropy.html', 'swirl-preview.html', 'gart.html'):
         (output.parent / name).write_bytes(files[name])
     checksum = f'{digest(output.read_bytes())}  {output.name}'
     output.with_suffix('.zip.sha256').write_text(checksum + '\n')
