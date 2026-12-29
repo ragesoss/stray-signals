@@ -17,6 +17,24 @@ export function createCanvasWorker(url, Painter = Worker) {
   return new Painter(url, { type: bundled ? 'classic' : 'module' })
 }
 
+// A study can show the construction of its opening print while it grows.
+// Keep the first frame pending so the host still batches notes in order.
+export function paintWorkerFrame(paint, frame) {
+  if (paint.opening) {
+    const until = performance.now() + 24
+    while (!paint.opening.next().done) {
+      if (performance.now() >= until) {
+        setTimeout(paintWorkerFrame, 0, paint, frame)
+        return
+      }
+    }
+    delete paint.opening
+  }
+  const details = {}
+  const pattern = paint(frame, details)
+  self.postMessage(typeof pattern === 'string' ? { pattern, blend: details.blend } : null)
+}
+
 // Publish an immutable snapshot only when the corresponding pixels arrive.
 // A skipped paint (e.g. a reduced-motion hold) leaves the last label intact.
 export function patternDisplay(canvas) {

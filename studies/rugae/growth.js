@@ -74,7 +74,7 @@ const stride = Math.ceil(1200 / radius) + 2
 const cell = (x) => max(1, min(stride - 2, floor(x / radius) + 1))
 const wall = (x) => (max(40, min(1160, x)) - x) * 0.05
 
-export function grow(iterations = 640) {
+export function* contours(iterations = 640) {
   const { unit, pick } = random()
   let n = 50
   const x = new Float32Array(limit)
@@ -102,7 +102,8 @@ export function grow(iterations = 640) {
   }
 
   function step() {
-    // Insert into the grid as we go, so each pair contributes once.
+    // Insert a point only after its two neighbours have passed. They
+    // cannot repel it. Each other pair contributes once.
     // A border of empty cells keeps the nine-cell search branch-free.
     heads.fill(-1)
     for (let i = 0; i < n; i++) {
@@ -113,10 +114,16 @@ export function grow(iterations = 640) {
       let u = ((x[a] + x[b]) * 0.5 - px) * 0.45 + wall(px) + unit() * 0.24 - 0.12
       let v = ((y[a] + y[b]) * 0.5 - py) * 0.45 + wall(py) + unit() * 0.24 - 0.12
       const at = cell(px) + cell(py) * stride
+      if (i > 2) {
+        const k = i - 3
+        const bin = cell(x[k]) + cell(y[k]) * stride
+        next[k] = heads[bin]
+        heads[bin] = k
+      }
       for (let row = at - stride; row <= at + stride; row += stride) {
         for (let h = row - 1; h <= row + 1; h++) {
           for (let j = heads[h]; j !== -1; j = next[j]) {
-            if (i - j <= 2 || i - j >= n - 2) continue
+            if (i - j >= n - 2) continue
             const dx = px - x[j]
             const dy = py - y[j]
             const d2 = dx * dx + dy * dy
@@ -131,8 +138,6 @@ export function grow(iterations = 640) {
       }
       fx[i] = u
       fy[i] = v
-      next[i] = heads[at]
-      heads[at] = i
     }
     for (let i = 0; i < n; i++) {
       const s = min(1, 1.9 / sqrt(fx[i] ** 2 + fy[i] ** 2))
@@ -153,10 +158,8 @@ export function grow(iterations = 640) {
     }
   }
 
-  const rings = []
   for (let i = 0; i < iterations; i++) {
     step()
-    if (i % 5 === 0 || i === iterations - 1) rings.push({ x: x.slice(0, n), y: y.slice(0, n) })
+    if (i % 5 === 0 || i === iterations - 1) yield { x: x.subarray(0, n), y: y.subarray(0, n) }
   }
-  return rings
 }

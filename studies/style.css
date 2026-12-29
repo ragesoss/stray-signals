@@ -59,7 +59,7 @@ h2 select {position:absolute; inset:0; opacity:0; width:100%; font:1rem system-u
 .byline, .source {gap:.65rem; flex-wrap:wrap; font-size:.875rem; color:var(--soft); margin-top:.7rem}
 .byline time:not(:empty)::before {content:"·"; margin-right:.65rem}
 .sheet {position:relative; grid-area:art; width:100%; height:var(--side); min-width:0; align-self:center; background:#e7e6dc; display:grid; place-items:center}
-.sheet:has(canvas:not([data-ready]))::after {content:"Drawing…"; position:absolute; font:var(--mono); color:var(--soft); animation:wait .1s .25s backwards}
+.sheet:has(canvas:not([data-ready]))::after {content:"Drawing…"; position:absolute; bottom:.6rem; right:.6rem; padding:.3rem .5rem; font:var(--mono); color:var(--ink); background:var(--paper); animation:wait .1s .25s backwards}
 @keyframes wait {from {opacity:0} to {opacity:1}}
 .sheet canvas {min-width:0; min-height:0; max-width:100%; max-height:var(--side)}
 .notes {grid-area:notes; min-width:0; align-self:start}

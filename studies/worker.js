@@ -1,4 +1,5 @@
 import { render, sampler } from './catalogue.js'
+import { paintWorkerFrame } from '../canvas.js'
 
 let paint, sample
 self.onmessage = ({ data }) => {
@@ -9,7 +10,6 @@ self.onmessage = ({ data }) => {
   } else if (data.canvas) {
     paint = render(data.canvas.getContext('2d'), data.name, data.reducedMotion)
   } else {
-    const pattern = paint(data)
-    self.postMessage(typeof pattern === 'string' ? pattern : null)
+    paintWorkerFrame(paint, data)
   }
 }

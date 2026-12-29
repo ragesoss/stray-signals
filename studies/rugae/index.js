@@ -1,5 +1,5 @@
 // Rugae, after Igor Spasić. See upstream/ for Rugae.kt and the BSD notice.
-import { grow } from './growth.js'
+import { contours } from './growth.js'
 
 const { floor, max, min, round, sin, cos, sqrt, tanh } = Math
 
@@ -28,20 +28,25 @@ function trace(c, { x, y }) {
   c.closePath()
 }
 
-function print(c, rings) {
+function* print(c, iterations = 640) {
   c.lineJoin = 'bevel'
   c.fillStyle = '#33332d'
   c.fillRect(0, 0, 1200, 1200)
   // Keep the early marks at their original ages. As the ring reaches
   // capacity, fit the remaining colours into fewer, wider pen strokes.
-  const last = rings.length - 1
-  for (const [s, ring] of rings.entries()) {
+  const last = Math.ceil((iterations - 1) / 5)
+  let s = 0,
+    edge
+  for (const ring of contours(iterations)) {
     trace(c, ring)
     const late = max(0, (s - 90) / (last - 90))
     c.strokeStyle = colour(s <= 90 ? s : 90 + round(late * 150))
     c.globalAlpha = floor(150 + (105 * s) / last) / 255
     c.lineWidth = 1.2 + (0.6 * s) / last + (late * (240 - last)) / 88
     c.stroke()
+    if (s === last) edge = ring
+    else yield
+    s++
   }
   c.filter = 'blur(6px)'
   c.strokeStyle = '#edc9516e'
@@ -51,6 +56,7 @@ function print(c, rings) {
   c.strokeStyle = '#fffaf0'
   c.lineWidth = 2
   c.stroke()
+  original = { path: pathOf(edge), image: c.getImageData(0, 0, 1200, 1200) }
 }
 
 // Sample the living edge by distance. A crowded bend and a long straight
@@ -254,16 +260,18 @@ function warp(src, dst, { x, y, light, tint }) {
 
 let original
 function paint(c, reduced) {
-  if (!original) {
-    const rings = grow()
-    print(c, rings)
-    original = { path: pathOf(rings.at(-1)), image: c.getImageData(0, 0, 1200, 1200) }
-  }
-  const { path, image } = original
-  const play = motion(path, reduced)
-  const frame = c.createImageData(1200, 1200)
+  let play, frame
   let resting = false
-  return (time) => {
+  function draw(time) {
+    if (!play) {
+      // A synchronous canvas or reduced motion goes straight to the print.
+      if (!original)
+        for (const _ of draw.opening ?? print(c)) {
+        }
+      play = motion(original.path, reduced)
+      frame = c.createImageData(1200, 1200)
+    }
+    const { image } = original
     const field = play(time)
     if (!field) {
       if (!resting) c.putImageData(image, 0, 0)
@@ -275,6 +283,8 @@ function paint(c, reduced) {
     warp(image.data, frame.data, field)
     c.putImageData(frame, 0, 0)
   }
+  if (!original && !reduced) draw.opening = print(c)
+  return draw
 }
 
 export const studies = [

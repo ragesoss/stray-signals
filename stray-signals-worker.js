@@ -1,4 +1,5 @@
 import { renderDynamic, snapshotPainter } from './surface.js'
+import { paintWorkerFrame } from './canvas.js'
 
 let render, paint, width, height
 self.onmessage = ({ data }) => {
@@ -15,8 +16,6 @@ self.onmessage = ({ data }) => {
     const bitmap = new ImageData(new Uint8ClampedArray(pixels.buffer), width, height)
     self.postMessage({ id: data.id, pattern, blend: details.blend, bitmap }, [pixels.buffer])
   } else {
-    const details = {}
-    const pattern = render(data, details)
-    self.postMessage(typeof pattern === 'string' ? { pattern, blend: details.blend } : null)
+    paintWorkerFrame(render, data)
   }
 }

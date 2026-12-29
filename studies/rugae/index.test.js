@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { grow } from './growth.js'
+import { contours } from './growth.js'
 import { colour, motion, pathOf } from './index.js'
 
 test('The seed folds and spreads with reproducible ages and two cool85 cycles', () => {
+  const grow = (n) => Array.from(contours(n), ({ x, y }) => ({ x: x.slice(), y: y.slice() }))
   const rings = grow(121)
   assert.equal(rings.length, 25)
   assert.deepEqual(grow(121), rings)

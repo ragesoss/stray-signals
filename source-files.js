@@ -227,8 +227,8 @@ export default {
       ["Rugae.kt", "Kotlin", 251, "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/cell/src/rugae/Rugae.kt"],
     ],
     adaptation: [
-      ["studies/rugae/growth.js", "JavaScript", 162],
-      ["studies/rugae/index.js", "JavaScript", 298],
+      ["studies/rugae/growth.js", "JavaScript", 165],
+      ["studies/rugae/index.js", "JavaScript", 308],
     ],
   },
 }
