@@ -9,8 +9,16 @@ import { studies as rugae } from './rugae/index.js'
 import { studies as awaking } from './awaking/index.js'
 import { studies as orb2 } from './orb2/index.js'
 import { studies as rectsOver } from './rects-over/index.js'
+import { studies as autobiography } from './autobiography/index.js'
 
-export const gartPrints = [...paleCircles, ...rugae, ...awaking, ...orb2, ...rectsOver]
+export const gartPrints = [
+  ...paleCircles,
+  ...rugae,
+  ...awaking,
+  ...orb2,
+  ...rectsOver,
+  ...autobiography,
+]
 
 export const sets = new Map([
   ['Harmongraph', harmongraph],

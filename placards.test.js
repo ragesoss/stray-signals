@@ -181,6 +181,10 @@ test('code credits are immutable and count exactly the linked files', async () =
 })
 
 test('sketch, shared module and collection counts keep their scopes', () => {
+  const history = placardFor('Autobiography').code
+  assert.deepEqual(history.original.byLanguage, { Kotlin: 584 })
+  assert.ok(history.adaptation.byLanguage.Python > 0)
+  assert.ok(!history.adaptation.files.some((file) => file.name.endsWith('/history.js')))
   const bloom = placardFor('Entropy', 'Bloom').code
   assert.deepEqual(bloom.original.byLanguage, { GLSL: 56 })
   assert.equal(bloom.shared, true)
@@ -241,5 +245,5 @@ test('the study room and host API agree on every shared selection', async () => 
       count++
     }
   }
-  assert.equal(count, 42)
+  assert.equal(count, 43)
 })

@@ -255,4 +255,18 @@ export default {
       ["studies/rects-over/index.js", "JavaScript", 354],
     ],
   },
+  "Autobiography": {
+    original: [
+      ["Autobiography.kt", "Kotlin", 486, "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/igor/src/autobiography/Autobiography.kt"],
+      ["History.kt", "Kotlin", 98, "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/igor/src/autobiography/History.kt"],
+    ],
+    adaptation: [
+      ["studies/autobiography/growth.js", "JavaScript", 99],
+      ["studies/autobiography/index.js", "JavaScript", 206],
+      ["studies/autobiography/mineral.js", "JavaScript", 200],
+      ["studies/autobiography/movement.js", "JavaScript", 91],
+      ["studies/autobiography/noise.js", "JavaScript", 72],
+      ["studies/autobiography/generate.py", "Python", 24],
+    ],
+  },
 }

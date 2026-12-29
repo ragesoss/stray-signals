@@ -443,7 +443,7 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Follow the vermilion melody from stack to stack. Bass is indigo, chords violet, plucks teal and drums amber. Each pitch turns one stack. The four nearest neighbours stir a moment later. An octave moves one row up the same column.",
+      "changes": "A seeded 12 by 12 drawing assigns a semitone to each stack. Attacks travel through the rings in five distinct inks. Each neighbour receives a small delayed impulse.",
       "files": [
         "studies/pale-circles/index.js"
       ],
@@ -507,7 +507,7 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Pitch winds clockwise around the disc, one turn per octave. The melody rolls a red curl, bass pushes a broad swell through the ink and chords twist it sideways. Teal plucks turn back against the melody. Drums send out short ripples.",
+      "changes": "The browser follows 18,700 seeded trajectories through the five-term field. Pitched gestures bend the currents and carry the grains forward or back. Occluded grains are skipped.",
       "files": [
         "studies/orb2/index.js"
       ],
@@ -528,11 +528,47 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Bass slides neighbouring sheets past each other. Melody lifts their top right corners and plucks tug the top left. Chords spread the corners and drums press them in. Pitch picks the group that moves.",
+      "changes": "Musical gestures move the corners of the shuffled sheets. Polygon clipping recomputes the overlaps, with stable colours and a gradual fade past the ten-pixel cutoff.",
       "files": [
         "studies/rects-over/index.js"
       ],
       "assets": []
+    },
+    "Autobiography": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić",
+      "work": "Autobiography",
+      "collection": "Gȧrt",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "studies/autobiography/upstream/LICENSE",
+        "checksums": "studies/autobiography/upstream/SHA256SUMS",
+        "source": "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/igor/src/autobiography/Autobiography.kt",
+        "references": [
+          "studies/autobiography/upstream/Autobiography.kt",
+          "studies/autobiography/upstream/History.kt"
+        ],
+        "data": [
+          "studies/autobiography/upstream/history.tsv"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "The committed history table supplies five years of commits. Five voices bend annual growth rings and move light along the dated cuts and project marks.",
+      "files": [
+        "studies/autobiography/growth.js",
+        "studies/autobiography/history.js",
+        "studies/autobiography/index.js",
+        "studies/autobiography/mineral.js",
+        "studies/autobiography/movement.js",
+        "studies/autobiography/noise.js"
+      ],
+      "assets": [],
+      "generated": [
+        "studies/autobiography/history.js"
+      ],
+      "generators": [
+        "studies/autobiography/generate.py"
+      ]
     }
   }
 }
