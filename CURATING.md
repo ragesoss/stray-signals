@@ -1,8 +1,10 @@
 # Choosing a work
 
-[Stray Signals](README.md) · [First selection](collection/after-the-note.md)
+[Stray Signals](README.md) · [Our approach](BRIEF.md) · [Programme notes](docs/usage.md#read-the-collection)
 
 A piece earns its place when you can point to something worth watching. A still image, a handmade machine and a sketch written in an unfamiliar language are all welcome. A work can stay in the collection as a link indefinitely.
+
+To suggest a work, [open an issue](https://github.com/ragesoss/stray-signals/issues/new) with the maker’s name, a link to the original and a moment worth watching. A suggestion for what the music might do is welcome too.
 
 ## Make a selection
 
@@ -11,7 +13,7 @@ A piece earns its place when you can point to something worth watching. A still 
 3. **Choose its neighbours.** A piece that sits still can be the right thing to follow a very busy one. Give the selection a question and an order.
 4. **Imagine a performance.** Pick one thing the music might move and one thing it should leave alone. What happens in a rest? Write the idea as a proposal. Leave it open if the work already says enough.
 
-Add a Markdown note under `collection/` and link it from the [index](README.md). Group works in a programme or give a work a page of its own. A new selection can point to an existing note. No build required.
+Add a Markdown note under `collection/` and link new programmes from the [reading list](docs/usage.md#read-the-collection). Group works in a programme or give a work a page of its own. A new selection can point to an existing note. No build required.
 
 ```markdown
 ## Title
@@ -28,6 +30,8 @@ Describe the moment that earned this work a place.
 ## When a piece becomes playable
 
 Keep the artist’s title, credit and original link visible in the picker and in the notes. Name the adapter or port author separately. Say exactly what changed. Offer a way back to the original.
+
+Use `adaptation` when the study draws on the artist’s source. Use `interpretation` for an independent implementation of a published rule. Compare [SF12](upstream/gart/README.md#comparison) with [Substrate](collection/substrate.md). In both cases the original artist gets a byline. When the work has several sources, distinguish the original idea, the algorithm and the particular code the study runs.
 
 Follow the [licensing checklist](LICENSING.md#adding-a-work) for each host. Before distributing anything, record the licence or permission for the code, images, fonts, shaders and any preview separately. Keep the required notices with the build. When in doubt, keep the link and omit the copy. A link in the collection never causes the player to run remote code.
 

@@ -1,0 +1,88 @@
+# Using Stray Signals
+
+[About the project](../README.md) · [Try the gallery](#try-the-gallery) · [Use it in a music player](#use-it-in-a-music-player) · [Build from source](#build-from-source)
+
+## Try the gallery
+
+From the root of this checkout, start a local web server with Python 3.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+If you have npm, `npm start` runs the same command. The gallery needs no dependency install or build. The local links below work while the server is running.
+
+**Start with [One phrase, three drawings](http://127.0.0.1:8000/docs/phrase.html).** Press Play. SF12, Overtone and Flow receive the same sixteen notes, then four seconds of rest. Drag to 3.65 seconds for the view in the README. During the rest, watch which marks linger. The [whole example](phrase.html) runs on the same browser API a music player uses.
+
+**Open the [gallery](http://127.0.0.1:8000/?demo=mc#study=SF12).** Tap Bass, then Melody. Press Play to follow a silent simulation of Mode Collapse. Switch to the String Band for a slower waltz. These are two sets of timed events. The gallery produces no audio and needs no microphone.
+
+- Choose a title or use the arrows to switch drawings while the music clock continues. Pause freezes time. Stop returns to the opening.
+- Follow the artist’s link beside a study to visit the original. **Collection** below the player includes originals you can visit on the artists’ sites.
+- The gallery follows the browser’s reduced motion preference. Some drawings hold still and respond with changes of ink. Some motion controls disappear.
+
+### Things to try
+
+These links select the Mode Collapse demo so that the voice names match the suggestions.
+
+| Study | Try this |
+| --- | --- |
+| [SF12](http://127.0.0.1:8000/?demo=mc#study=SF12) | Follow one particle through a bass note. A melody note can bend a fragment into a tight spiral. |
+| [Overtone](http://127.0.0.1:8000/?demo=mc#study=Overtone) | Lower Refraction to zero. Watch the spaces between strings as you bring it back up. |
+| [Aestus Lagoon](http://127.0.0.1:8000/?demo=mc#study=Aestus%20Lagoon) | Lower Swell and tap Drums to see two ripples separate. Add Bass and follow one crest across the water. |
+| [Substrate](http://127.0.0.1:8000/?demo=mc#study=Substrate) | Before pressing Play, tap Bass once and Melody several times. Watch the cracks branch and the washes spread. |
+| [Flow](http://127.0.0.1:8000/?demo=mc#study=Flow) | Tap Bass to release particles. Follow the currents as Prominence becomes Spiral, or select Windblown to stay by the water. |
+| [Tidal](http://127.0.0.1:8000/?demo=mc#study=Tidal) and [Epicycle](http://127.0.0.1:8000/?demo=mc#study=Epicycle) | Tap the two parts in turn and watch each colour respond. |
+
+To guide the transition yourself, [move between any two Flow patterns](http://127.0.0.1:8000/example.html?study=Flow&blend) by hand.
+
+### Read the collection
+
+The programme notes pair close observations with ideas for playing the works. Some pieces remain links to the originals.
+
+- [What keeps moving after the note ends?](../collection/after-the-note.md) follows lights, pencils and a strip of paper.
+- [How much time fits in a print?](../collection/gart.md) looks at four drawings by Igor Spasić.
+- [Which marks belong to which voice?](../collection/studies.md) explores nine Gȧrt adaptations.
+- [Growth from a single line](../collection/substrate.md) follows Jared S Tarbell’s Substrate.
+- [What survives a change of pattern?](../collection/ediblemonad.md) visits Akshay Nair’s eight Flow studies.
+
+## Use it in a music player
+
+Any browser app can drive the drawings. Your app decides which musical events matter, chooses the drawing and keeps time. Stray Signals draws into an element on the page. A player can send just one instrument, several parts, or the timing of notes without their pitches.
+
+[Download v0.3.0](https://github.com/ragesoss/stray-signals/releases/tag/v0.3.0) · [Browser API](../release/README.md)
+
+The library includes SF12, Overtone, Aestus Lagoon, Substrate, Flow, Tidal and Epicycle. The gallery also includes six Gȧrt previews. A player can hold one Flow pattern, rotate through a selection or steer between any two patterns.
+
+From a release ZIP, serve `web/stray-signals.js` and `web/stray-signals-worker.js` together on the same origin. Keep their notices. Save the following page beside them, or try the [existing example](../example.html) at the repository root. Give the drawing a container with a height.
+
+```html
+<div id="art" style="height: 60vh"></div>
+<script type="module">
+  import { mountStudy } from './stray-signals.js'
+
+  const view = mountStudy(document.querySelector('#art'), 'SF12')
+  view.frame(0)
+  view.frame(1.25, [
+    { name: 'bass', t: 0.5, amount: 0.9 },
+    { name: 'melody', t: 1, pitch: 700 }
+  ])
+</script>
+```
+
+This draws one moment and holds it. During playback, call `view.frame(seconds, pulses)` on each animation frame with the **audible** time and only the new events due by then. Keep future events in the player. Send each attack once. A rest advances time with an empty list. Pause holds time. Use `view.frame(null)` to stop and reset, and `view.dispose()` when removing a drawing.
+
+- [Browser API](../release/README.md) covers voices, pitch, clock ticks, controls, pattern changes and credits.
+- [From a note to a mark](interface.md) traces a single event through the code.
+- [Host examples](hosts.md) show how two existing players supply time and events, including the optional preview tools.
+
+## Build from source
+
+Use Node 22, npm and Python 3 at the root of this checkout.
+
+```sh
+npm ci
+npm test
+npm run release
+```
+
+The build writes a versioned ZIP and checksum to `dist/`. It checks source revisions and bundle inputs against the [release selection](../release/selection.json). Review the [individual licences and notices](../LICENSING.md) before distributing a build.

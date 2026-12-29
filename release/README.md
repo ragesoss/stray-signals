@@ -1,5 +1,7 @@
 # Stray Signals 0.3.0 · Browser API
 
+[Try it](#try-it) · [Choose a study](#choose-a-study) · [Playback](#drive-a-mount) · [Source and credits](#source-and-credits)
+
 [Download the ZIP and checksum](https://github.com/ragesoss/stray-signals/releases/tag/v0.3.0). Serve `web/stray-signals.js` and `web/stray-signals-worker.js` side by side on the same origin. TypeScript projects can copy `web/stray-signals.d.ts` alongside them. Keep the notices in the files. The library uses browser JavaScript modules and Canvas 2D. It needs no other runtime dependencies.
 
 Your app chooses a study, provides a sized element and calls `frame` on its own clock. It owns event mapping, playback, controls and study selection. Stray Signals appends one canvas. You can mount several studies independently.
@@ -25,6 +27,27 @@ Here is a minimal page to put beside the two scripts. It sends one bass attack, 
   draw()
 </script>
 ```
+
+## Drive a mount
+
+- `view.frame(seconds, pulses = [], values = {})` draws at the given time in seconds. Send each due pulse once. Keep calling through rests. Hold the clock and skip calls to pause. Passing an earlier time starts a new run.
+- `view.frame(null)` restores the opening image and clears pending activity. Use it before a forward seek to skip the intervening passage.
+- `view.canvas` is the mounted canvas. CSS controls the size of the parent. The two responsive studies track resize automatically. The five fixed-size studies keep their proportions.
+- `view.dispose()` removes the canvas, disconnects observers and terminates the worker. Cancel the host's animation callback when leaving. To switch, dispose the old mount and mount the new study.
+- `options.reducedMotion` defaults to the browser preference at mount time. Pass a boolean to override it. Remount to apply a change. Setup errors throw. A rendering failure disposes the mount and calls `options.onError(error)`, which defaults to logging. When worker rendering is unavailable the studies can draw on the main thread.
+
+```js
+view.frame(2.15, [
+  { name: 'clock', t: 2, beats: 0.25 },
+  { name: 'bass', t: 2.1, pitch: 700, amount: 0.8 },
+  { name: 'drum', source: 'kick' },
+], { pigment: 0.6 })
+```
+
+- Voice names are `bass`, `melody`, `chord`, `pluck` and `drum`. An optional `t` is the onset in seconds on the same timeline, defaulting to the current frame time. Send future events when they become due. Unsupported names and future events are ignored. Simultaneous attacks keep their order.
+- `amount` is strength from 0 to 1, default 1. Zero is silent. Optional `pitch` is in cents, with 1200 per octave. The studies use pitch class. Optional `duration` is in seconds. A `source` string can distinguish gestures such as kick and hat.
+- The `clock` pulse is independent of note attacks. Send a tick at each beat, or set `beats` to the fraction since the previous tick, e.g. 0.25 for sixteenths. The default is 1. Keep sending ticks through rests for continuous tempo-driven movement.
+- Set defaults in `options.values`. Per-frame values override them for that frame. Continuous controls range from 0 to 1.5 and default to 1. Send the current value every frame while overriding it. Substrate keeps existing pigment on the sheet.
 
 ## Choose a study
 
@@ -63,27 +86,6 @@ view.frame(2, [{ name: 'pluck' }], { pattern, drift: 0.8 })
 - A pair mixes the currents and starting positions before tracing. At 0 and 1 it produces the individual patterns. The current dominant name is available as `view.canvas.dataset.pattern`.
 - Bass releases fresh particles. Melody turns nearby strands, chord changes the broad bends, pluck sweeps across the field and drum splits some trails. Pitch class in cents places the gesture. With no pitch the renderer assigns positions in a repeatable sequence.
 - Time and clock ticks advance the ink. Set `drift` to zero to isolate the voices. Reduced motion holds one pattern, allows manual choices and limits attacks to gentle colour changes.
-
-## Drive a mount
-
-- `view.frame(seconds, pulses = [], values = {})` draws at the given time in seconds. Send each due pulse once. Keep calling through rests. Hold the clock and skip calls to pause. Passing an earlier time starts a new run.
-- `view.frame(null)` restores the opening image and clears pending activity. Use it before a forward seek to skip the intervening passage.
-- `view.canvas` is the mounted canvas. CSS controls the size of the parent. The two responsive studies track resize automatically. The five fixed-size studies keep their proportions.
-- `view.dispose()` removes the canvas, disconnects observers and terminates the worker. Cancel the host's animation callback when leaving. To switch, dispose the old mount and mount the new study.
-- `options.reducedMotion` defaults to the browser preference at mount time. Pass a boolean to override it. Remount to apply a change. Setup errors throw. A rendering failure disposes the mount and calls `options.onError(error)`, which defaults to logging. When worker rendering is unavailable the studies can draw on the main thread.
-
-```js
-view.frame(2.15, [
-  { name: 'clock', t: 2, beats: 0.25 },
-  { name: 'bass', t: 2.1, pitch: 700, amount: 0.8 },
-  { name: 'drum', source: 'kick' },
-], { pigment: 0.6 })
-```
-
-- Voice names are `bass`, `melody`, `chord`, `pluck` and `drum`. An optional `t` is the onset in seconds on the same timeline, defaulting to the current frame time. Send future events when they become due. Unsupported names and future events are ignored. Simultaneous attacks keep their order.
-- `amount` is strength from 0 to 1, default 1. Zero is silent. Optional `pitch` is in cents, with 1200 per octave. The studies use pitch class. Optional `duration` is in seconds. A `source` string can distinguish gestures such as kick and hat.
-- The `clock` pulse is independent of note attacks. Send a tick at each beat, or set `beats` to the fraction since the previous tick, e.g. 0.25 for sixteenths. The default is 1. Keep sending ticks through rests for continuous tempo-driven movement.
-- Set defaults in `options.values`. Per-frame values override them for that frame. Continuous controls range from 0 to 1.5 and default to 1. Send the current value every frame while overriding it. Substrate keeps existing pigment on the sheet.
 
 ## Migrating from 0.1.0
 

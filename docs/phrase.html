@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One phrase, three drawings · Stray Signals</title>
+<style>
+  :root { background: #f7f6f0; color: #202320; font: 16px/1.5 system-ui,sans-serif; }
+  body { width: min(94%, 1320px); margin: 0 auto 3rem; }
+  header, nav { display: flex; gap: 1rem; align-items: center; }
+  header { padding: 1.2rem 0; border-bottom: 1px solid #cbc9bf; justify-content: space-between; }
+  a { color: inherit; text-underline-offset: .2em; }
+  h1, h2 { margin: 0; font: normal clamp(2rem, 4.5vw, 4rem)/1.1 Georgia,serif; letter-spacing: -.04em; }
+  h1 { margin-top: 2rem; }
+  h2 { font-size: clamp(1.3rem, 2.1vw, 2rem); margin-bottom: .35rem; }
+  p { max-width: 72ch; }
+  nav { margin: 1.5rem 0; }
+  button { font: inherit; min-width: 6rem; padding: .55rem 1rem; background: #232723; color: white; border: 0; border-radius: 2rem; cursor: pointer; }
+  input { flex: 1; min-width: 0; accent-color: #ba471f; cursor: ew-resize; margin: 0; }
+  output { text-align: end; width: 15ch; font: .9rem ui-monospace,monospace; }
+  section { display: grid; grid-template-columns: 9fr 9fr 16fr; gap: .55vw; }
+  .paper { aspect-ratio: 1; }
+  .paper:last-child { aspect-ratio: 16/9; }
+  article { padding: 1.2rem 5% 0 0; }
+  article a { font-size: .875rem; }
+  @media (max-width: 650px) {
+    nav { gap: .5rem; flex-wrap: wrap; }
+    output { width: 100%; text-align: left; }
+    section:last-child { display: block; }
+    article { padding-right: 0; }
+    article p { margin: .3rem 0; }
+  }
+</style>
+<header><strong>Stray Signals</strong><a href="../">Open the gallery ↗</a></header>
+<main>
+  <h1>One phrase, three drawings</h1>
+  <p>Four seconds of notes, then four seconds of rest. All three drawings receive the same signals. Play the silent phrase or drag through it to see what each one remembers.</p>
+  <nav aria-label="Silent playback">
+    <button>Play</button>
+    <input type="range" aria-label="Time in seconds" min="0" max="8" step="0.01" value="0">
+    <output aria-live="off"></output>
+  </nav>
+  <section aria-label="Drawings">
+    <div class="paper" data-study="SF12"></div>
+    <div class="paper" data-study="Overtone"></div>
+    <div class="paper" data-study="Flow"></div>
+  </section>
+  <section aria-label="What to watch">
+    <article><h2>SF12</h2><a></a><p>Find the tip of a track just before a bass note. A collision sends fragments off in new directions. The next note can catch one in flight.</p></article>
+    <article><h2>Overtone</h2><a></a><p>Look at the broad strings on the left. Bass splits their leaves. Follow a pluck across the finer strings and watch them settle.</p></article>
+    <article><h2>Flow</h2><a></a><p>Bass sends a fresh group of particles into the current. Melody bends the nearby threads. Follow the gold strands as the music falls quiet.</p></article>
+  </section>
+</main>
+<script type="module">
+  import { mountStudy, studyInfo } from '../stray-signals.js'
+
+  const links = document.querySelectorAll('article a')
+  const views = Array.from(document.querySelectorAll('.paper'), (root, i) => {
+    const name = root.dataset.study
+    const { credit } = studyInfo(name)
+    links[i].href = credit.href
+    links[i].textContent = credit.text ?? "After " + credit.artist
+    const view = mountStudy(root, name)
+    view.canvas.setAttribute('aria-label', name)
+    return view
+  })
+
+  const parts = ['bass', 'melody', 'pluck', 'melody']
+  const phrase = Array.from({ length: 16 }, (_, i) => ({
+    name: parts[i % parts.length], t: (i + 1) / 4,
+  }))
+  const play = document.querySelector('button')
+  const time = document.querySelector('input')
+  const status = document.querySelector('output')
+  let previous = -1, request
+
+  function draw(t) {
+    // On a backward seek, replay the short history from the same starting point.
+    if (t < previous) previous = -1
+    const due = phrase.filter(note => previous < note.t && note.t <= t)
+    for (const view of views) {
+      if (previous < 0) {
+        view.frame(null)
+        view.frame(0)
+      }
+      if (t > 0) view.frame(t, due)
+    }
+    previous = t
+    time.value = t
+    const part = t < .25 ? 'ready' : t >= 4.25 ? 'rest' : phrase[Math.floor(t * 4) - 1].name
+    status.value = part + ' · ' + t.toFixed(2) + ' s'
+  }
+
+  function pause() {
+    cancelAnimationFrame(request)
+    request = undefined
+    play.textContent = previous === 8 ? 'Replay' : 'Play'
+  }
+  play.onclick = () => {
+    if (request !== undefined) return pause()
+    if (previous === 8) draw(0)
+    const start = performance.now() - previous * 1000
+    play.textContent = 'Pause'
+    function tick() {
+      draw(Math.min(8, (performance.now() - start) / 1000))
+      if (previous === 8) pause()
+      else request = requestAnimationFrame(tick)
+    }
+    tick()
+  }
+  time.oninput = () => {
+    draw(time.valueAsNumber)
+    pause()
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
+  draw(0)
+</script>
+</html>
