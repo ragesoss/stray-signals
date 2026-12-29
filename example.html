@@ -119,7 +119,7 @@
   </details>
   <script type="module">
     import { mountStudy, studies, studyInfo, placardFor, collectionInfo } from './stray-signals.js'
-    import { showCode } from './code-links.js'
+    import { showCode, showOriginal } from './code-links.js'
 
     const stage = document.querySelector('#stage')
     const select = document.querySelector('select')
@@ -182,7 +182,7 @@
         date.href = card.date.href
         date.textContent = (card.date.kind === 'source' ? 'Revision · ' : '') + card.date.value
       }
-      showCode(document.querySelector('#original-code'), card.code.original)
+      showOriginal(document.querySelector('#original-code'), card, studyInfo(select.value).credit)
       document.querySelector('#description').textContent = card.description
       document.querySelector('#response').textContent = card.response
       showCode(document.querySelector('#adapter-code'), card.code.adaptation,
@@ -190,7 +190,7 @@
       const group = card.collection && collectionInfo(card.collection).placard
       document.querySelector('#collection').textContent = group ? group.title + ' · ' + group.description : ''
       const groupCode = document.querySelector('#group-code')
-      if (group) showCode(groupCode, group.code.original, 'Selection')
+      if (group) showOriginal(groupCode, group, studyInfo(select.value).credit, 'Selection')
       else groupCode.replaceChildren()
     }
     const observer = new MutationObserver(showPlacard)

@@ -23,7 +23,7 @@ Check `studyInfo(name).inputs` for each work. For example, SF12 uses bass, melod
 
 Use [`mountStudy`](../release/README.md#try-it) for a new integration. The optional [preview tool](../integrate.js) demonstrates how two specific builds exposed their events before the library was packaged. It depends on details of those players’ scripts. It may reject newer builds or a site that already includes Stray Signals.
 
-For these previews, use the current checkout. The preview tool at the v0.9.0 tag omits Soundings from the copy, which prevents the gallery from loading. The [v0.9.0 browser kit](https://github.com/ragesoss/stray-signals/releases/tag/v0.9.0) includes Soundings and runs independently of this tool.
+For these previews, use v0.10.0 or later. The tool copies the Soundings modules and all sixteen Autumn leaves photographs. The preview tool at the v0.9.0 tag omits Soundings from the copy, which prevents the gallery from loading. The [v0.9.0 browser kit](https://github.com/ragesoss/stray-signals/releases/tag/v0.9.0) includes Soundings and runs independently of this tool.
 
 Start with a clean, unminified static build of either host, including its `index.html`. Use a **new destination outside the input directory**. Choose the matching command from the repository root. The tool edits the copy and leaves the input site alone. Precompressed files and integrity manifests would need to be regenerated.
 

@@ -47,6 +47,7 @@ test('the release has a rights record for every study', async () => {
     'Orb2',
     'Rects Over',
     'Autobiography',
+    'Autumn leaves composite',
     'Soundings',
   ])
   assert.deepEqual(Object.keys(selection.studies), studies)
@@ -58,7 +59,7 @@ test('the release has a rights record for every study', async () => {
   )
   for (const [id, record] of Object.entries(selection.studies)) {
     assert.ok(record.files.length && record.artist)
-    assert.deepEqual(record.assets, [])
+    if (id !== 'Autumn leaves composite') assert.deepEqual(record.assets, [])
     const { credit } = studyInfo(id)
     assert.ok(Object.isFrozen(credit))
     assert.equal(record.kind, credit.relation)
@@ -97,6 +98,29 @@ test('the release has a rights record for every study', async () => {
       continue
     }
     assert.equal(record.kind, 'adaptation')
+    if (id === 'Autumn leaves composite') {
+      const { photos } = await import('../studies/autumn-leaves/mix.js')
+      assert.equal(credit.artist, 'Sage Ross')
+      assert.equal(record.upstream.source, credit.href)
+      assert.equal(record.upstream.license, 'CC-BY-SA-2.0')
+      assert.deepEqual(credit.sourceLicense, {
+        status: 'published',
+        spdx: record.upstream.license,
+        href: 'https://creativecommons.org/licenses/by-sa/2.0/',
+      })
+      assert.equal(record.assets.length, 16)
+      assert.equal(credit.photographs.sources.length, 16)
+      assert.ok(Object.isFrozen(credit.photographs.sources))
+      const notice = await readFile(record.upstream.notice, 'utf8')
+      assert.ok(notice.includes(credit.href) && notice.includes(credit.sourceLicense.href))
+      for (const [i, photo] of photos.entries()) {
+        const file = String(i).padStart(2, '0') + '-' + photo + '.webp'
+        assert.equal(record.assets[i], 'studies/autumn-leaves/photos/' + file)
+        assert.equal(credit.photographs.sources[i], 'https://www.flickr.com/photos/ragesoss/' + photo)
+        assert.ok(notice.includes(file + '  ' + credit.photographs.sources[i]))
+      }
+      continue
+    }
     assert.deepEqual(credit.sourceLicense, { status: 'published', spdx: record.upstream.license })
     if (id === 'Soundings') {
       assert.equal(credit.work, 'The Ruby Trader')
@@ -204,6 +228,8 @@ test('hosts can discover each input and send the same pulses to independent stud
     const names = picture.pulses.map((p) => p.name)
     if (name === 'SF12') assert.deepEqual(names, ['flare', 'reply', 'knock'])
     else if (name === 'Glider' || name === 'In Passing') assert.deepEqual(names, ['flare', 'reply'])
+    else if (name === 'Autumn leaves composite')
+      assert.deepEqual(names, ['bass', 'melody', 'chord', 'pluck', 'drum'])
     else {
       assert.deepEqual(
         names,
@@ -378,7 +404,11 @@ function withCanvas(t) {
           canvas.pixels = Buffer.from(image.data)
         },
       }
-      canvas.getContext = () => context
+      const gl = new Proxy(
+        { getExtension: () => null },
+        { get: (target, key) => target[key] ?? (() => true) },
+      )
+      canvas.getContext = (kind) => (kind === 'webgl2' ? gl : context)
       return canvas
     },
   }
@@ -426,13 +456,15 @@ test('a view reports every contributing print with its weight after easing and r
   view.dispose()
 })
 
-test('every patterned study reports both ends of a morph and omits zero weights', (t) => {
+test('every patterned study reports both ends of a morph and omits zero weights', async (t) => {
+  mockPhotographs(t)
   const root = withCanvas(t)
   for (const name of studies) {
     const patterns = studyInfo(name).patterns
     if (!patterns) continue
     const [from, to] = patterns
     const view = mountStudy(root, name, { reducedMotion: true, onError: assert.fail })
+    if (studyInfo(name).tuning) await new Promise(setImmediate)
     for (const mix of [0, 0.25, 0.5, 1]) {
       view.frame(mix, [], { pattern: { from, to, mix } })
       assert.equal(view.canvas.dataset.pattern, mix < 0.5 ? from : to, name)
@@ -599,4 +631,64 @@ test('parallel playback preserves the phrase, ignores old frames and recycles th
   view.dispose()
   assert.equal(refreshes.size, 0)
   assert.ok(workers.every((worker) => worker.stopped))
+})
+
+function mockPhotographs(t) {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap')
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'createImageBitmap', previous)
+    else delete globalThis.createImageBitmap
+  })
+  const closed = []
+  globalThis.createImageBitmap = async (url) => ({
+    width: 1280,
+    height: 1024,
+    close: () => closed.push(url),
+  })
+  const fetch = t.mock.method(globalThis, 'fetch', async (url) => ({ ok: true, blob: () => url }))
+  return { closed, fetch }
+}
+
+test('only a mounted photo study loads images and a seek discards the pending phrase', async (t) => {
+  const { withPhotos } = await import('../studies/autumn-leaves/photos.js')
+  const { closed, fetch } = mockPhotographs(t)
+  const info = studyInfo('Autumn leaves composite')
+  const tune = { photos: 2, hang: -1, key: 0.4, every: NaN, rogue: () => {} }
+  const values = pictureFor(info, 0, [], { tune }, true).values
+  assert.deepEqual(values.tune, { photos: 1, hang: 0, key: 0.4 })
+  assert.ok(Object.isFrozen(info.tuning.knobs.key) && Object.isFrozen(info.tuning.presets.Embers))
+  assert.equal(fetch.mock.callCount(), 0)
+  const drawn = []
+  const surface = {
+    prepare(images) {
+      for (const image of images) image.close()
+    },
+    draw(frame) {
+      drawn.push(frame)
+    },
+    dispose() {},
+  }
+  const view = withPhotos(surface, ['111', '222'], assert.fail)
+  view.draw({ t: 12, reset: true, pulses: ['old'] })
+  view.draw({ t: 2, reset: true, pulses: ['new'] })
+  view.draw({ t: 3, pulses: ['next'] })
+  assert.equal(drawn.length, 0)
+  await new Promise(setImmediate)
+  assert.deepEqual(drawn, [{ t: 3, reset: true, resetAt: 2, pulses: ['new', 'next'] }])
+  assert.equal(closed.length, 2)
+  view.dispose()
+  const stale = withPhotos(surface, ['333'], assert.fail)
+  stale.draw({ t: 4, pulses: [] })
+  stale.dispose()
+  await new Promise(setImmediate)
+  assert.equal(closed.length, 3)
+  assert.equal(drawn.length, 1)
+  assert.ok(fetch.mock.calls.at(-1).arguments[1].signal.aborted)
+  fetch.mock.mockImplementationOnce(async () => ({ ok: false }))
+  const errors = []
+  withPhotos(surface, ['444', '555'], (error) => errors.push(error.message))
+  await new Promise(setImmediate)
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /Missing photograph .*00-444.webp/)
+  assert.equal(closed.length, 4)
 })

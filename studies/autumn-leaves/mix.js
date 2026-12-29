@@ -1,5 +1,6 @@
 // How a performance moves the photographs. Everything here is a function of
 // the attacks and the time, so skipped frames never change a later picture.
+import { pairLabel } from '../../patterns.js'
 import { count, ease, hash, pose, settle, shares } from './motion.js'
 const { sin, cos, exp, min, max, floor, PI } = Math
 const tau = 2 * PI
@@ -79,7 +80,8 @@ export function centsAt(x, y) {
 }
 export function photoOf(name, cents) {
   const n = note(cents), list = voices[name]
-  return list[(pitchClass(n) + floor(n / 12) + 120) % list.length]
+  const i = (pitchClass(n) + floor(n / 12)) % list.length
+  return list[(i + list.length) % list.length]
 }
 
 // A way from one value to another that keeps the speed it starts with, so a
@@ -142,12 +144,13 @@ function bending(cents, amount) {
 }
 
 export function performance(reduced = false) {
-  let recent, pushed, spots, glances, hung, hangs, going, silent, bends, turns, now, norm, lastStrike, leader, led
+  let recent, pushed, spots, glances, hung, hangs, going, silent, bends, turns, now, norm, lastStrike, leader, led, since
   function reset() {
     recent = []
     spots = []
     glances = []
-    turns = []
+    turns = 0
+    since = null
     hung = Array.from({ length: count }, () => [0, 0, 0, 0].map(still))
     hangs = 0
     pushed = new Float64Array(count)
@@ -205,8 +208,11 @@ export function performance(reduced = false) {
         const [from, speed] = glide(bends[k], t)
         bends[k] = { t, takes: bendTakes, from, speed, to }
       }
-      turns.start ??= t
-      if (t - (turns.at(-1) ?? turns.start) > cycleAfter) turns.push(t)
+      since ??= t
+      if (t - since > cycleAfter) {
+        since = t
+        turns++
+      }
       return
     }
     const photo = photoOf(name, pitch)
@@ -235,22 +241,22 @@ export function performance(reduced = false) {
   }
 
   // Without a choice, a chord moves on to the next way after 40 seconds.
-  function way(t, pattern) {
-    if (Array.isArray(pattern)) pattern = pattern[0]
+  function way(t, pattern, details) {
+    const order = Array.isArray(pattern) && pattern.length ? pattern : patterns
     const blend = (from, to, f) => ({
-      name: f < 0.5 ? from : to,
+      name: pairLabel(from, to, f, details),
       ...Object.fromEntries(Object.keys(knobs).map((k) => [k, ways[from][k] + (ways[to][k] - ways[from][k]) * f])),
     })
-    if (ways[pattern]) return { name: pattern, ...ways[pattern] }
-    if (ways[pattern?.from] && ways[pattern.to]) return blend(pattern.from, pattern.to, pattern.mix)
-    const n = turns.length, next = patterns[n % patterns.length]
+    if (typeof pattern === 'string' && Object.hasOwn(ways, pattern)) return { name: pattern, ...ways[pattern] }
+    if (pattern?.from && Object.hasOwn(ways, pattern.from) && Object.hasOwn(ways, pattern.to)) return blend(pattern.from, pattern.to, pattern.mix)
+    const n = turns, next = order[n % order.length]
     if (!n) return { name: next, ...ways[next] }
-    return { ...blend(patterns[(n - 1) % patterns.length], next, ease((t - turns[n - 1]) / cycleTakes)), name: next }
+    return blend(order[(n - 1) % order.length], next, ease((t - since) / cycleTakes))
   }
 
   // What the picture should be doing now, before it is drawn.
-  function aim(t, drift = 1, pattern, tune) {
-    return { drift, ...tuned(way(t, pattern), tune) }
+  function aim(t, drift = 1, pattern, tune, details) {
+    return { drift, ...tuned(way(t, pattern, details), tune) }
   }
   function render(t, w) {
     const { drift, more } = w

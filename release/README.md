@@ -1,16 +1,18 @@
 # Stray Signals · Browser API
 
-**Version 0.9.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.10.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 24 study names give you 70 playable selections. Open `soundings.html` at the top level of the extracted ZIP. Drag the slider to **Gather the rain** and tap River. This demo, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html` all run offline.
+The 25 study names give you 77 playable selections. Open `autumn-leaves.html` at the top level of the extracted ZIP. Tap **Manual only** and drag across the picture. This demo, `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html` all run offline.
+
+**Upgrading from 0.9.0** — Update the module and worker together. To offer [Autumn leaves composite](#autumn-leaves-composite), copy the entire `web/autumn-leaves/` directory beside them. Only this study loads the sixteen WebP files. It requires WebGL 2. Keep the [photograph credits](#source-and-credits) with the distribution.
 
 **Upgrading from 0.8.0** — Update the module and worker together. [Soundings](#soundings) accepts the five voices and the clock. Give the player a name to recall an island or leave it out for a new voyage.
 
 **Upgrading from 0.7.0** — Update the module and worker together. [Six prints from Gȧrt](#six-prints-from-gȧrt) join the existing collection. Use `collectionInfo('Gȧrt').pieces` to discover the works and their placards. The host chooses the reference pitch and which voices to send.
 
-**Upgrading from 0.6.0** — Update the module and worker together. [Entropy](#entropy) responds more strongly to the melody, even with a single print selected. Use `studyInfo('Entropy').controls` to offer Drift, Response and Melody bend. A [chord map](#chords-as-print-choices) lets the host blend any of the ten prints and return to one on a chosen chord. All seven pattern menus support [`view.blend`](#collections-and-blends). The existing `control` and `canvas.dataset.pattern` still give the primary control and the dominant pattern.
+**Upgrading from 0.6.0** — Update the module and worker together. [Entropy](#entropy) responds more strongly to the melody, even with a single print selected. Use `studyInfo('Entropy').controls` to offer Drift, Response and Melody bend. A [chord map](#chords-as-print-choices) lets the host blend any of the ten prints and return to one on a chosen chord. All eight pattern menus support [`view.blend`](#collections-and-blends). The existing `control` and `canvas.dataset.pattern` still give the primary control and the dominant pattern.
 
 **Upgrading from 0.5.0** — [Licium Waves](#licium) keeps its name and inputs. Its resting image is now 56 straight threads. Strength, duration, voice, tempo and repeated notes shape each travelling wave. **Licium** still plays the original comb sort.
 
@@ -34,7 +36,7 @@ For a separate offline demonstration, open `swirl-preview.html` directly from th
 
 ### Add a drawing to a page
 
-Serve `web/stray-signals.js` and `web/stray-signals-worker.js` from the same build, side by side on the page’s origin. Keep their notices. The library uses browser modules and Canvas 2D with no extra runtime dependencies. TypeScript users can copy `web/stray-signals.d.ts` alongside the scripts. Serve `web/source/` as well for links to the [adaptation code](#code-credits).
+Serve `web/stray-signals.js` and `web/stray-signals-worker.js` from the same build, side by side on the page’s origin. Keep their notices. The library uses native browser modules and Canvas 2D. The photographic study also uses WebGL 2 and `createImageBitmap`. TypeScript users can copy `web/stray-signals.d.ts` alongside the scripts. Serve `web/source/` as well for links to the [adaptation code](#code-credits).
 
 Here is a minimal page to put beside the two scripts. It sends one bass attack, then advances time through the rest.
 
@@ -58,7 +60,7 @@ Here is a minimal page to put beside the two scripts. It sends one bass attack, 
 
 Use `studies` for mountable names, `studyInfo(name)` for metadata and `mountStudy(root, name, options?)` to draw. The module also exports `version`, `collections`, `collectionInfo` and `placardFor`. Names are case sensitive. `studyInfo` returns read-only metadata or `undefined` for an unknown name. Each entry has `name`, `inputs`, `placard`, `credit` (see below), and `control` (key, label, min, max, initial, or null).
 
-For a byline, display `credit.text` linked to `credit.href`. The structured fields `artist`, `work`, `relation` and `implementation` distinguish the source and the browser implementation. An `interpretation` implements the published rule independently. An `adaptation` draws on the artist’s source code. A published source licence appears in `credit.sourceLicense.spdx`. The value is null when there is no source-code licence to report. Keep the bundled notices with the code.
+For a byline, display `credit.text` linked to `credit.href`. The structured fields `artist`, `work`, `relation` and `implementation` distinguish the source and the browser implementation. An `interpretation` implements the published rule independently. An `adaptation` draws on the artist’s source code or photographs. A published source licence appears in `credit.sourceLicense.spdx`. The value is null when there is no upstream licence to report. Keep the bundled notices with the code.
 
 | Study | Accepted inputs | Optional value |
 | --- | --- | --- |
@@ -70,6 +72,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 | Aestus Lagoon | all five voices and clock | `swell` adjusts wave height |
 | [Entropy](#entropy) | all five voices and clock | `drift`, `response`, `melodyDepth`, `pattern` (ten prints or a chord map), `direction` for Bloom |
 | [Harmonium](#harmonium) | all five voices and clock | `breadth` adjusts the number of neighbouring lines |
+| [Autumn leaves composite](#autumn-leaves-composite) | all five voices | `drift`, `pattern` (seven choices), `tune` |
 | [Soundings](#soundings) | all five voices and clock | `drift` sets the pace, `seed` names the first island, `hold` and `position` pin a stage |
 | [Flow](#flow) | all five voices and clock | `drift`, `pattern` (eight choices) |
 | [Reflections](#reflections) | all five voices and clock | `drift` sets the speed of the light source |
@@ -148,7 +151,7 @@ Continue calling `view.frame` on your clock. In a performance, feed the pulses o
 
 ## Placards
 
-This build includes short, plain-text labels for 70 playable selections and 11 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
+This build includes short, plain-text labels for 77 playable selections and 12 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
 
 ```js
 import { collections, collectionInfo, placardFor, studyInfo } from './stray-signals.js'
@@ -169,7 +172,7 @@ for (const name of collections) {
 
 - Each placard has a `title`, `artist`, `href` to the work or its source, and a parent `collection` name when applicable. `description` explains the drawing rule. `response` describes how Stray Signals connects it to music. Keep using `studyInfo(name).credit` for attribution and licensing.
 - `date` is either null or an object with `value`, `kind` and an evidence link in `href`. An `artwork` date keeps the precision supplied by the artist, for example 2003-06 for June 2003. Label a `source` date “Revision” and keep its YYYY-MM-DD string intact. It dates a documented upstream revision. The artwork may be older.
-- `collectionInfo(name).pieces` lists only the bundled selections. Gȧrt, Swirl, Circles and Licium group separately mountable studies. The other seven collections each have a pattern menu. Their study placard is the collection placard and each pattern has its own. Substrate, Harmonium and Soundings stand alone.
+- `collectionInfo(name).pieces` lists only the bundled selections. Gȧrt, Swirl, Circles and Licium group separately mountable studies. The other eight collections each have a pattern menu. Their study placard is the collection placard and each pattern has its own. Substrate, Harmonium and Soundings stand alone.
 - For one placard use `placardFor(name, view.canvas.dataset.pattern)`. This follows the dominant pattern, switching halfway through a two-print morph. Before a pattern is available, the result is the study placard. Use the study name to distinguish Flow’s Echoes from Entropy’s Echoes. Unknown names and invalid study and pattern pairs return `undefined`.
 
 ### Code credits
@@ -188,7 +191,7 @@ for (const { name, href, lines, language } of code.original.files) {
 ```
 
 - Counts include comments and blank lines. Each file contributes once per summary. A pattern gets its own sketch files. The collection covers the bundled selection, including shared sources such as Flow’s field modules and Gȧrt’s palette. Frameworks and unrelated works in the artist’s repository fall outside these counts.
-- When `code.original.files` is empty, link to `placard.href` in place of an original line count. Harmonium draws on Jeff Palmer’s essay. A zero total means there were no source files to count.
+- When `code.original.files` is empty, link to `placard.href` in place of an original line count. Harmonium draws on Jeff Palmer’s essay. Autumn leaves composite starts with photographs. A zero total means there were no source files to count.
 - `code.shared` means the same Stray Signals module draws multiple works. Label its size as a shared module. The adaptation count excludes player infrastructure and generated `swirl.js`. The Swirl adapter is `art.js`. Protonk’s scripts have their own original credits.
 - Autobiography counts the two Kotlin files, the JavaScript renderer and the Python data preparation script. The original history table and the generated data module travel with the sources and contribute no lines to these counts.
 - The artist links point to pinned revisions where available. [Tarbell’s linked Processing sketch](https://www.complexification.net/gallery/machines/substrate/appletl/substrate_l.pde) is a later edition of the 2003 work. Its 273 lines are measured separately from the independent JavaScript interpretation. No Processing source ships in this kit.
@@ -288,6 +291,30 @@ view.frame(8, [{ name: 'melody', pitch: 600 }]) // split the survivor
 ### Reflections
 
 `mountStudy(element, 'Reflections')` plays one study from Akshay Nair’s Circles. The light starts at the right edge of a circular mirror. Time and clock ticks carry it around the rim and into the interior. Set `drift` to zero at mount to hold the original arrangement until a note arrives. Bass pulls the source inwards, melody nudges it along the arc and chords steer its bearing. A pluck lights a narrow fan selected by pitch. A drum lights a broad wave. Both travel at constant speed along the paths set when the note arrived, even while the source moves. Reduced motion keeps the source still and allows small brightness changes.
+
+### Autumn leaves composite
+
+[The 2008 print](https://www.flickr.com/photos/ragesoss/3124651478) is the resting state. Picasa’s two projects show the same sixteen photographs first as a pile of prints and then as one Multiple Exposure. The `Picasa.ini` records preserve ten crops, six automatic lighting adjustments and a reduction in saturation. The [reconstruction notes](https://github.com/ragesoss/stray-signals/blob/v0.10.0/studies/autumn-leaves/README.md) explain how the second crop of one photograph and the one-sixteenth weights were recovered.
+
+```js
+const name = 'Autumn leaves composite'
+const view = mountStudy(element, name, {
+  values: { pattern: 'Surfacing', tune: { photos: 0.5 } },
+})
+view.frame(0, [{ name: 'chord', pitch: 0, duration: 2 }])
+view.frame(0.25, [{ name: 'melody', pitch: 400, amount: 0.95 }])
+view.frame(0.5)
+```
+
+Send **bass**, **melody** and **pluck** with pitch in cents, strength in `amount` and optional duration in seconds. Each voice has its own set of photographs. Pitch chooses a photograph and a location. Give **chord** the root pitch once per change. Roots a fifth apart make similar bends. **Drum** contributes to the swell. No clock pulses are needed. Keep sending frames through a rest. Six seconds after the last sound the photographs start their twenty-second return.
+
+- **Equal parts** keeps all sixteen equally bright. **Siblings** changes the arrangement. **Sixteenths** and **Embers** draw colour out of the exposures.
+- **Focus** brings a strong melody note into view. **Ensemble** lets a swell thin the mix as well. **Surfacing** reveals a photograph for each pitched attack in the three solo voices. The offline demo starts here.
+- With no pattern, the first chord starts a timer. The next chord more than 40 seconds later starts a 12-second transition. Pass a playlist or an explicit pair for [other blends](#collections-and-blends).
+- `drift` scales movement. Reduced motion holds the positions and lets the mix change. `tune.photos` ranges from 0 for equal weights through 0.5 for the chosen pattern to 1 for a photograph on each note and thinning on swells.
+- For finer control read `studyInfo(name).tuning`. The `dial` names the main setting. Each entry in `knobs` has a label, maximum and explanation. The seven `presets` give the starting values. Pass any of `hang`, `lean`, `key`, `thin`, `focus`, `every` and `soft` in `values.tune` from 0 to 1. Overrides apply before the dial. Omitted keys follow the blend.
+
+The module fetches about 2.8 MiB from `./autumn-leaves/` relative to its own URL when mounted. Send frames immediately. The first paint includes attacks received during loading. `view.canvas.dataset.ready` becomes `'true'` after paint. Handle a missing file or unavailable WebGL 2 with `onError`. Disposing cancels outstanding requests. The standalone HTML embeds all exposures.
 
 ### Soundings
 
@@ -419,6 +446,8 @@ At 0 the entire live blend is visible. At 1 the named print receives all the wei
 This is a breaking change. The [0.1.0 kit](https://github.com/ragesoss/stray-signals/releases/tag/v0.1.0) remains available for hosts that call `installModeCollapse()`. Update the host integration before replacing its scripts. The app now mounts a study in its own element, sends due pulses instead of the raw event queue and manages its own UI. No page patch is required by the library.
 
 ## Source and credits
+
+**Autumn leaves composite** and the sixteen [photographs](https://www.flickr.com/photos/ragesoss/albums/72157603050156971) are © 2008 Sage Ross. The pictures and adapted imagery carry [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Stray Signals crops and resizes the exposures and animates their positions, colour, focus and weights. Credit the photographer with `credit.text`, link the print with `credit.href` and the licence with `credit.sourceLicense.href`. Read the album and individual frame URLs from `credit.photographs.album` and `credit.photographs.sources`. The links also appear in `licences/stray-signals.txt`. The new code uses BSD-2-Clause.
 
 Soundings draws on [Sage Ross’s 2019 Ruby experiment](https://github.com/ragesoss/therubytrader/blob/1115cf5d52c6b97abdadfc1bd257fab5dc0f195f/utilities/map_fetcher.rb) for The Ruby Trader and [Amit Patel’s polygonal map method](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/). The executable [generator](https://github.com/ragesoss/therubytrader/tree/2a4ea713b028cc258b68865d6c16561a7d2ece54/docs/js) comes from the game’s 2026 rewrite. Keep Ross’s MIT notice for the included generator files, Mapbox’s ISC notice for Delaunator and the Unlicense for robust-predicates.
 

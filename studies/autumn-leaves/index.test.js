@@ -175,3 +175,19 @@ test('every spot on the sheet has its own note', () => {
 test('reduced motion keeps every photograph in place', () => {
   for (const way of patterns) assert.ok(places(play(phrase, true).mix(8, 1, way)).every((v) => v === 0))
 })
+
+test('chords turn the selected playlist and report both contributions during the turn', () => {
+  const playlist = ['Embers', 'Surfacing', 'Focus']
+  const p = play([hit('chord', 0), hit('chord', 35)])
+  assert.equal(p.mix(40, 1, playlist).name, 'Embers')
+  p.strike(hit('chord', 43))
+  const details = {}
+  const midway = p.aim(49, 1, playlist, {}, details)
+  assert.deepEqual(details.blend, [{ pattern: 'Embers', weight: 0.5 }, { pattern: 'Surfacing', weight: 0.5 }])
+  assert.equal(midway.focus, 0.5)
+  assert.equal(p.mix(60, 1, playlist).name, 'Surfacing')
+  p.strike(hit('chord', 84))
+  assert.equal(p.mix(96, 1, playlist).name, 'Focus')
+  p.reset()
+  assert.equal(p.mix(0, 1, playlist).name, 'Embers')
+})

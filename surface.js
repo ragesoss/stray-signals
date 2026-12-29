@@ -11,6 +11,7 @@ import { harmonium, side as harmoniumSize } from './harmonium.js'
 import { substrate, paperWidth } from './substrate.js'
 import { soundings } from './soundings/index.js'
 import { print as islandPrint } from './soundings/print.js'
+import { withPhotos } from './studies/autumn-leaves/photos.js'
 
 const paintings = {
   ...Object.fromEntries(series.map((entry) => [entry.name, entry])),
@@ -74,6 +75,7 @@ export function mountDynamic(root, name, reducedMotion, fail, quality) {
     paintings[name].width,
     paintings[name].height,
   )
+  if (paintings[name].photos) return withPhotos(surface, paintings[name].photos, fail)
   return name === 'Soundings' ? soundings(surface, root, url, reducedMotion, fail) : surface
 }
 

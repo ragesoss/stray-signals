@@ -237,3 +237,15 @@ button:disabled {opacity:.5; cursor:default}
 @media(max-width:365px) {
   .notes:has(.keyboard:not([hidden])) .drift input {width:4.5rem}
 }
+
+/* Keep the whole print in view while adjusting the exposure controls. */
+@media(min-width:741px) {
+  #works:not(.pair) article:has(.tuning:not([hidden])) .sheet {
+    position:sticky; top:1.5rem; align-self:start;
+    height:auto; aspect-ratio:5/4; max-height:calc(100svh - 3rem);
+  }
+  #works:not(.pair) article:has(.tuning:not([hidden])) .sheet canvas {max-height:calc(100svh - 3rem)}
+}
+@media(max-width:740px) {
+  #works:not(.pair) article:has(.tuning:not([hidden])) .sheet {height:min(73.6vw,62svh)}
+}

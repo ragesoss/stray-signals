@@ -129,7 +129,19 @@ for (const entry of series) {
     : name === 'Licium Waves'
       ? { directions: Object.freeze(['up', 'down']) }
       : {}
-  register(name, full, credit, 'drift', 'Drift', choices)
+  if (entry.tuning) choices.tuning = entry.tuning
+  if (entry.photos) {
+    credit.text = 'Photographs by Sage Ross · CC BY-SA 2.0'
+    credit.photographs = Object.freeze({
+      album: entry.source,
+      sources: Object.freeze(entry.photos.map((id) => 'https://www.flickr.com/photos/ragesoss/' + id)),
+    })
+    credit.sourceLicense = Object.freeze({
+      ...credit.sourceLicense,
+      href: 'https://creativecommons.org/licenses/by-sa/2.0/',
+    })
+  }
+  register(name, entry.inputs ?? full, credit, 'drift', 'Drift', choices)
 }
 
 register(

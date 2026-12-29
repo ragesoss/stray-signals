@@ -2,7 +2,7 @@
 
 [Try the drawings](http://127.0.0.1:8000/studies/) · [Open two together](http://127.0.0.1:8000/studies/?study=Licium+Waves&compare=Licium)
 
-The study room puts 43 versions of 42 works on one clock. Open `study-room.html` from the release ZIP to use it offline. The links here assume you are serving the repository with `npm start`.
+The study room puts 50 playable selections on one clock. Open `study-room.html` from the release ZIP to use it offline. The links here assume you are serving the repository with `npm start`.
 
 ## Playing in silence
 
@@ -19,6 +19,10 @@ A pattern menu offers **Cycle** and individual works. Choose a starting pattern 
 - [Fractals](fractals/README.md) follows the same small bud between Candle flame, Ornaments and Scars. Drag from [Candle flame to Scars](http://127.0.0.1:8000/studies/?study=Fractals&pattern=Candle+flame&to=Scars&mix=0.5) to see its neighbours multiply.
 - [Systems](systems/README.md) follows ten walks that visit each square at most once. Pick Geomorphology and Electronics in the [blend grid](http://127.0.0.1:8000/studies/?study=Systems&grid=1) to watch a landscape become a circuit. Notes let parallel paths trade partners.
 
+## Autumn leaves composite
+
+[Play Surfacing](http://127.0.0.1:8000/studies/?study=Autumn+leaves+composite&pattern=Surfacing), or open `autumn-leaves.html` offline. Choose **Manual only** and drag across the picture. Move the dial towards **Abstract** to keep all sixteen photographs equally bright. **Tune** lets a note change the colour, focus and motion separately. [The recovered Picasa projects](autumn-leaves/README.md) show how Sage Ross made the print in 2008.
+
 ## Six prints by Igor Spasić
 
 [Open the six together](http://127.0.0.1:8000/studies/?gart) or open `gart.html` in the release. Select **Manual only** to stop the automatic notes. Choose a voice, octave and strength, then play on the keys. Zero cents is C4. With **Compare** the same notes reach both drawings.
@@ -32,7 +36,7 @@ A pattern menu offers **Cycle** and individual works. Choose a starting pattern 
 
 ## Browser API
 
-For an app, import from `stray-signals.js` in the release’s `web/` directory. Use `studyInfo(name).patterns` for the available titles and `collectionInfo(name).pieces` for the pieces and their placards. The room’s eight individual Harmongraph shortcuts correspond to `Harmongraph` with `values.pattern` set to `HA` through `HH`. The [API guide](https://github.com/ragesoss/stray-signals/blob/v0.9.0/release/README.md) lists all controls.
+For an app, import from `stray-signals.js` in the release’s `web/` directory. Use `studyInfo(name).patterns` for the available titles and `collectionInfo(name).pieces` for the pieces and their placards. The room’s eight individual Harmongraph shortcuts correspond to `Harmongraph` with `values.pattern` set to `HA` through `HH`. The [API guide](https://github.com/ragesoss/stray-signals/blob/v0.10.0/release/README.md) lists all controls.
 
 ```js
 import { mountStudy, placardFor } from './stray-signals.js'

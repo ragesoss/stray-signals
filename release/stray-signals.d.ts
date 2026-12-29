@@ -23,6 +23,7 @@ export const studies: readonly [
   'Orb2',
   'Rects Over',
   'Autobiography',
+  'Autumn leaves composite',
   'Soundings',
 ]
 export type StudyName = (typeof studies)[number]
@@ -38,6 +39,7 @@ export const collections: readonly [
   'Kaleidoblot',
   'Fractals',
   'Systems',
+  'Autumn leaves composite',
 ]
 export type CollectionName = (typeof collections)[number]
 
@@ -80,6 +82,20 @@ export type HarmongraphPattern = 'HA' | 'HB' | 'HC' | 'HD' | 'HE' | 'HF' | 'HG' 
 export type ConstraintsPattern = 'p1' | 'p2' | 'p3' | 'p4' | 'p5' | 'p6' | 'p7' | 'p8'
 export type KaleidoblotPattern = 'p1' | 'p2' | 'p3' | 'p4' | 'p5' | 'p6'
 export type FractalsPattern = 'Candle flame' | 'Ornaments' | 'Scars'
+export type AutumnPattern =
+  | 'Equal parts'
+  | 'Siblings'
+  | 'Sixteenths'
+  | 'Embers'
+  | 'Focus'
+  | 'Ensemble'
+  | 'Surfacing'
+export type AutumnKnob = 'hang' | 'lean' | 'key' | 'thin' | 'focus' | 'every' | 'soft'
+export type AutumnTuning = Readonly<{
+  dial: Readonly<{ key: 'photos'; from: 'Abstract'; to: 'Photos'; initial: 0.5 }>
+  knobs: Readonly<Record<AutumnKnob, Readonly<{ label: string; about: string; max: 1 }>>>
+  presets: Readonly<Record<AutumnPattern, Readonly<Record<AutumnKnob, number>>>>
+}>
 export type SystemsPattern =
   | 'Geomorphology'
   | 'Phytology'
@@ -108,6 +124,7 @@ export type PatternChoice =
   | Choice<KaleidoblotPattern>
   | Choice<FractalsPattern>
   | Choice<SystemsPattern>
+  | Choice<AutumnPattern>
 type ControlKey = 'lens' | 'swell' | 'pigment' | 'drift' | 'breadth'
 type Control<K extends string> = Readonly<{
   key: K
@@ -117,6 +134,8 @@ type Control<K extends string> = Readonly<{
   initial: number
 }>
 export type Values = Partial<Record<ControlKey, number>> & {
+  /** Autumn leaves composite only. Each setting ranges from 0 to 1. */
+  tune?: Partial<Record<AutumnKnob | 'photos', number>>
   /** Soundings only. Case-sensitive first island name, up to 100 characters. */
   seed?: string
   /** Soundings only. Hold the finished print with live voices. */
@@ -178,6 +197,7 @@ export interface CollectionInfo {
     | Readonly<{ study: 'Constraints'; pattern: ConstraintsPattern; placard: Placard }>
     | Readonly<{ study: 'Kaleidoblot'; pattern: KaleidoblotPattern; placard: Placard }>
     | Readonly<{ study: 'Fractals'; pattern: FractalsPattern; placard: Placard }>
+    | Readonly<{ study: 'Autumn leaves composite'; pattern: AutumnPattern; placard: Placard }>
     | Readonly<{ study: 'Systems'; pattern: SystemsPattern; placard: Placard }>
     | Readonly<{
         study: Exclude<
@@ -189,6 +209,7 @@ export interface CollectionInfo {
           | 'Kaleidoblot'
           | 'Fractals'
           | 'Systems'
+          | 'Autumn leaves composite'
         >
         pattern?: never
         placard: Placard
@@ -204,6 +225,7 @@ export function placardFor(name: 'Harmongraph', pattern: HarmongraphPattern): Pl
 export function placardFor(name: 'Constraints', pattern: ConstraintsPattern): Placard
 export function placardFor(name: 'Kaleidoblot', pattern: KaleidoblotPattern): Placard
 export function placardFor(name: 'Fractals', pattern: FractalsPattern): Placard
+export function placardFor(name: 'Autumn leaves composite', pattern: AutumnPattern): Placard
 export function placardFor(name: 'Systems', pattern: SystemsPattern): Placard
 export function placardFor(name: string, pattern?: string): Placard | undefined
 
@@ -215,8 +237,10 @@ export type PatternName =
   | KaleidoblotPattern
   | FractalsPattern
   | SystemsPattern
+  | AutumnPattern
 
 export interface StudyInfo {
+  readonly tuning?: AutumnTuning
   readonly name: StudyName
   readonly placard: Placard
   readonly patternPlacards?: Readonly<Partial<Record<PatternName, Placard>>>
@@ -232,7 +256,8 @@ export interface StudyInfo {
     relation: 'interpretation' | 'adaptation'
     text: string
     implementation: string
-    sourceLicense: Readonly<{ status: 'published'; spdx: string }> | null
+    photographs?: Readonly<{ album: string; sources: readonly string[] }>
+    sourceLicense: Readonly<{ status: 'published'; spdx: string; href?: string }> | null
   }>
   /** Primary slider, retained for hosts that present one control. */
   readonly control: Control<ControlKey> | null
@@ -254,6 +279,9 @@ export function studyInfo(name: 'Harmongraph'): PatternStudy<HarmongraphPattern>
 export function studyInfo(name: 'Constraints'): PatternStudy<ConstraintsPattern>
 export function studyInfo(name: 'Kaleidoblot'): PatternStudy<KaleidoblotPattern>
 export function studyInfo(name: 'Fractals'): PatternStudy<FractalsPattern>
+export function studyInfo(
+  name: 'Autumn leaves composite',
+): PatternStudy<AutumnPattern> & { readonly tuning: AutumnTuning }
 export function studyInfo(name: 'Systems'): PatternStudy<SystemsPattern>
 export function studyInfo(name: StudySelection): StudyInfo
 export function studyInfo(name: string): StudyInfo | undefined

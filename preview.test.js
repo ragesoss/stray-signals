@@ -107,7 +107,7 @@ const events = Object.freeze(
 )
 
 test('multi-voice studies use the full queue, with separate credits and controls', () => {
-  assert.equal(catalogue.length, 29)
+  assert.equal(catalogue.length, 30)
   assert.equal(galleryControls.Soundings.key, 'drift')
   assert.equal(reference('Soundings').artist, 'Sage Ross')
   assert.equal(galleryControls.Substrate.key, 'pigment')
@@ -166,7 +166,7 @@ test('all gallery previews have placards, including the five prints outside the 
     assert.equal(work.href, reference(name).href)
     assert.ok(work.date && work.description && work.response)
     assert.ok(work.code.adaptation.lines)
-    if (name === 'Harmonium') assert.equal(work.code.original.files.length, 0)
+    if (name === 'Harmonium' || name === 'Autumn leaves composite') assert.equal(work.code.original.files.length, 0)
     else assert.ok(work.code.original.lines)
     if (work.collection === 'Gȧrt') {
       const [file] = work.code.original.files

@@ -1,0 +1,31 @@
+Autumn leaves composite and sixteen photographs
+Copyright © 2008 Sage Ross
+https://www.flickr.com/photos/ragesoss/3124651478
+https://www.flickr.com/photos/ragesoss/albums/72157603050156971
+
+The photographs, composite and adapted photographic material are licensed
+under Creative Commons Attribution-ShareAlike 2.0 Generic (CC BY-SA 2.0).
+https://creativecommons.org/licenses/by-sa/2.0/
+
+Stray Signals cropped and resized the exposures to 1280 × 1024 WebP and
+animates their placement, focus, colour and weight. The image identified
+by 3054620868 uses the alternate crop from the 2008 composite.
+The new player and drawing code carry the project's BSD-2-Clause licence.
+
+Source frames in the order used by the player
+00-3000809827.webp  https://www.flickr.com/photos/ragesoss/3000809827
+01-2975948403.webp  https://www.flickr.com/photos/ragesoss/2975948403
+02-2976792794.webp  https://www.flickr.com/photos/ragesoss/2976792794
+03-2975924089.webp  https://www.flickr.com/photos/ragesoss/2975924089
+04-2976765584.webp  https://www.flickr.com/photos/ragesoss/2976765584
+05-2996198050.webp  https://www.flickr.com/photos/ragesoss/2996198050
+06-2989495109.webp  https://www.flickr.com/photos/ragesoss/2989495109
+07-2996191088.webp  https://www.flickr.com/photos/ragesoss/2996191088
+08-3054620868.webp  https://www.flickr.com/photos/ragesoss/3054620868
+09-2975944055.webp  https://www.flickr.com/photos/ragesoss/2975944055
+10-2976771360.webp  https://www.flickr.com/photos/ragesoss/2976771360
+11-2975930447.webp  https://www.flickr.com/photos/ragesoss/2975930447
+12-2995348679.webp  https://www.flickr.com/photos/ragesoss/2995348679
+13-2976754992.webp  https://www.flickr.com/photos/ragesoss/2976754992
+14-2995350191.webp  https://www.flickr.com/photos/ragesoss/2995350191
+15-2996192572.webp  https://www.flickr.com/photos/ragesoss/2996192572

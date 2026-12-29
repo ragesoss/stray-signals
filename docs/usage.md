@@ -22,7 +22,7 @@ If you have npm, `npm start` runs the same command. The gallery needs no depende
 
 **[Play six Gȧrt prints](http://127.0.0.1:8000/studies/?gart).** Choose **Manual only**. In Pale Circles, touch a stack and drag across the page. Switch to Rugae, select Bass and C2, and play a strong note. Use **Compare** to watch the same note open the threads of Awaking.
 
-**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.9.0/stray-signals-0.9.0.zip) includes `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All seven open directly from disk after extraction.
+**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.10.0/stray-signals-0.10.0.zip) includes `autumn-leaves.html`, `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All eight open directly from disk after extraction.
 
 ### Things to try
 
@@ -36,6 +36,7 @@ Gallery links select the silent Mode Collapse demo. Other links open a study’s
 | [Substrate](http://127.0.0.1:8000/?demo=mc#study=Substrate) | Before pressing Play, tap Bass once and Melody several times. Each note adds a line. Watch the washes spread. |
 | [Entropy](http://127.0.0.1:8000/entropy.html) | Choose Bloom and add B, then D. Switch to Single print, set Drift to zero and move Response to see how far the notes can bend the petals. |
 | [Harmonium](http://127.0.0.1:8000/harmonium.html) | Follow the amber melody. The drum turns D in one drawing and A in the other. Drag the slider back to compare the turns. |
+| [Autumn leaves composite](http://127.0.0.1:8000/studies/?study=Autumn+leaves+composite&pattern=Surfacing) | Select **Manual only** and drag across the sheet. Try the same notes in **Equal parts**. [Read how the 2008 print was made](../studies/autumn-leaves/README.md). |
 | [Soundings](http://127.0.0.1:8000/soundings.html) | Scrub to **Gather the rain** and tap River. Select **Hold print** to follow the melody out to sea. **Link to this isle** saves the island by name. |
 | [Flow](http://127.0.0.1:8000/?demo=mc#study=Flow) | Tap Bass to release particles. Follow the currents as Prominence becomes Spiral, or select Windblown to stay by the water. |
 | [Reflections](http://127.0.0.1:8000/?demo=mc#study=Reflections) | Set Drift to zero. Tap Bass to draw the light inwards, then Drums to trace six bounces in the mirror. |
@@ -71,7 +72,8 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
-| [v0.9.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.9.0) · [Browser API](../release/README.md) | 24 studies and 70 playable selections. [Soundings](../release/README.md#soundings) adds an island generator and a [standalone demo](https://github.com/ragesoss/stray-signals/releases/download/v0.9.0/soundings.html). |
+| [v0.10.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.10.0) · [Browser API](../release/README.md) | 25 studies and 77 playable selections. [Autumn leaves composite](../release/README.md#autumn-leaves-composite) adds seven patterns and an [offline demo](https://github.com/ragesoss/stray-signals/releases/download/v0.10.0/autumn-leaves.html). |
+| [v0.9.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.9.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.9.0/release/README.md) | 24 studies and 70 playable selections. [Soundings](../release/README.md#soundings) adds an island generator and a [standalone demo](https://github.com/ragesoss/stray-signals/releases/download/v0.9.0/soundings.html). |
 | [v0.8.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.8.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.8.0/release/README.md) | 23 studies and 69 playable selections. [Six prints from Gȧrt](../release/README.md#six-prints-from-gȧrt) include an offline keyboard and a shared phrase. |
 | [v0.7.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.7.0/release/README.md) | In [Entropy](../release/README.md#entropy), shared notes blend ten prints. Each melody note sends a bend through the contours. |
 | [v0.6.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.6.0/release/README.md) | Licium Waves starts with straight threads. Each note shapes a travelling wave. |
@@ -80,7 +82,7 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 | [Development gallery](../catalogue.js) | The library plus five Gȧrt previews. |
 | [v0.3.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.3.0/release/README.md) | The last release with the original Tidal and Epicycle experiments. Their names now select Glider and In Passing respectively. |
 
-From a release ZIP, serve `web/stray-signals.js` and `web/stray-signals-worker.js` together on the same origin. Keep their notices. Save the following page beside them, or try the [existing example](../example.html) at the repository root. Give the drawing a container with a height.
+From a release ZIP, serve `web/stray-signals.js` and `web/stray-signals-worker.js` together on the same origin. Keep their notices. For Autumn leaves composite, serve `web/autumn-leaves/` beside them. This study needs WebGL 2. Save the following page beside them, or try the [existing example](../example.html) at the repository root. Give the drawing a container with a height.
 
 ```html
 <div id="art" style="height: 60vh"></div>

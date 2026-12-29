@@ -29,8 +29,7 @@ export const sets = new Map([
   ['Fractals', fractals],
   ['Systems', systems],
   ['Gȧrt', gartPrints],
-  // In the study room only. The browser kit has no way to carry photographs yet.
-  ['Autumn leaves', autumnLeaves],
+  [autumnLeaves[0].name, autumnLeaves],
 ])
 
 // The public player selects the eight Harmongraph drawings through pattern.
@@ -43,4 +42,5 @@ export const series = [
   ...fractals,
   ...systems,
   ...gartPrints,
+  ...autumnLeaves,
 ]

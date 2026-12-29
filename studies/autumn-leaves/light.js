@@ -120,5 +120,8 @@ export function lightTable(surface) {
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
-  return { add, finish, expose }
+  function dispose() {
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+  return { add, finish, expose, dispose }
 }

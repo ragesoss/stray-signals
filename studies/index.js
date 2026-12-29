@@ -2,6 +2,7 @@
 import { mountSurface } from '../canvas.js'
 import { pictureFor } from '../frames.js'
 import { render, studyInfo } from './catalogue.js'
+import { withPhotos } from './autumn-leaves/photos.js'
 export { studies, studyInfo, collections, collectionInfo, placardFor } from './catalogue.js'
 
 export function mountStudy(
@@ -18,7 +19,7 @@ export function mountStudy(
   const workerURL = workerAddress()
   let last,
     disposed = false
-  const work = mountSurface(
+  const surface = mountSurface(
     root,
     name,
     reducedMotion,
@@ -28,6 +29,7 @@ export function mountStudy(
     info.width,
     info.height,
   )
+  const work = info.photos ? withPhotos(surface, info.photos, fail) : surface
   const { canvas } = work
   canvas.setAttribute('aria-label', name + ' after ' + info.artist)
   canvas.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain'

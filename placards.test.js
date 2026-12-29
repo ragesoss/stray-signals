@@ -58,6 +58,7 @@ test('each collection lists exactly its bundled works with their mount selection
     'Kaleidoblot',
     'Fractals',
     'Systems',
+    'Autumn leaves composite',
   ])
   const members = []
   for (const name of collections) {
@@ -76,7 +77,7 @@ test('each collection lists exactly its bundled works with their mount selection
       assert.equal(placard.artist, group.placard.artist)
       assert.strictEqual(placardFor(study, pattern), placard)
       assert.equal(placard.title, pattern ?? study)
-      assert.equal(placard.date.kind, 'source')
+      assert.equal(placard.date.kind, name === 'Autumn leaves composite' ? 'artwork' : 'source')
       members.push(placard)
     }
   }
@@ -141,12 +142,16 @@ test('code credits are immutable and count exactly the linked files', async () =
     cards.add(group.placard)
     for (const entry of group.pieces) cards.add(entry.placard)
   }
-  for (const { code } of cards) {
+  for (const { code, href } of cards) {
     assert.ok(Object.isFrozen(code))
     for (const summary of [code.original, code.adaptation]) {
       assert.ok(Object.isFrozen(summary) && Object.isFrozen(summary.files))
       assert.ok(Object.isFrozen(summary.byLanguage))
-      if (code === placardFor('Harmonium').code && summary === code.original) {
+      if (
+        summary === code.original &&
+        (code === placardFor('Harmonium').code ||
+          href === placardFor('Autumn leaves composite').href)
+      ) {
         assert.equal(summary.files.length, 0)
       } else assert.ok(summary.files.length)
       assert.equal(new Set(summary.files.map((file) => file.href)).size, summary.files.length)
@@ -222,8 +227,6 @@ test('the study room and host API agree on every shared selection', async () => 
   const room = await import('./studies/index.js')
   let count = 0
   for (const name of room.collections) {
-    // In the study room only, until the kit can carry photographs.
-    if (name === 'Autumn leaves') continue
     const published = collectionInfo(name)
     const preview = room.collectionInfo(name)
     // SF12, Overtone and Aestus Lagoon predate the comparison room.
@@ -238,7 +241,12 @@ test('the study room and host API agree on every shared selection', async () => 
       assert.equal(card.date.value, placard.date)
       assert.equal(card.description, placard.description)
       assert.equal(card.response, placard.response)
-      assert.ok(card.code.original.files.some((file) => file.href === placard.source))
+      if (placard.photos) {
+        assert.equal(placard.photos.length, 16)
+        assert.equal(card.href, placard.href)
+        assert.equal(card.code.original.files.length, 0)
+        assert.equal(info.tuning, placard.tuning)
+      } else assert.ok(card.code.original.files.some((file) => file.href === placard.source))
       assert.equal(
         card.code.original.lines,
         [...placard.code.matchAll(/(\d+) (?:lines )?of /g)].reduce(
@@ -253,5 +261,5 @@ test('the study room and host API agree on every shared selection', async () => 
       count++
     }
   }
-  assert.equal(count, 43)
+  assert.equal(count, 50)
 })

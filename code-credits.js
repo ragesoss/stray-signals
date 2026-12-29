@@ -49,6 +49,7 @@ const series = new Map([
 ])
 
 export function codeFor(title, collection, href) {
+  if (collection === 'Autumn leaves composite') return codeCredit(sources[collection], true)
   if (collection === 'Licium') return codeCredit(sources[title], true)
   if (series.has(title)) return series.get(title)
   if (

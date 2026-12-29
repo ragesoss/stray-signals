@@ -130,6 +130,7 @@ const printRevisions = {
 }
 const liciumDate = gartDate('2026-12-09', 'd90c5771387c60b98a08b30d7a6abab4ef570730')
 function seriesDate(entry, index) {
+  if (entry.photos) return Object.freeze({ kind: 'artwork', value: entry.date, href: entry.href })
   const date = entry.patternPlacards[entry.patterns[index]].date
   const revision = revisions[entry.name][index]
   return entry.name === 'Harmongraph' ? gartDate(date, revision) : nairDate(date, revision)
@@ -311,7 +312,7 @@ function patternCard(group, title) {
       title,
       entry.artist,
       entry.name,
-      pattern.href ?? pattern.source,
+      pattern.href ?? pattern.source ?? entry.href,
       date,
       pattern.description,
       pattern.response ?? entry.response,

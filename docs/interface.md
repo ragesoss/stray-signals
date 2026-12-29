@@ -51,7 +51,7 @@ Read `studyInfo(name).inputs` before choosing a mapping. A simple host can send 
 
 ## Inside the studies
 
-[SF12](#sf12) · [Overtone](#overtone) · [Aestus Lagoon](#aestus-lagoon) · [Substrate](#substrate) · [Soundings](#soundings) · [Entropy](#entropy) · [Flow](#flow) · [Reflections](#reflections) · [Swirl](#swirl) · [Study room](#study-room) · [Six prints from Gȧrt](#six-prints-from-gȧrt)
+[SF12](#sf12) · [Overtone](#overtone) · [Aestus Lagoon](#aestus-lagoon) · [Substrate](#substrate) · [Autumn leaves composite](#autumn-leaves-composite) · [Soundings](#soundings) · [Entropy](#entropy) · [Flow](#flow) · [Reflections](#reflections) · [Swirl](#swirl) · [Study room](#study-room) · [Six prints from Gȧrt](#six-prints-from-gȧrt)
 
 ### SF12
 
@@ -86,6 +86,12 @@ The chord event carries harmonic context even when the pad is off. Pitch class i
 [The drawing](../substrate.js) starts empty. Each accepted attack puts one line on the sheet. A chord starts in open space and sets the palette. Bass can extend both ways across an existing seam. Melody, pluck and drum strike one way, with different widths, flashes and washes. Melody pitch class sets the wash colour and tilts the line slightly away from perpendicular. Stronger notes seek larger openings. The host can choose to send every melody note and nothing else, including two at once. There is no note thinning or automatic branching. Clock ticks alone leave the sheet empty.
 
 The first paint shows part of the line immediately. By 130 ms about 95% of the stroke is visible. The local flash lasts 350 ms and pigment spreads for 900 ms. Older seams fade and disappear after 40 seconds. Strikes above 0.8 can cross seams at least seven seconds old. Reduced motion puts down settled strokes. Stop or a rewind clears the sheet. [Mode Collapse’s request and prototype](https://github.com/ragesoss/stray-signals/issues/1) informed the timing and placement.
+
+### Autumn leaves composite
+
+[The exposure table](../studies/autumn-leaves/light.js) samples sixteen photographs at each pixel. With no signal each contributes one sixteenth. The [Picasa records and reconstruction](../studies/autumn-leaves/README.md) explain the crops and the slight correction to the mean.
+
+[The score](../studies/autumn-leaves/mix.js) gives bass, melody and pluck separate groups of photographs. A semitone changes the column and an octave changes the height. A note advances one photograph along its own path. The chord root turns the whole field over twelve seconds. The ratio of recent to longer-term loudness lets the same swell emerge in quiet and loud performances. [Seven settings](../release/README.md#autumn-leaves-composite) determine how far those gestures can change the mix.
 
 ### Soundings
 

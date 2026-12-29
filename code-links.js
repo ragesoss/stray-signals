@@ -13,6 +13,15 @@ function link(file) {
   return a
 }
 
+export function showOriginal(root, card, credit, prefix = '') {
+  const photos = credit?.photographs
+  if (!photos) return showCode(root, card.code.original, prefix)
+  const file = prefix
+    ? { href: credit.sourceLicense.href, name: credit.sourceLicense.spdx }
+    : { href: photos.album, name: photos.sources.length + ' photographs' }
+  root.replaceChildren(link(file))
+}
+
 export function showCode(root, source, prefix = '') {
   const { byLanguage, files } = source
   if (!files.length) {

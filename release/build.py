@@ -35,6 +35,7 @@ def bundle(files, notice):
             'node_modules/.bin/esbuild', 'stray-signals=release/index.js',
             'stray-signals-worker=stray-signals-worker.js', '--bundle',
             '--define:import.meta.sourceRoot="./source/"',
+            '--define:import.meta.photoRoot="./autumn-leaves/"',
             '--target=es2022', '--charset=utf8', '--format=esm', '--log-level=warning',
             f'--outdir={temp}', f'--banner:js={banner}', f'--metafile={meta}',
         ], check=True)
@@ -173,7 +174,8 @@ def collect(selection, version):
         expected = {name: value for value, name in
                     (line.split() for line in Path(sums).read_text().splitlines())}
         dependencies = original.get('dependencies', [])
-        for file in [*original['references'], *original.get('data', []), original['notice'],
+        for file in [*original['references'], *original.get('data', []), *study['assets'],
+                     original['notice'],
                      *(dep['notice'] for dep in dependencies)]:
             path = Path(file)
             relative = str(path.relative_to(Path(sums).parent))
@@ -217,6 +219,8 @@ def main():
     files = bundle(code, notice)
     adapters = runpy.run_path('release/credits.py')['adapters']
     for study in selection['studies'].values():
+        for asset in study['assets']:
+            files['web/autumn-leaves/' + Path(asset).name] = source[asset]
         for module in [*adapters(study), *study.get('generated', [])]:
             files['web/source/' + module] = source[module]
     files['licences/stray-signals.txt'] = notice.encode()
@@ -257,7 +261,9 @@ def main():
     # The focused programme uses the same offline worker, sources and notices.
     if files['study-room.html'].count(b'<body>') != 1:
         raise ValueError('Missing study room body')
-    files['gart.html'] = files['study-room.html'].replace(b'<body>', b'<body data-gart>')
+    files['gart.html'] = Path('dist/gart.html').read_bytes()
+    files['autumn-leaves.html'] = files['study-room.html'].replace(
+        b'<body>', b'<body data-study="Autumn leaves composite" data-pattern="Surfacing">')
     files['LICENSE'] = source['LICENSE']
     files['README.md'] = source['release/README.md']
     manifest = dict(version=version, **selection)
@@ -266,7 +272,7 @@ def main():
     output = Path('dist', f'stray-signals-{version}.zip')
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(archive(files))
-    for name in ('harmonium.html', 'licium.html', 'entropy.html', 'swirl-preview.html', 'gart.html'):
+    for name in ('harmonium.html', 'licium.html', 'entropy.html', 'swirl-preview.html', 'autumn-leaves.html'):
         (output.parent / name).write_bytes(files[name])
     checksum = f'{digest(output.read_bytes())}  {output.name}'
     output.with_suffix('.zip.sha256').write_text(checksum + '\n')

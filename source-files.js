@@ -269,6 +269,18 @@ export default {
       ["studies/autobiography/generate.py", "Python", 24],
     ],
   },
+  "Autumn leaves composite": {
+    original: [
+    ],
+    adaptation: [
+      ["studies/autumn-leaves/index.js", "JavaScript", 110],
+      ["studies/autumn-leaves/mix.js", "JavaScript", 310],
+      ["studies/autumn-leaves/motion.js", "JavaScript", 80],
+      ["studies/autumn-leaves/light.js", "JavaScript", 127],
+      ["studies/autumn-leaves/photos.js", "JavaScript", 74],
+      ["studies/autumn-leaves/prepare.py", "Python", 32],
+    ],
+  },
   "Soundings": {
     original: [
       ["map_fetcher.rb", "Ruby", 42, "https://github.com/ragesoss/therubytrader/blob/1115cf5d52c6b97abdadfc1bd257fab5dc0f195f/utilities/map_fetcher.rb"],

@@ -11,7 +11,7 @@ import { band, synth, timeline, twoLights } from './signals.js'
 import { bandVoices, demoVoices } from './voices.js'
 import { study } from './art.js'
 import { collectionInfo, studyInfo } from './stray-signals.js'
-import { showCode } from './code-links.js'
+import { showCode, showOriginal } from './code-links.js'
 
 const get = (id) => document.getElementById(id)
 const player = get('player'),
@@ -396,7 +396,7 @@ get('show-placard').onclick = () => {
   get('work-artist').textContent = work.artist + ' ↗'
   get('work-artist').href = work.href
   showDate(get('work-date'), work.date)
-  showCode(get('work-code'), work.code.original)
+  showOriginal(get('work-code'), work, reference(name))
   get('work-description').textContent = work.description
   get('work-response').textContent = work.response
   showCode(get('adapter-code'), work.code.adaptation, work.code.shared ? 'Shared module' : '')
@@ -406,7 +406,7 @@ get('show-placard').onclick = () => {
     get('group-title').href = group.href
     showDate(get('group-date'), group.date)
     get('group-description').textContent = group.description
-    showCode(get('group-code'), group.code.original, 'Selection')
+    showOriginal(get('group-code'), group, reference(name), 'Selection')
   }
   get('placard').showModal()
   get('placard').scrollTop = 0

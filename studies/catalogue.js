@@ -9,7 +9,7 @@ for (const [collection, entries] of sets) {
     if (catalogue.has(entry.name)) throw Error('Duplicate study ' + entry.name)
     const credit = Object.freeze({ collection, artist: entry.artist, href: entry.href })
     const directions = entry.name === 'Licium Waves' ? Object.freeze(['up', 'down']) : undefined
-    const info = Object.freeze({ ...entry, inputs, control, credit, directions })
+    const info = Object.freeze({ inputs, ...entry, control, credit, directions })
     catalogue.set(info.name, { info, paint })
   }
 }

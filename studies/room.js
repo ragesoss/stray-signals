@@ -10,6 +10,8 @@ import { parts } from '../voices.js'
 const $ = (selector, parent = document) => parent.querySelector(selector)
 const works = $('#works')
 const params = new URLSearchParams(location.search)
+if (!params.has('study') && !params.has('pattern') && document.body.dataset.pattern)
+  params.set('pattern', document.body.dataset.pattern)
 // The focused Gȧrt programme puts all six drawings one tap apart.
 const programme =
   params.has('gart') || document.body.hasAttribute('data-gart') ? sets.get('Gȧrt') : null
@@ -32,7 +34,7 @@ let next = score(),
   last,
   time = 0,
   animation
-const playable = ({ credit }) => ['Gȧrt', 'Autumn leaves'].includes(credit.collection)
+const playable = ({ credit, photos }) => credit.collection === 'Gȧrt' || Boolean(photos)
 const pad = (n) => String(n).padStart(2, '0')
 
 function updateAddress() {
@@ -62,7 +64,14 @@ function updateAddress() {
   const coloured = panes.some((p) => p.info.name === 'Pale Circles')
   for (const [key, { button }] of voices)
     button.style.setProperty('--voice', coloured ? voiceInks[key] : '')
-  for (const [group, tab] of tabs) tab.setAttribute('aria-current', group === selected)
+  for (const [group, tab] of tabs) {
+    const active = group === selected
+    if (active && tab.getAttribute('aria-current') !== 'true') {
+      const nav = tab.parentElement
+      nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2
+    }
+    tab.setAttribute('aria-current', active)
+  }
   $('#compare').setAttribute('aria-pressed', panes.length === 2)
   $('#compare').hidden = studies.length < 2
   works.classList.toggle('pair', panes.length === 2)
@@ -242,7 +251,9 @@ function pane() {
     state.view = mountStudy(sheet, name, {
       reducedMotion: reduced,
       onError(error) {
-        sheet.textContent = 'Could not draw ' + name + '. Try another study.'
+        sheet.textContent = info.photos
+          ? error.message || 'This study needs WebGL 2 and all sixteen photographs.'
+          : 'Could not draw ' + name + '. Try another study.'
         console.error(error)
       },
     })
@@ -309,7 +320,7 @@ for (const [key, label] of Object.entries(parts)) {
 }
 for (const [group, list] of programme ? programme.map((print) => [print.name, [print]]) : sets) {
   const button = document.createElement('button')
-  button.textContent = group
+  button.textContent = list[0].photos ? 'Autumn leaves' : group
   const number = document.createElement('small')
   number.textContent = pad(tabs.size + 1)
   button.prepend(number)
@@ -402,8 +413,8 @@ document.addEventListener('keydown', (e) => {
   else return
   e.preventDefault()
 })
-const first = params.get('study')
+const first = params.get('study') ?? document.body.dataset.study
 pane().choose(studies.includes(first) ? first : studies[0], true)
 if (studies.includes(params.get('compare'))) compare(params.get('compare'))
-if (params.get('grid') === '1' && panes[0].info.patterns) $('.atlas').click()
+if (params.get('grid') === '1' && !$('.atlas').hidden) $('.atlas').click()
 sync()

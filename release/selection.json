@@ -570,6 +570,48 @@
         "studies/autobiography/generate.py"
       ]
     },
+    "Autumn leaves composite": {
+      "kind": "adaptation",
+      "artist": "Sage Ross",
+      "work": "Autumn leaves composite",
+      "upstream": {
+        "license": "CC-BY-SA-2.0",
+        "notice": "studies/autumn-leaves/NOTICE.txt",
+        "checksums": "studies/autumn-leaves/SHA256SUMS",
+        "source": "https://www.flickr.com/photos/ragesoss/3124651478",
+        "references": []
+      },
+      "adapter": "Stray Signals",
+      "changes": "Sixteen photographs cropped and resized to WebP. Seven musical variations move, recolour and refocus the layers of the 2008 composite.",
+      "files": [
+        "studies/autumn-leaves/index.js",
+        "studies/autumn-leaves/mix.js",
+        "studies/autumn-leaves/motion.js",
+        "studies/autumn-leaves/light.js",
+        "studies/autumn-leaves/photos.js"
+      ],
+      "assets": [
+        "studies/autumn-leaves/photos/00-3000809827.webp",
+        "studies/autumn-leaves/photos/01-2975948403.webp",
+        "studies/autumn-leaves/photos/02-2976792794.webp",
+        "studies/autumn-leaves/photos/03-2975924089.webp",
+        "studies/autumn-leaves/photos/04-2976765584.webp",
+        "studies/autumn-leaves/photos/05-2996198050.webp",
+        "studies/autumn-leaves/photos/06-2989495109.webp",
+        "studies/autumn-leaves/photos/07-2996191088.webp",
+        "studies/autumn-leaves/photos/08-3054620868.webp",
+        "studies/autumn-leaves/photos/09-2975944055.webp",
+        "studies/autumn-leaves/photos/10-2976771360.webp",
+        "studies/autumn-leaves/photos/11-2975930447.webp",
+        "studies/autumn-leaves/photos/12-2995348679.webp",
+        "studies/autumn-leaves/photos/13-2976754992.webp",
+        "studies/autumn-leaves/photos/14-2995350191.webp",
+        "studies/autumn-leaves/photos/15-2996192572.webp"
+      ],
+      "generators": [
+        "studies/autumn-leaves/prepare.py"
+      ]
+    },
     "Soundings": {
       "kind": "adaptation",
       "artist": "Sage Ross",

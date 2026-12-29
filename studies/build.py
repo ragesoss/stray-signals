@@ -1,4 +1,5 @@
 """Standalone study room with editable source and notices."""
+import base64
 import io
 import json
 from pathlib import Path
@@ -15,6 +16,7 @@ def bundle(entry, temp, files):
         '--charset=utf8', '--format=iife' if entry == 'worker.js' else '--format=esm',
         '--log-level=warning',
         '--define:import.meta.studyWorker=roomWorker',
+        '--define:import.meta.autumnPhotos=roomPhotos',
         f'--outfile={out}', f'--metafile={meta}',
     ], check=True)
     graph = json.loads(meta.read_text())
@@ -37,6 +39,7 @@ def main():
             notices.setdefault(p.read_text().strip(), []).append(str(p))
     notice = '\n\n'.join(', '.join(paths) + '\n' + text for text, paths in notices.items())
     js = ('/*!\n' + notice + '\n*/\n'
+          'const roomPhotos = __PHOTOGRAPHS__\n'
           'const roomWorker = URL.createObjectURL(new Blob([' + json.dumps(worker)
           + '],{type:"text/javascript"}))\n' + room)
     if '</script' in js.lower():
@@ -50,6 +53,12 @@ def main():
     html = html.replace(tag, '<script type="module">\n' + js + '\n</script>')
     output = Path('dist')
     output.mkdir(exist_ok=True)
+    # The six Gȧrt prints need no photographic payload.
+    gart = html.replace('<body>', '<body data-gart>').replace('__PHOTOGRAPHS__', '{}')
+    (output / 'gart.html').write_text(gart)
+    photos = {p.name: base64.b64encode(p.read_bytes()).decode('ascii')
+              for p in sorted((source / 'autumn-leaves/photos').glob('*.webp'))}
+    html = html.replace('__PHOTOGRAPHS__', json.dumps(photos))
     (output / 'study-room.html').write_text(html)
     contents = {'source/' + str(path): path.read_bytes() for path in files}
     # The trimmed checkout has no release harness or Mode Collapse host.

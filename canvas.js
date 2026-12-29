@@ -91,6 +91,7 @@ export function mountSurface(
   let worker,
     render,
     prepare,
+    release,
     pending,
     busy = false
   if (canvas.transferControlToOffscreen && typeof Worker !== 'undefined') {
@@ -128,6 +129,7 @@ export function mountSurface(
     }
   } else {
     const paint = renderPrint(canvas.getContext('2d'), name, reducedMotion)
+    release = paint.dispose
     prepare = (data) => paint.prepare(data)
     render = (frame) => {
       const details = {}
@@ -150,6 +152,7 @@ export function mountSurface(
         worker.onmessage = worker.onmessageerror = worker.onerror = null
         worker.terminate()
       }
+      release?.()
       canvas.remove()
     },
   }
