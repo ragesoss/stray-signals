@@ -124,6 +124,7 @@ const printRevisions = {
   'Pale Circles': '5c3ab78491eea89c7580b723bf2a78b2c9a2c50e',
   'Rugae': '5188fda9a4581463be9522f0e6c8a5484477888e',
   'Awaking': 'bcc954430b49e12d2752d23ac033fac5d6da6d63',
+  'Orb2': 'd3c395b35c5765cec04e9e3875e45708257cfd2f',
 }
 const liciumDate = gartDate('2026-12-09', 'd90c5771387c60b98a08b30d7a6abab4ef570730')
 function seriesDate(entry, index) {

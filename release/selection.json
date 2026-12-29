@@ -491,6 +491,27 @@
         "studies/awaking/index.js"
       ],
       "assets": []
+    },
+    "Orb2": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić",
+      "work": "Orb2",
+      "collection": "Gȧrt",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "studies/orb2/upstream/LICENSE",
+        "checksums": "studies/orb2/upstream/SHA256SUMS",
+        "source": "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/flowforce/src/flowforce/Orb2.kt",
+        "references": [
+          "studies/orb2/upstream/Orb2.kt"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Pitch winds clockwise around the disc, one turn per octave. The melody rolls a red curl, bass pushes a broad swell through the ink and chords twist it sideways. Teal plucks turn back against the melody. Drums send out short ripples.",
+      "files": [
+        "studies/orb2/index.js"
+      ],
+      "assets": []
     }
   }
 }

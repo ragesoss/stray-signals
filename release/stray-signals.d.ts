@@ -20,6 +20,7 @@ export const studies: readonly [
   'Pale Circles',
   'Rugae',
   'Awaking',
+  'Orb2',
 ]
 export type StudyName = (typeof studies)[number]
 export const collections: readonly [

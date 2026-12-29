@@ -239,4 +239,12 @@ export default {
       ["studies/awaking/index.js", "JavaScript", 285],
     ],
   },
+  "Orb2": {
+    original: [
+      ["Orb2.kt", "Kotlin", 97, "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/flowforce/src/flowforce/Orb2.kt"],
+    ],
+    adaptation: [
+      ["studies/orb2/index.js", "JavaScript", 395],
+    ],
+  },
 }
