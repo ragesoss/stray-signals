@@ -66,7 +66,7 @@ def previews():
     readme = Path('upstream/gart/README.md').read_text()
     urls = dict(re.findall(r'^- \[([^\]]+\.kt)\]\((https://[^)]+)\)', readme, re.M))
     files = {'TapesB': 'TapesB', 'Flight': 'Flight', 'Butterfly': 'Butterfly',
-             'Rects Over': 'RectsOver', 'Fractions': 'Fractions', 'SF11 A': 'SF11'}
+             'Fractions': 'Fractions', 'SF11 A': 'SF11'}
     return {name: dict(original=[measure('upstream/gart/' + file + '.kt', urls[file + '.kt'])],
                        adaptation=[measure('gart.js')]) for name, file in files.items()}
 

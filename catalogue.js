@@ -47,11 +47,6 @@ const previews = {
     'Divide the page into cells by assigning each point to its nearest seed. These Voronoi cells become scales. A dark pupil sits inside each scale. Waves of colour pass across whole groups of cells.',
     'The two voices pick out the eyespots and the wings separately.',
   ],
-  'Rects Over': [
-    gartDate('2024-05-28', 'fc297cea3b65068feb3d46195e4e6e5b6966a376'),
-    'A grid of fourteen rows and fourteen columns holds irregular squares. Each corner shifts independently. Drawing the shapes in shuffled order and clipping neighbours to each outline reveals the intersections.',
-    'Low and high notes brighten opposite sides of the field.',
-  ],
   Fractions: [
     gartDate('2026-11-29', '66ac0492920ff44bdf3d3ba8ddb3460f30ca2efc'),
     'Put a circle at each reduced fraction p/q with diameter 1/q². These Ford circles can touch but their interiors never overlap. A second row reflects the small circles across the sheet.',

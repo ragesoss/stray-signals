@@ -241,5 +241,5 @@ test('the study room and host API agree on every shared selection', async () => 
       count++
     }
   }
-  assert.equal(count, 41)
+  assert.equal(count, 42)
 })

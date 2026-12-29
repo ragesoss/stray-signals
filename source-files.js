@@ -247,4 +247,12 @@ export default {
       ["studies/orb2/index.js", "JavaScript", 395],
     ],
   },
+  "Rects Over": {
+    original: [
+      ["RectsOver.kt", "Kotlin", 86, "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/rects/src/rects/rectover/RectsOver.kt"],
+    ],
+    adaptation: [
+      ["studies/rects-over/index.js", "JavaScript", 354],
+    ],
+  },
 }

@@ -157,7 +157,7 @@ test('the gallery credits the two playable Swirl adaptations by title', async ()
   }
 })
 
-test('all gallery previews have placards, including the six prints outside the kit', () => {
+test('all gallery previews have placards, including the five prints outside the kit', () => {
   for (const name of catalogue) {
     const work = galleryPlacard(name)
     assert.equal(work.title, name)

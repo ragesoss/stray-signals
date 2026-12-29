@@ -1,6 +1,6 @@
 # Which marks belong to which voice?
 
-Nine Canvas studies by Stray Signals after Igor Spasić’s Gȧrt. [Overtone](after-the-note.md#overtone) appears in the first programme. The links below open the artist’s originals. See the [adaptation notes](../upstream/gart/README.md) for the differences.
+Eight Canvas studies by Stray Signals after Igor Spasić’s Gȧrt. [Overtone](after-the-note.md#overtone) appears in the first programme. The links below open the artist’s originals. See the [adaptation notes](../upstream/gart/README.md) for the differences.
 
 ## TapesB
 
@@ -33,14 +33,6 @@ Follow a straight white scratch across the painted tiles. It turns back towards 
 Look for an eye on each scale. A few are almost covered by their neighbours.
 
 **Try** a low note inside the eyes, followed by a wash of colour across the scales.
-
-## Rects Over
-
-[Print](https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/rects/rects-over.png) · [Kotlin drawing](https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/rects/src/rects/rectover/RectsOver.kt)
-
-One corner can belong to three rectangles. See where an overlap gets a colour of its own.
-
-**Try** passing the light between the cool and warm sides.
 
 ## Fractions
 

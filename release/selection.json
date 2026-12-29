@@ -512,6 +512,27 @@
         "studies/orb2/index.js"
       ],
       "assets": []
+    },
+    "Rects Over": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić",
+      "work": "Rects Over",
+      "collection": "Gȧrt",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "studies/rects-over/upstream/LICENSE",
+        "checksums": "studies/rects-over/upstream/SHA256SUMS",
+        "source": "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/rects/src/rects/rectover/RectsOver.kt",
+        "references": [
+          "studies/rects-over/upstream/RectsOver.kt"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Bass slides neighbouring sheets past each other. Melody lifts their top right corners and plucks tug the top left. Chords spread the corners and drums press them in. Pitch picks the group that moves.",
+      "files": [
+        "studies/rects-over/index.js"
+      ],
+      "assets": []
     }
   }
 }

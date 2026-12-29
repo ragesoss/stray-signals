@@ -5,7 +5,7 @@ export default {
       ["TapesB.kt", "Kotlin", 123, "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/lines/src/lines/tapes/TapesB.kt"],
     ],
     adaptation: [
-      ["gart.js", "JavaScript", 346],
+      ["gart.js", "JavaScript", 301],
     ],
   },
   "Flight": {
@@ -13,7 +13,7 @@ export default {
       ["Flight.kt", "Kotlin", 57, "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/pixelmania/src/pixelmania/flight/Flight.kt"],
     ],
     adaptation: [
-      ["gart.js", "JavaScript", 346],
+      ["gart.js", "JavaScript", 301],
     ],
   },
   "Butterfly": {
@@ -21,15 +21,7 @@ export default {
       ["Butterfly.kt", "Kotlin", 565, "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/rects/src/butterfly/Butterfly.kt"],
     ],
     adaptation: [
-      ["gart.js", "JavaScript", 346],
-    ],
-  },
-  "Rects Over": {
-    original: [
-      ["RectsOver.kt", "Kotlin", 86, "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/rects/src/rects/rectover/RectsOver.kt"],
-    ],
-    adaptation: [
-      ["gart.js", "JavaScript", 346],
+      ["gart.js", "JavaScript", 301],
     ],
   },
   "Fractions": {
@@ -37,7 +29,7 @@ export default {
       ["Fractions.kt", "Kotlin", 98, "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/retro/src/retro/fractions/Fractions.kt"],
     ],
     adaptation: [
-      ["gart.js", "JavaScript", 346],
+      ["gart.js", "JavaScript", 301],
     ],
   },
   "SF11 A": {
@@ -45,7 +37,7 @@ export default {
       ["SF11.kt", "Kotlin", 92, "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/sf/src/sf/SF11.kt"],
     ],
     adaptation: [
-      ["gart.js", "JavaScript", 346],
+      ["gart.js", "JavaScript", 301],
     ],
   },
 }

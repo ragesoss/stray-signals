@@ -100,7 +100,7 @@ test('all Gȧrt studies have a playable catalogue entry and matching original', 
   const works = []
   for (const programme of programmes)
     works.push(...entries(await readFile('collection/' + programme.file, 'utf8'), programme))
-  assert.equal(Object.keys(prints).length, 9)
+  assert.equal(Object.keys(prints).length, 8)
   for (const title of Object.keys(prints)) {
     const entry = works.find((w) => w.title === title)
     assert.match(entry.artist, /Igor Spasić/)

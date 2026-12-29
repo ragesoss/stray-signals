@@ -16,7 +16,6 @@ export const prints = {
   'Aestus Lagoon': 'pixelmania/aestus-lagoon',
   Flight: 'pixelmania/flight',
   Butterfly: 'rects/butterfly',
-  'Rects Over': 'rects/rects-over',
   Overtone: 'retro/overtone',
   Fractions: 'retro/fractions',
   'SF11 A': 'sf/sf11-a',
@@ -144,49 +143,6 @@ function flight([c, inner, outer], rnd) {
   }
 }
 
-function rects([c, left, right], rnd) {
-  const colors = ['#263950', '#425779', '#635171', '#95617a', '#c16b81', '#f48481', '#f8ad92']
-  const jitter = () => 40 * rnd() - 20
-  const boxes = []
-  for (let i = 0; i < 14; i++)
-    for (let j = 0; j < 14; j++) {
-      const r = 60 + 90 * rnd(),
-        x = (i * 1024) / 12 + jitter(),
-        y = (j * 1024) / 12 + jitter()
-      const points = [
-        [-1, -1],
-        [1, -1],
-        [1, 1],
-        [-1, 1],
-      ].map(([a, b]) => [x + a * r + jitter(), y + b * r + jitter()])
-      boxes.push({ x, y, r, points, z: rnd() })
-    }
-  boxes.sort((a, b) => a.z - b.z)
-  const color = (x) => colors[min(6, max(0, floor(x / 150 + 4 * rnd() - 2)))]
-  field(c, 'antiquewhite')
-  for (const box of boxes) {
-    const { x, y, r, points } = box
-    polygon(c, points, color(x - r), 'black', 3)
-    c.save()
-    c.clip()
-    for (const b of boxes) {
-      if (b === box || max(Math.abs(b.x - x), Math.abs(b.y - y)) > b.r + r - 10) continue
-      polygon(c, b.points, color(max(x - r, b.x - b.r)), 'black', 3)
-    }
-    c.restore()
-    for (const plate of [left, right]) {
-      plate.save()
-      polygon(plate, points, plate === (x < 512 ? left : right) ? '#ffe8b655' : '#00000000')
-      plate.clip()
-      if (plate !== (x < 512 ? left : right)) plate.clearRect(0, 0, 1024, 1024)
-      plate.restore()
-    }
-  }
-  c.strokeStyle = ink
-  c.lineWidth = 40
-  c.strokeRect(0, 0, 1024, 1024)
-}
-
 function rays([c, a, b], rnd) {
   field(c, ink)
   for (let r = 960; r >= 110; r -= 50)
@@ -303,7 +259,6 @@ const painters = {
   TapesB: tapes,
   Flight: flight,
   Butterfly: butterfly,
-  'Rects Over': rects,
   'SF11 A': rays,
 }
 
