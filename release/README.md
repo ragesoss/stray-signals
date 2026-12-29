@@ -4,7 +4,7 @@
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 17 study names give you 63 playable selections. Open `licium.html` at the top level of the extracted ZIP. Select **Catch the print**, then press **Play** to see the threads straighten as the waves pass. You can also drag across the threads to strum them. This demo, `harmonium.html`, `study-room.html` and `swirl-preview.html` all run offline.
+The 17 study names give you 63 playable selections. Open `entropy.html` at the top level of the extracted ZIP. Select **Bloom** and add B, then D. Watch the petals divide into rows and circles. This demo, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html` all run offline.
 
 **Upgrading from 0.5.0** — [Licium Waves](#licium) keeps its name and inputs. Its resting image is now 56 straight threads. Strength, duration, voice, tempo and repeated notes shape each travelling wave. **Licium** still plays the original comb sort.
 
@@ -62,7 +62,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 | Overtone | all five voices and clock | `lens` adjusts refraction |
 | [Substrate](#substrate) | all five voices and clock | `pigment` adjusts new washes |
 | Aestus Lagoon | all five voices and clock | `swell` adjusts wave height |
-| [Entropy](#entropy) | all five voices and clock | `drift`, `pattern` (ten choices), `direction` for Bloom |
+| [Entropy](#entropy) | all five voices and clock | `drift`, `response`, `pattern` (ten prints or a chord map), `direction` for Bloom |
 | [Harmonium](#harmonium) | all five voices and clock | `breadth` adjusts the number of neighbouring lines |
 | [Flow](#flow) | all five voices and clock | `drift`, `pattern` (eight choices) |
 | [Reflections](#reflections) | all five voices and clock | `drift` sets the speed of the light source |
@@ -97,7 +97,7 @@ view.frame(2.15, [
 - Voice names are `bass`, `melody`, `chord`, `pluck` and `drum`. An optional `t` is the onset in seconds on the same timeline, defaulting to the current frame time. Send future events when they become due. Unsupported names and future events are ignored. Simultaneous attacks keep their order.
 - `amount` is strength from 0 to 1, default 1. Zero is silent. Optional `pitch` is in cents, with 1200 per octave. The pitch reference belongs to the host. Licium Waves also uses the octave. Optional `duration` is in seconds. A `source` string can distinguish gestures such as kick and hat.
 - The `clock` pulse is independent of note attacks. Send a tick at each beat, or set `beats` to the fraction since the previous tick, e.g. 0.25 for sixteenths. The default is 1. Keep sending ticks through rests for continuous tempo-driven movement.
-- The continuous controls `lens`, `swell`, `pigment`, `breadth` and `drift` range from 0 to 1.5. Each starts at 1 unless you supply a different default in `options.values`. Substrate keeps existing pigment on the sheet.
+- Build sliders from `studyInfo(name).controls`. Each entry supplies `key`, `label`, `min`, `max` and `initial`. The range is 0 to 1.5 and the default is 1. The original `.control` property still gives the primary slider or `null`. Substrate keeps existing pigment on the sheet.
 
 ### Playback quality
 
@@ -281,7 +281,9 @@ view.frame(2, [{ name: 'pluck' }], { pattern, drift: 0.8 })
 
 ### Entropy
 
-One mount supports a single pattern, a rotation and a host-controlled morph. All three take the same pulses and controls. The `patterns` and `rotation` lists are available from `studyInfo('Entropy')`.
+Try the [silent keyboard](http://127.0.0.1:8000/web/entropy.html). Choose **Single print** and turn Drift down to zero. Response sets how far notes move the forms within a print. Try 0.05 for small movements and 1.5 for large ones. You can change it while a gesture is in flight.
+
+Each note has its own `amount` from 0 to 1. The study applies `response` to the combined motion and highlights. At zero, only drift and print selection remain active. To hold the drawing still, also set `drift: 0` and pin one name. The `patterns` and `rotation` lists are available from `studyInfo('Entropy')`.
 
 ```js
 const view = mountStudy(element, 'Entropy', {
@@ -304,6 +306,31 @@ view.frame(2, [{ name: 'melody', pitch: 700 }], { pattern, drift: 0.5 })
 - A pair with `mix` from 0 to 1 interpolates the contour fields before sampling the ink. The endpoints reproduce the two named pieces. The [silent example](http://127.0.0.1:8000/web/example.html?study=Entropy&blend) lets you move through the intermediate forms by hand.
 - `direction` is `'out'` or `'in'` for Bloom’s central source or sink. `drift` controls the continuous motion. Zero leaves the musical gestures active. Reduced motion holds the geometry and disables automatic rotation.
 - After painting, `view.canvas.dataset.pattern` gives the dominant pattern.
+
+#### Chords as print choices
+
+Assign two or more distinct pitch classes to each print you want to use. The first entry is the starting print. The app chooses the reference pitch and which notes to send. Here C is zero cents.
+
+```js
+const chords = {
+  Bloom: [0, 400, 700],       // C E G
+  Mitosis: [400, 700, 1100],  // E G B
+  Echoes: [700, 1100, 1400],  // G B D
+}
+const view = mountStudy(element, 'Entropy', {
+  quality: 'playback',
+  values: { pattern: { chords }, response: 0.8 }
+})
+view.frame(0, chords.Bloom.map(pitch => ({ name: 'chord', pitch })))
+view.frame(2, [{ name: 'melody', pitch: 1100, duration: 4 }])
+view.frame(4, [{ name: 'pluck', pitch: 1400, amount: 0.6, duration: 1 }])
+// Continue calling frame on the playback clock between and after these events.
+```
+
+- Send one `chord` pulse per tone with the same onset time. Each new group replaces the previous held pitches. To map bare fifths, try `{ Bloom: [0, 700], Echoes: [700, 1400] }`.
+- Pitched `bass`, `melody` and `pluck` notes join for their duration in seconds, with a minimum of 0.38 and a default of 1.1. Drums and unpitched attacks still move the lines. Rests hold the last matched shape as temporary tones release.
+- Matching rounds to the nearest semitone modulo an octave. The strongest doubling counts once. Each pitch favours the most complete chords containing it. A tie shares its pull in proportion to the quietest sounding member of each chord. With equal strengths, adding B to C major gives Bloom and Mitosis half each. D brings in Echoes.
+- Changes ease over 1.8 seconds and can overlap. The contour levels combine before the ink is sampled. Reduced motion holds the first mapped print. Larger chords can cost more to draw because every contributing field is evaluated.
 
 ## Migrating from 0.1.0
 

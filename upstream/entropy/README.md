@@ -19,4 +19,6 @@ The reference files are the ten unmodified compute shaders and the Fennel driver
 
 [entropy.js](../../entropy.js) evaluates the geometry on a grid, interpolates contour coordinates and samples seeded coloured ink at 960 × 720. The browser uses its own noise, line filtering, packing and grain. The colours, line density and small details differ from the high resolution originals. The time evolution, five voices, beat response, reduced motion and Cycle transitions are by Stray Signals.
 
-Run `npm start` for the [silent player](http://127.0.0.1:8000/?demo=mc#study=Entropy). Run `npm test` and `npm run release` with Node 22 and Python 3 to check the adaptation and build the local library.
+The [silent keyboard](../../entropy.html) assigns triads or fifths to the prints. [chords.js](../../chords.js) uses shared pitch classes to weight their contour fields. This mapping and the changes to each print’s geometry in response to notes are Stray Signals additions.
+
+Run `npm start` for the [silent player](http://127.0.0.1:8000/entropy.html). Run `npm test` and `npm run release` with Node 22 and Python 3 to check the adaptation and build the local library.

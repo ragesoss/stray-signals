@@ -12,9 +12,9 @@ export function combinePictures(pending, frame) {
 
 // A self-contained file opened from disk has an opaque origin. Chromium
 // accepts a classic blob worker there. Normal module URLs still use imports.
-export function createCanvasWorker(url) {
+export function createCanvasWorker(url, Painter = Worker) {
   const bundled = typeof url === 'string' && url.startsWith('blob:')
-  return new Worker(url, { type: bundled ? 'classic' : 'module' })
+  return new Painter(url, { type: bundled ? 'classic' : 'module' })
 }
 
 export function mountSurface(

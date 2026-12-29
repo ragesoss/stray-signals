@@ -6,7 +6,9 @@
 
 Follow one ridge around Bloom. Near the centre it turns a tight corner. Farther out, the same turn has become a shallow bay. In Echoes the ridges have to find their way around a whole group of centres.
 
-**Try** Cycle and wait for a change of harmony. Watch the tips of Bloom’s petals turn into the dividing cells of Mitosis. Both patterns keep listening during the change. Or pick Mitosis, set Drift to zero and tap a bass note, then a pluck. Watch where the lines part.
+**Try** the [silent keyboard](../entropy.html). Choose Bloom. Its three notes are C, E and G. Add B and the dividing cells of Mitosis appear among the petals. Add D to bring in the circles of Echoes. Take the notes away one by one and watch the shapes separate again.
+
+For a closer look, choose **Single print**, then **Separation**. Set Drift to zero and move Response from 5% to 150%. Watch the boundary between the two kinds of grain.
 
 **Source** · [Nair’s ten shaders](https://git.ediblemonad.dev/art-playground-love/tree/art/entropy?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under the [MIT licence](https://git.ediblemonad.dev/art-playground-love/plain/LICENSE?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f). Stray Signals translated their contour functions to Canvas and added motion, musical controls and transitions.
 

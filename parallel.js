@@ -1,3 +1,5 @@
+import { createCanvasWorker } from './canvas.js'
+
 // The musical clock advances once. Each snapshot contains everything needed to
 // draw that instant, including all earlier attacks that are still travelling.
 // Keep at most one job per painter and one waiting snapshot for the whole view.
@@ -39,7 +41,7 @@ export function parallel(root, { width, height, score }, name, url, fail) {
     if (ready.length) request = requestAnimationFrame(present)
   }
   function start() {
-    const worker = new Painter(url, { type: 'module' })
+    const worker = createCanvasWorker(url, Painter)
     const lane = { worker, busy: false }
     pool.push(lane)
     worker.onerror = worker.onmessageerror = fail

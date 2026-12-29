@@ -58,7 +58,7 @@ const groups = [
     gallery + 'entropy',
     entropyDate,
     'Each point on the sheet gets a number. Following equal values reveals contours, like the lines of elevation on a map. Noise at several scales breaks the lines into fibres and flecks of ink.',
-    'Bass sends ripples through the contours and melody twists them. During a transition the two calculations blend before the ink is laid down.',
+    'Each voice bends the contours. The player can give each print a chord. Shared notes then draw several patterns into one calculation before the ink goes down.',
   ),
   card(
     'Flow',
@@ -198,43 +198,52 @@ const entropy = {
   Accretion: [
     1,
     'The left and right halves mirror one another. A sine wave twists the polar angle with height. Dividing by the cosine of that angle stretches the contours into long folds wherever the cosine approaches zero.',
+    'Bass parts the two centres while a melody bends the seam between them. Chords change how tightly the folds turn.',
   ],
   Stains: [
     2,
     'Two families of wavy stripes cross like warp and weft. One sets the spacing of the lines, the other varies their shade. Small irregularities in both directions leave patches of darker ink.',
+    'Melody bows the long threads and plucks send shorter kinks through them. Bass bends the threads crossing underneath.',
   ],
   Mitosis: [
     3,
     'A tangent wave varies with height across a field of concentric rings. Near each point where the tangent would run to infinity, neighbouring lines pull apart and the rings split into rows.',
+    'Bass lifts the centre of the rings. Melody bends entire rows while plucks and drums make smaller divisions ripple along them.',
   ],
   Halo: [
     4,
     'Distance from a point sets up a family of rings. Adding the sine of the angle around that point pushes one side in and draws the other out, gathering the rings into nested arches.',
+    'Bass lifts the point where the arches meet. Melody slides it sideways and a change of harmony stretches the arch above it.',
   ],
   Separation: [
     5,
     'A band between two concentric circles switches the direction of the grain. Inside the band, contours follow the horizontal coordinate. Outside they follow the vertical one. A common texture crosses both boundaries.',
+    'Bass changes the radius and thickness of the band. Chords stretch it into an oval, melody draws out three lobes and plucks add seven smaller ones.',
   ],
   Butterfly: [
     6,
     'A mirrored pair of angular fields forms the wings. The reciprocal of a cosine turns the field faster and faster across each wing, folding lines back on themselves near the outer edges.',
+    'Chords open the wings. Bass raises and lowers their hinges, and melody changes the spacing of the outer folds.',
   ],
   Bloom: [
     7,
     'Eight oscillations around a circle turn each ring into a flower. The ripples shrink towards the centre, so a layer can begin at a single point and unfold as it travels outwards.',
-    'Chords blend five or eleven lobes into the eight. Bass rides out with the layers. Reversing the current makes the centre a sink.',
+    'Chords blend five or eleven lobes into the eight. Melody twists the petals as bass waves travel through them. Reversing the current makes the centre a sink.',
   ],
   Friction: [
     8,
     'A disc, a cubic curve, an exponential curve and a parabola take turns setting the contours. The first boundary that encloses a point wins. Lines change direction abruptly where control passes from one curve to the next.',
+    'Melody steers the disc while bass changes its radius. Chords bend the boundaries it passes across.',
   ],
   Echoes: [
     9,
     'At each point, take the smallest signed distance to the rim of any packed circle. Repeating that measurement in bands makes rings echo outwards. Two families of rings meet in a seam where their distances tie.',
+    'Melody moves the centres in different directions. Chords let some circles grow at the expense of others. Watch the seams change neighbours.',
   ],
   Bubblegum: [
     10,
     'Multiplying two sine waves at right angles makes a regular grid. A cosine of the product of the two coordinates cuts across it in hyperbolas, stretching the cells into uneven pockets.',
+    'Bass and chords change the spacing on different axes. Melody pushes the rows sideways and plucks tilt the grid.',
   ],
 }
 const flow = {

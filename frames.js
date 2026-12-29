@@ -1,4 +1,5 @@
 import { patternChoice } from './patterns.js'
+import { chordChoice } from './chords.js'
 
 // Copy only defined signal fields. A host event may carry arbitrary non-cloneable
 // data, and the renderer may be running in a worker.
@@ -28,9 +29,10 @@ export function pictureFor(info, t, pulses, values, reset) {
   }
   due.sort((a, b) => a.t - b.t)
   const picture = { t, reset, pulses: due, values: {} }
-  if (info.control) {
-    const { key, min, max, initial } = info.control
+  for (const control of info.controls ?? (info.control ? [info.control] : [])) {
+    const { key, min, max, initial } = control
     const value = values[key]
+    if (control !== info.control && !Number.isFinite(value)) continue
     picture.values[key] = Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : initial
   }
   if (info.credit.collection === 'Swirl' && Array.isArray(values.stablePitches)) {
@@ -49,7 +51,9 @@ export function pictureFor(info, t, pulses, values, reset) {
       picture.values.pencil = values.pencil
   }
   if (info.patterns) {
-    const selected = patternChoice(values.pattern, info.patterns)
+    const selected =
+      patternChoice(values.pattern, info.patterns) ??
+      (info.name === 'Entropy' && chordChoice(values.pattern?.chords, info.patterns))
     if (selected) picture.values.pattern = selected
     if (info.name === 'Entropy' && values.direction === 'in') picture.values.direction = 'in'
   }

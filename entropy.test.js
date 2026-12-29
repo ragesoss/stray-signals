@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { entropyScore, patterns, entropy, sheetWidth, sheetHeight } from './entropy.js'
+import {
+  entropyScore,
+  patterns,
+  entropy,
+  renderEntropy,
+  sheetWidth,
+  sheetHeight,
+} from './entropy.js'
 import { combinePictures } from './surface.js'
 import { studyInfo, pictureFor } from './stray-signals.js'
 
@@ -10,7 +17,7 @@ const frame = (t, pulses = [], values = {}, reset = false) =>
   pictureFor(info, t, pulses, values, reset)
 const nameOf = (state) => patterns[state.id - 1]
 
-test('Entropy exposes ten choices, a neutral cycle and one continuous control', () => {
+test('Entropy exposes ten choices, a neutral cycle and a primary drift control', () => {
   assert.ok(Object.isFrozen(info.patterns))
   assert.equal(new Set(info.patterns).size, 10)
   assert.equal(info.control.key, 'drift')
@@ -177,4 +184,146 @@ test('any pattern can lead directly into any other pattern or stay on itself', (
         assert.equal(state.progress, from === to ? 1 : mix)
       }
     }
+})
+
+const chords = Object.freeze({
+  Bloom: [0, 400, 700],
+  Mitosis: [400, 700, 1100],
+  Echoes: [700, 1100, 1400],
+})
+const mapped = { pattern: { chords }, drift: 0 }
+const chord = (t, ...pitches) => pitches.map((pitch) => note('chord', t, pitch))
+const weights = (state) =>
+  Object.fromEntries(state.layers.map(({ id, weight }) => [patterns[id - 1], weight]))
+
+test('Entropy copies the chord map, bounds response and retains the original primary control', () => {
+  assert.deepEqual(
+    info.controls.map((c) => c.key),
+    ['drift', 'response'],
+  )
+  assert.equal(info.control, info.controls[0])
+  assert.ok(Object.isFrozen(info.controls) && info.controls.every(Object.isFrozen))
+  const data = { Bloom: [-500, 0, 1200, NaN, () => {}], Other: [0, 600], Echoes: [1, 1201] }
+  const values = frame(0, [], { pattern: { chords: data }, response: 100 }).values
+  data.Bloom[0] = 200
+  assert.deepEqual(structuredClone(values), {
+    pattern: { chords: { Bloom: [0, 700] } },
+    drift: 1,
+    response: 1.5,
+  })
+  assert.equal(frame(0, [], { response: -0.1 }).values.response, 0)
+  assert.equal(
+    frame(0, [], { response: NaN, pattern: { chords: { bad: [0, 400] } } }).values.pattern,
+    undefined,
+  )
+  assert.deepEqual(
+    pictureFor(studyInfo('Flow'), 0, [], { ...mapped, response: 0.5 }, true).values,
+    { drift: 0 },
+  )
+})
+
+test('each pitch supports the best matching triads, including shared tones and octave doublings', () => {
+  const play = entropyScore()
+  const at = (t, ...held) => weights(play(frame(t, chord(t, ...held), mapped)))
+  assert.deepEqual(at(0, 1200, 394, -498), { Bloom: 1 })
+  assert.deepEqual(at(3, 0, 400, 700, 1100), { Bloom: 1 })
+  assert.deepEqual(at(5), { Bloom: 0.5, Mitosis: 0.5 })
+  at(6, 0, 400, 700, -100, 1400, 200)
+  const three = at(8)
+  assert.deepEqual(Object.keys(three), Object.keys(chords))
+  assert.ok(Math.abs(three.Bloom - 11 / 30) < 1e-10)
+  assert.ok(Math.abs(three.Echoes - three.Bloom) < 1e-10)
+  assert.ok(Math.abs(three.Mitosis - 8 / 30) < 1e-10)
+  at(10, 700, 1100, 200)
+  assert.deepEqual(at(20), { Echoes: 1 })
+  assert.deepEqual(at(1), { Bloom: 1 })
+  assert.deepEqual(weights(play(frame(3, chord(0, 400, 700, 1100), mapped, true))), { Mitosis: 1 })
+  assert.deepEqual(weights(entropyScore(true)(frame(3, chord(0, 400, 700, 1100), mapped, true))), {
+    Bloom: 1,
+  })
+})
+
+test('extra tones pull according to strength and duration, then let the held chord return', () => {
+  function added(amount) {
+    const play = entropyScore()
+    play(frame(0, chord(0, 0, 400, 700), mapped))
+    const pulse = { ...note('melody', 1, 1100), duration: 3, amount }
+    const full = weights(play(frame(3, [pulse], mapped)))
+    const release = weights(play(frame(4.9, [], mapped)))
+    assert.ok(Math.abs(release.Mitosis - full.Mitosis * 0.5) < 1e-10)
+    assert.deepEqual(weights(play(frame(6, [], mapped))), { Bloom: 1 })
+    return full.Mitosis
+  }
+  assert.equal(added(1), 0.5)
+  assert.ok(added(0.01) < 0.011)
+  assert.ok(added(0.1) < added(0.6))
+  const fifths = { pattern: { chords: { Bloom: [0, 700], Echoes: [700, 1400] } } }
+  assert.deepEqual(weights(entropyScore()(frame(3, chord(0, 0, 700, 200), fifths))), {
+    Bloom: 0.5,
+    Echoes: 0.5,
+  })
+})
+
+test('overlapping turns follow event time through skipped frames and arbitrary pauses', () => {
+  const frames = [
+    frame(5, chord(5, 0, 400, 700), mapped, true),
+    frame(5.2, [{ ...note('pluck', 5.2, -100), duration: 0.5 }], mapped),
+    frame(5.4, chord(5.4, 200, 700, 1100), mapped),
+    frame(5.83, [note('bass', 5.8, 400), note('drum', 5.83, 0)], mapped),
+    frame(6.1, [], mapped),
+  ]
+  const score = entropyScore()
+  const live = frames.map(score).at(-1)
+  assert.equal(live.layers.length, 3)
+  assert.deepEqual(score(frame(6.1, [], mapped)), live)
+  assert.deepEqual(entropyScore()(frames.reduce(combinePictures)), live)
+  assert.deepEqual(score(frames[0]), entropyScore()(frames[0]))
+})
+
+test('all ten prints have a quiet to dramatic range with no movement at zero response and drift', () => {
+  const paint = renderEntropy()
+  const notes = [
+    note('bass', 0, -700),
+    note('melody', 0.2, 1000),
+    note('chord', 0, 500),
+    note('pluck', 0.6, 200),
+    note('drum', 0.8),
+  ]
+  const pixels = new Uint32Array(sheetWidth * sheetHeight)
+  for (const pattern of patterns) {
+    const play = entropyScore()
+    const render = (t, pulses, response) => {
+      paint(play(frame(t, pulses, { pattern, drift: 0, response })), pixels)
+      return Buffer.from(new Uint8ClampedArray(pixels.buffer))
+    }
+    const still = render(0, [], 1)
+    assert.ok(render(1.2, notes, 0).equals(still), pattern)
+    function change(response) {
+      const next = render(1.2, [], response)
+      let total = 0
+      for (let i = 0; i < next.length; i += 128) total += Math.abs(next[i] - still[i])
+      return total
+    }
+    const quiet = change(0.01)
+    assert.ok(quiet > 0 && change(1.5) > quiet * 3, pattern)
+    assert.ok(render(1.2, [], 0).equals(still), pattern)
+  }
+})
+
+test('a settled chord reaches the named print and a third field changes the contour drawing', () => {
+  const paint = renderEntropy()
+  const draw = (values, pitches) => {
+    const pixels = new Uint32Array(sheetWidth * sheetHeight)
+    const state = entropyScore()(frame(5, chord(0, ...pitches), { ...values, response: 0 }, true))
+    const name = paint(structuredClone(state), pixels)
+    return { name, pixels: Buffer.from(pixels.buffer) }
+  }
+  const pinned = draw({ pattern: 'Mitosis', drift: 0 }, [])
+  const match = draw(mapped, chords.Mitosis)
+  assert.equal(match.name, 'Mitosis')
+  assert.ok(match.pixels.equals(pinned.pixels))
+  const pair = draw(mapped, [0, 400, 700, 1100])
+  const three = draw(mapped, [0, 400, 700, 1100, 200])
+  assert.ok(!three.pixels.equals(pair.pixels))
+  assert.ok(!three.pixels.equals(pinned.pixels))
 })

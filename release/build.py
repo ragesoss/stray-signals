@@ -120,7 +120,7 @@ def collect(selection, version):
     code = set(selection['shared'])
     sources = {'package.json', 'package-lock.json', 'release/build.py', *TESTS,
                'release/selection.json', 'release/README.md', 'release/credits.py', 'example.html', 'code-links.js',
-               'docs/phrase.html', 'voices.js', 'harmonium.html', 'licium.html',
+               'docs/phrase.html', 'voices.js', 'harmonium.html', 'licium.html', 'entropy.html',
                'release/stray-signals.d.ts', 'release/swirl.py', 'upstream/swirl/README.md',
                'upstream/entropy/README.md', 'upstream/flow/README.md',
                'upstream/reflections/README.md', 'release/swirl-preview.html'}
@@ -208,6 +208,7 @@ def main():
     files['licences/stray-signals-source.zip'] = archive(source)
     files['web/stray-signals.d.ts'] = source['release/stray-signals.d.ts']
     files['web/harmonium.html'] = source['harmonium.html']
+    files['web/entropy.html'] = source['entropy.html']
     files['web/licium.html'] = licium_demo(source)
     files['web/example.html'] = source['example.html']
     files['web/docs/phrase.html'] = source['docs/phrase.html']
@@ -215,6 +216,9 @@ def main():
     files['harmonium.html'] = offline_preview(
         files, version, 'harmonium.html',
         '<a href="./example.html?study=Harmonium">Play the parts ↗</a>', 'harmonium.js')
+    files['entropy.html'] = offline_preview(
+        files, version, 'entropy.html',
+        '<a href="./example.html?study=Entropy&blend">Mix two prints ↗</a>', 'entropy.js')
     files['licium.html'] = offline_preview(
         files, version, 'licium.html',
         '<a href="../study-room.html?study=Licium+Waves&compare=Licium">Compare with Licium ↗</a>',
@@ -237,7 +241,7 @@ def main():
     output = Path('dist', f'stray-signals-{version}.zip')
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(archive(files))
-    for name in ('harmonium.html', 'licium.html', 'swirl-preview.html'):
+    for name in ('harmonium.html', 'licium.html', 'entropy.html', 'swirl-preview.html'):
         (output.parent / name).write_bytes(files[name])
     checksum = f'{digest(output.read_bytes())}  {output.name}'
     output.with_suffix('.zip.sha256').write_text(checksum + '\n')

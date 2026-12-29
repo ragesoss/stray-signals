@@ -27,7 +27,9 @@ const swirl = (work, path = '') => ({
 const pair = ['bass', 'melody']
 const full = [...pair, 'chord', 'pluck', 'drum', 'clock']
 const catalogue = new Map()
-function register(name, inputs, credit, key, label, choices) {
+const slider = (key, label) => Object.freeze({ key, label, min: 0, max: 1.5, initial: 1 })
+function register(name, inputs, credit, key, label, choices, extra = []) {
+  const control = key ? slider(key, label) : null
   catalogue.set(
     name,
     Object.freeze({
@@ -43,7 +45,8 @@ function register(name, inputs, credit, key, label, choices) {
         sourceLicense: null,
         ...credit,
       }),
-      control: key ? Object.freeze({ key, label, min: 0, max: 1.5, initial: 1 }) : null,
+      control,
+      controls: Object.freeze(control ? [control, ...extra] : []),
     }),
   )
 }
@@ -76,6 +79,7 @@ register(
   'drift',
   'Drift',
   { patterns, rotation },
+  [slider('response', 'Response')],
 )
 register(
   'Harmonium',

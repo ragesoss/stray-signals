@@ -1,6 +1,7 @@
 // After Akshay Nair's Entropy, p1–p10 (MIT, see upstream/entropy/LICENSE).
 // The score is in seconds and beats. It has no dependency on the paint rate.
 import { collectionScore, paintCollection } from './patterns.js'
+import { chordScore } from './chords.js'
 import { packed, mix } from './ink.js'
 
 const { sin, cos, PI, sqrt, abs, min, max, floor, atan2, exp } = Math
@@ -26,7 +27,60 @@ export const patterns = Object.freeze([
 const cycle = [7, 3, 9, 6, 4, 8, 10, 2, 5, 1]
 export const rotation = Object.freeze(cycle.map((id) => patterns[id - 1]))
 
-export const entropyScore = (reduced = false) => collectionScore(patterns, cycle, reduced)
+export function entropyScore(reduced = false) {
+  const advance = collectionScore(patterns, cycle, reduced)
+  const follow = chordScore(patterns)
+  return (frame) => {
+    const layers = follow(frame, reduced)
+    // Pin the ordinary playlist while the chord map owns the selection.
+    const state = advance(
+      layers ? { ...frame, values: { ...frame.values, pattern: patterns[0] } } : frame,
+    )
+    if (layers) {
+      state.layers = layers
+      state.id = layers.reduce((a, b) => (a.weight >= b.weight ? a : b)).id
+    }
+    // Apply response after limiting. Even a dense passage can be played
+    // very quietly, or turned up in the middle of a sustained gesture.
+    const response = frame.values?.response ?? 1
+    const gain = response * (0.52 + 0.27 * response)
+    for (let i = 0; i < 5; i++) {
+      const scale = gain / sqrt(1 + state.force[i] ** 2 + state.phase[i] ** 2)
+      state.force[i] *= scale
+      state.phase[i] *= scale
+    }
+    state.accent *= response
+    state.harmony *= response
+    for (const wave of state.waves) wave.power *= gain
+    const { currents, ...snapshot } = state
+    snapshot.shape = gestures(currents, gain)
+    return snapshot
+  }
+}
+
+// The large folds turn more slowly than the fine ripples. Each voice excites
+// a pair of modes in quadrature and a third, unsigned opening motion. Keep
+// the gesture bounded even for a dense run of attacks at the same pitch.
+const attack = [0.92, 0.84, 1.35, 0.58, 0.43]
+const frequency = [0.82, 1.28, 0.54, 2.1, 2.6]
+function gestures(currents, gain) {
+  const modes = new Float64Array(15)
+  for (const { part, pitch, age, power } of currents) {
+    const k = 3 * part
+    const f = power * ease(clamp(age / attack[part]))
+    const angle = pitch * tau + age * frequency[part]
+    modes[k] += f * cos(angle)
+    modes[k + 1] += f * sin(angle)
+    modes[k + 2] += f
+  }
+  for (let k = 0; k < modes.length; k += 3) {
+    const scale = gain / sqrt(0.55 + modes[k + 2] ** 2)
+    modes[k] *= scale
+    modes[k + 1] *= scale
+    modes[k + 2] *= scale
+  }
+  return modes
+}
 
 // A seeded bank of ink densities. Sample once per contour instead of computing
 // several octaves of noise from scratch at every screen pixel.
@@ -95,7 +149,7 @@ function ink(id) {
 }
 
 // Largest empty disc first, with the published 0.6-wide packing area.
-// The centres are fixed within a run, the radii trade space with the beat.
+// The packing supplies resting centres. The live circles can move off them.
 function pack() {
   const rand = random(10),
     discs = []
@@ -140,14 +194,14 @@ function pressure(waves) {
   }
   return band
 }
-// Bloom has fixed axes. Reuse the spatial terms while the note strengths,
-// moving layers and petal shapes change independently on every frame.
-let bloom
-function bloomGeometry() {
-  const terms = new Float64Array(cols * rows * 8)
+// All the prints share the fine ripples in paper coordinates. Cache their
+// spatial terms so each extra print needs only its own contour calculation.
+let geometry
+function spatialTerms() {
+  const terms = new Float64Array(cols * rows * 10)
   for (let j = 0, k = 0; j < rows; j++) {
     const y = (j * step - sheetHeight / 2) / sheetWidth
-    for (let i = 0; i < cols; i++, k += 8) {
+    for (let i = 0; i < cols; i++, k += 10) {
       const x = (i * step - sheetWidth / 2) / sheetWidth
       const radius = length(x, y)
       const angle = atan2(y, x)
@@ -161,18 +215,30 @@ function bloomGeometry() {
       terms[k + 5] = cos(comb)
       terms[k + 6] = sin(75 * radius)
       terms[k + 7] = cos(75 * radius)
+      terms[k + 8] = cos(19 * radius)
+      terms[k + 9] = sin(19 * radius)
     }
   }
   return terms
 }
 
-function trace({ line, tint }, id, { travel: u, flow, waves, harmony: h, force: a, phase: b }) {
-  const fixed = id === 7 ? (bloom ??= bloomGeometry()) : null
+function trace(
+  { line, tint },
+  id,
+  { travel: u, flow, waves, harmony: h, force: a, phase: b, shape },
+) {
+  const [bass, roll, depth, lead, lift, song, chord, tilt, span, pluck, flick, tug, , , beat] =
+    shape
+  const fixed = (geometry ??= spatialTerms())
   const band = id === 7 ? pressure(waves) : null
   const w = sin(u * 0.63),
     sway = sin(u * 0.46),
     bend = 0.18 * w + 0.09 * h
-  const lobes = 0.14 * sin(u * 0.42) + 0.25 * h
+  const lobes = max(-1, min(1, 0.14 * sin(u * 0.42) + 0.4 * h + 0.38 * tilt))
+  const fold = 0.08 + 0.048 * depth + 0.028 * chord + 0.018 * lead
+  const wing = 0.04 + 0.055 * span + 0.038 * bass + 0.023 * lift
+  const slant = 0.16 * lead + 0.11 * tilt + 0.04 * pluck
+  const stretch = 0.23 * bass - 0.19 * span + 0.11 * lift
   // Axes with poles need a stable centre. Move their folds locally instead.
   const axis = id === 7 ? 0 : [1, 3, 5, 6, 8, 10].includes(id) ? 0.16 : 0.65
   const cx = axis * (0.018 * sin(u * 0.61) + 0.0025 * a[1] + 0.002 * b[2]),
@@ -183,87 +249,118 @@ function trace({ line, tint }, id, { travel: u, flow, waves, harmony: h, force: 
   const bubbles =
     id === 9
       ? discs.map((d, i) => ({
-          x: d.x,
-          y: d.y,
-          r: d.r * (0.89 + 0.1 * cos(i + u) + 0.027 * a[0]),
+          x: d.x * (1 + 0.18 * bass) + d.y * slant + 0.024 * (lead * cos(i) + lift * sin(i)),
+          y: d.y * (1 - 0.14 * bass) - d.x * slant + 0.022 * (lead * sin(i) - lift * cos(i)),
+          r:
+            d.r *
+            (0.89 +
+              0.1 * cos(i + u) +
+              0.23 * roll +
+              0.15 * beat +
+              0.32 * (chord * cos(i * 1.7) + tilt * sin(i * 1.7)) +
+              0.19 * tug * sin(i * 3)),
         }))
       : null
   for (let j = 0, k = 0; j < rows; j++) {
     const Y = (j * step - sheetHeight / 2) / sheetWidth
     const fiber = (noise(Y * 170) - 0.5) * 0.51
     const cross = axis * (sin(Y * 15 + u) * 0.003 + b[3] * sin(Y * 61 - u) * 0.00065)
+    const weave =
+      (lead * sin(Y * 10) + lift * cos(Y * 10)) * 0.048 +
+      0.022 * (pluck * sin(Y * 24) + flick * cos(Y * 24)) +
+      0.017 * beat * sin(Y * 39)
     for (let i = 0; i < cols; i++, k++) {
       const X = (i * step - sheetWidth / 2) / sheetWidth
-      const base = 8 * k
-      const radius = fixed ? fixed[base] : length(X, Y)
+      const base = 10 * k
+      const radius = fixed[base]
       const dx = X - cx,
         dy = Y - cy
       const x = dx * ca - dy * sa + cross,
         y = dy * ca + dx * sa
-      const r = (fixed ? radius : length(x, y)) + 1e-6
-      const th = fixed ? fixed[base + 1] : atan2(y, x)
-      // Radial pressure, spinning melodic knots, a narrow plucked comb and
-      // high frequency ripples. Every field receives the same timed gestures.
-      const knot = 3 * th + 9 * r
-      const comb = x * 59 + y * 20
+      const r = (id === 7 ? radius : length(x, y)) + 1e-6
       const motion =
-        (fixed ? 0 : 0.58 * (a[0] * cos(19 * r) + b[0] * sin(19 * r))) +
-        (a[1] * (fixed ? fixed[base + 2] : sin(knot)) +
-          b[1] * (fixed ? fixed[base + 3] : cos(knot))) *
-          0.46 +
+        (id === 7 ? 0 : 0.58 * (a[0] * fixed[base + 8] + b[0] * fixed[base + 9])) +
+        (a[1] * fixed[base + 2] + b[1] * fixed[base + 3]) * 0.46 +
         (a[2] * x + b[2] * y) * 1.3 +
-        0.24 *
-          (a[3] * (fixed ? fixed[base + 4] : sin(comb)) +
-            b[3] * (fixed ? fixed[base + 5] : cos(comb))) +
-        0.19 *
-          (a[4] * (fixed ? fixed[base + 6] : sin(75 * radius)) +
-            b[4] * (fixed ? fixed[base + 7] : cos(75 * radius)))
+        0.24 * (a[3] * fixed[base + 4] + b[3] * fixed[base + 5]) +
+        0.19 * (a[4] * fixed[base + 6] + b[4] * fixed[base + 7])
       let s,
         shade = 0
       switch (id) {
         case 1: {
-          const px = abs(x) - 0.08
-          const angle = atan2(y, px) + sin(y * (3 + bend)) * 2
+          const px = abs(x + 0.27 * weave) - fold
+          const angle =
+            atan2(y, px) +
+            sin(y * (3 + bend + 0.48 * roll + 0.22 * lift)) * (2 + 0.24 * span + 0.085 * beat)
           const den = cos(angle)
           s = (89 * px * den) / (den * den + 0.0005) - 1.65 * noise(y * 13) - 0.5 * sin(y * 65)
           shade = -0.66 * radius
           break
         }
         case 2: {
-          const warp = x + 0.01 * sin(y * 5 + u) + 0.01 * h * sin(x * 13)
-          const weft = y + 0.008 * cos(x * 10 + u)
+          const warp =
+            x +
+            0.01 * sin(y * 5 + u) +
+            0.01 * h * sin(x * 13) +
+            weave +
+            0.042 * span * sin(x * 8 + y * 4) +
+            0.04 * bass * cos(y * 9)
+          const weft = y + 0.008 * cos(x * 10 + u) + 0.048 * roll * sin(x * 12) + x * slant
           s = 239 * warp + 2 * noise(warp * 55)
           shade = weft * 130 + noise(x * 9 + y * 5) * 0.7
           break
         }
         case 3: {
-          const py = y + 0.31 + 0.009 * sway
-          const f = py * (20 + 0.34 * h) + 0.1 * w
+          const py = y + 0.31 + 0.009 * sway - 0.085 * depth - 0.047 * chord
+          const f =
+            (y + 0.31 + 0.009 * sway) * (20 + 0.34 * h) +
+            0.1 * w +
+            2.9 * stretch * y +
+            0.34 * roll +
+            0.82 * (lead * cos(x * 9) + lift * sin(x * 9)) +
+            0.31 * pluck * cos(x * 24) +
+            0.19 * beat * sin(x * 16)
           const den = cos(f)
           s =
-            70 * length(x, py) -
+            70 * length(x + slant * y, py) -
             4 * texture(abs(x) * 8) -
             (2.4 * sin(f) * den) / (den * den + 0.004)
           break
         }
         case 4: {
-          const py = y - 0.16,
-            d = length(x, py) + 1e-5
-          s = 71 * (2 * d + (py / d) * (1 + bend * 0.27)) - 0.57 * noise(py * 37)
+          const py = y - 0.16 + 0.098 * depth - 0.044 * lift + 0.014 * beat,
+            px = x + slant * 0.57 + 0.2 * weave,
+            d = length(px * (1 + stretch * 0.55), py) + 1e-5
+          s =
+            71 *
+              (2 * d +
+                ((py + px * (0.09 * lead + 0.07 * chord)) / d) *
+                  (1 + bend * 0.27 + 0.11 * roll + 0.033 * tug)) -
+            0.57 * noise(py * 37)
           shade = radius
           break
         }
         case 5: {
-          const ring = r - 0.238 - 0.014 * w - 0.009 * a[0] - 0.005 * cos(3 * th + u) * h
-          const v = abs(ring) < 0.06 ? x : y
+          const th = atan2(y, x)
+          const ring =
+            r -
+            0.238 -
+            0.014 * w -
+            0.051 * bass -
+            0.005 * cos(3 * th + u) * h -
+            0.042 * (lead * cos(3 * th) + lift * sin(3 * th)) -
+            0.021 * pluck * sin(7 * th + u) -
+            0.033 * (tilt * cos(2 * th) + chord * sin(2 * th))
+          const width = ring / (1 + 0.36 * roll + 0.22 * beat)
+          const v = abs(width) < 0.06 ? x : y
           s = v * 140 + 10 * texture(x * 37 + 3 * noise(y * 49)) + 4 * sin(y * 88 + x * 19)
-          shade = ring
+          shade = width
           break
         }
         case 6: {
-          const px = abs(x) - 0.04,
-            py = y + 0.1
-          const turns = atan2(py, px) + 1 / cos(px * (3 + bend))
+          const px = abs(x + 0.18 * weave) - wing,
+            py = y + 0.1 + 0.054 * roll - 0.025 * beat + 0.03 * chord
+          const turns = atan2(py, px) + 1 / cos(px * (3 + bend + 0.27 * lead + 0.2 * tilt))
           const den = cos(turns)
           s =
             (56 * (px + 0.4) * den) / (den * den + 0.0008) -
@@ -276,16 +373,29 @@ function trace({ line, tint }, id, { travel: u, flow, waves, harmony: h, force: 
           // Label each moving layer by the distance it still has to the
           // centre. A vanishing angular term gives the flower a single
           // source, with lobes gradually unfurling as each ring travels.
+          const th = fixed[base + 1]
           const open = r / (r + 0.1)
-          const theta = 8 * th + u * 0.34 + 0.12 * sin(3 * th - u)
+          const theta =
+            8 * th +
+            u * 0.34 +
+            0.12 * sin(3 * th - u) +
+            (2.3 * lead + 1.7 * tilt) * open +
+            1.38 * lift * sin(r * 13) +
+            0.55 * flick * sin(4 * th)
           const petals =
             sin(theta) * (1 - abs(lobes)) +
             max(lobes, 0) * sin(11 * th - u) +
             max(-lobes, 0) * sin(5 * th + u)
-          const d = r - 0.067 * open * petals
+          const d =
+            r -
+            open *
+              ((0.067 + 0.029 * bass + 0.018 * song + 0.012 * beat) * petals +
+                0.019 * pluck * sin(16 * th + u) +
+                0.028 * roll * cos(3 * th - r * 12))
           const at = d * 1024,
             n = floor(at)
-          const push = band[n] + (band[n + 1] - band[n]) * (at - n)
+          const push =
+            n >= 0 && n + 1 < band.length ? band[n] + (band[n + 1] - band[n]) * (at - n) : 0
           s = (d - flow * 0.155) * 96 + open * (fiber * 0.48 - 0.22 * cos(y * 107) - 1.55 * push)
           shade = -0.69 * radius + 0.21 * abs(push)
           break
@@ -293,10 +403,15 @@ function trace({ line, tint }, id, { travel: u, flow, waves, harmony: h, force: 
         case 8: {
           const px = x * 10,
             py = y * 10
-          const d = length(px - 2 - sway * 0.34, py + 1) - 2.4 - 0.14 * h
-          const l = px - py * py * py * 0.05 + 0.8
-          const m = py + exp(min(5, px + 3)) * 0.1 - sin(px * 2) * 0.2 - 0.5
-          const n = py - px * px * 0.1
+          const d =
+            length(px - 2 - sway * 0.34 + 1.15 * lead + 0.88 * span, py + 1 + 1.1 * lift) -
+            2.4 -
+            0.14 * h -
+            0.78 * bass -
+            0.29 * beat
+          const l = px - py * py * py * (0.05 + 0.036 * tilt) + 0.8 + roll
+          const m = py + exp(min(5, px + 3 + chord)) * 0.1 - sin(px * 2) * (0.2 + 0.46 * tug) - 0.5
+          const n = py - px * px * (0.1 + 0.06 * chord) + 0.4 * pluck
           s = (d < 0 ? d : l < 0 ? l : m < 0 ? m : n) * 17
           shade = -0.54 * clamp(1 - abs(min(abs(l), abs(m), abs(d))) * 2.6)
           break
@@ -310,7 +425,9 @@ function trace({ line, tint }, id, { travel: u, flow, waves, harmony: h, force: 
         }
         case 10: {
           const grid =
-            sin((15 + bend) * x + u * 0.27) * sin(15 * y) - cos((31.25 + 2 * h) * x * y + u * 0.22)
+            sin((15 + bend + 3.9 * roll) * x + u * 0.27 + 1.1 * lead + weave * 9) *
+              sin((15 + 4.2 * chord) * y + lift + x * 1.9 * pluck) -
+            cos((31.25 + 2 * h + 14 * tilt) * x * y + u * 0.22 + 1.4 * bass + 0.43 * beat)
           s = (r * 0.25 - grid) * 12 + 0.2 * noise(x * 37 + y * 96)
           break
         }
@@ -330,18 +447,18 @@ const stone = packed('#233f61'),
 const pale = packed('#d4b1e2')
 const size = sheetWidth * sheetHeight
 
-// Sample both continuous contour fields at pixel centres. Fold the levels
+// Sample the continuous contour fields at pixel centres. Fold the levels
 // back and forth over 16 bands: neighbouring levels stay neighbours, and a
 // pole in one field cannot force the other to race through thousands of bands.
 // Folding after interpolation avoids seams at the grid boundaries.
 function scanline() {
   return {
-    level: new Uint16Array(sheetWidth),
-    tint: new Float32Array(sheetWidth),
-    filter: new Uint8Array(sheetWidth),
+    level: new Float32Array(sheetWidth),
+    light: new Float32Array(sheetWidth),
+    filter: new Float32Array(sheetWidth),
   }
 }
-function sample(row, { line, tint }, y) {
+function sample(row, { id, weight, grid: { line, tint }, wash }, y, first) {
   const q = (y % step) / step
   let k = floor(y / step) * cols
   let edge = line[k] + (line[k + cols] - line[k]) * q
@@ -355,23 +472,53 @@ function sample(row, { line, tint }, y) {
     const dx = (edge - v) / step,
       dm = (tone - m) / step
     const rate = max(abs(dx), abs(line[k + cols] - line[k]) / step)
-    const filter = min(255, rate * 5)
+    const filter = (min(255, rate * 5) | 0) * weight
     for (let z = 0; z < step; z++, x++, v += dx, m += dm) {
-      row.level[x] = abs(((v + 32768) & 2047) - 1024)
-      row.filter[x] = filter
-      row.tint[x] = m
+      row.level[x] = (first ? 0 : row.level[x]) + abs(((v + 32768) & 2047) - 1024) * weight
+      row.filter[x] = (first ? 0 : row.filter[x]) + filter
+      row.light[x] = (first ? 0 : row.light[x]) + light(id, Math.fround(m)) * weight
+      if (wash) wash[x] = m
     }
   }
 }
 
-function blendInk(base, target, amount, result) {
-  for (const name of ['table', 'soft', 'haze']) {
-    const a = base[name],
-      b = target[name],
-      out = result[name]
-    for (let i = 0; i < out.length; i++) out[i] = mix(a[i], b[i], amount)
+// Different bands take ink from different harmonies. Follow the same level
+// all the way around a contour. At a single print the weights cancel exactly.
+function paletteFor(layers, blended, travel) {
+  if (layers.length === 1) return layers[0].ink
+  const overlap = 1 - layers.reduce((s, layer) => s + layer.weight ** 2, 0)
+  const strength = new Float64Array(layers.length)
+  for (let i = 0; i < 2048; i++) {
+    const phase = (i * tau) / 600 + 0.6 * travel
+    let sum = 0
+    for (let j = 0; j < layers.length; j++) {
+      const { id, weight } = layers[j]
+      const affinity = 1.1 + cos(phase - 2.4 * id)
+      strength[j] = weight * (0.3 + affinity * affinity)
+      sum += strength[j]
+    }
+    for (const name of ['table', 'soft', 'haze']) {
+      let r = 0,
+        g = 0,
+        b = 0
+      for (let j = 0; j < layers.length; j++) {
+        const c = layers[j].ink[name][i],
+          w = strength[j] / sum
+        r += (c & 255) * w
+        g += ((c >> 8) & 255) * w
+        b += ((c >> 16) & 255) * w
+      }
+      const grey = (r + g + b) / 3
+      const shift = overlap * (grey * 0.43 + 28)
+      const gain = 1 + overlap * 0.85
+      blended[name][i] =
+        0xff000000 |
+        min(255, max(0, r * gain - shift)) |
+        (min(255, max(0, g * gain - shift)) << 8) |
+        (min(255, max(0, b * gain - shift)) << 16)
+    }
   }
-  return result
+  return blended
 }
 
 // Secondary materials on Stains, Halo, Separation and Echoes.
@@ -404,36 +551,27 @@ function light(id, m) {
   return id === 2 || id === 4 || id === 9 ? 0 : m
 }
 
-// The two families of curves become one new level set. Only then sample the
-// ink, from a shared palette computed just once per transition frame.
-function develop(pixels, grid, other, a, b, blended, grain, { id, from, progress, accent }) {
-  const weight = Math.round(progress * 256)
-  const primary = ink(id),
-    secondary = from && ink(from)
-  const palette = from ? blendInk(secondary, primary, weight, blended) : primary
-  const { table, soft, haze } = palette
-  const roughness = 0.049 + 0.171 * ((id === 5 ? progress : 0) + (from === 5 ? 1 - progress : 0))
-  const wash = id === 2 || id === 4 || id === 5 || id === 9
-  const otherWash = from === 2 || from === 4 || from === 5 || from === 9
+// Fold each continuous field before combining the levels. This is one
+// contour drawing, with as many simultaneous influences as the chord has.
+function develop(pixels, layers, row, blended, grain, { accent, travel }) {
+  const { table, soft, haze } = paletteFor(layers, blended, travel)
+  const roughness = 0.049 + 0.171 * (layers.find((l) => l.id === 5)?.weight ?? 0)
+  const washes = layers.filter((l) => l.wash)
   const baseLight = 235 + accent * 117
   for (let y = 0, k = 0; y < sheetHeight; y++) {
-    sample(a, grid, y)
-    if (from) sample(b, other, y)
+    for (let i = 0; i < layers.length; i++) sample(row, layers[i], y, i === 0)
     for (let x = 0; x < sheetWidth; x++, k++) {
-      let level = a.level[x],
-        filter = a.filter[x],
-        brightness = light(id, a.tint[x])
-      if (from) {
-        level = b.level[x] + (level - b.level[x]) * progress
-        filter = b.filter[x] + (filter - b.filter[x]) * progress
-        brightness = brightness * progress + light(from, b.tint[x]) * (1 - progress)
-      }
+      const level = row.level[x],
+        filter = row.filter[x],
+        brightness = row.light[x]
       const fleck = grain[k] - 128
       const n = (level + 128 + fleck * roughness) | 0
       let rgb = filter > 115 ? haze[n] : filter > 30 ? soft[n] : table[n]
       if (filter > 140) rgb = mix(rgb, haze[n + 65], (filter - 140) | 0)
-      if (wash) rgb = tintInk(id, rgb, a.tint[x], grain[k], primary, weight)
-      if (otherWash) rgb = tintInk(from, rgb, b.tint[x], grain[k], secondary, 256 - weight)
+      for (let i = 0; i < washes.length; i++) {
+        const l = washes[i]
+        rgb = tintInk(l.id, rgb, l.wash[x], grain[k], l.ink, l.alpha)
+      }
       const exposure = min(256, max(0, (baseLight + brightness * 235 + fleck * 0.28) | 0))
       pixels[k] = mix(black, rgb, exposure)
     }
@@ -452,10 +590,8 @@ export function entropy(context, reduced = false) {
 }
 
 export function renderEntropy() {
-  const grid = field(),
-    other = field(),
-    a = scanline(),
-    b = scanline()
+  const pool = [],
+    row = scanline()
   const blended = {
     table: new Uint32Array(2048),
     soft: new Uint32Array(2048),
@@ -465,9 +601,29 @@ export function renderEntropy() {
   const rand = random(90210)
   for (let i = 0; i < size; i++) grain[i] = rand() * 256
   return (state, pixels) => {
-    trace(grid, state.id, state)
-    if (state.from) trace(other, state.from, state)
-    develop(pixels, grid, other, a, b, blended, grain, state)
+    const layers =
+      state.layers ??
+      (state.from
+        ? [
+            { id: state.from, weight: 1 - state.progress },
+            { id: state.id, weight: state.progress },
+          ]
+        : [{ id: state.id, weight: 1 }])
+    const active = layers
+      .filter((l) => l.weight > 0)
+      .map(({ id, weight }, i) => {
+        const slot = (pool[i] ??= { grid: field(), tint: new Float32Array(sheetWidth) })
+        trace(slot.grid, id, state)
+        return {
+          id,
+          weight,
+          alpha: Math.round(weight * 256),
+          ink: ink(id),
+          grid: slot.grid,
+          wash: [2, 4, 5, 9].includes(id) ? slot.tint : null,
+        }
+      })
+    develop(pixels, active, row, blended, grain, state)
     return patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
   }
 }

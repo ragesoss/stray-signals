@@ -32,7 +32,7 @@ These links select the Mode Collapse demo so that the voice names match the sugg
 | [Overtone](http://127.0.0.1:8000/?demo=mc#study=Overtone) | Lower Refraction to zero. Watch the spaces between strings as you bring it back up. |
 | [Aestus Lagoon](http://127.0.0.1:8000/?demo=mc#study=Aestus%20Lagoon) | Lower Swell and tap Drums to see two ripples separate. Add Bass and follow one crest across the water. |
 | [Substrate](http://127.0.0.1:8000/?demo=mc#study=Substrate) | Before pressing Play, tap Bass once and Melody several times. Each note adds a line. Watch the washes spread. |
-| [Entropy](http://127.0.0.1:8000/?demo=mc#study=Entropy&pattern=Bloom) | Reverse the flow of Bloom’s rings. Choose Cycle and press Play to let changes of harmony reshape the field. |
+| [Entropy](http://127.0.0.1:8000/entropy.html) | Choose Bloom and add B, then D. Switch to Single print, set Drift to zero and move Response to see how far the notes can bend the petals. |
 | [Harmonium](http://127.0.0.1:8000/harmonium.html) | Follow the amber melody. The drum turns D in one drawing and A in the other. Drag the slider back to compare the turns. |
 | [Flow](http://127.0.0.1:8000/?demo=mc#study=Flow) | Tap Bass to release particles. Follow the currents as Prominence becomes Spiral, or select Windblown to stay by the water. |
 | [Reflections](http://127.0.0.1:8000/?demo=mc#study=Reflections) | Set Drift to zero. Tap Bass to draw the light inwards, then Drums to trace six bounces in the mirror. |

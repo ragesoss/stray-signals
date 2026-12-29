@@ -72,7 +72,8 @@ export default {
       ["p9.fnl", "Fennel", 51, "https://git.ediblemonad.dev/art-playground-love/tree/art/entropy/p9.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["entropy.js", "JavaScript", 473],
+      ["entropy.js", "JavaScript", 629],
+      ["chords.js", "JavaScript", 128],
     ],
   },
   "Harmonium": {

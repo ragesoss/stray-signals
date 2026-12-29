@@ -167,9 +167,10 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Ten compute shaders reinterpreted as one Canvas study with seeded contour ink, independent circle packing, timed waves, harmonic changes, reduced motion and optional transitions between patterns.",
+      "changes": "Ten compute shaders reinterpreted as one Canvas study with seeded ink, independent circle packing, adjustable musical gestures, reduced motion and optional blends of contour fields based on shared chord tones.",
       "files": [
-        "entropy.js"
+        "entropy.js",
+        "chords.js"
       ],
       "assets": [],
       "work": "Entropy"
