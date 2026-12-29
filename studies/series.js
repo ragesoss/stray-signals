@@ -10,6 +10,7 @@ import { studies as awaking } from './awaking/index.js'
 import { studies as orb2 } from './orb2/index.js'
 import { studies as rectsOver } from './rects-over/index.js'
 import { studies as autobiography } from './autobiography/index.js'
+import { studies as autumnLeaves } from './autumn-leaves/index.js'
 
 export const gartPrints = [
   ...paleCircles,
@@ -28,6 +29,8 @@ export const sets = new Map([
   ['Fractals', fractals],
   ['Systems', systems],
   ['Gȧrt', gartPrints],
+  // In the study room only. The browser kit has no way to carry photographs yet.
+  ['Autumn leaves', autumnLeaves],
 ])
 
 // The public player selects the eight Harmongraph drawings through pattern.

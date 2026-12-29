@@ -32,6 +32,7 @@ let next = score(),
   last,
   time = 0,
   animation
+const playable = ({ credit }) => ['Gȧrt', 'Autumn leaves'].includes(credit.collection)
 const pad = (n) => String(n).padStart(2, '0')
 
 function updateAddress() {
@@ -64,7 +65,7 @@ function updateAddress() {
   const settings = keyboard?.closest('.notes').querySelector('.settings')
   if (settings) settings.append(solo)
   else if (solo.parentElement !== $('.parts')) $('.parts').prepend(solo)
-  solo.hidden = !panes.some((p) => p.info.directions || p.info.credit.collection === 'Gȧrt')
+  solo.hidden = !panes.some((p) => p.info.directions || playable(p.info))
   if (solo.hidden) setManual(false)
   document.title = panes.map((p) => p.info.name).join(' + ') + ' · Stray Signals'
 }
@@ -148,7 +149,7 @@ function pane() {
     find('.source a').textContent = (info.code || 'Original code') + ' ↗'
     find('.source span').textContent = info.license
     find('.patterns').hidden = !info.patterns
-    find('.atlas').hidden = !info.patterns
+    find('.atlas').hidden = !info.patterns || playable(info)
     find('.atlas').onclick = () =>
       atlas(name, (from, end) => {
         pattern.value = from
@@ -183,7 +184,7 @@ function pane() {
     keysPanel.hidden = !info.directions
     if (info.directions) playThreads(keysPanel, state.view.canvas, strike)
     const keyboard = find('.keyboard')
-    keyboard.hidden = info.credit.collection !== 'Gȧrt'
+    keyboard.hidden = !playable(info)
     if (!keyboard.hidden) playPrint(keyboard, state.view.canvas, name, strike)
     if (info.patterns) {
       function placard() {
@@ -293,7 +294,7 @@ function tick(stamp) {
   )
   // Let the bass occupy its own octave in the six prints. Both panes
   // hear the same register, and a key played by hand keeps its pitch.
-  if (panes.some((p) => p.info.credit.collection === 'Gȧrt'))
+  if (panes.some((p) => playable(p.info)))
     for (const p of due) if (p.name === 'bass') p.pitch -= 1200
   for (const p of panes) p.draw(due)
   if (due.length) indicate(frame.beat)

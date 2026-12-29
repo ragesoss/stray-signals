@@ -69,6 +69,7 @@ test('the room credits each source print and both performances of Licium', () =>
     Fractals: 3,
     Systems: 10,
     Gȧrt: 6,
+    'Autumn leaves': 3,
   }
   assert.deepEqual(collections, Object.keys(counts))
   for (const name of collections) {
@@ -79,10 +80,11 @@ test('the room credits each source print and both performances of Licium', () =>
       assert.equal(placard.credit.collection, name)
       assert.equal(placard.pattern, pattern)
       assert.match(placard.date, /^\d{4}-\d{2}-\d{2}$/, study)
-      assert.match(placard.code, /^\d+ lines of \w+/, study)
+      assert.match(placard.code, /^\d+ (lines of \w+|photographs)/, study)
       sources.add(new URL(placard.source).href)
     }
-    assert.equal(sources.size, name === 'Licium' ? 1 : counts[name], name)
+    const shared = ['Licium', 'Autumn leaves'].includes(name)
+    assert.equal(sources.size, shared ? 1 : counts[name], name)
   }
 })
 

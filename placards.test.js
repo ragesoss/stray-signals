@@ -216,6 +216,8 @@ test('the study room and host API agree on every shared selection', async () => 
   const room = await import('./studies/index.js')
   let count = 0
   for (const name of room.collections) {
+    // In the study room only, until the kit can carry photographs.
+    if (name === 'Autumn leaves') continue
     const published = collectionInfo(name)
     const preview = room.collectionInfo(name)
     // SF12, Overtone and Aestus Lagoon predate the comparison room.
