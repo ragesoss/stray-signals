@@ -12,7 +12,9 @@
   nav,.row,nav span,header,.actions {display:flex;align-items:center;gap:12px}
   nav,.row,header {justify-content:space-between}
   nav {height:66px;border-bottom:1px solid var(--rule);font-size:14px}
-  nav span {font-weight:600}
+  nav span:first-child {font-weight:600}
+  #renderer {color:var(--gold);font-size:12px}
+  @media(max-width:540px) {nav:has(#renderer:not([hidden])) span:last-child a:last-child {display:none}}
   svg {display:block;fill:none;stroke:currentColor;stroke-width:2}
   a {color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
   a:hover {color:var(--gold)}
@@ -92,7 +94,7 @@
 <main>
   <nav>
     <span><svg width="31" height="24" viewBox="0 0 40 30" aria-hidden="true"><path d="M2 16h5L11 6l6 21L23 3l5 20 4-7h6M2 21l7-4 4 4 4-10 6 13 5-9 4-4 6 3"/></svg>Stray Signals</span>
-    <a href="./example.html?study=Entropy&blend">Mix two prints ↗</a>
+    <span><a id="renderer" hidden></a> <a href="./example.html?study=Entropy&blend">Mix two prints ↗</a></span>
   </nav>
   <div class="layout">
     <figure>
@@ -164,7 +166,23 @@
   const cents = n => n*100
   const tones = i => mode === 'fifths' ? prints[i][2].filter((_,j)=>j!==1) : prints[i][2]
   // Start paused for reduced motion. The viewer can opt into the animation.
-  const view = mountStudy($('sheet'), 'Entropy', {quality:'playback', reducedMotion:false})
+  const params = new URLSearchParams(location.search)
+  const renderer = params.get('renderer') === 'webgl2' ? 'webgl2' : 'canvas'
+  const view = mountStudy($('sheet'), 'Entropy', {quality:'playback', renderer, reducedMotion:false})
+
+  if (params.has('renderer')) {
+    const active = view.canvas.dataset.renderer === 'webgl2'
+    const link = $('renderer')
+    const next = new URL(location.href)
+    next.searchParams.set('renderer',active ? 'canvas' : 'webgl2')
+    if (!active && renderer === 'webgl2') {
+      link.textContent = 'Canvas · WebGL 2 unavailable'
+    } else {
+      link.href = next
+      link.textContent = active ? 'WebGL 2 · Try Canvas' : 'Canvas · Try WebGL 2'
+    }
+    link.hidden = false
+  }
 
   function draw(){
     view.frame(t,pending,{

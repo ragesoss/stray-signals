@@ -192,6 +192,7 @@ export function mountStudy(
     onError = (error) => console.error(error),
     values: defaults = {},
     quality = 'full',
+    renderer = 'canvas',
   } = {},
 ) {
   const info = studyInfo(name)
@@ -235,7 +236,7 @@ export function mountStudy(
   }
   try {
     work = isDynamic(name)
-      ? mountDynamic(root, name, reducedMotion, failed, quality)
+      ? mountDynamic(root, name, reducedMotion, failed, quality, renderer)
       : study(name).mount(root, { reducedMotion })
     const { canvas } = work
     canvas.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain'

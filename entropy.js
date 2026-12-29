@@ -210,7 +210,7 @@ const discs = pack()
 // coordinates, never the finished pictures, to keep the finest lines sharp.
 export const sheetWidth = 960,
   sheetHeight = 720
-const step = 4,
+export const step = 4,
   cols = sheetWidth / step + 1,
   rows = sheetHeight / step + 1
 function field() {
@@ -277,7 +277,9 @@ function bowField(field, bows) {
       const high = min(rows, ((center + width) * sheetWidth + sheetHeight / 2) / step)
       for (let j = low; j < high; j++) {
         const v = ((j * step - sheetHeight / 2) / sheetWidth - center) / width
-        if (abs(v) < 1) field[j * cols + i] += strength * v * (1 - v * v) ** 3
+        // The cubic envelope is sampled tens of thousands of times per note.
+        const edge = 1 - v * v
+        if (edge > 0) field[j * cols + i] += strength * v * (edge * edge * edge)
       }
     }
   }
@@ -286,6 +288,23 @@ function bowField(field, bows) {
     field[k] = (405 * f) / sqrt(1 + f * f)
   }
   return field
+}
+
+function movingDiscs(shape, u) {
+  const [bass, roll, , lead, lift, , chord, tilt, , pluck, , tug, , , beat] = shape
+  const slant = 0.16 * lead + 0.11 * tilt + 0.04 * pluck
+  return discs.map((d, i) => ({
+    x: d.x * (1 + 0.18 * bass) + d.y * slant + 0.024 * (lead * cos(i) + lift * sin(i)),
+    y: d.y * (1 - 0.14 * bass) - d.x * slant + 0.022 * (lead * sin(i) - lift * cos(i)),
+    r:
+      d.r *
+      (0.89 +
+        0.1 * cos(i + u) +
+        0.23 * roll +
+        0.15 * beat +
+        0.32 * (chord * cos(i * 1.7) + tilt * sin(i * 1.7)) +
+        0.19 * tug * sin(i * 3)),
+  }))
 }
 
 function trace(
@@ -312,21 +331,7 @@ function trace(
   const rotation = axis * (0.035 * sin(u * 0.53) + 0.026 * h)
   const ca = cos(rotation),
     sa = sin(rotation)
-  const bubbles =
-    id === 9
-      ? discs.map((d, i) => ({
-          x: d.x * (1 + 0.18 * bass) + d.y * slant + 0.024 * (lead * cos(i) + lift * sin(i)),
-          y: d.y * (1 - 0.14 * bass) - d.x * slant + 0.022 * (lead * sin(i) - lift * cos(i)),
-          r:
-            d.r *
-            (0.89 +
-              0.1 * cos(i + u) +
-              0.23 * roll +
-              0.15 * beat +
-              0.32 * (chord * cos(i * 1.7) + tilt * sin(i * 1.7)) +
-              0.19 * tug * sin(i * 3)),
-        }))
-      : null
+  const bubbles = id === 9 ? movingDiscs(shape, u) : null
   for (let j = 0, k = 0; j < rows; j++) {
     const Y = (j * step - sheetHeight / 2) / sheetWidth
     const fiber = (noise(Y * 170) - 0.5) * 0.51
@@ -645,11 +650,9 @@ function bend(row, field, y) {
   }
 }
 
-function develop(pixels, layers, row, blended, grain, { accent, travel }, bow) {
-  const { table, soft, haze } = paletteFor(layers, blended, travel)
-  const roughness = 0.049 + 0.171 * (layers.find((l) => l.id === 5)?.weight ?? 0)
+function develop(pixels, { active: layers, palette, roughness, baseLight, bow }, row, grain) {
+  const { table, soft, haze } = palette
   const washes = layers.filter((l) => l.wash)
-  const baseLight = 235 + accent * 117
   for (let y = 0, k = 0; y < sheetHeight; y++) {
     row.filter.fill(0)
     row.level.fill(0)
@@ -686,10 +689,10 @@ export function entropy(context, reduced = false) {
   )
 }
 
-export function renderEntropy() {
-  const pool = [],
-    row = scanline(),
-    bends = new Float32Array(cols * rows)
+// Both painters use the same ordered layers, ink tables, paper and melody bends.
+// Only the evaluation of the contour grid and the printing of each pixel differ.
+export function entropyMaterials() {
+  const bends = new Float32Array(cols * rows)
   const blended = {
     table: new Uint32Array(2048),
     soft: new Uint32Array(2048),
@@ -698,7 +701,7 @@ export function renderEntropy() {
   const grain = new Uint8Array(size)
   const rand = random(90210)
   for (let i = 0; i < size; i++) grain[i] = rand() * 256
-  return (state, pixels, reduced, details) => {
+  function prepare(state, details) {
     const bow = bowField(bends, state.bows)
     const layers =
       state.layers ??
@@ -710,21 +713,31 @@ export function renderEntropy() {
         : [{ id: state.id, weight: 1 }])
     const active = layers
       .filter((l) => l.weight > 0)
-      .map(({ id, weight }, i) => {
-        const slot = (pool[i] ??= { grid: field(), tint: new Float32Array(sheetWidth) })
-        trace(slot.grid, id, state)
-        return {
-          id,
-          weight,
-          alpha: Math.round(weight * 256),
-          ink: ink(id),
-          grid: slot.grid,
-          wash: [2, 4, 5, 9].includes(id) ? slot.tint : null,
-        }
-      })
-    develop(pixels, active, row, blended, grain, state, bow)
+      .map(({ id, weight }) => ({ id, weight, alpha: Math.round(weight * 256), ink: ink(id) }))
     if (details && active.length > 1)
       details.blend = active.map(({ id, weight }) => ({ pattern: patterns[id - 1], weight }))
-    return patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
+    const pattern = patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
+    const roughness = 0.049 + 0.171 * (active.find((l) => l.id === 5)?.weight ?? 0)
+    const baseLight = 235 + state.accent * 117
+    const palette = paletteFor(active, blended, state.travel)
+    return { pattern, active, palette, roughness, baseLight, bow }
+  }
+  return { prepare, grain, samples, pressure, movingDiscs }
+}
+
+export function renderEntropy() {
+  const pool = [],
+    row = scanline()
+  const { prepare, grain } = entropyMaterials()
+  return (state, pixels, reduced, details) => {
+    const frame = prepare(state, details)
+    frame.active.forEach((layer, i) => {
+      const slot = (pool[i] ??= { grid: field(), tint: new Float32Array(sheetWidth) })
+      trace(slot.grid, layer.id, state)
+      layer.grid = slot.grid
+      layer.wash = [2, 4, 5, 9].includes(layer.id) ? slot.tint : null
+    })
+    develop(pixels, frame, row, grain)
+    return frame.pattern
   }
 }

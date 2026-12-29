@@ -61,6 +61,8 @@ export async function integrate(host, input, output) {
     'catalogue.js',
     'ink.js',
     'entropy.js',
+    'entropy-gl.js',
+    'entropy-shaders.js',
     'entropy.html',
     'chords.js',
     'flow.js',

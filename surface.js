@@ -1,3 +1,4 @@
+import { mountEntropyGL } from './entropy-gl.js'
 import { series } from './studies/series.js'
 import { mountSurface } from './canvas.js'
 import { parallel } from './parallel.js'
@@ -51,7 +52,11 @@ export function snapshotPainter(name) {
   return paintings[name].snapshot()
 }
 
-export function mountDynamic(root, name, reducedMotion, fail, quality) {
+export function mountDynamic(root, name, reducedMotion, fail, quality, renderer) {
+  if (name === 'Entropy' && renderer === 'webgl2') {
+    const gpu = mountEntropyGL(root, reducedMotion, fail)
+    if (gpu) return gpu
+  }
   const url = new URL('./stray-signals-worker.js', import.meta.url)
   if (
     quality === 'playback' &&

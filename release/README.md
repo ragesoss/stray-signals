@@ -124,6 +124,12 @@ The default `'full'` mode uses at most one drawing worker per view. Soundings al
 
 The musical clock advances once per input frame. Each worker gets a complete snapshot including any waves still in motion. The canvas shows at most one finished frame per refresh. If painting falls behind, intermediate pictures can be dropped and notes still reach the next snapshot. This can cost an extra display interval of latency and more CPU and memory. Hosts should skip painting hidden layers.
 
+### Experimental Entropy renderer
+
+Request WebGL 2 with `mountStudy(element, 'Entropy', { renderer: 'webgl2', quality: 'playback' })`. This option is local to Entropy. Hosts that omit it keep Canvas. If WebGL 2 is unavailable, the browser reports a major performance caveat or shader setup fails, the mount uses the selected Canvas quality. Check `view.canvas.dataset.renderer === 'webgl2'` for the active path.
+
+Both paths use the same 960 × 720 sheet, musical clock, ten prints, blends and controls. WebGL draws directly to the mounted canvas on the host thread. The first shader evaluates a grid of contour coordinates for each active layer. The second interpolates the coordinates and applies the melody bends, palette, washes and grain at every pixel. Small rounding differences are visible at some sharp edges. Open `entropy.html?renderer=webgl2` to try it and use the link above the drawing to switch back.
+
 ## Six prints from Gȧrt
 
 Open `gart.html` offline for a silent keyboard and a shared phrase. **Manual only** clears the phrase. Choose a voice, an octave and a strength. **Compare** lets you send the same note to two works.

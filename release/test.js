@@ -520,6 +520,39 @@ test('existing playback hosts retain every pixel at the opening, during a morph 
   }
 })
 
+test('a blocked WebGL request falls back to the same Canvas print and blend', (t) => {
+  const root = withCanvas(t)
+  const create = document.createElement
+  let attempts = 0
+  t.mock.method(document, 'createElement', () => {
+    const canvas = create()
+    const context = canvas.getContext
+    canvas.getContext = (kind) => {
+      if (kind !== 'webgl2') return context(kind)
+      if (++attempts === 1) return null
+      throw new Error('WebGL disabled')
+    }
+    return canvas
+  })
+  const options = {
+    quality: 'playback',
+    reducedMotion: false,
+    onError: assert.fail,
+    values: { pattern: { from: 'Bloom', to: 'Echoes', mix: 0.25 } },
+  }
+  const reference = mountStudy(root, 'Entropy', options)
+  assert.equal(attempts, 0)
+  for (let i = 0; i < 2; i++) {
+    const view = mountStudy(root, 'Entropy', { ...options, renderer: 'webgl2' })
+    assert.equal(view.canvas.dataset.renderer, undefined)
+    assert.deepEqual(view.blend, reference.blend)
+    assert.ok(view.canvas.pixels.equals(reference.canvas.pixels))
+    view.dispose()
+  }
+  assert.equal(attempts, 2)
+  reference.dispose()
+})
+
 test('parallel playback preserves the phrase, ignores old frames and recycles the pixels', (t) => {
   const workers = []
   const refreshes = new Set()

@@ -303,6 +303,8 @@ export function mountStudy(
     reducedMotion?: boolean
     /** Playback lets Flow and Entropy draw successive frames in parallel at full resolution. */
     quality?: 'full' | 'playback'
+    /** Entropy only. Request WebGL 2, falling back to the selected Canvas quality. */
+    renderer?: 'canvas' | 'webgl2'
     onError?: (error: unknown) => void
   },
 ): StudyView

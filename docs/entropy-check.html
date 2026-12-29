@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entropy · Compare renderers</title>
+<style>
+  :root { color-scheme:dark; background:#171518; color:#f6f0df; font:15px/1.45 system-ui,sans-serif }
+  body { width:min(92vw,960px,90svh); margin:1.4rem auto }
+  header,footer,section {display:flex; align-items:center; gap:.65rem 1rem; flex-wrap:wrap; justify-content:space-between}
+  h1 {font:normal 2.2rem Georgia,serif; margin:0; letter-spacing:-.03em}
+  a,output {color:#ffbf68}
+  p {color:#c2bdba; margin:.6rem 0}
+  button, select {background:#292629; border:1px solid #625c60; border-radius:.4rem; padding:.5rem; font:inherit; max-width:100%}
+  button {cursor:pointer}
+  figure {cursor:ew-resize; touch-action:pan-y; position:relative; margin:1rem 0; aspect-ratio:4/3; background:#200910}
+  canvas {display:block; width:100%; height:100%}
+  #gpu {position:absolute; inset:0; clip-path:inset(0 0 0 var(--split,50%))}
+  figure::after {content:''; position:absolute; inset-block:0; left:var(--split,50%); width:1px; background:#fff8}
+  input {flex:1; min-width:6rem; accent-color:#ffbf68}
+  output {display:block; margin:.5rem 0; font-variant-numeric:tabular-nums}
+  footer {border-top:1px solid #474245; padding-top:1rem; margin-top:1rem}
+  small {color:#c2bdba}
+  [hidden] {display:none}
+</style>
+<header>
+  <h1>Entropy</h1>
+  <a href="../entropy.html?renderer=webgl2">Play the WebGL 2 study ↗</a>
+</header>
+<p>Drag the divider to compare two readings of the same phrase, frozen on a melody note.</p>
+<section>
+  <select id="pick" aria-label="Print or blend"></select>
+  <small>960 × 720 · 2.30 seconds</small>
+</section>
+<figure><canvas id="cpu" width="960" height="720"></canvas><div id="gpu"></div></figure>
+<section>Canvas <input id="split" type="range" aria-label="Canvas share" value="50"> WebGL 2</section>
+<output id="result"></output>
+<footer>
+  <a href="https://ediblemonad.dev/creative-coding/entropy">After Akshay Nair ↗</a>
+  <button id="run">Check all 56 cases</button>
+</footer>
+<p id="status" role="status">Ten prints, all 45 pairs at their midpoints and one blend with all ten prints.</p>
+<script type="module">
+  import { mountStudy, pictureFor, studyInfo } from '../stray-signals.js'
+  import { entropyScore, renderEntropy, patterns } from '../entropy.js'
+
+  const find = id => document.getElementById(id)
+  const pick = find('pick'), run = find('run'), status = find('status')
+  const cases = new Map(patterns.map(name => [name, name]))
+  for (const [i, from] of patterns.entries())
+    for (const to of patterns.slice(i + 1))
+      cases.set(from + ' × ' + to, { from, to, mix: .5 })
+  cases.set('All ten', { chords: Object.fromEntries(patterns.map(name => [name,[0,700]])) })
+  for (const label of cases.keys()) pick.add(new Option(label,label))
+  pick.value = 'Bloom'
+  const split = find('split')
+  const figure = document.querySelector('figure')
+  split.oninput = () => figure.style.setProperty('--split', split.value + '%')
+  function place(event) {
+    const box = figure.getBoundingClientRect()
+    split.value = (event.clientX - box.left) / box.width * 100
+    split.oninput()
+  }
+  figure.onpointerdown = event => {
+    figure.setPointerCapture(event.pointerId)
+    place(event)
+  }
+  figure.onpointermove = event => {
+    if (figure.hasPointerCapture(event.pointerId)) place(event)
+  }
+  const info = studyInfo('Entropy')
+  const view = mountStudy(find('gpu'), 'Entropy', { renderer:'webgl2', reducedMotion:false })
+  const canvas = find('cpu')
+  const ctx = canvas.getContext('2d')
+  const {width, height} = canvas
+  const image = ctx.createImageData(width, height)
+  const rgb = new Uint32Array(image.data.buffer)
+  const output = new Uint8Array(image.data.length)
+  const score = entropyScore(), paint = renderEntropy()
+  const gl = view.canvas.dataset.renderer === 'webgl2' && view.canvas.getContext('webgl2')
+  const hit = (name,t,pitch) => ({ name, t, pitch, amount:.9, duration:.65 })
+  const notes = [hit('chord',.1,0),hit('chord',.1,700),hit('melody',.3,900),
+    hit('bass',1.73,-700), hit('pluck',1.94,400), hit('drum',1.98,500), hit('melody',2.07,1300)]
+
+  function compare(label) {
+    const values = { pattern: cases.get(label) }
+    view.frame(0, [], values)
+    score(pictureFor(info,0,[],values,true))
+    const state = score(pictureFor(info,2.3,notes,values,false))
+    const details = {}
+    const title = paint(state,rgb,false,details)
+    ctx.putImageData(image,0,0)
+    view.frame(2.3,notes,values)
+    const blend = details.blend ?? [{pattern:title,weight:1}]
+    if (view.canvas.dataset.pattern !== title || JSON.stringify(blend) !== JSON.stringify(view.blend))
+      throw Error(label + ' has a different blend or title')
+    // The test reads back a frame synchronously. Playback never does this.
+    gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,output)
+    if (gl.getError() !== gl.NO_ERROR) throw Error('WebGL error in ' + label)
+    let total = 0, changed = 0
+    for (let y=0; y<height; y++) {
+      let i = y*width*4, j = (height-1-y)*width*4
+      for (let x=0; x<width; x++,i+=4,j+=4) {
+        let peak = 0
+        for (let c=0; c<3; c++) {
+          const d = Math.abs(image.data[i+c]-output[j+c])
+          total += d
+          peak = Math.max(peak,d)
+        }
+        if (peak > 8) changed++
+      }
+    }
+    const mean = total / (width*height*3)
+    const percent = 100*changed / (width*height)
+    find('result').textContent = 'Mean absolute difference ' + mean.toFixed(4) +
+      ' / 255 per channel · ' + percent.toFixed(3) + '% of pixels differ by over 8 in any channel'
+    return { mean, percent }
+  }
+
+  if (!gl) {
+    view.dispose()
+    status.textContent = 'WebGL 2 unavailable. Playback will use Canvas.'
+    document.querySelector('figure').hidden = true
+    run.disabled = pick.disabled = split.disabled = true
+  } else {
+    pick.onchange = () => compare(pick.value)
+    pick.onchange()
+    run.onclick = async () => {
+      const saved = pick.value
+      pick.disabled = run.disabled = true
+      let max = 0, n = 0
+      try {
+        for (const label of cases.keys()) {
+          pick.value = label
+          const {mean, percent} = compare(label)
+          if (mean > .25 || percent > 1) throw Error('Check ' + label + ' for visible differences')
+          max = Math.max(max,mean)
+          status.textContent = 'Checked ' + (++n) + ' of ' + cases.size
+          await new Promise(requestAnimationFrame)
+        }
+        pick.value = saved
+        compare(saved)
+        status.textContent = n + ' passed. Largest mean channel difference ' + max.toFixed(4) + ' / 255.'
+      } catch (error) {
+        status.textContent = error.message
+        throw error
+      } finally {
+        pick.disabled = run.disabled = false
+      }
+    }
+  }
+</script>
+</html>
