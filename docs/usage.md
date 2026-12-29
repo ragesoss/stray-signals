@@ -12,6 +12,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 If you have npm, `npm start` runs the same command. The gallery needs no dependency install or build. The local links below work while the server is running.
 
+**[Play your own audio](http://127.0.0.1:8000/audio.html)** in the experimental file player. Drop a recording onto the page and press Play. Click a voice to mute its gestures or move its slider to change how strongly it affects the drawing. The file stays on your device. [How the player listens and how to build the offline version](audio.md).
+
 **Start with [One phrase, three drawings](http://127.0.0.1:8000/docs/phrase.html).** Press Play. SF12, Overtone and Reflections receive the same sixteen notes, then four seconds of rest. Drag to 3.65 seconds for the view in the README. During the rest, watch which marks linger. The [whole example](phrase.html) runs on the same browser API a music player uses.
 
 **Open the [gallery](http://127.0.0.1:8000/?demo=mc#study=SF12).** Tap Bass, then Melody. Press Play to follow a silent simulation of Mode Collapse. Switch to the String Band for a slower waltz. These are two sets of timed events. The gallery produces no audio and needs no microphone.
