@@ -301,9 +301,9 @@ export function mountStudy(
   options?: {
     values?: Values
     reducedMotion?: boolean
-    /** Playback lets Flow and Entropy draw successive frames in parallel at full resolution. */
+    /** Playback prefers WebGL 2 for Entropy and parallel Canvas workers for Flow or the Entropy fallback. */
     quality?: 'full' | 'playback'
-    /** Entropy only. Request WebGL 2, falling back to the selected Canvas quality. */
+    /** Entropy only. Override the renderer. If WebGL 2 is unavailable the selected Canvas quality is used. */
     renderer?: 'canvas' | 'webgl2'
     onError?: (error: unknown) => void
   },

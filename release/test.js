@@ -482,7 +482,7 @@ test('every patterned study reports both ends of a morph and omits zero weights'
   }
 })
 
-test('existing playback hosts retain every pixel at the opening, during a morph and on reset', (t) => {
+test('Canvas playback retains every pixel at the opening, during a morph and on reset', (t) => {
   const root = withCanvas(t)
   const opts = { reducedMotion: false, onError: assert.fail }
   for (const [name, full] of [
@@ -491,7 +491,7 @@ test('existing playback hosts retain every pixel at the opening, during a morph 
     ['Reflections', [800, 800]],
   ]) {
     const a = mountStudy(root, name, opts)
-    const b = mountStudy(root, name, { ...opts, quality: 'playback' })
+    const b = mountStudy(root, name, { ...opts, quality: 'playback', renderer: 'canvas' })
     const dimensions = ({ canvas }) => [canvas.width, canvas.height]
     assert.deepEqual(dimensions(a), full)
     assert.deepEqual(dimensions(b), full)
@@ -540,10 +540,12 @@ test('a blocked WebGL request falls back to the same Canvas print and blend', (t
     onError: assert.fail,
     values: { pattern: { from: 'Bloom', to: 'Echoes', mix: 0.25 } },
   }
-  const reference = mountStudy(root, 'Entropy', options)
+  const reference = mountStudy(root, 'Entropy', { ...options, renderer: 'canvas' })
+  const standard = mountStudy(root, 'Entropy', { ...options, quality: 'full' })
   assert.equal(attempts, 0)
-  for (let i = 0; i < 2; i++) {
-    const view = mountStudy(root, 'Entropy', { ...options, renderer: 'webgl2' })
+  standard.dispose()
+  for (const mode of [{}, { quality: 'full', renderer: 'webgl2' }]) {
+    const view = mountStudy(root, 'Entropy', { ...options, ...mode })
     assert.equal(view.canvas.dataset.renderer, undefined)
     assert.deepEqual(view.blend, reference.blend)
     assert.ok(view.canvas.pixels.equals(reference.canvas.pixels))

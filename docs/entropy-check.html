@@ -40,7 +40,7 @@
 </footer>
 <p id="status" role="status">Ten prints, all 45 pairs at their midpoints and one blend with all ten prints.</p>
 <script type="module">
-  import { mountStudy, pictureFor, studyInfo } from '../stray-signals.js'
+  import { mountEntropyGL } from '../entropy-gl.js'
   import { entropyScore, renderEntropy, patterns } from '../entropy.js'
 
   const find = id => document.getElementById(id)
@@ -67,8 +67,8 @@
   figure.onpointermove = event => {
     if (figure.hasPointerCapture(event.pointerId)) place(event)
   }
-  const info = studyInfo('Entropy')
-  const view = mountStudy(find('gpu'), 'Entropy', { renderer:'webgl2', reducedMotion:false })
+  // Compare the two painters directly, without workers or frame coalescing.
+  const view = mountEntropyGL(find('gpu'), false, error => { throw error })
   const canvas = find('cpu')
   const ctx = canvas.getContext('2d')
   const {width, height} = canvas
@@ -76,22 +76,24 @@
   const rgb = new Uint32Array(image.data.buffer)
   const output = new Uint8Array(image.data.length)
   const score = entropyScore(), paint = renderEntropy()
-  const gl = view.canvas.dataset.renderer === 'webgl2' && view.canvas.getContext('webgl2')
+  const gl = view?.canvas.getContext('webgl2')
   const hit = (name,t,pitch) => ({ name, t, pitch, amount:.9, duration:.65 })
   const notes = [hit('chord',.1,0),hit('chord',.1,700),hit('melody',.3,900),
     hit('bass',1.73,-700), hit('pluck',1.94,400), hit('drum',1.98,500), hit('melody',2.07,1300)]
 
   function compare(label) {
     const values = { pattern: cases.get(label) }
-    view.frame(0, [], values)
-    score(pictureFor(info,0,[],values,true))
-    const state = score(pictureFor(info,2.3,notes,values,false))
+    const first = { t:0, pulses:[], values, reset:true }
+    const phrase = { t:2.3, pulses:notes, values, reset:false }
+    view.draw(first)
+    score(first)
+    const state = score(phrase)
     const details = {}
     const title = paint(state,rgb,false,details)
     ctx.putImageData(image,0,0)
-    view.frame(2.3,notes,values)
+    view.draw(phrase)
     const blend = details.blend ?? [{pattern:title,weight:1}]
-    if (view.canvas.dataset.pattern !== title || JSON.stringify(blend) !== JSON.stringify(view.blend))
+    if (view.canvas.dataset.pattern !== title || JSON.stringify(blend) !== JSON.stringify(view.display.blend))
       throw Error(label + ' has a different blend or title')
     // The test reads back a frame synchronously. Playback never does this.
     gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,output)
@@ -117,7 +119,7 @@
   }
 
   if (!gl) {
-    view.dispose()
+    view?.dispose()
     status.textContent = 'WebGL 2 unavailable. Playback will use Canvas.'
     document.querySelector('figure').hidden = true
     run.disabled = pick.disabled = split.disabled = true

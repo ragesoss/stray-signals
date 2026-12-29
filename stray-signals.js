@@ -192,7 +192,7 @@ export function mountStudy(
     onError = (error) => console.error(error),
     values: defaults = {},
     quality = 'full',
-    renderer = 'canvas',
+    renderer = quality === 'playback' ? 'webgl2' : 'canvas',
   } = {},
 ) {
   const info = studyInfo(name)

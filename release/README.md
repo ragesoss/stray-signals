@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.10.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.11.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 25 study names give you 77 playable selections. Open `autumn-leaves.html` at the top level of the extracted ZIP. Tap **Manual only** and drag across the picture. This demo, `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html` all run offline.
+The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the eight other demos all run offline.
+
+**Upgrading from 0.10.0** — Update the module and worker together. [Entropy playback](#entropy-renderer) now prefers WebGL 2. Existing hosts using `quality: 'playback'` get the new renderer automatically. The Canvas fallback, musical controls, pattern names and output size remain available. Refresh `web/source/` for the new shader links.
 
 **Upgrading from 0.9.0** — Update the module and worker together. To offer [Autumn leaves composite](#autumn-leaves-composite), copy the entire `web/autumn-leaves/` directory beside them. Only this study loads the sixteen WebP files. It requires WebGL 2. Keep the [photograph credits](#source-and-credits) with the distribution.
 
@@ -36,7 +38,7 @@ For a separate offline demonstration, open `swirl-preview.html` directly from th
 
 ### Add a drawing to a page
 
-Serve `web/stray-signals.js` and `web/stray-signals-worker.js` from the same build, side by side on the page’s origin. Keep their notices. The library uses native browser modules and Canvas 2D. The photographic study also uses WebGL 2 and `createImageBitmap`. TypeScript users can copy `web/stray-signals.d.ts` alongside the scripts. Serve `web/source/` as well for links to the [adaptation code](#code-credits).
+Serve `web/stray-signals.js` and `web/stray-signals-worker.js` from the same build, side by side on the page’s origin. Keep their notices. The library uses native browser modules and Canvas 2D. Entropy can use WebGL 2. The photographic study requires WebGL 2 and `createImageBitmap`. TypeScript users can copy `web/stray-signals.d.ts` alongside the scripts. Serve `web/source/` as well for links to the [adaptation code](#code-credits).
 
 Here is a minimal page to put beside the two scripts. It sends one bass attack, then advances time through the rest.
 
@@ -118,17 +120,17 @@ view.frame(2.15, [
 
 ### Playback quality
 
-For a single live view, pass `{ quality: 'playback' }` to `mountStudy`. This lets Entropy and Flow draw independent frames in parallel. Both modes keep every stroke and the same resolution. Flow draws at 1152 × 648, Entropy at 960 × 720 and Reflections at 800 × 800.
+For a single live view, pass `{ quality: 'playback' }` to `mountStudy`. Entropy first tries WebGL 2. Flow and the Canvas fallback for Entropy can draw independent frames in parallel. Both modes keep every stroke and the same resolution. Flow draws at 1152 × 648, Entropy at 960 × 720 and Reflections at 800 × 800.
 
-The default `'full'` mode uses at most one drawing worker per view. Soundings also uses a worker to generate terrain. Prefer the default for galleries and low-power devices. With playback enabled and at least four logical processors reported, the library starts workers as needed, up to two on smaller machines and four on machines reporting eight or more. Other drawings, reduced motion and browsers without the required worker support keep the default behaviour.
+The default `'full'` mode uses at most one drawing worker per view. Soundings also uses a worker to generate terrain. Prefer the default for galleries and low-power devices. With Canvas playback enabled and at least four logical processors reported, the library starts workers as needed, up to two on smaller machines and four on machines reporting eight or more. Other drawings, reduced motion and browsers without the required worker support keep the default behaviour.
 
 The musical clock advances once per input frame. Each worker gets a complete snapshot including any waves still in motion. The canvas shows at most one finished frame per refresh. If painting falls behind, intermediate pictures can be dropped and notes still reach the next snapshot. This can cost an extra display interval of latency and more CPU and memory. Hosts should skip painting hidden layers.
 
-### Experimental Entropy renderer
+### Entropy renderer
 
-Request WebGL 2 with `mountStudy(element, 'Entropy', { renderer: 'webgl2', quality: 'playback' })`. This option is local to Entropy. Hosts that omit it keep Canvas. If WebGL 2 is unavailable, the browser reports a major performance caveat or shader setup fails, the mount uses the selected Canvas quality. Check `view.canvas.dataset.renderer === 'webgl2'` for the active path.
+Use `mountStudy(element, 'Entropy', { quality: 'playback' })` for automatic WebGL 2 selection. The default `quality: 'full'` keeps Canvas. To override the choice, pass `renderer: 'canvas'` or `renderer: 'webgl2'` at mount time. This option only affects Entropy. If WebGL 2 is unavailable, the browser reports a major performance caveat or shader setup fails, the mount uses the selected Canvas quality. Check `view.canvas.dataset.renderer === 'webgl2'` for the active path.
 
-Both paths use the same 960 × 720 sheet, musical clock, ten prints, blends and controls. WebGL draws directly to the mounted canvas on the host thread. The first shader evaluates a grid of contour coordinates for each active layer. The second interpolates the coordinates and applies the melody bends, palette, washes and grain at every pixel. Small rounding differences are visible at some sharp edges. Open `entropy.html?renderer=webgl2` to try it and use the link above the drawing to switch back.
+Both paths use the same 960 × 720 sheet, musical clock, ten prints, blends and controls. WebGL draws directly to the mounted canvas on the host thread. The first shader evaluates a grid of contour coordinates for each active layer. The second interpolates the coordinates and applies the melody bends, palette, washes and grain at every pixel. Small rounding differences are visible at some sharp edges. Open `entropy.html` to see the selected renderer and use the link above the drawing to switch. Open `entropy-check.html` to slide between the two renderings of a frozen phrase or check all 56 combinations.
 
 ## Six prints from Gȧrt
 

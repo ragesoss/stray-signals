@@ -101,7 +101,7 @@ The [score](../soundings/score.js) advances on the host timeline. Only the const
 
 ### Entropy
 
-With [WebGL 2 enabled](../release/README.md#experimental-entropy-renderer), the [GPU painter](../entropy-gl.js) shares Entropy’s musical state and ink with Canvas. Its [two shaders](../entropy-shaders.js) preserve the order of each wash and the contour interpolation. [Compare a frozen phrase](entropy-check.html) in both renderers and run the pixel checks.
+With [WebGL 2 enabled](../release/README.md#entropy-renderer), the [GPU painter](../entropy-gl.js) shares Entropy’s musical state and ink with Canvas. Its [two shaders](../entropy-shaders.js) preserve the order of each wash and the contour interpolation. [Compare a frozen phrase](entropy-check.html) in both renderers and run the pixel checks.
 
 [One study](../entropy.js) accepts all five voices and clock ticks. `studyInfo('Entropy').patterns` lists the ten named choices. Pass `{ pattern: 'Echoes', drift: 0.7 }` as the third argument to `frame` to keep a pattern. Omitting the name enables Cycle. The gallery stores the chosen pattern alongside the study in the URL.
 
