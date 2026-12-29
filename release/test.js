@@ -520,40 +520,45 @@ test('Canvas playback retains every pixel at the opening, during a morph and on 
   }
 })
 
-test('a blocked WebGL request falls back to the same Canvas print and blend', (t) => {
-  const root = withCanvas(t)
-  const create = document.createElement
-  let attempts = 0
-  t.mock.method(document, 'createElement', () => {
-    const canvas = create()
-    const context = canvas.getContext
-    canvas.getContext = (kind) => {
-      if (kind !== 'webgl2') return context(kind)
-      if (++attempts === 1) return null
-      throw new Error('WebGL disabled')
+for (const [name, from] of [
+  ['Entropy', 'Bloom'],
+  ['Flow', 'Windblown'],
+]) {
+  test(name + ' falls back to the same Canvas print and blend when WebGL is blocked', (t) => {
+    const root = withCanvas(t)
+    const create = document.createElement
+    let attempts = 0
+    t.mock.method(document, 'createElement', () => {
+      const canvas = create()
+      const context = canvas.getContext
+      canvas.getContext = (kind) => {
+        if (kind !== 'webgl2') return context(kind)
+        if (++attempts === 1) return null
+        throw new Error('WebGL disabled')
+      }
+      return canvas
+    })
+    const options = {
+      quality: 'playback',
+      reducedMotion: false,
+      onError: assert.fail,
+      values: { pattern: { from, to: 'Echoes', mix: 0.25 } },
     }
-    return canvas
+    const reference = mountStudy(root, name, { ...options, renderer: 'canvas' })
+    const standard = mountStudy(root, name, { ...options, quality: 'full' })
+    assert.equal(attempts, 0)
+    standard.dispose()
+    for (const mode of [{}, { quality: 'full', renderer: 'webgl2' }]) {
+      const view = mountStudy(root, name, { ...options, ...mode })
+      assert.equal(view.canvas.dataset.renderer, undefined)
+      assert.deepEqual(view.blend, reference.blend)
+      assert.ok(view.canvas.pixels.equals(reference.canvas.pixels))
+      view.dispose()
+    }
+    assert.equal(attempts, 2)
+    reference.dispose()
   })
-  const options = {
-    quality: 'playback',
-    reducedMotion: false,
-    onError: assert.fail,
-    values: { pattern: { from: 'Bloom', to: 'Echoes', mix: 0.25 } },
-  }
-  const reference = mountStudy(root, 'Entropy', { ...options, renderer: 'canvas' })
-  const standard = mountStudy(root, 'Entropy', { ...options, quality: 'full' })
-  assert.equal(attempts, 0)
-  standard.dispose()
-  for (const mode of [{}, { quality: 'full', renderer: 'webgl2' }]) {
-    const view = mountStudy(root, 'Entropy', { ...options, ...mode })
-    assert.equal(view.canvas.dataset.renderer, undefined)
-    assert.deepEqual(view.blend, reference.blend)
-    assert.ok(view.canvas.pixels.equals(reference.canvas.pixels))
-    view.dispose()
-  }
-  assert.equal(attempts, 2)
-  reference.dispose()
-})
+}
 
 test('parallel playback preserves the phrase, ignores old frames and recycles the pixels', (t) => {
   const workers = []
@@ -563,7 +568,8 @@ test('parallel playback preserves the phrase, ignores old frames and recycles th
     style: {},
     dataset: {},
     remove() {},
-    getContext: () => ({ putImageData: (image) => displayed.push(image.id) }),
+    getContext: (kind) =>
+      kind === 'webgl2' ? null : { putImageData: (image) => displayed.push(image.id) },
   }
   function replace(name, value) {
     const old = Object.getOwnPropertyDescriptor(globalThis, name)

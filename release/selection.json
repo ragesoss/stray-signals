@@ -12,6 +12,7 @@
     "code-credits.js",
     "source-files.js",
     "parallel.js",
+    "collection-gl.js",
     "surface.js",
     "canvas.js",
     "frames.js",
@@ -211,9 +212,11 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Eight Fennel particle studies adapted to Canvas with interpolated fields, sampled trails, a moving current, pitch responses and transitions between any two patterns.",
+      "changes": "Eight Fennel particle studies adapted to Canvas and WebGL 2 with interpolated fields, sampled trails, a moving current, pitch responses and transitions between any two patterns.",
       "files": [
-        "flow.js"
+        "flow.js",
+        "flow-gl.js",
+        "flow-shaders.js"
       ],
       "assets": [],
       "work": "Flow"

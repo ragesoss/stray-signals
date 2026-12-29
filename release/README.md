@@ -4,7 +4,7 @@
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the eight other demos all run offline.
+The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the nine other demos all run offline.
 
 **Upgrading from 0.10.0** — Update the module and worker together. [Entropy playback](#entropy-renderer) now prefers WebGL 2. Existing hosts using `quality: 'playback'` get the new renderer automatically. The Canvas fallback, musical controls, pattern names and output size remain available. Refresh `web/source/` for the new shader links.
 
@@ -38,7 +38,7 @@ For a separate offline demonstration, open `swirl-preview.html` directly from th
 
 ### Add a drawing to a page
 
-Serve `web/stray-signals.js` and `web/stray-signals-worker.js` from the same build, side by side on the page’s origin. Keep their notices. The library uses native browser modules and Canvas 2D. Entropy can use WebGL 2. The photographic study requires WebGL 2 and `createImageBitmap`. TypeScript users can copy `web/stray-signals.d.ts` alongside the scripts. Serve `web/source/` as well for links to the [adaptation code](#code-credits).
+Serve `web/stray-signals.js` and `web/stray-signals-worker.js` from the same build, side by side on the page’s origin. Keep their notices. The library uses native browser modules and Canvas 2D. Entropy and Flow can use WebGL 2. The photographic study requires WebGL 2 and `createImageBitmap`. TypeScript users can copy `web/stray-signals.d.ts` alongside the scripts. Serve `web/source/` as well for links to the [adaptation code](#code-credits).
 
 Here is a minimal page to put beside the two scripts. It sends one bass attack, then advances time through the rest.
 
@@ -120,7 +120,7 @@ view.frame(2.15, [
 
 ### Playback quality
 
-For a single live view, pass `{ quality: 'playback' }` to `mountStudy`. Entropy first tries WebGL 2. Flow and the Canvas fallback for Entropy can draw independent frames in parallel. Both modes keep every stroke and the same resolution. Flow draws at 1152 × 648, Entropy at 960 × 720 and Reflections at 800 × 800.
+For a single live view, pass `{ quality: 'playback' }` to `mountStudy`. Entropy and Flow first try WebGL 2. Their Canvas fallback can draw independent frames in parallel. Both modes keep every stroke and the same resolution. Flow draws at 1152 × 648, Entropy at 960 × 720 and Reflections at 800 × 800.
 
 The default `'full'` mode uses at most one drawing worker per view. Soundings also uses a worker to generate terrain. Prefer the default for galleries and low-power devices. With Canvas playback enabled and at least four logical processors reported, the library starts workers as needed, up to two on smaller machines and four on machines reporting eight or more. Other drawings, reduced motion and browsers without the required worker support keep the default behaviour.
 
@@ -128,9 +128,17 @@ The musical clock advances once per input frame. Each worker gets a complete sna
 
 ### Entropy renderer
 
-Use `mountStudy(element, 'Entropy', { quality: 'playback' })` for automatic WebGL 2 selection. The default `quality: 'full'` keeps Canvas. To override the choice, pass `renderer: 'canvas'` or `renderer: 'webgl2'` at mount time. This option only affects Entropy. If WebGL 2 is unavailable, the browser reports a major performance caveat or shader setup fails, the mount uses the selected Canvas quality. Check `view.canvas.dataset.renderer === 'webgl2'` for the active path.
+Use `mountStudy(element, 'Entropy', { quality: 'playback' })` for automatic WebGL 2 selection. The default `quality: 'full'` keeps Canvas. To override the choice, pass `renderer: 'canvas'` or `renderer: 'webgl2'` at mount time. This option affects Entropy and Flow. If WebGL 2 is unavailable, the browser reports a major performance caveat or shader setup fails, the mount uses the selected Canvas quality. Check `view.canvas.dataset.renderer === 'webgl2'` for the active path.
 
 Both paths use the same 960 × 720 sheet, musical clock, ten prints, blends and controls. WebGL draws directly to the mounted canvas on the host thread. The first shader evaluates a grid of contour coordinates for each active layer. The second interpolates the coordinates and applies the melody bends, palette, washes and grain at every pixel. Small rounding differences are visible at some sharp edges. Open `entropy.html` to see the selected renderer and use the link above the drawing to switch. Open `entropy-check.html` to slide between the two renderings of a frozen phrase or check all 56 combinations.
+
+### Flow renderer
+
+Use `mountStudy(element, 'Flow', { quality: 'playback' })` to prefer WebGL 2. The renderer options and fallback are the same as for Entropy. The default `quality: 'full'` keeps Canvas.
+
+Both paths use 48 segments per strand at 1152 × 648. WebGL 2 integrates the trajectories on the GPU, including during a morph. It prepares upcoming fields and ribbon collisions in small batches over the first few seconds. A jump to an unprepared print can take longer. Floating-point integration and blending can shift individual edges and the colour of overlapping strokes slightly.
+
+Open `flow-check.html` to slide between the two renderings, or check all eight prints and the 28 pairwise midpoints.
 
 ## Six prints from Gȧrt
 
@@ -361,7 +369,7 @@ view.frame(4) // Let the last lines finish.
 
 ### Flow
 
-[Steer a silent morph](http://127.0.0.1:8000/web/example.html?study=Flow&blend) or pick a name in the example’s Pattern menu. The eight names are Turbulence, Journey, Prominence, Spill, Spiral, Windblown, Echoes and Flōra. Use `studyInfo('Flow').patterns` to build the menu and `.rotation` for the default order. Flow and Entropy each have their own Echoes.
+[Steer a silent morph](http://127.0.0.1:8000/web/example.html?study=Flow&blend&renderer=webgl2) or pick a name in the example’s Pattern menu. The eight names are Turbulence, Journey, Prominence, Spill, Spiral, Windblown, Echoes and Flōra. Use `studyInfo('Flow').patterns` to build the menu and `.rotation` for the default order. Flow and Entropy each have their own Echoes.
 
 ```js
 const view = mountStudy(element, 'Flow', { values: { pattern: 'Prominence' } })

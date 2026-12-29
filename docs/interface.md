@@ -113,6 +113,8 @@ Cycle waits at least six seconds. It prefers a chord after seven beats or eight 
 
 ### Flow
 
+[WebGL 2 playback](../release/README.md#flow-renderer) uses the same launch points, ribbon limits and musical currents as Canvas. A [vertex shader](../flow-shaders.js) integrates each trajectory, then the [GPU brush](../flow-gl.js) reads it back on the device to paint the strands in order. [Compare the two renderers](flow-check.html) or [steer a silent morph](../example.html?study=Flow&blend&renderer=webgl2).
+
 [Flow](../flow.js) accepts the five voices and clock. It shares [Entropy’s phrase timing](#entropy), the `drift` control and the three selection modes. `studyInfo('Flow').patterns` and `.rotation` give the exact names and default order. A string pins one, a list chooses an order and `{ from: 'Prominence', to: 'Spiral', mix: 0.4 }` sets an exact transition. See the [browser example](../release/README.md#flow).
 
 Bass launches a group of particles into the current. Melody bends nearby paths, chords shift the large bends, plucks sweep a narrow band and percussion forks a group of trails. Pitch class places the attacks, and the clock sets how quickly ink travels. At zero Drift, gestures still play. Reduced motion holds the geometry and allows short accents and manual choices.

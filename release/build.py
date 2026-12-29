@@ -93,9 +93,11 @@ def offline_preview(files, version, name, link_text, source):
     return template.replace(link_text, link).encode()
 
 
-def entropy_check(source, code, version):
-    """Compare both Entropy painters from disk, without a server or workers."""
-    html = source['docs/entropy-check.html'].decode()
+def renderer_check(source, code, version, study):
+    """Compare both collection painters from disk, without a server or workers."""
+    html = source[f'docs/{study}-check.html'].decode()
+    css = source['docs/renderer-check.css'].decode()
+    html = html.replace('<link rel="stylesheet" href="renderer-check.css">', f'<style>{css}</style>')
     before, script = html.split('<script type="module">')
     script, after = script.split('</script>')
     with tempfile.TemporaryDirectory() as temp:
@@ -107,16 +109,23 @@ def entropy_check(source, code, version):
             f'--metafile={meta}', f'--outfile={output}',
         ], cwd='docs', input=script.encode(), check=True)
         graph = json.loads(meta.read_text())
-        allowed = {'<stdin>', *('../' + path for path in code)}
+        allowed = {'<stdin>', 'renderer-check.js', *('../' + path for path in code)}
         if set(graph['inputs']) - allowed or any(row['imports'] for row in graph['outputs'].values()):
-            raise ValueError('Unexpected Entropy comparison dependency')
+            raise ValueError('Unexpected renderer comparison dependency')
         js = output.read_text()
-    notice = source['upstream/entropy/LICENSE'].decode() + '\n' + source['LICENSE'].decode()
+    notice = source[f'upstream/{study}/LICENSE'].decode() + '\n' + source['LICENSE'].decode()
     if '</script' in js.lower():
-        raise ValueError('Cannot inline the Entropy comparison')
-    url = f'https://github.com/ragesoss/stray-signals/releases/download/v{version}/entropy.html'
-    before = before.replace('../entropy.html?renderer=webgl2', url).replace(
-        'Play the WebGL 2 study ↗', 'Download the player ↗')
+        raise ValueError('Cannot inline the renderer comparison')
+    if study == 'entropy' and '-' in version:
+        before = before.replace('../entropy.html?renderer=webgl2', './entropy.html')
+    elif study == 'entropy':
+        url = f'https://github.com/ragesoss/stray-signals/releases/download/v{version}/entropy.html'
+        before = before.replace('../entropy.html?renderer=webgl2', url).replace(
+            'Play the WebGL 2 study ↗', 'Download the player ↗')
+    else:
+        before = before.replace('../example.html?study=Flow&blend&renderer=webgl2',
+                                'https://ediblemonad.dev/creative-coding/flow').replace(
+            'Play the WebGL 2 study ↗', 'Visit the original collection ↗')
     return (before + '<script type="module">\n/*!\n' + notice + '\n*/\n' + js +
             '</script>' + after).encode()
 
@@ -156,6 +165,7 @@ def collect(selection, version):
     code = set(selection['shared'])
     sources = {'package.json', 'package-lock.json', 'release/build.py', *TESTS,
                'release/selection.json', 'release/README.md', 'release/credits.py', 'example.html', 'code-links.js',
+               'docs/flow-check.html', 'docs/renderer-check.js', 'docs/renderer-check.css',
                'docs/phrase.html', 'docs/entropy-check.html', 'voices.js', 'harmonium.html', 'licium.html', 'entropy.html',
                'release/stray-signals.d.ts', 'release/swirl.py', 'upstream/swirl/README.md',
                'upstream/entropy/README.md', 'upstream/flow/README.md',
@@ -276,7 +286,8 @@ def main():
         files, version, 'licium.html',
         '<a href="../study-room.html?study=Licium+Waves&compare=Licium">Compare with Licium ↗</a>',
         'studies/licium/index.js')
-    files['entropy-check.html'] = entropy_check(source, code, version)
+    for study in ('entropy', 'flow'):
+        files[f'{study}-check.html'] = renderer_check(source, code, version, study)
     files['swirl-preview.html'] = swirl_preview(source)
     subprocess.run(['python3', 'studies/build.py'], check=True)
     # The room has its own entry points. Keep its complete build inputs in the
@@ -301,7 +312,7 @@ def main():
     output = Path('dist', f'stray-signals-{version}.zip')
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(archive(files))
-    for name in ('harmonium.html', 'licium.html', 'entropy.html', 'swirl-preview.html', 'autumn-leaves.html', 'entropy-check.html'):
+    for name in ('harmonium.html', 'licium.html', 'entropy.html', 'swirl-preview.html', 'autumn-leaves.html', 'entropy-check.html', 'flow-check.html'):
         (output.parent / name).write_bytes(files[name])
     checksum = f'{digest(output.read_bytes())}  {output.name}'
     output.with_suffix('.zip.sha256').write_text(checksum + '\n')

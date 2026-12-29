@@ -1,6 +1,6 @@
 // Optional WebGL 2 path for Entropy. Both passes stay on the same canvas.
 // The only uploads during play are the score, ink table and active bends.
-import { patternDisplay } from './canvas.js'
+import { mountCollectionGL, program } from './collection-gl.js'
 import {
   entropyScore,
   entropyMaterials,
@@ -12,36 +12,10 @@ import {
 } from './entropy.js'
 import { vertex, contours, print } from './entropy-shaders.js'
 
-function program(gl, fragment, bindings) {
-  const handle = gl.createProgram()
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ]) {
-    const shader = gl.createShader(type)
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader))
-    gl.attachShader(handle, shader)
-    gl.deleteShader(shader)
-  }
-  gl.linkProgram(handle)
-  if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(handle))
-  gl.useProgram(handle)
-  const uniforms = {}
-  const count = gl.getProgramParameter(handle, gl.ACTIVE_UNIFORMS)
-  for (let i = 0; i < count; i++) {
-    const { name } = gl.getActiveUniform(handle, i)
-    uniforms[name.replace('[0]', '')] = gl.getUniformLocation(handle, name)
-  }
-  for (const [name, unit] of Object.entries(bindings)) gl.uniform1i(uniforms[name], unit)
-  return { handle, ...uniforms }
-}
-
 function printer(gl, materials) {
   const { grain, samples, prepare, pressure, movingDiscs } = materials
-  const trace = program(gl, contours, { noiseTable: 0, pressure: 1 })
-  const page = program(gl, print, { grid: 2, inks: 3, paper: 4, bows: 5 })
+  const trace = program(gl, vertex, contours, { noiseTable: 0, pressure: 1 })
+  const page = program(gl, vertex, print, { grid: 2, inks: 3, paper: 4, bows: 5 })
   gl.disable(gl.DITHER)
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
   function texture(unit, kind, w, h) {
@@ -137,83 +111,14 @@ function printer(gl, materials) {
 }
 
 export function mountEntropyGL(root, reduced, fail) {
-  const canvas = document.createElement('canvas')
-  canvas.width = sheetWidth
-  canvas.height = sheetHeight
-  let gl
-  try {
-    gl = canvas.getContext('webgl2', {
-      alpha: false,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      failIfMajorPerformanceCaveat: true,
-    })
-  } catch {
-    // A browser policy can block WebGL even when Canvas 2D is available.
-    return null
-  }
-  if (!gl) return null
-  const materials = entropyMaterials()
-  const score = entropyScore(reduced)
-  const display = patternDisplay(canvas)
-  const release = () => gl.getExtension('WEBGL_lose_context')?.loseContext()
-  let paint, last
-  try {
-    paint = printer(gl, materials)
-  } catch (error) {
-    release()
-    console.warn('Could not initialise Entropy WebGL 2, using Canvas.', error)
-    return null
-  }
-  function show() {
-    if (!paint || !last || gl.isContextLost()) return
-    const details = {}
-    const pattern = paint(last, details)
-    display.show(pattern, details.blend)
-    if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
-  }
-  function lost(event) {
-    event.preventDefault()
-    paint = null
-    delete canvas.dataset.ready
-  }
-  function restore() {
-    try {
-      paint = printer(gl, materials)
-      show()
-    } catch (error) {
-      fail(error)
-    }
-  }
-  canvas.addEventListener('webglcontextlost', lost)
-  canvas.addEventListener('webglcontextrestored', restore)
-  canvas.dataset.renderer = 'webgl2'
-  root.append(canvas)
-  return {
-    canvas,
-    display,
-    resize() {},
-    draw(frame) {
-      const state = score(frame)
-      if (
-        reduced &&
-        !frame.reset &&
-        last &&
-        state.id === last.id &&
-        state.from === last.from &&
-        state.progress === last.progress &&
-        state.accent === last.accent
-      )
-        return
-      last = state
-      show()
-    },
-    dispose() {
-      canvas.removeEventListener('webglcontextlost', lost)
-      canvas.removeEventListener('webglcontextrestored', restore)
-      release()
-      canvas.remove()
-    },
-  }
+  let materials
+  return mountCollectionGL(
+    root,
+    reduced,
+    fail,
+    sheetWidth,
+    sheetHeight,
+    entropyScore(reduced),
+    (gl) => printer(gl, (materials ??= entropyMaterials())),
+  )
 }

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow · Compare renderers</title>
+<link rel="stylesheet" href="renderer-check.css">
+<body class="flow">
+<header>
+  <h1>Flow</h1>
+  <a href="../example.html?study=Flow&blend&renderer=webgl2">Play the WebGL 2 study ↗</a>
+</header>
+<p>Drag the divider to compare two readings of the same phrase, frozen on a melody note.</p>
+<section>
+  <select id="pick" aria-label="Print or blend"></select>
+  <small>1152 × 648 · 2.30 seconds</small>
+</section>
+<figure><canvas id="cpu" width="1152" height="648"></canvas><div id="gpu"></div></figure>
+<section>Canvas <input id="split" type="range" aria-label="Canvas share" value="50"> WebGL 2</section>
+<output id="result"></output>
+<footer>
+  <a href="https://ediblemonad.dev/creative-coding/flow">After Akshay Nair ↗</a>
+  <button id="run">Check all 36 cases</button>
+</footer>
+<p id="status" role="status">Eight prints and all 28 pairs at their midpoints. Look closely at the threads where they overlap.</p>
+<script type="module">
+  import { mountFlowGL } from '../flow-gl.js'
+  import { flowScore, renderFlow, patterns } from '../flow.js'
+
+  import { check } from './renderer-check.js'
+
+  const cases = new Map(patterns.map(name => [name, name]))
+  for (const [i, from] of patterns.entries())
+    for (const to of patterns.slice(i + 1))
+      cases.set(from + ' × ' + to, { from, to, mix: .5 })
+  check(cases, 'Echoes', mountFlowGL, flowScore, renderFlow, .8)
+</script>
+</body>
+</html>

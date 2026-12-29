@@ -301,9 +301,9 @@ export function mountStudy(
   options?: {
     values?: Values
     reducedMotion?: boolean
-    /** Playback prefers WebGL 2 for Entropy and parallel Canvas workers for Flow or the Entropy fallback. */
+    /** Playback prefers WebGL 2 for Entropy and Flow, with parallel Canvas workers as a fallback. */
     quality?: 'full' | 'playback'
-    /** Entropy only. Override the renderer. If WebGL 2 is unavailable the selected Canvas quality is used. */
+    /** Entropy and Flow only. Override the renderer. If WebGL 2 is unavailable the selected Canvas quality is used. */
     renderer?: 'canvas' | 'webgl2'
     onError?: (error: unknown) => void
   },

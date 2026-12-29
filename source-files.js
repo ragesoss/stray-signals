@@ -73,7 +73,7 @@ export default {
     ],
     adaptation: [
       ["entropy.js", "JavaScript", 743],
-      ["entropy-gl.js", "JavaScript", 219],
+      ["entropy-gl.js", "JavaScript", 124],
       ["entropy-shaders.js", "JavaScript", 279],
       ["chords.js", "JavaScript", 141],
     ],
@@ -100,7 +100,9 @@ export default {
       ["flora.fnl", "Fennel", 116, "https://git.ediblemonad.dev/art-playground-love/tree/art/flow/flora.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["flow.js", "JavaScript", 629],
+      ["flow.js", "JavaScript", 700],
+      ["flow-gl.js", "JavaScript", 159],
+      ["flow-shaders.js", "JavaScript", 208],
     ],
   },
   "Reflections": {

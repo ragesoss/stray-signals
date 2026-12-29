@@ -131,9 +131,10 @@ function direction(id, x, y) {
       return tau * simplex(u * 8, v * 8) // Flōra, lower layer
   }
 }
-function field(id) {
+function* field(id) {
   const grid = new Float32Array(cols * rows * 2)
   for (let i = 0; i < cols * rows; i++) {
+    if (i && i % 1024 === 0) yield
     const angle = direction(id, 1 + (i % cols), 1 + floor(i / cols))
     grid[2 * i] = cos(angle)
     grid[2 * i + 1] = sin(angle)
@@ -215,10 +216,15 @@ function seed(id, i, u, v) {
   }
   return { x, y, a, b, width, limit: 1 }
 }
-function seeds(id, n) {
+function* seeds(id, n) {
   let state = 131
   const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
-  return Array.from({ length: n }, (_, i) => seed(id, i + 1, random(), random()))
+  const points = []
+  for (let i = 0; i < n; i++) {
+    if (i % 512 === 0) yield
+    points.push(seed(id, i + 1, random(), random()))
+  }
+  return points
 }
 
 // Integrate in short batches of the original steps. Interpolating neighbouring
@@ -258,12 +264,14 @@ function trace(grid, path, startX, startY, ticks, speed, force, vx, vy) {
 // p4 and p8 stop at the first neighbouring stroke. Record the fraction
 // reached on each plate once. Interpolating those lengths avoids a cascade
 // of changed collisions when a moving line just grazes a neighbour.
-function spaceRibbons(id, points, grid) {
+function* spaceRibbons(id, points, grid) {
   const cell = 6,
     stride = W / cell,
     mask = new Uint8Array((stride * H) / cell)
   const path = new Float32Array((steps[id] / 5 + 1) * 2)
-  for (const p of points) {
+  for (let index = 0; index < counts[id]; index++) {
+    if (index % 8 === 0) yield
+    const p = points[index]
     trace(grid, path, p.x, p.y, steps[id], 1, 0.06, 0, 0)
     const r = (p.width + (id === 2 ? 10 : 6)) / cell,
       d = ceil(r)
@@ -283,10 +291,10 @@ function spaceRibbons(id, points, grid) {
   }
 }
 
-function plate(id) {
-  const grid = field(id),
-    points = seeds(id, max(...counts))
-  if (ribbon(id)) spaceRibbons(id, points.slice(0, counts[id]), grid)
+function* plate(id) {
+  const grid = yield* field(id)
+  const points = yield* seeds(id, max(...counts))
+  if (ribbon(id)) yield* spaceRibbons(id, points, grid)
   return { id, grid, points }
 }
 const blend = (a, b, f) => mix(a, b, Math.round(f * 256))
@@ -295,7 +303,7 @@ const segments = 48
 
 // Interpolate forces, launches, drag limits, trail lengths and pigments.
 // A particle has one trajectory, even at a half-way setting.
-function paths() {
+function paths(cpu) {
   let previous
   const strands = []
   const grid = new Float32Array(cols * rows * 2)
@@ -311,6 +319,8 @@ function paths() {
     const speed = 1 + weight(3),
       force = 0.06 + 0.04 * weight(3)
     const count = max(counts[a.id], counts[b.id])
+    bundle.speed = speed
+    bundle.force = force
     strands.length = count
     for (let i = 0; i < count; i++) {
       const p = a.points[i],
@@ -321,7 +331,6 @@ function paths() {
       const length = lerp(lengthA, lengthB, f)
       // Use the same samples throughout a transition. Even a small change
       // in the number of integration steps can shift an entire filament.
-      s.path ??= new Float32Array(2 * segments + 2)
       const x = lerp(p.x, q.x, f),
         y = lerp(p.y, q.y, f)
       const phase = fract((i + 1) * 0.61803399)
@@ -333,18 +342,15 @@ function paths() {
       s.a = blend(p.a, q.a, f)
       s.b = blend(p.b, q.b, f)
       s.width = (lerp(p.width, q.width, f) + (1 - thick) * (thin - 1)) * scale
-      if (s.strength > 0)
-        trace(
-          grid,
-          s.path,
-          x,
-          y,
-          length,
-          speed,
-          force,
-          weight(9) * phase,
-          (weight(8) + weight(9)) * fract(phase * 71),
-        )
+      s.x = x
+      s.y = y
+      s.length = length
+      s.vx = weight(9) * phase
+      s.vy = (weight(8) + weight(9)) * fract(phase * 71)
+      if (cpu && s.strength > 0) {
+        s.path ??= new Float32Array(2 * segments + 2)
+        trace(grid, s.path, x, y, length, speed, force, s.vx, s.vy)
+      }
     }
     return bundle
   }
@@ -473,19 +479,38 @@ export function flow(context, reduced = false) {
   return paintCollection(context, flowWidth, flowHeight, reduced, flowScore(reduced), renderFlow())
 }
 
-export function renderFlow() {
+// Share the seeded plates, collision lengths, score and ink between both
+// brushes. WebGL integrates the same launch data in its vertex program.
+export const flowGrid = { cols, rows, segments, scale, mesh, stride, echoes: counts[7] }
+export function flowMaterials(cpu = true) {
   const currentMap = current()
   const plates = new Map(),
-    routes = paths(),
-    vines = paths()
-  const { line, dot, target } = brush()
-  const moved = new Float32Array(2 * segments + 2)
-  const jet = new Float32Array(moved.length)
+    routes = paths(cpu),
+    vines = paths(cpu)
+  // The ribbon collision masks are expensive to build on the playback
+  // thread. Advance the same deterministic builder in short slices. A seek
+  // into a partly prepared plate simply finishes it before drawing.
+  const waiting = new Map([...cycle, 9].map((id) => [id, plate(id)]))
+  function advance(id) {
+    const step = waiting.get(id).next()
+    if (step.done) {
+      plates.set(id, step.value)
+      waiting.delete(id)
+    }
+  }
   function get(id) {
-    if (!plates.has(id)) plates.set(id, plate(id))
+    while (waiting.has(id)) advance(id)
     return plates.get(id)
   }
-  function draw({ grid, strands }, map, state, a, b, f, strength, reduced) {
+  function prepareAhead() {
+    if (!waiting.size) return
+    const stop = performance.now() + 0.7
+    const id = waiting.keys().next().value
+    do {
+      advance(id)
+    } while (waiting.has(id) && performance.now() < stop)
+  }
+  function layer(bundle, map, state, a, b, f, strength, reduced) {
     const weight = (id) => (id === a ? 1 - f : 0) + (id === b ? f : 0)
     const spiral = weight(5),
       silk = weight(3),
@@ -495,13 +520,13 @@ export function renderFlow() {
     const saturation = 1.3 + 0.32 * silk + 0.34 * spiral + 0.62 * echo + 0.6 * weight(8)
     const bass = state.currents.filter((h) => h.part === 0)
     const drum = state.currents.filter((h) => h.part === 4)
+    const light = state.accent * (reduced ? 1 : 0.29)
+    const { strands } = bundle
     for (let index = 0; index < strands.length; index++) {
       const s = strands[index]
       if (!s.strength) continue
-      const n = s.path.length - 2
-      move(s.path, moved, map)
-      const t = fract(s.phase + state.travel * 0.32)
-      const alpha = 256 * strength * s.strength
+      s.t = fract(s.phase + state.travel * 0.32)
+      s.alpha = 256 * strength * s.strength
       let burst = 0,
         front = 0,
         split = 0
@@ -517,6 +542,88 @@ export function renderFlow() {
         const distance = abs(s.phase - h.pitch)
         split += h.power * clamp(1 - 12 * min(distance, 1 - distance))
       }
+      s.burst = burst
+      s.front = front
+      s.split = min(1, split)
+    }
+    return {
+      ...bundle,
+      map,
+      spiral,
+      silk,
+      echo,
+      thick,
+      midColour,
+      saturation,
+      light,
+      weight,
+      bass: a === 9 ? [] : bass,
+    }
+  }
+  return (state, reduced, details) => {
+    const a = state.from || state.id,
+      b = state.progress === 0 ? a : state.id,
+      f = state.progress
+    const map = currentMap(state)
+    const paperColour = blend(paper[a], paper[b], f)
+    const layers = []
+    if (a === 8 || b === 8)
+      layers.push(
+        layer(
+          vines(get(9), get(9), 1),
+          map,
+          state,
+          9,
+          9,
+          1,
+          (a === 8 ? 1 - f : 0) + (b === 8 ? f : 0),
+          reduced,
+        ),
+      )
+    layers.push(layer(routes(get(a), get(b), f), map, state, a, b, f, 1, reduced))
+    const title = pairLabel(patterns[a - 1], patterns[b - 1], f, details)
+    if (!cpu && !reduced) prepareAhead()
+    return { title, paperColour, layers }
+  }
+}
+
+// Each bass note releases particles into the same mixed field as the trails.
+// The moving front grows from its source even when Drift is held.
+export function bassTrails({ bass, strands, weight }, launch) {
+  for (const { age, power, pitch } of bass) {
+    const u = 0.14 + 0.72 * pitch,
+      v = 0.5 + 0.27 * sin(tau * pitch)
+    const sx = W * lerp(u, 0.5 + 0.3 * (u - 0.5), weight(8))
+    const sy = H * (v + weight(8) * (0.48 - 0.8 * v) + weight(6) * (0.78 - 0.7 * v))
+    for (let i = 0; i < 18; i++) {
+      const theta = i * 2.4
+      const colour = blend(strands[i].a, white, 0.25)
+      launch(
+        sx + cos(theta) * i * 6,
+        sy + sin(theta) * i * 6,
+        cos(theta),
+        sin(theta),
+        colour,
+        age * (0.42 + 0.005 * i),
+        power,
+      )
+    }
+  }
+}
+
+export function renderFlow() {
+  const prepare = flowMaterials()
+  const { line, dot, target } = brush()
+  const moved = new Float32Array(2 * segments + 2)
+  const jet = new Float32Array(moved.length)
+  function draw(layer) {
+    const { grid, strands, map, spiral, silk, echo, thick, midColour, saturation } = layer
+    for (let index = 0; index < strands.length; index++) {
+      const s = strands[index]
+      if (!s.strength) continue
+      const { t, alpha, burst, front, split } = s
+      const n = s.path.length - 2
+      move(s.path, moved, map)
       let x = moved[0],
         y = moved[1]
       if (spiral) dot(x, y, 1.8, s.a, alpha * spiral * (0.85 + 0.15 * cos(t * tau)))
@@ -531,7 +638,7 @@ export function renderFlow() {
         const mid = 1 - abs(2 * u - 1)
         const crest = clamp(1 - abs(u - front) * 4) * burst
         const wave = clamp(1.25 - abs(fract(t - u * 0.68 + 0.5) - 0.5) * 2.5)
-        const light = (reduced ? state.accent : state.accent * 0.29) + 0.4 * crest
+        const light = layer.light + 0.4 * crest
         const c = blend(blend(s.a, s.b, lerp(u, mid, midColour)), white, clamp(light))
         const taper =
           mid * (1 - spiral - thick - echo) + spiral * (1 - u) * 0.65 + thick + echo * 0.85
@@ -540,10 +647,10 @@ export function renderFlow() {
         // Percussion splits off a fine second path which rejoins its
         // parent. Alternate sides so a chord of hits can fan out.
         if (split > 0) {
-          const branch = sin(u * PI) * min(1, split) * (index % 2 ? 1 : -1)
+          const branch = sin(u * PI) * split * (index % 2 ? 1 : -1)
           const sx = X + branch * 10,
             sy = Y - branch * 7
-          line(branchX, branchY, sx, sy, 0.84, c, opacity * min(1, split) * 0.7)
+          line(branchX, branchY, sx, sy, 0.84, c, opacity * split * 0.7)
           branchX = sx
           branchY = sy
         }
@@ -572,58 +679,22 @@ export function renderFlow() {
         y = Y
       }
     }
-    // A bass note releases a small group into the actual mixed field.
-    // The moving front grows from the source, even when Drift is held.
-    if (a === 9) return
-    for (const { age, power, pitch } of bass) {
-      const u = 0.14 + 0.72 * pitch,
-        v = 0.5 + 0.27 * sin(tau * pitch)
-      const sx = W * lerp(u, 0.5 + 0.3 * (u - 0.5), weight(8))
-      const sy = H * (v + weight(8) * (0.48 - 0.8 * v) + weight(6) * (0.78 - 0.7 * v))
-      for (let i = 0; i < 18; i++) {
-        const theta = i * 2.4
-        const colour = blend(strands[i].a, white, 0.25)
-        trace(
-          grid,
-          jet,
-          sx + cos(theta) * i * 6,
-          sy + sin(theta) * i * 6,
-          820,
-          1 + silk,
-          0.06,
-          cos(theta),
-          sin(theta),
-        )
-        move(jet, moved, map)
-        const front = age * (0.42 + 0.005 * i)
-        for (let k = 2; k < moved.length; k += 2) {
-          const d = front - (k - 1) / (2 * segments)
-          if (d < 0 || d > 0.55) continue
-          const opacity = power * clamp(d * 60) * (1 - d / 0.55)
-          line(moved[k - 2], moved[k - 1], moved[k], moved[k + 1], 1.1, colour, 256 * opacity)
-        }
+    bassTrails(layer, (x, y, vx, vy, colour, front, power) => {
+      trace(grid, jet, x, y, 820, 1 + silk, 0.06, vx, vy)
+      move(jet, moved, map)
+      for (let k = 2; k < moved.length; k += 2) {
+        const d = front - (k - 1) / (2 * segments)
+        if (d < 0 || d > 0.55) continue
+        const opacity = power * clamp(d * 60) * (1 - d / 0.55)
+        line(moved[k - 2], moved[k - 1], moved[k], moved[k + 1], 1.1, colour, 256 * opacity)
       }
-    }
+    })
   }
   return (state, pixels, reduced = false, details) => {
     target(pixels)
-    const a = state.from || state.id,
-      b = state.progress === 0 ? a : state.id,
-      f = state.progress
-    const map = currentMap(state)
-    pixels.fill(blend(paper[a], paper[b], f))
-    if (a === 8 || b === 8)
-      draw(
-        vines(get(9), get(9), 1),
-        map,
-        state,
-        9,
-        9,
-        1,
-        (a === 8 ? 1 - f : 0) + (b === 8 ? f : 0),
-        reduced,
-      )
-    draw(routes(get(a), get(b), f), map, state, a, b, f, 1, reduced)
-    return pairLabel(patterns[a - 1], patterns[b - 1], f, details)
+    const { title, paperColour, layers } = prepare(state, reduced, details)
+    pixels.fill(paperColour)
+    for (const layer of layers) draw(layer)
+    return title
   }
 }
