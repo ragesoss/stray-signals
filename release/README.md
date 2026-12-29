@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.11.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.12.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the nine other demos all run offline.
+
+**Upgrading from 0.11.0** — Update the module and worker together. Refresh `web/source/` and the accompanying notices. [Flow playback](#flow-renderer) now prefers WebGL 2 and falls back to Canvas. Existing hosts using `quality: 'playback'` get this automatically. The host can still [steer any pair of prints](#flow) by sending a mix value on each frame.
 
 **Upgrading from 0.10.0** — Update the module and worker together. [Entropy playback](#entropy-renderer) now prefers WebGL 2. Existing hosts using `quality: 'playback'` get the new renderer automatically. The Canvas fallback, musical controls, pattern names and output size remain available. Refresh `web/source/` for the new shader links.
 
@@ -372,7 +374,7 @@ view.frame(4) // Let the last lines finish.
 [Steer a silent morph](http://127.0.0.1:8000/web/example.html?study=Flow&blend&renderer=webgl2) or pick a name in the example’s Pattern menu. The eight names are Turbulence, Journey, Prominence, Spill, Spiral, Windblown, Echoes and Flōra. Use `studyInfo('Flow').patterns` to build the menu and `.rotation` for the default order. Flow and Entropy each have their own Echoes.
 
 ```js
-const view = mountStudy(element, 'Flow', { values: { pattern: 'Prominence' } })
+const view = mountStudy(element, 'Flow', { quality: 'playback', values: { pattern: 'Prominence' } })
 view.frame(0)
 view.frame(0.1, [{ name: 'bass', pitch: 700 }])
 view.frame(0.6, [{ name: 'melody', pitch: 700 }])
@@ -387,7 +389,7 @@ view.frame(2, [{ name: 'pluck' }], { pattern, drift: 0.8 })
 ```
 
 - Omit `pattern` for Cycle, starting with Prominence. A name holds a pattern. A list sets the order. After six seconds, a chord can start a transition once seven beats or eight seconds have passed. Bass can trigger it after twelve beats or eleven seconds. After fifteen seconds any attack works. Clock ticks alone never change the pattern. Transitions take 4.8 seconds.
-- A pair mixes the currents and starting positions before tracing. At 0 and 1 it produces the individual patterns. The current dominant name is available as `view.canvas.dataset.pattern`.
+- Any of the eight prints can move directly into any other. Pass `{ from, to, mix }` as `pattern` on each frame and vary `mix` from 0 to 1. Flow mixes the currents and starting positions before tracing. The endpoints reproduce the individual prints. Read `view.blend` for the contributing prints and weights, or `view.canvas.dataset.pattern` for the dominant name.
 - Bass releases fresh particles. Melody turns nearby strands, chord changes the broad bends, pluck sweeps across the field and drum splits some trails. Pitch class in cents places the gesture. With no pitch the renderer assigns positions in a repeatable sequence.
 - Time and clock ticks advance the ink. Set `drift` to zero to isolate the voices. Reduced motion holds one pattern, allows manual choices and limits attacks to gentle colour changes.
 
