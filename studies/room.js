@@ -16,6 +16,7 @@ const programme =
 const studies = programme ? programme.map((p) => p.name) : allStudies
 if (programme) {
   $('.edition').textContent = 'Gȧrt · Igor Spasić'
+  $('nav').classList.add('prints')
   $('nav').setAttribute('aria-label', 'Gȧrt prints')
 }
 const panes = []
