@@ -50,6 +50,12 @@ export function pictureFor(info, t, pulses, values, reset) {
         picture.values.tolerance = Math.max(0, Math.min(600, values.tolerance))
     }
   }
+  if (info.tuning && values.tune) {
+    const known = [info.tuning.dial.key, ...Object.keys(info.tuning.knobs)]
+    picture.values.tune = Object.fromEntries(
+      known.filter((k) => Number.isFinite(values.tune[k])).map((k) => [k, values.tune[k]]),
+    )
+  }
   if (info.name === 'Glider' && values.turned === true) picture.values.turned = true
   if (info.name === 'In Passing' && [3, 4, 5, 6].includes(values.focus)) {
     picture.values.focus = values.focus

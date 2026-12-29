@@ -32,6 +32,7 @@ let next = score(),
   last,
   time = 0,
   animation
+const playable = ({ credit }) => ['Gȧrt', 'Autumn leaves'].includes(credit.collection)
 const pad = (n) => String(n).padStart(2, '0')
 
 function updateAddress() {
@@ -46,6 +47,11 @@ function updateAddress() {
       if (value != null && value !== '') url.searchParams.set(field, value)
       else url.searchParams.delete(field)
     }
+  }
+  for (const [i, key] of ['tune', 'otherTune'].entries()) {
+    const set = Object.entries(panes[i]?.tuning() ?? {})
+    if (set.length) url.searchParams.set(key, set.map(([k, v]) => k + '-' + +v.toFixed(2)).join('_'))
+    else url.searchParams.delete(key)
   }
   try {
     history.replaceState(null, '', url)
@@ -64,7 +70,7 @@ function updateAddress() {
   const settings = keyboard?.closest('.notes').querySelector('.settings')
   if (settings) settings.append(solo)
   else if (solo.parentElement !== $('.parts')) $('.parts').prepend(solo)
-  solo.hidden = !panes.some((p) => p.info.directions || p.info.credit.collection === 'Gȧrt')
+  solo.hidden = !panes.some((p) => p.info.directions || playable(p.info))
   if (solo.hidden) setManual(false)
   document.title = panes.map((p) => p.info.name).join(' + ') + ' · Stray Signals'
 }
@@ -80,8 +86,10 @@ function pane() {
   let observer
   const drift = find('.drift input')
   const sheet = find('.sheet')
-  const state = { choose, step, draw, dispose, selection }
+  const state = { choose, step, draw, dispose, selection, tuning: () => tune }
   const keys = panes.length ? ['other', 'otherTo', 'otherMix'] : ['pattern', 'to', 'mix']
+  const tuneKey = panes.length ? 'otherTune' : 'tune'
+  let tune = {}
   panes.push(state)
   for (const [group, list] of sets) {
     if (programme && list !== programme) continue
@@ -103,7 +111,64 @@ function pane() {
     find('.blend').hidden = !choice.from
     find('.amount').hidden = !choice.to
     find('.amount output').value = mix.value + '%'
+    showTuning()
     updateAddress()
+  }
+  // Each slider shows what the pattern does until it is moved.
+  function showTuning() {
+    const { dial, knobs, presets } = state.info.tuning ?? {}
+    if (!dial) return
+    const { from = state.view.canvas.dataset.pattern, to = from, mix = 0 } = selection()
+    find('.dial input').value = tune[dial.key] ?? dial.initial
+    for (const row of find('.knobs').children) {
+      const key = row.dataset.key
+      const [a, b] = [presets[from]?.[key] ?? 0, presets[to]?.[key] ?? 0]
+      const value = tune[key] ?? a + (b - a) * mix
+      row.classList.toggle('own', key in tune)
+      row.querySelector('input').value = value
+      row.querySelector('output').value = value.toFixed(2)
+    }
+    find('.tuning button').disabled = !Object.keys(knobs).some((k) => k in tune)
+  }
+  function buildTuning(initial) {
+    const { tuning } = state.info
+    tune = {}
+    find('.tuning').hidden = !tuning
+    if (!tuning) return
+    const { dial, knobs } = tuning
+    const set = (key) => (event) => {
+      tune[key] = event.target.valueAsNumber
+      showTuning()
+      updateAddress()
+      draw()
+    }
+    if (initial)
+      for (const [key, value] of (params.get(tuneKey) ?? '').split('_').map((s) => s.split('-')))
+        if ((key === dial.key || Object.hasOwn(knobs, key)) && value && Number.isFinite(+value))
+          tune[key] = Math.min(knobs[key]?.max ?? 1, +value)
+    const [low, high] = root.querySelectorAll('.dial span')
+    low.textContent = dial.from
+    high.textContent = dial.to
+    find('.dial input').oninput = set(dial.key)
+    find('.dial input').setAttribute('aria-label', dial.from + ' to ' + dial.to)
+    find('.tuning details').open = Object.keys(knobs).some((k) => k in tune)
+    find('.knobs').replaceChildren(
+      ...Object.entries(knobs).map(([key, { label, max, about }]) => {
+        const row = document.createElement('label')
+        const input = Object.assign(document.createElement('input'), { type: 'range', min: 0, max, step: 0.05 })
+        row.dataset.key = key
+        row.title = about
+        input.oninput = set(key)
+        row.append(label, input, document.createElement('output'))
+        return row
+      }),
+    )
+    find('.tuning button').onclick = () => {
+      for (const key in knobs) delete tune[key]
+      showTuning()
+      updateAddress()
+      draw()
+    }
   }
   pattern.oninput =
     to.oninput =
@@ -123,6 +188,7 @@ function pane() {
     const choice = selection()
     state.view.frame(time, pulses, {
       drift: drift.valueAsNumber,
+      tune: state.info.tuning && tune,
       pattern: choice.to ? choice : choice.from,
     })
   }
@@ -148,7 +214,7 @@ function pane() {
     find('.source a').textContent = (info.code || 'Original code') + ' ↗'
     find('.source span').textContent = info.license
     find('.patterns').hidden = !info.patterns
-    find('.atlas').hidden = !info.patterns
+    find('.atlas').hidden = !info.patterns || playable(info)
     find('.atlas').onclick = () =>
       atlas(name, (from, end) => {
         pattern.value = from
@@ -171,6 +237,7 @@ function pane() {
       if (amount != null && Number.isFinite(+amount)) mix.value = +amount * 100
     }
     find('.rule').hidden = true
+    buildTuning(initial)
     sheet.replaceChildren()
     state.view = mountStudy(sheet, name, {
       reducedMotion: reduced,
@@ -183,7 +250,7 @@ function pane() {
     keysPanel.hidden = !info.directions
     if (info.directions) playThreads(keysPanel, state.view.canvas, strike)
     const keyboard = find('.keyboard')
-    keyboard.hidden = info.credit.collection !== 'Gȧrt'
+    keyboard.hidden = !playable(info)
     if (!keyboard.hidden) playPrint(keyboard, state.view.canvas, name, strike)
     if (info.patterns) {
       function placard() {
@@ -195,6 +262,7 @@ function pane() {
         find('.source a').href = piece?.source ?? info.source
         find('.source a').textContent = (piece?.code ?? info.code ?? 'Original code') + ' ↗'
         find('time').textContent = piece?.date ?? info.date ?? ''
+        showTuning()
       }
       observer = new MutationObserver(placard)
       observer.observe(state.view.canvas, { attributes: true, attributeFilter: ['data-pattern'] })
@@ -293,7 +361,7 @@ function tick(stamp) {
   )
   // Let the bass occupy its own octave in the six prints. Both panes
   // hear the same register, and a key played by hand keeps its pitch.
-  if (panes.some((p) => p.info.credit.collection === 'Gȧrt'))
+  if (panes.some((p) => playable(p.info)))
     for (const p of due) if (p.name === 'bass') p.pitch -= 1200
   for (const p of panes) p.draw(due)
   if (due.length) indicate(frame.beat)
