@@ -18,6 +18,7 @@ export const studies: readonly [
   'Fractals',
   'Systems',
   'Pale Circles',
+  'Rugae',
 ]
 export type StudyName = (typeof studies)[number]
 export const collections: readonly [

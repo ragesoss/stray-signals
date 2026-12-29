@@ -448,6 +448,28 @@
         "studies/pale-circles/index.js"
       ],
       "assets": []
+    },
+    "Rugae": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić",
+      "work": "Rugae",
+      "collection": "Gȧrt",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "studies/rugae/upstream/LICENSE",
+        "checksums": "studies/rugae/upstream/SHA256SUMS",
+        "source": "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/cell/src/rugae/Rugae.kt",
+        "references": [
+          "studies/rugae/upstream/Rugae.kt"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Play a note to send two ripples along the white line. Follow them as they bend and light the folds beneath. Bass sends a broad, slow wave and plucks race ahead. Step up an octave to start farther from the centre.",
+      "files": [
+        "studies/rugae/growth.js",
+        "studies/rugae/index.js"
+      ],
+      "assets": []
     }
   }
 }

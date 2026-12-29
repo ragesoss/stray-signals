@@ -36,7 +36,7 @@ test('the room credits each source print and both performances of Licium', () =>
     Kaleidoblot: 6,
     Fractals: 3,
     Systems: 10,
-    'Gȧrt': 1,
+    'Gȧrt': 2,
   }
   assert.deepEqual(collections, Object.keys(counts))
   for (const name of collections) {

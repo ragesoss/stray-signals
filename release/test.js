@@ -41,6 +41,7 @@ test('the release has a rights record for every study', async () => {
     'Fractals',
     'Systems',
     'Pale Circles',
+    'Rugae',
   ])
   assert.deepEqual(Object.keys(selection.studies), studies)
   const types = await readFile('release/stray-signals.d.ts', 'utf8')
