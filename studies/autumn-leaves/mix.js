@@ -1,7 +1,7 @@
 // How a performance moves the photographs. Everything here is a function of
 // the attacks and the time, so skipped frames never change a later picture.
-import { count, ease, pose, settle, shares } from './motion.js'
-const { cos, exp, min, max, floor, PI } = Math
+import { count, ease, hash, pose, settle, shares } from './motion.js'
+const { sin, cos, exp, min, max, floor, PI } = Math
 const tau = 2 * PI
 
 // The sixteen exposures in a circle of colour: maroon, green, yellow, gold,
@@ -17,12 +17,26 @@ export const voices = {
   melody: [14, 5, 7, 15, 12, 8],
   pluck: [11, 6, 13, 4, 10],
 }
-//   thin   how far a loud passage can narrow the mix
-//   focus  how clearly a strong melody note resolves one photograph
-const ways = {
-  Ensemble: { thin: 1, focus: 1 },
-  'Equal parts': { thin: 0, focus: 0 },
-  Focus: { thin: 0, focus: 1 },
+// What a note, a chord and a swell can do. Every pattern is a row of these, so
+// any of them can be tuned, and any two blended.
+export const knobs = {
+  hang: { label: 'Move', max: 1, about: 'How far a note sends its photograph to a new place, angle and size' },
+  lean: { label: 'Colour of chords', max: 1, about: 'How far a chord tips the mix towards one side of the colour circle' },
+  key: { label: 'Colour of notes', max: 1, about: 'How strongly a note asks for a colour. Wherever a photograph has it, it counts for more' },
+  thin: { label: 'Thinning', max: 1, about: 'How many photographs a swell can clear from the sheet' },
+  focus: { label: 'Focus', max: 1, about: 'How clearly a note brings one photograph out of the average' },
+  every: { label: 'Every note', max: 1, about: 'At 0 only strong melody notes focus. At 1 every note does' },
+  soft: { label: 'Softness', max: 1, about: 'How far out of focus it stays. At 1 only its colour shows' },
+}
+// From the most abstract to the most photographic.
+export const ways = {
+  'Equal parts': { hang: 0, lean: 0, key: 0, thin: 0, focus: 0, every: 0, soft: 0 },
+  Siblings: { hang: 1, lean: 0.2, key: 0, thin: 0, focus: 0, every: 0, soft: 0 },
+  Sixteenths: { hang: 0, lean: 1, key: 0, thin: 0, focus: 0.5, every: 1, soft: 1 },
+  Embers: { hang: 0.3, lean: 0.2, key: 0.8, thin: 0, focus: 0, every: 1, soft: 0 },
+  Focus: { hang: 0, lean: 0, key: 0, thin: 0, focus: 1, every: 0, soft: 0 },
+  Ensemble: { hang: 0, lean: 0, key: 0, thin: 1, focus: 1, every: 0, soft: 0 },
+  Surfacing: { hang: 0.4, lean: 0.3, key: 0, thin: 0, focus: 1, every: 1, soft: 0 },
 }
 export const patterns = Object.keys(ways)
 
@@ -33,6 +47,13 @@ const setOff = 16, restAfter = 6, wayHome = 20
 const bendTakes = 12
 const focusGap = 4 // seconds between one focus and the next
 const rise = 0.25, fall = 4, letGo = 2.4
+const hangTakes = 18
+// How each voice looks at a photograph when every note does.
+const looks = {
+  bass: { reach: 0.62, rise: 0.35, fall: 3.6, share: 0.84 },
+  melody: { reach: 0.36, rise: 0.16, fall: 2.8, share: 0.9 },
+  pluck: { reach: 0.23, rise: 0.09, fall: 1.8, share: 0.86 },
+}
 const loudness = { bass: 1, chord: 1, melody: 1, pluck: 1, drum: 0.4 }
 const usual = 2.2 // the loudness to expect before anything has been heard
 
@@ -90,24 +111,45 @@ function average(seconds, start) {
   }
 }
 
+// A direction round the circle of fifths, and the colour that lies there.
+const fifths = (cents) => (tau * pitchClass(note(cents) * 7)) / 12
+const hue = (x, y) => [0, 1, 2].map((k) => x * cos((k * tau) / 3) + y * sin((k * tau) / 3))
+
+// Apply the player's own settings to a pattern. photos runs from 0, where all
+// sixteen stay equal and only move, through 0.5, the pattern as it is, to 1,
+// where every note shows a photograph and a busy passage thins the sheet.
+export function tuned(way, { photos = 0.5, ...own } = {}) {
+  const v = { ...way }
+  for (const k in knobs) if (Number.isFinite(own[k])) v[k] = min(knobs[k].max, max(0, own[k]))
+  const less = min(1, max(0, 2 * photos)), more = min(1, max(0, 2 * photos - 1))
+  const up = (x) => x * less + (1 - x * less) * more
+  return { ...v, thin: up(v.thin), focus: up(v.focus), every: v.every + (1 - v.every) * more,
+    lean: v.lean * less, key: v.key * less, soft: v.soft * (1 - more), more }
+}
+
 // A chord sets how much the photographs bend and turn. Roots a fifth apart
 // ask for nearly the same.
-const straight = { ripple: 1, turn: 1, stretch: 1 }
+const straight = { ripple: 1, turn: 1, stretch: 1, leanX: 0, leanY: 0 }
 function bending(cents, amount) {
-  const angle = (tau * pitchClass(note(cents) * 7)) / 12, k = min(1, 1.4 * amount)
+  const angle = fifths(cents), k = min(1, 1.4 * amount)
   return {
     ripple: 1 + 0.5 * k * cos(angle),
     turn: 1 + 0.4 * k * cos(angle + tau / 3),
     stretch: 1 + 0.5 * k * cos(angle - tau / 3),
+    leanX: k * cos(angle),
+    leanY: k * sin(angle),
   }
 }
 
 export function performance(reduced = false) {
-  let recent, pushed, spots, going, silent, bends, turns, now, norm, lastStrike, leader, led
+  let recent, pushed, spots, glances, hung, hangs, going, silent, bends, turns, now, norm, lastStrike, leader, led
   function reset() {
     recent = []
     spots = []
+    glances = []
     turns = []
+    hung = Array.from({ length: count }, () => [0, 0, 0, 0].map(still))
+    hangs = 0
     pushed = new Float64Array(count)
     going = still(0)
     silent = lastStrike = -Infinity
@@ -169,6 +211,18 @@ export function performance(reduced = false) {
     }
     const photo = photoOf(name, pitch)
     recent.push({ t, photo, all: 0, one: push * amount })
+    const n = 31 * ++hangs + 7 * photo
+    const there = [0.26 * (hash(n) - 0.5), 0.26 * (hash(n + 1) - 0.5), hash(n + 2) - 0.5, 0.4 * (hash(n + 3) - 0.5)]
+    hung[photo] = hung[photo].map((g, k) => {
+      const [from, speed] = glide(g, t)
+      return { t, takes: hangTakes, from, speed, to: there[k] }
+    })
+    // Each voice looks at one photograph at a time.
+    glances = glances.filter((g) => t - g.t < 25)
+    for (const g of glances) if (g.name === name) g.cut ??= t
+    const ask = fifths(pitch)
+    const tint = name === 'bass' ? [-6, -1, 5] : name === 'pluck' ? [7, 6, 2] : hue(9 * cos(ask), 9 * sin(ask))
+    glances.push({ name, t, photo, tint, share: looks[name].share * min(1, amount) ** 0.8, hold: min(3, hold), ...placeOf(pitch) })
 
     // By hand every note is a request to look. In a performance only the
     // strong notes of the melody are, and not too often.
@@ -185,8 +239,7 @@ export function performance(reduced = false) {
     if (Array.isArray(pattern)) pattern = pattern[0]
     const blend = (from, to, f) => ({
       name: f < 0.5 ? from : to,
-      thin: ways[from].thin + (ways[to].thin - ways[from].thin) * f,
-      focus: ways[from].focus + (ways[to].focus - ways[from].focus) * f,
+      ...Object.fromEntries(Object.keys(knobs).map((k) => [k, ways[from][k] + (ways[to][k] - ways[from][k]) * f])),
     })
     if (ways[pattern]) return { name: pattern, ...ways[pattern] }
     if (ways[pattern?.from] && ways[pattern.to]) return blend(pattern.from, pattern.to, pattern.mix)
@@ -195,32 +248,57 @@ export function performance(reduced = false) {
     return { ...blend(patterns[(n - 1) % patterns.length], next, ease((t - turns[n - 1]) / cycleTakes)), name: next }
   }
 
-  function mix(t, drift = 1, pattern) {
-    const w = way(t, pattern)
+  // What the picture should be doing now, before it is drawn.
+  function aim(t, drift = 1, pattern, tune) {
+    return { drift, ...tuned(way(t, pattern), tune) }
+  }
+  function render(t, w) {
+    const { drift, more } = w
     const far = Number.isFinite(silent) ? max(0, away(t)[0]) : 0
     const level = intensity(t)
-    const thin = min(1, w.thin * level ** 1.6 * min(1, far)) // full until it is loud
-    const weights = shares(t, thin, leader, ease((level - 0.45) / 0.5))
+    // Full until it is loud, unless the player wants to see photographs.
+    const thin = min(1, w.thin * level ** (1.6 - 1.2 * more) * min(1, far))
+    let weights = shares(t, thin, leader, ease((level - 0.45) / 0.5))
+    const [leanX, leanY] = [bends.leanX, bends.leanY].map((g) => far * glide(g, t)[0])
+    if (w.lean * far > 0) {
+      weights = weights.map((v, i) => v * exp(1.8 * w.lean * (leanX * cos((tau * i) / count) + leanY * sin((tau * i) / count))))
+      const total = weights.reduce((a, b) => a + b)
+      weights = weights.map((v) => (v * count) / total)
+    }
+    const key = hue(leanX, leanY).map((v) => 3.5 * w.key * v)
 
-    const bend = Object.fromEntries(Object.entries(bends).map(([k, g]) => [k, drift * glide(g, t)[0]]))
-    const amount = settle({ size: 1 - 0.1 * min(1, drift), pan: drift, zoom: drift, ...bend }, thin)
+    const bend = Object.fromEntries(['ripple', 'turn', 'stretch'].map((k) => [k, drift * glide(bends[k], t)[0]]))
+    const roam = drift * (1 - 0.5 * w.hang)
+    const amount = settle({ size: 1 + (0.3 * more - 0.1) * min(1, drift), pan: roam, zoom: drift, ...bend }, thin)
+    const sent = reduced ? 0 : far * drift * w.hang * (1 - 0.8 * thin ** 3)
     const poses = Array.from({ length: count }, (_, i) => {
       let s = idle * t + pushed[i]
       for (const p of recent) s += reach(p, i) * ease((t - p.t) / pushTakes)
-      return pose(i, s, reduced ? 0 : far, amount)
+      const p = pose(i, s, reduced ? 0 : far, amount)
+      if (sent > 0) {
+        const [x, y, turn, zoom] = hung[i].map((g) => sent * glide(g, t)[0])
+        Object.assign(p, { x: p.x + x, y: p.y + y, turn: p.turn + turn, zoom: p.zoom + zoom })
+      }
+      return p
     })
 
+    // Two ways to look: the strong melody notes on their own, or every note.
     const focused = []
-    for (const s of spots) {
-      const age = t - s.t
-      const up = ease(age / (reduced ? 2 * rise : rise) + 0.04)
-      const down = (1 - ease((age - rise - s.hold) / fall)) * (s.cut == null ? 1 : 1 - ease((t - s.cut) / letGo))
-      const share = 0.92 * w.focus * s.share * up * down
+    function look(s, { rise, fall, reach }, much, colour) {
+      const age = t - s.t, held = s.hold + 1.5 * more
+      if (age < 0) return
+      const up = ease(age / (reduced ? 2 * rise + 0.2 : rise) + 0.04)
+      const down = (1 - ease((age - rise - held) / (fall * (1 + more)))) * (s.cut == null ? 1 : 1 - ease((t - s.cut) / letGo))
+      const share = 0.98 * much * s.share * up * down
+      const tint = (s.tint ?? [0, 0, 0]).map((v) => v * colour * ease(age / 1.2) * down)
       // Out of focus at the attack, sharp a moment later, soft as it sinks.
-      if (age >= 0 && share > 0.003)
-        focused.push({ ...s, share, reach: 0.34, soft: 3 * (1 - up) + 1.5 * (1 - down) })
+      if (share > 0.003 || tint.some((v) => Math.abs(v) > 0.01))
+        focused.push({ ...s, share, tint, reach: reach * (1 + 0.5 * colour), soft: 3.4 * w.soft + 3 * (1 - up) + 1.5 * (1 - down) })
     }
-    return { name: w.name, poses, weights, focused, thin, resting: far === 0 && !focused.length }
+    for (const g of glances) look(g, looks[g.name], w.focus * w.every, w.key)
+    for (const s of spots) look(s, { rise, fall, reach: 0.34 }, 0.94 * w.focus * (1 - w.every), 0)
+    return { name: w.name, poses, weights, key, focused, thin, resting: far === 0 && !focused.length }
   }
-  return { reset, strike, mix }
+  const mix = (t, drift, pattern, tune) => render(t, aim(t, drift, pattern, tune))
+  return { reset, strike, aim, render, mix }
 }

@@ -4,7 +4,7 @@ const { sin, cos, min, max, floor, PI } = Math
 const tau = 2 * PI
 export const count = 16
 export const ease = (x) => ((x = min(1, max(0, x))), x * x * (3 - 2 * x))
-const hash = (n) => ((n = sin(n * 127.1 + 11.7) * 43758.5453), n - floor(n))
+export const hash = (n) => ((n = sin(n * 127.1 + 11.7) * 43758.5453), n - floor(n))
 
 // Photograph i after s seconds of travel, on a path that never quite repeats.
 // far: 0 at home in 2008, 1 fully away. amount: 1 is the usual size of each

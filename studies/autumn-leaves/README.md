@@ -10,20 +10,34 @@ Ross made the composite on 20 December 2008 with the Multiple Exposure collage i
 
 ## How it plays
 
-| Music | Photographs |
-| --- | --- |
-| A bass, melody or pluck note | One gets a push along its path of pan, zoom, turn, stretch and ripple. Each voice has its own photographs and pitch chooses among them. |
-| A strong melody note | The same photograph comes into focus in one part of the sheet and dissolves over four seconds. |
-| A chord | All of them bend and turn a little more or less, over twelve seconds. Roots a fifth apart ask for nearly the same. |
-| A swell | They drop out one after another. Those still in stay about level, so the sheet stays abstract until about four are left. |
-| Drums | Count towards the swell, and move nothing. |
-| A rest | After six seconds they start for home. Twenty seconds later the sheet is the 2008 print. |
+These hold in every pattern.
 
-- A swell is measured against the performance so far. A passage about twice as loud as usual leaves one photograph standing. A different one gets the next turn.
-- **Ensemble** does all of this. **Equal parts** keeps every photograph at one sixteenth. **Focus** does too, apart from the melody’s focus. **Cycle** moves on with a chord after 40 seconds and takes twelve to do it.
-- Nothing jumps. A note can change where a photograph is heading but not its speed. Only a focus is quick, and it takes a quarter of a second.
+- A bass, melody or pluck note gives one photograph a push along its path of pan, zoom, turn, stretch and ripple. Each voice has its own photographs and pitch chooses among them.
+- A chord makes all of them bend and turn a little more or less, over twelve seconds. Roots a fifth apart ask for nearly the same.
+- Drums count towards a swell and move nothing.
+- After six seconds of rest the photographs start for home. Twenty seconds later the sheet is the 2008 print.
+
+The patterns run from the most abstract to the most photographic. **Cycle** moves along them with a chord after 40 seconds and takes twelve to do it.
+
+| Pattern | What it adds |
+| --- | --- |
+| Equal parts | Nothing. All sixteen keep their sixteenth. |
+| Siblings | Each note sends its photograph to a new place, angle and size. |
+| Sixteenths | A note is a bloom of one photograph’s colour, out of focus. A chord tips the mix round a circle of colour. |
+| Embers | A note asks for a colour. At each point the photographs that have it count for more. |
+| Focus | A strong melody note brings its photograph into focus where it falls. |
+| Ensemble | Focus, and a swell thins the sheet. A passage about twice as loud as usual leaves one photograph standing. |
+| Surfacing | Every note brings its photograph into focus. |
+
+## Tuning
+
+**Abstract to Photos** works on any pattern. At the left all sixteen stay equal and only move. The middle is the pattern as it is. At the right every note shows a photograph and a busy passage thins the sheet.
+
+**Tune** opens the seven settings a pattern is made of. A slider follows the pattern until you move it. The address keeps every choice, so a tuning can be bookmarked, and **Compare** can show two tunings of the study side by side. A host passes the same settings as `values.tune`, for example `{ photos: 0.2, focus: 0.6 }`. To keep a tuning as a pattern, add a row to `ways` in [mix.js](mix.js).
+
+- Nothing jumps. A note can change where a photograph is heading but not its speed. Only a focus is quick. A setting changed by hand takes about a second to arrive.
 - **Drift** sets how far the photographs travel. At zero they stay at home.
-- With **Manual only**, every note played by hand brings its photograph into focus, whatever the voice.
+- With **Manual only**, every note played by hand counts as a strong one, whatever the voice.
 - Reduced motion keeps the photographs at home and changes only the mix.
 
 [mix.js](mix.js) turns notes into movement, [motion.js](motion.js) says where each photograph is and how much light it gives, and [light.js](light.js) adds them up in WebGL 2. Run `node studies/autumn-leaves/index.test.js` from the repository root.

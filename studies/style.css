@@ -76,6 +76,14 @@ h3 {color:var(--red); margin:0}
 .settings {gap:1rem; flex-wrap:wrap; padding:.4rem 0}
 .patterns select {max-width:10rem; padding:.4rem; border:1px solid var(--line)}
 .drift,.tempo {gap:.7rem}
+.tuning {width:100%}
+.tuning label {display:grid; grid-template-columns:8.5rem 1fr 3rem; gap:.7rem; align-items:center; padding:.2rem 0}
+.tuning .dial {grid-template-columns:auto 1fr auto}
+.tuning input {width:100%; min-width:0}
+.tuning output {text-align:right}
+.tuning summary {cursor:pointer; padding:.3rem 0}
+.tuning .own {color:var(--ink)}
+.tuning button {margin:.4rem 0}
 input {margin:0; height:1.35rem; width:7rem; cursor:ew-resize}
 .source {border-top:1px solid var(--line); padding-top:.85rem; justify-content:space-between; font-size:.825rem}
 #player {border-top:1px solid var(--line); margin-top:1.45rem; padding:1.25rem 0 1rem; gap:clamp(1rem,2.8vw,3rem)}

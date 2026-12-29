@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import { score } from '../score.js'
-import { performance, patterns, photos, voices, placeOf, centsAt, photoOf } from './mix.js'
+import { performance, patterns, ways, knobs, tuned, photos, voices, placeOf, centsAt, photoOf } from './mix.js'
 import { breadth, count, shares } from './motion.js'
 
 const hit = (name, t, pitch = 0, amount = 0.8, more) => ({ name, t, pitch, amount, ...more })
@@ -122,6 +122,46 @@ test('a strong melody note focuses its own photograph where it falls', () => {
   assert.equal(seen(hit('pluck', 1, 500, 0.95)).length, 0)
   assert.equal(seen(hit('melody', 1, 500, 0.95), 'Equal parts').length, 0)
   assert.equal(seen(hit('pluck', 1, 500, 0.6, { source: 'hand' })).length, 1)
+})
+
+test('at the abstract end every pattern only moves the sixteen', () => {
+  for (const way of patterns) {
+    const p = performance(), next = score()
+    for (let k = 0; k < 300; k++) {
+      const { t, pulses } = next(0.2, 88)
+      for (const u of pulses) p.strike(u)
+      const m = p.mix(t, 1, way, { photos: 0 })
+      assert.ok(level(m) && !m.focused.length && m.key.every((v) => !v), way)
+    }
+  }
+})
+
+test('the dial shows more of the photographs all the way along', () => {
+  for (const way of patterns) {
+    let before = -1
+    for (const photos of [0, 0.25, 0.5, 0.75, 1]) {
+      const v = tuned(ways[way], { photos })
+      const shown = v.thin + v.focus * (1 + v.every) * (1.5 - v.soft)
+      assert.ok(shown >= before, way)
+      before = shown
+    }
+    assert.deepEqual([before], [3 + 1], way)
+  }
+  const p = play([hit('pluck', 1, 500, 0.5)])
+  assert.equal(p.mix(1.5, 1, 'Equal parts').focused.length, 0)
+  assert.ok(p.mix(1.5, 1, 'Equal parts', { photos: 1 }).focused[0].share > 0.4)
+})
+
+test('any setting of a pattern can be changed on its own', () => {
+  for (const way of patterns) {
+    assert.deepEqual(Object.keys(ways[way]), Object.keys(knobs))
+    const plain = tuned(ways[way])
+    for (const k in knobs) {
+      assert.equal(plain[k], ways[way][k])
+      assert.deepEqual(tuned(ways[way], { [k]: 0.35 }), { ...plain, [k]: 0.35 })
+    }
+  }
+  assert.equal(tuned(ways.Focus, { focus: 9, thin: NaN }).focus, 1)
 })
 
 test('every spot on the sheet has its own note', () => {

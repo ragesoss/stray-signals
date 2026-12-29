@@ -3,7 +3,7 @@
 import { count } from './motion.js'
 
 export const width = 1280, height = 1024
-const levels = 7, spots = 6
+const levels = 7, spots = 16
 
 const vertex = `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`
@@ -16,6 +16,8 @@ uniform vec4 place[${count}], bend[${count}];
 uniform float weight[${count}];
 uniform vec4 spot[${spots}];    // x, y, reach, share
 uniform vec2 subject[${spots}]; // photograph, softness
+uniform vec3 tint[${spots}];    // a colour asked for there
+uniform vec3 key;               // a colour asked for everywhere
 uniform int spotCount;
 out vec4 ink;
 
@@ -36,18 +38,33 @@ vec3 look(int i, vec2 at, float soft) {
 
 void main() {
   vec2 at = vec2(gl_FragCoord.x, ${height}. - gl_FragCoord.y) / vec2(${width}, ${height});
-  vec3 all = vec3(0);
-  for (int i = 0; i < ${count}; i++)
-    if (weight[i] > 0.) all += weight[i] / ${count}. * look(i, at, 0.);
+  float share[${spots}];
+  vec3 asked = key;
   for (int n = 0; n < spotCount; n++) {
     vec2 d = (at - spot[n].xy) * vec2(1.25, 1);
-    float share = spot[n].w * exp(-dot(d, d) / (.36 * spot[n].z * spot[n].z));
-    if (share < .003) continue;
+    share[n] = exp(-dot(d, d) / (.36 * spot[n].z * spot[n].z));
+    asked += share[n] * tint[n];
+  }
+  // However many ask at once, no colour takes over completely.
+  asked /= 1. + length(asked) / 9.;
+  vec3 all = vec3(0);
+  float total = 0.;
+  for (int i = 0; i < ${count}; i++) {
+    if (weight[i] <= 0.) continue;
+    vec3 c = look(i, at, 0.);
+    float w = weight[i] * exp(dot(asked, c - .35));
+    all += w * c;
+    total += w;
+  }
+  all /= total;
+  for (int n = 0; n < spotCount; n++) {
+    float up = spot[n].w * share[n];
+    if (up < .003) continue;
     vec3 c = look(int(subject[n].x), at, subject[n].y);
     // Leaves come up before the sky and shade behind them.
     float m = max(c.r, max(c.g, c.b));
     float leaf = smoothstep(.1, .55, (c.r - c.b) / max(m, .15)) * smoothstep(.06, .34, m);
-    float g = share / (1. - share) * mix(.12, 1., leaf);
+    float g = up / (1. - up) * mix(.12, 1., leaf);
     all = (all + g * c) / (1. + g);
   }
   // The print is about two levels darker than a true average.
@@ -69,7 +86,7 @@ export function lightTable(surface) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program)
   const at = Object.fromEntries(
-    ['place', 'bend', 'weight', 'spot', 'subject', 'spotCount'].map((name) => [name, gl.getUniformLocation(program, name)]),
+    ['place', 'bend', 'weight', 'spot', 'subject', 'tint', 'key', 'spotCount'].map((name) => [name, gl.getUniformLocation(program, name)]),
   )
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture())
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, width, height, count)
@@ -86,16 +103,20 @@ export function lightTable(surface) {
     image.close()
   }
   const finish = () => gl.generateMipmap(gl.TEXTURE_2D_ARRAY)
-  function expose({ poses, weights, focused }) {
+  function expose({ poses, weights, key, focused }) {
     gl.viewport(0, 0, width, height)
     gl.uniform4fv(at.place, poses.flatMap((p) => [p.x, p.y, p.turn, p.zoom]))
     gl.uniform4fv(at.bend, poses.flatMap((p) => [p.ripple, ...p.phase, p.stretch]))
     gl.uniform1fv(at.weight, weights)
-    const list = focused.slice(-spots)
+    gl.uniform3fv(at.key, key)
+    // If there are ever too many, the faintest go first.
+    const loud = (s) => s.share + Math.hypot(...s.tint) / 9
+    const list = focused.length > spots ? [...focused].sort((a, b) => loud(b) - loud(a)).slice(0, spots) : focused
     gl.uniform1i(at.spotCount, list.length)
     if (list.length) {
       gl.uniform4fv(at.spot, list.flatMap((s) => [s.x, s.y, s.reach, s.share]))
       gl.uniform2fv(at.subject, list.flatMap((s) => [s.photo, s.soft]))
+      gl.uniform3fv(at.tint, list.flatMap((s) => s.tint))
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
