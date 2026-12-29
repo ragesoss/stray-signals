@@ -21,9 +21,13 @@ Start with two lights in the dark. Follow them into a tangle of lines, then see 
 - [Ferrofluid](https://www.reddit.com/r/generative/comments/1ykiyoh/ferrofluid/) · u/MagazineCrafty6629 · Stripes bend into a maze. Where might a change of harmony leave an island of dots?
 - [Overtone](https://www.reddit.com/r/generative/comments/1y10xkc/overtone_kotlin_code/) · Igor Spasić · A string divides into two leaves, then three. All that vibration fits in a still image.
 
-The collection currently links to the artists’ work. The musical interpretations in the notes are proposals. This repository contains no third-party art or working player yet.
+## Second selection · How much time fits in a print?
 
-## Take part
+[Four prints by Igor Spasić](collection/gart.md) from **Gȧrt**. Follow a gesture across the page in *Lira*, watch a knot come undone in *Ansa*, follow the swell in *Unda* and read the lifetime of an orbit in *Mora*.
+
+## About the collection
+
+The collection currently links to the artists’ work. The musical interpretations in the notes are proposals. This repository contains no third-party art or working player yet.
 
 - **Found something?** [Add a work](CURATING.md). A link, a credit and a good observation are enough to start.
 - **Want to make a piece playable?** [Read the starting brief](BRIEF.md). The first two intended hosts are the Ugly Duckling String Band and Mode Collapse.
