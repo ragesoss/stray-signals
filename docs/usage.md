@@ -26,7 +26,7 @@ If you have npm, `npm start` runs the same command. The gallery needs no depende
 
 ### Things to try
 
-These links select the Mode Collapse demo so that the voice names match the suggestions.
+Gallery links select the silent Mode Collapse demo. Other links open a study’s own controls or the study room.
 
 | Study | Try this |
 | --- | --- |

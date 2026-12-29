@@ -95,6 +95,8 @@ import { integrate } from './integrate.js'
 import { mkdtemp, writeFile, mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { Script } from 'node:vm'
 
 test('all Gȧrt studies have a playable catalogue entry and matching original', async () => {
   const programmes = JSON.parse(await readFile('collection/index.json'))
@@ -164,7 +166,16 @@ for (const host of ['ud', 'mc']) {
     await writeFile(join(input, file), script)
     await integrate(host, input, out)
     assert.equal(await readFile(join(input, file), 'utf8'), script)
+    // Load the staged module graph. A missing study import breaks the whole preview.
+    const staged = (file) => import(pathToFileURL(join(out, 'stray-signals', file)).href)
+    const { catalogue } = await staged('catalogue.js')
+    assert.ok(catalogue.includes('Soundings'))
+    if (host === 'mc') await staged('mode-stage.js')
     for (const asset of [
+      'example.html',
+      'soundings.html',
+      'upstream/ruby-trader/LICENSE',
+      'upstream/ruby-trader/docs/js/vendor/LICENSES.txt',
       'chamber.js',
       'timing.js',
       'sf12.js',
@@ -192,6 +203,8 @@ for (const host of ['ud', 'mc']) {
       assert.deepEqual(await readFile(join(out, 'stray-signals', asset)), await readFile(asset))
     }
     const linked = await readFile(join(out, file), 'utf8')
+    // Parse the one-line host fixture without running it.
+    assert.doesNotThrow(() => new Script(linked))
     assert.match(linked, /sendSignals\(/)
     if (host === 'mc') {
       assert.match(linked, /import\('\.\.\/stray-signals\/mode-stage.js'\)/)

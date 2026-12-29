@@ -51,6 +51,7 @@ export async function integrate(host, input, output) {
   await mkdir(dir)
   for (const name of [
     'index.html',
+    'example.html',
     'style.css',
     'art.js',
     'swirl.js',
@@ -73,6 +74,8 @@ export async function integrate(host, input, output) {
     'substrate.js',
     'harmonium.js',
     'harmonium.html',
+    'soundings.html',
+    'soundings',
     'licium.html',
     'overtone.js',
     'lagoon.js',
@@ -98,6 +101,7 @@ export async function integrate(host, input, output) {
     'upstream/entropy/LICENSE',
     'upstream/flow/LICENSE',
     'upstream/reflections/LICENSE',
+    'upstream/ruby-trader',
     'upstream/swirl/LICENSE',
   ]) {
     await cp(join(root, name), join(dir, name), { recursive: true })
@@ -121,7 +125,7 @@ export async function integrate(host, input, output) {
       .replace(
         'const now = heardNow();',
         `const now = heardNow();
-        if(sendSignals) sendSignals(status?.playing && clockOffset!=null ? now : null,queue)`,
+        if(sendSignals) sendSignals(status?.playing && clockOffset!=null ? now : null,queue);`,
       )
       .replace(
         'ids.includes(wanted) ? wanted : ids[0]',
@@ -130,7 +134,7 @@ export async function integrate(host, input, output) {
   } else {
     linked = script.replace(
       hook,
-      () => bridge + '\nconst sendSignals=attachSignals("ud")\n' + hook + '\n  sendSignals()',
+      () => bridge + '\nconst sendSignals=attachSignals("ud")\n' + hook + '\n  sendSignals();',
     )
   }
   await writeFile(join(dest, file), linked, { flag: 'wx' })
