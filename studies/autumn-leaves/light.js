@@ -18,7 +18,7 @@ uniform vec4 spot[${spots}];    // x, y, reach, share
 uniform vec2 subject[${spots}]; // photograph, softness
 uniform vec3 tint[${spots}];    // a colour asked for there
 uniform vec3 key;               // a colour asked for everywhere
-uniform int spotCount;
+uniform int spotCount, tintCount;
 out vec4 ink;
 
 vec3 look(int i, vec2 at, float soft) {
@@ -36,29 +36,33 @@ vec3 look(int i, vec2 at, float soft) {
   return textureLod(photos, vec3(q, i), max(0., -log2(1. + p.w)) + soft).rgb;
 }
 
+// A patch usually asks for either colour or focus. Evaluate its falloff
+// where needed instead of keeping sixteen values live across the whole mix.
+float falloff(vec2 at, vec4 region) {
+  vec2 d = (at - region.xy) * vec2(1.25, 1);
+  return exp(-dot(d, d) / (.36 * region.z * region.z));
+}
+
 void main() {
   vec2 at = vec2(gl_FragCoord.x, ${height}. - gl_FragCoord.y) / vec2(${width}, ${height});
-  float share[${spots}];
   vec3 asked = key;
-  for (int n = 0; n < spotCount; n++) {
-    vec2 d = (at - spot[n].xy) * vec2(1.25, 1);
-    share[n] = exp(-dot(d, d) / (.36 * spot[n].z * spot[n].z));
-    asked += share[n] * tint[n];
-  }
+  for (int n = 0; n < tintCount; n++)
+    asked += falloff(at, spot[n]) * tint[n];
   // However many ask at once, no colour takes over completely.
   asked /= 1. + length(asked) / 9.;
+  bool colored = any(notEqual(asked, vec3(0)));
   vec3 all = vec3(0);
   float total = 0.;
   for (int i = 0; i < ${count}; i++) {
     if (weight[i] <= 0.) continue;
     vec3 c = look(i, at, 0.);
-    float w = weight[i] * exp(dot(asked, c - .35));
+    float w = colored ? weight[i] * exp(dot(asked, c - .35)) : weight[i];
     all += w * c;
     total += w;
   }
   all /= total;
   for (int n = 0; n < spotCount; n++) {
-    float up = spot[n].w * share[n];
+    float up = spot[n].w * falloff(at, spot[n]);
     if (up < .003) continue;
     vec3 c = look(int(subject[n].x), at, subject[n].y);
     // Leaves come up before the sky and shade behind them.
@@ -86,7 +90,7 @@ export function lightTable(surface) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program)
   const at = Object.fromEntries(
-    ['place', 'bend', 'weight', 'spot', 'subject', 'tint', 'key', 'spotCount'].map((name) => [name, gl.getUniformLocation(program, name)]),
+    ['place', 'bend', 'weight', 'spot', 'subject', 'tint', 'key', 'spotCount', 'tintCount'].map((name) => [name, gl.getUniformLocation(program, name)]),
   )
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture())
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, width, height, count)
@@ -112,7 +116,9 @@ export function lightTable(surface) {
     // If there are ever too many, the faintest go first.
     const loud = (s) => s.share + Math.hypot(...s.tint) / 9
     const list = focused.length > spots ? [...focused].sort((a, b) => loud(b) - loud(a)).slice(0, spots) : focused
-    gl.uniform1i(at.spotCount, list.length)
+    // Keep the same order when a transition asks for both effects.
+    gl.uniform1i(at.spotCount, list.some((s) => s.share > 0) ? list.length : 0)
+    gl.uniform1i(at.tintCount, list.some((s) => s.tint.some(Boolean)) ? list.length : 0)
     if (list.length) {
       gl.uniform4fv(at.spot, list.flatMap((s) => [s.x, s.y, s.reach, s.share]))
       gl.uniform2fv(at.subject, list.flatMap((s) => [s.photo, s.soft]))

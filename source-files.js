@@ -280,7 +280,7 @@ export default {
       ["studies/autumn-leaves/index.js", "JavaScript", 110],
       ["studies/autumn-leaves/mix.js", "JavaScript", 310],
       ["studies/autumn-leaves/motion.js", "JavaScript", 80],
-      ["studies/autumn-leaves/light.js", "JavaScript", 127],
+      ["studies/autumn-leaves/light.js", "JavaScript", 133],
       ["studies/autumn-leaves/photos.js", "JavaScript", 74],
       ["studies/autumn-leaves/prepare.py", "Python", 32],
     ],
