@@ -20,7 +20,7 @@ If you have npm, `npm start` runs the same command. The gallery needs no depende
 - Open **ⓘ** beside a title for the artist, the drawing rule and the musical changes. Follow the linked line count to read the code. **Collection** below the player includes originals you can visit on the artists’ sites.
 - The gallery follows the browser’s reduced motion preference. Some drawings hold still and respond with changes of ink. Some motion controls disappear.
 
-**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.4.0/stray-signals-0.4.0.zip) includes `study-room.html` and `swirl-preview.html`. Both open directly from disk after extraction.
+**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.5.0/stray-signals-0.5.0.zip) includes `harmonium.html`, `study-room.html` and `swirl-preview.html`. All three open directly from disk after extraction.
 
 ### Things to try
 
@@ -66,10 +66,10 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
-| [Harmonium preview](../release/README.md#harmonium) | 17 studies and 63 playable selections, including the [two phrases](http://127.0.0.1:8000/harmonium.html). |
+| [v0.5.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.5.0) · [Browser API](../release/README.md) | 17 studies and 63 playable selections. [Harmonium](../release/README.md#harmonium) adds a silent comparison of two phrases. |
 | [v0.4.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.4.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.4.0/release/README.md) | 16 studies and 62 playable selections. The release credits the original artists and links to the code for each drawing. |
 | [Development gallery](../catalogue.js) | The library plus six Gȧrt previews. |
-| [v0.3.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.3.0/release/README.md) | The previous release with the original Tidal and Epicycle experiments. Their names now select Glider and In Passing respectively. |
+| [v0.3.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.3.0/release/README.md) | The last release with the original Tidal and Epicycle experiments. Their names now select Glider and In Passing respectively. |
 
 From a release ZIP, serve `web/stray-signals.js` and `web/stray-signals-worker.js` together on the same origin. Keep their notices. Save the following page beside them, or try the [existing example](../example.html) at the repository root. Give the drawing a container with a height.
 

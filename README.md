@@ -10,6 +10,6 @@ Stray Signals is a collection of drawings that respond to music, note by note. A
 
 In *SF12*, a bass note can split a particle’s path. The next note can catch a fragment in flight. When the band rests, you can still trace the phrase across the page.
 
-We want listeners to hear a little more by seeing what each voice sets in motion. We also want to celebrate creative coding. Each study credits the artist, links to their code and explains what we changed to make the drawing playable.
+We want listeners to hear a little more by seeing what each voice sets in motion. We also want to celebrate creative coding. Each study credits the artist, links to their code or account of the work and explains what we changed to make the drawing playable.
 
 [Download the collection](https://github.com/ragesoss/stray-signals/releases/latest) · [Using Stray Signals](docs/usage.md) · [Our approach](BRIEF.md) · [Suggest a work](CURATING.md) · [Credits and licences](LICENSING.md)

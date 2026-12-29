@@ -44,6 +44,26 @@ def bundle(files, notice):
         return {'web/' + p.name: p.read_bytes() for p in Path(temp).glob('*.js')}
 
 
+def harmonium_preview(files, version):
+    """Run the same comparison with the release module and worker embedded for offline use."""
+    template = files['web/harmonium.html'].decode()
+    module = files['web/stray-signals.js'].decode()
+    worker = files['web/stray-signals-worker.js'].decode()
+    address = 'new URL("./stray-signals-worker.js", import.meta.url)'
+    entry = "import { mountStudy } from './stray-signals.js'"
+    footer = '<a href="./example.html?study=Harmonium">Play the parts ↗</a>'
+    if module.count(address) != 1 or template.count(entry) != 1 or template.count(footer) != 1:
+        raise ValueError('Missing Harmonium preview entry point')
+    blob = 'URL.createObjectURL(new Blob([' + json.dumps(worker) + '], {type:"text/javascript"}))'
+    module = module.replace(address, blob)
+    if '</script' in module.lower() or template.count('</script>') != 1:
+        raise ValueError('Cannot inline Harmonium preview')
+    # Scope the demo separately from the module's own top-level declarations.
+    template = template.replace('</script>', '}\n</script>').replace(entry, module + '\n{')
+    link = f'https://github.com/ragesoss/stray-signals/blob/v{version}/harmonium.js'
+    return template.replace(footer, f'<a href="{link}">Read the code ↗</a>').encode()
+
+
 def swirl_preview(source):
     """One file that can be opened directly from disk for the artist's review."""
     template = source['release/swirl-preview.html']
@@ -170,6 +190,7 @@ def main():
     files['web/example.html'] = source['example.html']
     files['web/docs/phrase.html'] = source['docs/phrase.html']
     files['web/code-links.js'] = source['code-links.js']
+    files['harmonium.html'] = harmonium_preview(files, version)
     files['swirl-preview.html'] = swirl_preview(source)
     subprocess.run(['python3', 'studies/build.py'], check=True)
     # The room has its own entry points. Keep its complete build inputs in the
@@ -188,6 +209,7 @@ def main():
     output = Path('dist', f'stray-signals-{version}.zip')
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(archive(files))
+    (output.parent / 'harmonium.html').write_bytes(files['harmonium.html'])
     (output.parent / 'swirl-preview.html').write_bytes(files['swirl-preview.html'])
     checksum = f'{digest(output.read_bytes())}  {output.name}'
     output.with_suffix('.zip.sha256').write_text(checksum + '\n')

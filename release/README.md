@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Harmonium preview · 0.5.0-harmonium.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.5.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 17 study names give you 63 playable selections. For the quickest look, open `study-room.html` directly from the extracted ZIP. Choose any two Harmongraph prints and move the slider. The two drawings share a clock when you turn on **Compare**.
+The 17 study names give you 63 playable selections. Open `harmonium.html` at the top level of the extracted ZIP to play two versions of the same phrase. Follow the amber lines when the drum moves from D to A. The comparison, `study-room.html` and `swirl-preview.html` all run offline.
+
+**Upgrading from 0.4.0** — [Harmonium](#harmonium) accepts all five voices and the clock. Its placard links to the artist’s essay. When `code.original.files` is empty, show that link in place of a line count. Artwork dates can now include the day.
 
 **Upgrading from 0.3.0** — [Glider and In Passing](#swirl-and-unexpected-pitches) replace Tidal and Epicycle. The old names still load, but the drawings change. Substrate now starts one stroke per attack. Flow keeps its patterns and has an optional [playback mode](#playback-quality).
 
