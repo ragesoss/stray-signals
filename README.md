@@ -4,6 +4,12 @@ A curated collection of generative art to play with music.
 
 Some pieces already listen. Others began as prints, instruments or experiments. We collect them for what they do to the eye, then ask what a musician could bring to them.
 
+## Overtone · Five parts and a moving sun
+
+Run `npm start` and [try the silent study](http://127.0.0.1:8000/?demo=mc#study=Overtone). Tap a voice before pressing Play to watch a single attack ring out. Bass splits the broad leaves. Melody moves the knots in the middle. Arpeggios run through the narrow strings and drums open a moving gap. Chords change the spacing.
+
+In the [local Mode Collapse preview](#play-the-full-mode-collapse-gallery), try [Trance](http://127.0.0.1:8013/?study=Overtone#trance) for all five parts. Open **Voices** and turn off the visual parts one by one. The sun keeps time even with all five off. Drag **Refraction** to zero to see the original spacing, then bring it up to watch the gaps bend through the disc. Stop restores the print.
+
 ## SF12 · A plate from the chamber
 
 Start the [local Mode Collapse preview](#play-the-full-mode-collapse-gallery), then [open SF12](http://127.0.0.1:8013/?study=SF12#night-drive) and press **Play**. Watch a particle enter from the left. The next bass note can turn it onto a wide arc. When the melody answers, follow the same arc into a tight spiral. The red tracks belong to one collision and its descendants.
@@ -18,9 +24,9 @@ Press **Play** for a silent demonstration. Switch between a sparse string band w
 
 *Tidal* and *Epicycle* are original Stray Signals studies. The [Gȧrt programme](collection/studies.md) adds nine playable adaptations of Igor Spasić’s code, including [Overtone](collection/after-the-note.md#overtone). Select a study and tap each voice to explore its response. [Source pin, licence and changes](upstream/gart/README.md).
 
-## Mode Collapse release candidate
+## Mode Collapse release
 
-[Download the release candidate](https://github.com/ragesoss/stray-signals/releases/tag/v0.1.0-rc.1) and [install the three-study kit](release/README.md) in a Mode Collapse checkout. **SF12**, **Tidal** and **Epicycle** use the existing stage, event queue and audible clock. Wheel stays available throughout playback. The host builds the scripts with its normal versioned assets.
+[Download v0.1.0](https://github.com/ragesoss/stray-signals/releases/tag/v0.1.0) and [install or upgrade the four-study kit](release/README.md) in a Mode Collapse checkout. **SF12**, **Tidal**, **Epicycle** and **Overtone** use the existing stage, event queue and audible clock. Wheel stays available throughout playback. The host builds the scripts with its normal versioned assets.
 
 Run `npm ci` and `npm run release` with Node 22 and Python 3 to create the ZIP and checksum in `dist/`. [Study rights and source pins](release/selection.json) travel with the kit.
 
@@ -33,7 +39,7 @@ node integrate.js mc /path/to/mode-collapse/_site .mode-collapse
 npm run mode
 ```
 
-Open [the local Disco preset](http://127.0.0.1:8013/#disco), press **Play**, then switch between **Wheel** and **Art** above the stage. The menu opens any of the 11 studies. Bass and melody drive the two voices. On narrow screens the bottom Wheel tab contains both views.
+Open [the local Disco preset](http://127.0.0.1:8013/#disco), press **Play**, then switch between **Wheel** and **Art** above the stage. The menu opens any of the 11 studies. Most use bass and melody. Overtone has a separate visual mixer. On narrow screens the bottom Wheel tab contains both views.
 
 ## Connect live events
 

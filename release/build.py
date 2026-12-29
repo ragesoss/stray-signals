@@ -47,6 +47,7 @@ def collect(selection, version):
     code = set(selection['shared'])
     sources = {'package.json', 'package-lock.json', 'release/build.py', 'release/test.js',
                'release/selection.json', 'release/README.md', 'release/GPL-3.0.txt', host['patch']}
+    sources.update([host['upgrade'], 'overtone.test.js'])
     notices = {}
     checksums = {}
 
@@ -90,7 +91,8 @@ def collect(selection, version):
 
 
 def main():
-    subprocess.run(['node', 'release/test.js'], check=True)
+    for test in ['release/test.js', 'overtone.test.js']:
+        subprocess.run(['node', test], check=True)
     version = json.loads(Path('package.json').read_text())['version']
     selection = json.loads(Path('release/selection.json').read_text())
     code, source, notice = collect(selection, version)
@@ -98,6 +100,7 @@ def main():
     files['licences/stray-signals.txt'] = notice.encode()
     files['licences/stray-signals-source.zip'] = archive(source)
     files['mode-collapse.patch'] = source[selection['host']['patch']]
+    files['upgrade-rc.1.patch'] = source[selection['host']['upgrade']]
     files['LICENSE'] = source['LICENSE']
     files['GPL-3.0.txt'] = source['release/GPL-3.0.txt']
     files['README.md'] = source['release/README.md']

@@ -1,8 +1,9 @@
-import { plate } from './sf12.js'
+import { renderDynamic } from './surface.js'
 
 let render
 self.onmessage = ({ data }) => {
-  if (data.canvas) render = plate(data.canvas.getContext('2d'), data.reducedMotion)
+  if (data.canvas)
+    render = renderDynamic(data.canvas.getContext('2d'), data.name, data.reducedMotion)
   else {
     render(data)
     self.postMessage('ready')

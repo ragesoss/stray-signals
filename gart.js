@@ -1,6 +1,6 @@
 // Canvas studies after Igor Spasić's Gȧrt. BSD-2-Clause, see upstream/gart/LICENSE.
 import { envelope } from './signals.js'
-import { mountSurface, mountPlate } from './surface.js'
+import { mountSurface, mountDynamic } from './surface.js'
 export { combinePictures } from './surface.js'
 
 const { sin, cos, PI, atan2, hypot, floor, max, min } = Math
@@ -298,41 +298,20 @@ function gcd(a, b) {
   return b ? gcd(b, a % b) : a
 }
 
-function retro(c, strings, bass, reply) {
+function fractions(c, bass, reply) {
   field(c, paper)
-  const room = 944 / Array.from({ length: 45 }, (_, i) => 1 / (i + 1)).reduce((a, b) => a + b)
   const path = new Path2D()
-  if (strings) {
-    let x = 40
-    for (let k = 1; k <= 45; k++) {
-      const width = room / k
-      const r = width * (0.46 + (0.038 * bass) / k - 0.15 * reply * (1 - 1 / k))
-      for (let j = 0; j < k; j++) {
-        const y = 40 + (j * 944) / k,
-          mid = x + width / 2
-        path.moveTo(mid, y)
-        for (const side of [1, -1])
-          for (let i = 1; i <= 24; i++) {
-            const t = side === 1 ? i / 24 : 1 - i / 24
-            path.lineTo(mid + side * r * sin(PI * t), y + (944 * t) / k)
-          }
-        path.closePath()
+  for (let q = 1; 472 / q ** 2 > 1.2; q++)
+    for (let p = 0; p <= q; p++) {
+      if (gcd(p, q) !== 1) continue
+      const x = 40 + (p * 944) / q,
+        r = 472 / q ** 2
+      const radius = (r - 1.2) * (1 - (q === 1 ? 0.09 * bass : 0.29 * reply))
+      for (const y of q === 1 ? [984 - r] : [984 - r, 40 + r]) {
+        path.moveTo(x + radius, y)
+        path.arc(x, y, radius, 0, tau)
       }
-      x += width
     }
-  } else {
-    for (let q = 1; 472 / q ** 2 > 1.2; q++)
-      for (let p = 0; p <= q; p++) {
-        if (gcd(p, q) !== 1) continue
-        const x = 40 + (p * 944) / q,
-          r = 472 / q ** 2
-        const radius = (r - 1.2) * (1 - (q === 1 ? 0.09 * bass : 0.29 * reply))
-        for (const y of q === 1 ? [984 - r] : [984 - r, 40 + r]) {
-          path.moveTo(x + radius, y)
-          path.arc(x, y, radius, 0, tau)
-        }
-      }
-  }
   c.save()
   c.beginPath()
   c.rect(40, 40, 944, 944)
@@ -340,7 +319,7 @@ function retro(c, strings, bass, reply) {
   c.fillStyle = ink
   c.fill(path)
   c.beginPath()
-  c.arc(...(strings ? [512, 573.44, 348.16] : [634.88, 593.92, 286.72]), 0, tau)
+  c.arc(634.88, 593.92, 286.72, 0, tau)
   c.clip()
   c.fillStyle = red
   c.fill(path)
@@ -357,8 +336,8 @@ const painters = {
 }
 
 export function renderPrint(c, name) {
+  if (name === 'Fractions') return (levels) => fractions(c, ...levels)
   const paint = painters[name]
-  if (!paint) return (levels) => retro(c, name === 'Overtone', ...levels)
   const plates = Array.from({ length: 3 }, () => layer(c.canvas.width))
   paint(plates, random(11))
   return (levels) =>
@@ -369,7 +348,7 @@ export function renderPrint(c, name) {
 }
 
 export function mountPrint(root, name, reducedMotion, fail) {
-  if (name === 'SF12') return mountPlate(root, reducedMotion, fail)
+  if (name === 'SF12' || name === 'Overtone') return mountDynamic(root, name, reducedMotion, fail)
   const surface = mountSurface(
     root,
     name,

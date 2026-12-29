@@ -7,10 +7,18 @@ test('the host selection has a rights record for every study', async () => {
   const selection = JSON.parse(await readFile('release/selection.json'))
   assert.deepEqual(selection.projectLicense, { license: 'BSD-2-Clause', notice: 'LICENSE' })
   assert.equal(JSON.parse(await readFile('package.json')).license, selection.projectLicense.license)
-  assert.match(await readFile(selection.projectLicense.notice, 'utf8'), /Stray Signals contributors/)
+  assert.match(
+    await readFile(selection.projectLicense.notice, 'utf8'),
+    /Stray Signals contributors/,
+  )
   assert.equal(selection.host.license, 'GPL-3.0-or-later')
-  assert.deepEqual(studies, ['SF12', 'Tidal', 'Epicycle'])
+  assert.deepEqual(studies, ['SF12', 'Tidal', 'Epicycle', 'Overtone'])
   assert.deepEqual(Object.keys(selection.studies), studies)
+  for (const file of [selection.host.patch, selection.host.upgrade]) {
+    const patch = await readFile(file, 'utf8')
+    assert.ok(patch.includes(JSON.stringify(studies).replaceAll(',', ', ')))
+    assert.ok(patch.includes('SF12 and Overtone'))
+  }
   for (const [id, record] of Object.entries(selection.studies)) {
     assert.ok(record.files.length && record.artist)
     assert.deepEqual(record.assets, [])
@@ -20,7 +28,9 @@ test('the host selection has a rights record for every study', async () => {
       continue
     }
     assert.equal(record.kind, 'adaptation')
-    assert.equal(id, 'SF12')
+    assert.ok(['SF12', 'Overtone'].includes(id))
+    assert.ok(record.upstream.source.endsWith('/' + id + '.kt'))
+    assert.ok(record.upstream.references.includes('upstream/gart/' + id + '.kt'))
     assert.ok(record.adapter && record.changes)
     assert.equal(record.upstream.license, 'BSD-2-Clause')
     assert.match(record.upstream.source, /\/blob\/[a-f0-9]{40}\//)

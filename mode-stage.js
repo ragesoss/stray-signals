@@ -1,4 +1,4 @@
-// Local development preview. The release has a separate three-study entry point.
+// Local development preview. The release has a separate four-study entry point.
 import { mountPrint, original, prints } from './gart.js'
 import { installSwitcher } from './stray-signals.js'
 export { chamberPulses } from './stray-signals.js'

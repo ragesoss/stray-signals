@@ -1,12 +1,14 @@
 import { connect } from './live.js'
 import { prints, original, mountPrint } from './gart.js'
 import { band, synth, timeline, twoLights } from './signals.js'
+import { bandVoices, demoVoices } from './voices.js'
 import { study } from './art.js'
 
 const get = (id) => document.getElementById(id)
 const player = get('player'),
   surface = get('surface'),
   host = get('host')
+if (new URLSearchParams(location.search).get('demo') === 'mc') host.value = 'melody'
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const studies = ['Tidal', 'Epicycle', ...Object.keys(prints)]
 for (const name of studies) get('title').add(new Option(name, name))
@@ -23,8 +25,29 @@ let playing = false,
   manual = 0,
   request
 let fresh = true
+let ringUntil = 0
+
+const overtone = () => studies[index] === 'Overtone'
+const buttons = ['bass', 'reply', 'third', 'pluck', 'drum'].map(get)
+
+function configureParts() {
+  const extended = overtone()
+  player.classList.toggle('overtone', extended)
+  get('lens-control').hidden = !extended || motion.matches
+  get('host').options[0].textContent = extended ? 'String Band' : 'Ugly Duckling String Band'
+  const labels =
+    host.value === 'guitar'
+      ? ['Bass', 'Guitar', 'Fiddle', 'Banjo', 'Mandolin']
+      : ['Bass', 'Melody', 'Chords', 'Arp', 'Drums']
+  buttons.forEach((button, i) => {
+    button.hidden = i > 1 && !extended
+    button.textContent = labels[i]
+    button.title = 'Play ' + labels[i].toLowerCase() + ' in the drawing'
+  })
+}
 
 function newFeed() {
+  endAudition()
   frame = timeline(String(++run))
   mapping = twoLights(host.value)
   nextStep = Math.ceil(time / interval())
@@ -37,6 +60,8 @@ function interval() {
 
 function attacks(n) {
   const t = n * interval()
+  if (overtone())
+    return demoVoices(host.value, n, t).map((p, i) => ({ ...p, id: 'demo-' + n + '/' + i }))
   if (host.value === 'guitar') {
     if (n % 24 >= 15) return []
     return band(n, [[n % 3 ? 'guitar' : 'bass', t, n % 3 ? 0.66 : 1]])
@@ -62,7 +87,19 @@ function draw(inputs = [], reset = false, stopped = false) {
   if (!artwork) return
   try {
     const state = stopped ? 'stopped' : playing || inputs.length ? 'running' : 'paused'
-    const picture = mapping.map(frame(time, inputs, state, reset))
+    const snapshot = frame(time, inputs, state, reset)
+    let picture
+    if (overtone()) {
+      const pulses = snapshot.cues.filter((c) => c.name)
+      pulses.push(...bandVoices(snapshot.cues.filter((c) => !c.name)))
+      picture = {
+        t: time,
+        reset: snapshot.reset,
+        state,
+        pulses,
+        values: { lens: get('lens').valueAsNumber / 100 },
+      }
+    } else picture = mapping.map(snapshot)
     picture.reset ||= fresh
     fresh = false
     artwork.draw(picture)
@@ -82,7 +119,27 @@ function tick() {
   if (playing) request = requestAnimationFrame(tick)
 }
 
+// A single tap on the stopped print can ring out without starting the demo.
+// A deliberately paused performance keeps its frozen clock.
+function endAudition() {
+  if (!ringUntil) return
+  cancelAnimationFrame(request)
+  time = ringUntil = 0
+  fresh = true
+}
+function audition() {
+  if (time >= ringUntil) {
+    endAudition()
+    draw([], true, true)
+    return
+  }
+  time = (performance.now() - origin) / 1000
+  draw()
+  if (artwork) request = requestAnimationFrame(audition)
+}
+
 function toggle() {
+  endAudition()
   if (!artwork) return
   playing = !playing
   get('play').textContent = playing ? 'Ⅱ   Pause' : '▶   Play'
@@ -102,9 +159,11 @@ function resize() {
 }
 
 function select(i) {
+  endAudition()
   index = (i + studies.length) % studies.length
   get('number').textContent = String(index + 1).padStart(2, '0')
   const name = studies[index]
+  configureParts()
   get('title').selectedIndex = index
   if (parent === window && (location.hash.startsWith('#study=') || artwork)) {
     history.replaceState(null, '', '#study=' + encodeURIComponent(name))
@@ -137,15 +196,36 @@ get('stop').onclick = () => {
   draw([], true, true)
 }
 host.onchange = () => {
-  get('reply').textContent = host.value === 'guitar' ? 'Guitar' : 'Melody'
+  configureParts()
   newFeed()
   draw()
 }
-function pulse(part) {
-  draw([{ kind: 'attack', part, t: time, strength: 1, id: 'tap-' + manual++ }])
+buttons.forEach((button, i) => {
+  button.onclick = () => {
+    const id = 'tap-' + manual++
+    if (!overtone())
+      return draw([
+        { kind: 'attack', part: i === 0 ? 'bass' : host.value, t: time, strength: 1, id },
+      ])
+    const names =
+      host.value === 'guitar'
+        ? ['bass', 'chord', 'melody', 'pluck', 'drum']
+        : ['bass', 'melody', 'chord', 'pluck', 'drum']
+    const name = names[i]
+    if (!playing && (time === 0 || ringUntil)) {
+      if (!ringUntil) {
+        origin = performance.now()
+        request = requestAnimationFrame(audition)
+      }
+      ringUntil = time + 3.5
+    }
+    draw([{ id, name, source: name, amount: 1, t: time }])
+  }
+})
+get('lens').oninput = () => {
+  get('lens-value').textContent = get('lens').value + '%'
+  draw()
 }
-get('bass').onclick = () => pulse('bass')
-get('reply').onclick = () => pulse(host.value)
 get('about').onclick = () => document.querySelector('dialog').showModal()
 
 const full = get('full')

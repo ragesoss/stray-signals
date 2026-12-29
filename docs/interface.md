@@ -148,3 +148,19 @@ Tidal and Epicycle mount synchronously. The Gȧrt studies use the same pulses an
 [The chamber](../chamber.js) advances along each path in arc length. It samples the moving tip at the cue time, ends the incoming path there and starts the outgoing paths from that point. A knock leaves the parent in flight. Coincident attacks share a vertex. If a worker misses a paint, the next picture retains all intervening pulses with their original times. A reset drops the old history and starts from the opening exposure.
 
 [The plate](../sf12.js) caches each path’s bubble footprints and composites the visible portion in order of birth. After each flight ends its marks fade over several seconds. A busy passage shortens the memory of the plate and tightens the spirals. With reduced motion the opening exposure stays in place and only the ink brightness changes.
+
+## Overtone
+
+[Voice mappings](../voices.js) keep the beat separate from the attacks. Mode Collapse supplies one unswung `step` per sixteenth, the band supplies whole beats. The sun completes a circuit in 24 beats with a small vertical motion on each beat. After a missed burst, the clock extrapolates for up to two seconds. A transport reset clears the clock and all resonances.
+
+| Gesture | Mode Collapse | String band |
+| --- | --- | --- |
+| Split the broad leaves | Bass and held bass | Bass |
+| Move a knot among the middle strings | Melody | Fiddle or dobro |
+| Sweep across fine strings | Arpeggios and glints | Banjo |
+| Respace the strings and change the lens | Chord changes and stabs | Guitar |
+| Open a narrow gap | Drum hits, with distinct kick and hat ranges | Mandolin |
+
+The chord event carries harmonic context even when the pad is off. Pitch class influences where a gesture begins. Unpitched attacks take successive positions within their part. Muting a visual voice blocks new attacks and lets earlier ones ring out. Audio and the clock continue.
+
+[The renderer](../overtone.js) samples both sides of each vibrating string. At rest string k has k leaves and receives a share of the paper proportional to 1/k. Refraction changes the spacing exponent and the strength of a radial displacement inside the sun. The displacement vanishes smoothly at the rim. At zero, both effects disappear while the sun and notes still move. Reduced motion holds the geometry and uses gentle changes in ink density.

@@ -1,0 +1,18 @@
+--- a/web/page.js
++++ b/web/page.js
+@@ -57,5 +57,5 @@
+   if (bottom) $("tabbar").classList.add("show"); else col.append(head);
+   const wanted = location.hash.slice(1);  // a link like #evolve opens that tab (one like #dawn, a preset: follow())
+-  const art = ids.includes("stage") && ["SF12", "Tidal", "Epicycle"].includes(initialStudy);
++  const art = ids.includes("stage") && ["SF12", "Tidal", "Epicycle", "Overtone"].includes(initialStudy);
+   if (!ids.includes(activeTab[key])) activeTab[key] = ids.includes(wanted) ? wanted : art ? "stage" : ids[0];
+   const row = el("div", "tabrow");  // all but the tune and the genre, which have a row of their own
+--- a/web/about.html
++++ b/web/about.html
+@@ -62,5 +62,5 @@
+
+ <h2>Stray Signals</h2>
+-<p>SF12 adapts Igor Spasić’s Gȧrt. Tidal and Epicycle are original Stray Signals studies.
++<p>SF12 and Overtone adapt Igor Spasić’s Gȧrt. Tidal and Epicycle are original Stray Signals studies.
+ <a href="licences/stray-signals.txt">Credits and licences</a> ·
+ <a href="licences/stray-signals-source.zip">Source code</a>.</p>

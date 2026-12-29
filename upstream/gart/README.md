@@ -17,7 +17,7 @@ Igor Spasić, [Gȧrt revision b1d72bb12787bf58975272a1e7d43d32d7f31dc3](https://
 
 ## Comparison
 
-Compared the resting Canvas compositions with the artist’s thumbnail references at this revision. Use the credit link on each study to compare the full print. The studies keep the aspect ratio and the main marks. Canvas antialiasing, fixed browser random sequences and reduced detail change individual edges. Six drawings use cached ink and translucent highlights. Overtone and Fractions redraw geometry around fixed centres. Those eight use a 400 ms decay. [SF12](../../docs/interface.md#sf12) develops its traces over time. Stop restores the opening frame.
+Compared the resting Canvas compositions with the artist’s thumbnail references at this revision. Use the credit link on each study to compare the full print. The studies keep the aspect ratio and the main marks. Canvas antialiasing, fixed browser random sequences and reduced detail change individual edges. Six drawings use cached ink and translucent highlights. Fractions redraws geometry around fixed centres. Those seven use a 400 ms decay. [Overtone](../../overtone.js) resamples a bank of vibrating strings on the audible clock. [SF12](../../docs/interface.md#sf12) develops its traces over time. Stop restores the opening frame.
 
 | Work | Correspondence and changes |
 | --- | --- |
@@ -26,7 +26,7 @@ Compared the resting Canvas compositions with the artist’s thumbnail reference
 | Flight | Offset tiles and lines with the tiled log-polar transform. Approximate palette and nearest sampling. |
 | Butterfly | Clipped Voronoi scales, diagonal growth, pupil waves and ridges. Simplified sites, gradients and colour field, without the shadow pass. |
 | Rects Over | Shuffled 14 by 14 quadrilaterals. Canvas clipping and a bounds estimate replace Skia intersection tests. |
-| Overtone | 45 harmonic strings and stationary red disc. 24 cuts per side. Bass widens the broad leaves, replies narrow the finer ones. |
+| Overtone | 45 strings with the original harmonic spacing, frame, leaf width, colours and disc at rest. Notes mix adjacent modes, chords change the spacing and the disc moves and refracts the pattern with the beat. |
 | Fractions | Reduced fractions, mirrored circles, gap and stationary sun. Each part contracts a different size class. |
 | SF11 A | 18 concentric ray sets with unshifted targets. Trigonometric colour field and approximate tangent wedges. |
 | SF12 | The original step, magnetic bend, momentum loss, scattering, bubble spacing, strays and registration marks. A continuous beam replaces the fixed set of rays. Attacks choose collision sites in time, with occasional red families and fading tracks. Neutral pair decays are omitted. |

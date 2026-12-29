@@ -24,11 +24,17 @@
   <dialog>
     <form method="dialog"><button>Close ×</button></form>
     <h2>Stray Signals</h2>
-    <p>A collection of generative art to play with music. <a href="LICENSE">Stray Signals licence</a></p>
+    <p>
+      A collection of generative art to play with music. <a href="LICENSE">Stray Signals licence</a>
+    </p>
     <p>
       Tidal and Epicycle are original studies. Press Play to see a silent simulation of the Ugly
       Duckling String Band or Mode Collapse. The green light follows the bass. The orange light
       answers. Tap either part to add a pulse.
+    </p>
+    <p>
+      In Overtone, tap any of the five parts while stopped to see it ring out. During playback
+      the sun follows the beat. Lower Refraction to see the strings without the lens.
     </p>
     <p>
       The nine Gȧrt studies are Canvas adaptations by Stray Signals of
@@ -48,6 +54,10 @@
             <button aria-label="Next study" id="next">→</button>
           </div>
           <a id="credit" target="_blank" rel="noopener noreferrer" hidden>Igor Spasić · Gȧrt ↗</a>
+          <label id="lens-control" hidden>
+            Refraction <input id="lens" type="range" min="0" max="150" value="100" />
+            <output id="lens-value" for="lens">100%</output>
+          </label>
         </div>
         <button id="full" aria-label="Enter fullscreen">
           <svg
@@ -73,8 +83,11 @@
           </select>
         </div>
         <div class="parts">
-          <button id="bass" title="Pulse bass">Bass</button
-          ><button id="reply" title="Pulse second voice">Guitar</button>
+          <button id="bass">Bass</button>
+          <button id="reply">Guitar</button>
+          <button id="third" hidden>Fiddle</button>
+          <button id="pluck" hidden>Banjo</button>
+          <button id="drum" hidden>Mandolin</button>
         </div>
       </div>
     </section>

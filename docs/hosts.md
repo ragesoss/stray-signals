@@ -2,7 +2,7 @@
 
 [Starting brief](../BRIEF.md) · [Draft interface](interface.md)
 
-For the **three-study Mode Collapse release**, use the [source integration](../release/README.md) and [page patch](../release/mode-collapse.patch). It targets [acfe7bf](https://github.com/ragesoss/mode-collapse/tree/acfe7bf0f9795465ee7cb68f090021366aad0f55), ships the SF12 worker beside its module in the versioned app directory and adds credits and source links to About. The normal landing tab is preserved unless a study link opens the stage.
+For the **four-study Mode Collapse release**, use the [source integration](../release/README.md) and [page patch](../release/mode-collapse.patch). It targets [acfe7bf](https://github.com/ragesoss/mode-collapse/tree/acfe7bf0f9795465ee7cb68f090021366aad0f55), ships the shared SF12 and Overtone worker beside its module in the versioned app directory and adds credits and source links to About. The normal landing tab is preserved unless a study link opens the stage.
 
 ## Development previews
 

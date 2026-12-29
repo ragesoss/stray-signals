@@ -473,3 +473,102 @@ body.live {
   color: white;
   padding: 10px 18px;
 }
+
+#lens-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+  font-size: 13px;
+  color: #e5e4dc;
+}
+#lens {
+  accent-color: #ef885f;
+  width: 90px;
+}
+#lens-value {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
+.overtone .parts {
+  gap: 6px;
+}
+#player.overtone .parts button {
+  padding: 0 12px;
+}
+#player.overtone .parts button::before {
+  display: none;
+}
+#player.overtone .parts button:active {
+  background: #f3c798;
+  color: #131819;
+}
+@media (max-width: 1060px) {
+  .overtone .controls {
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 10px;
+  }
+  .overtone .parts {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .overtone .source {
+    width: auto;
+    order: 2;
+    display: grid;
+    gap: 2px;
+    margin: 0 0 0 auto;
+    border: 0;
+    padding: 0;
+  }
+  .overtone #host {
+    max-width: 43vw;
+  }
+  .overtone .parts button {
+    flex: 1;
+    max-width: 120px;
+  }
+  #player.overtone .parts button {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  #player.overtone #surface {
+    height: calc(100% - 130px);
+  }
+}
+@media (max-width: 920px) {
+  #player.overtone #surface {
+    top: 158px;
+    height: calc(100% - 280px);
+  }
+  #lens-control {
+    margin: 8px 0 0;
+  }
+  .overtone .parts {
+    gap: 4px;
+  }
+}
+@media (max-height: 480px) {
+  #player.overtone #surface {
+    top: 4px;
+    height: calc(100% - 115px);
+  }
+  #player.overtone .controls {
+    padding: 4px;
+  }
+}
+
+@media (max-width: 390px) {
+  #player.overtone .parts button {
+    flex: 1 1 auto;
+    padding: 0 2px;
+    font-size: 12px;
+  }
+  .overtone .source {
+    max-width: 42vw;
+    min-width: 0;
+  }
+}

@@ -57,7 +57,12 @@ function attachSignals(host) {
       if (previous == null && !running && epoch === id) return
       const events = []
       if (running && band) {
-        for (const part of ['bass', 'guitar']) {
+        if (typeof beatAt !== 'undefined' && beatAt?.spb > 0) {
+          const { t, spb } = beatAt
+          const current = t + Math.floor((now - t) / spb) * spb
+          if (now - current < 0.25) events.push(['beat', Math.round(current * 1000) / 1000, 1])
+        }
+        for (const part of ['bass', 'guitar', 'banjo', 'fiddle', 'mandolin', 'dobro']) {
           for (const { t, v } of notes[part] || []) if (t >= now - 0.25) events.push([part, t, v])
         }
       } else if (running) {

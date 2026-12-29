@@ -74,6 +74,6 @@ The lines grow into the space left by their neighbours. In one region they turn 
 
 Start at the left. Each string fits one more leaf into the same height. The leaves get narrower as they multiply. Far enough to the right, what began as a set of distinct shapes starts to look like a tone of ink.
 
-**Try** letting the bass open the broadest leaves. Let a second player send a much smaller movement through the fine ones. Give the paper time to come back into view. Keep the sun still. If the piece loses its poise when it moves, keep the print in the selection.
+**Try** a bass attack on its own. Watch a second leaf form inside the first and disappear again. During playback, follow a strip of paper through the sun. Lower Refraction to zero to see which bends belong to the strings and which to the passing disc.
 
-**Source** · [Kotlin drawing](https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/retro/src/retro/overtone/Overtone.kt) · [Gȧrt code licence, BSD-2-Clause](https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/LICENSE). A candidate for a small browser port. Compare against the original drawing before adding motion. The print itself is linked.
+**Source** · [Kotlin drawing](https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/retro/src/retro/overtone/Overtone.kt) · [Gȧrt code licence, BSD-2-Clause](https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/LICENSE). The browser version starts with the original 45 strings. Five voices reshape them and a separate beat signal guides the sun. The print itself is linked.

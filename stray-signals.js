@@ -1,6 +1,8 @@
 // The wheel remains mounted. Mode Collapse owns the transport, queue and clock.
 import { study } from './art.js'
-import { mountPlate } from './surface.js'
+import { mountDynamic } from './surface.js'
+import { modeVoices } from './voices.js'
+import { withVoices } from './voice-controls.js'
 import { synth, twoLights } from './signals.js'
 
 // SF12 also hears held bass onsets and small plucked figures. The pitch
@@ -24,6 +26,7 @@ export function chamberPulses(events) {
 // Read the due prefix only. MC drains it immediately afterwards. Keep a
 // short history for overlapping snapshots and clear it on a new clock.
 export function modeFrames(name) {
+  const mapEvents = name === 'Overtone' ? modeVoices : name === 'SF12' ? chamberPulses : null
   const mapping = twoLights('melody')
   const seen = new Map()
   let previous
@@ -47,30 +50,25 @@ export function modeFrames(name) {
       }
       due.push(e)
     }
-    return name === 'SF12'
-      ? { t: now, reset, state: 'running', pulses: chamberPulses(due), values: {} }
-      : mapping.map({ t: now, reset, state: 'running', cues: synth(due) })
+    const running = { t: now, reset, state: 'running' }
+    if (mapEvents) return { ...running, pulses: mapEvents(due), values: {} }
+    return mapping.map({ ...running, cues: synth(due) })
   }
 }
 
-export const studies = Object.freeze(['SF12', 'Tidal', 'Epicycle'])
-const sf12 =
-  'https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/sf/sf12.png'
+export const studies = Object.freeze(['SF12', 'Tidal', 'Epicycle', 'Overtone'])
+const gart = 'https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/'
+const originals = { SF12: gart + 'sf/sf12.png', Overtone: gart + 'retro/overtone.png' }
 const installed = new WeakMap()
 
 export function installModeCollapse(stage, { initialStudy } = {}) {
-  return installSwitcher(
-    stage,
-    initialStudy,
-    studies,
-    (name) => (name === 'SF12' ? sf12 : null),
-    (root, name, reduced, fail) => mountPlate(root, reduced, fail),
-  )
+  return installSwitcher(stage, initialStudy, studies, (name) => originals[name], mountDynamic)
 }
 
 // The development gallery supplies its larger print catalogue here.
 export function installSwitcher(stage, initialStudy, names, original, mountPrint) {
   if (installed.has(stage)) return installed.get(stage)
+  const mixer = { open: false, muted: new Set(), lens: 100 }
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const observer = new ResizeObserver(resize)
   const toolbar = document.createElement('div')
@@ -104,6 +102,12 @@ export function installSwitcher(stage, initialStudy, names, original, mountPrint
     #signals-stage canvas {width:100%;height:100%;object-fit:contain;display:block}
     #signals-stage:has(canvas:not([data-ready])).print::after {
       content:"Drawing…";position:absolute;top:48%;left:44%;color:#eee}
+    #signals-stage .signals-mixer {position:absolute;top:6px;right:6px;max-width:calc(100% - 12px);text-align:right}
+    .signals-mixer #signals-voices {background:var(--panel,#131820); padding:8px; border-radius:10px;
+      max-width:340px; box-shadow:0 4px 14px #0004;justify-content:center}
+    .signals-mixer .chip {font-size:12px;padding:5px 9px}
+    #signals-voices input {accent-color:#ee9063}
+    #signals-voices output {min-width:4ch;font-variant-numeric:tabular-nums}
     #stagebody.show-art > :not(#signals-stage) {visibility:hidden;pointer-events:none}
   `
   document.head.append(styles)
@@ -154,6 +158,7 @@ export function installSwitcher(stage, initialStudy, names, original, mountPrint
       work = print
         ? mountPrint(surface, name, motion.matches, failed)
         : study(name).mount(surface, { reducedMotion: motion.matches })
+      if (name === 'Overtone') work = withVoices(work, motion.matches, mixer, toolbar, surface)
       next = modeFrames(name)
       picture = next(null)
       resize()

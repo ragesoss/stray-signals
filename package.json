@@ -1,11 +1,11 @@
 {
   "name": "stray-signals",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0",
   "license": "BSD-2-Clause",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node signals.test.js && node chamber.test.js && node release/test.js",
+    "test": "node signals.test.js && node chamber.test.js && node overtone.test.js && node release/test.js",
     "mode": "python3 -m http.server 8013 --bind 127.0.0.1 --directory .mode-collapse",
     "start": "python3 -m http.server 8000 --bind 127.0.0.1",
     "release": "python3 release/build.py"

@@ -1,17 +1,24 @@
 import { plate } from './sf12.js'
+import { overtone } from './overtone.js'
 
-export function mountPlate(root, reducedMotion, fail) {
+export function renderDynamic(context, name, reducedMotion) {
+  if (name === 'Overtone') return overtone(context, reducedMotion)
+  if (name === 'SF12') return plate(context, reducedMotion)
+  throw Error('Unknown study ' + name)
+}
+
+export function mountDynamic(root, name, reducedMotion, fail) {
   return mountSurface(
     root,
-    'SF12',
+    name,
     reducedMotion,
     fail,
-    (context) => plate(context, reducedMotion),
+    renderDynamic,
     new URL('./stray-signals-worker.js', import.meta.url),
   )
 }
 
-// When the worker is behind, skip paints but preserve each collision and
+// When the worker is behind, skip paints but preserve each pulse and
 // its audible time. A reset discards everything from the previous run.
 export function combinePictures(pending, frame) {
   if (!pending || frame.reset) return frame
@@ -50,7 +57,7 @@ export function mountSurface(
     }
     worker.onmessageerror = worker.onerror = fail
     render = (frame) => {
-      if (busy) pending = name === 'SF12' ? combinePictures(pending, frame) : frame
+      if (busy) pending = Array.isArray(frame.pulses) ? combinePictures(pending, frame) : frame
       else {
         busy = true
         worker.postMessage(frame)
