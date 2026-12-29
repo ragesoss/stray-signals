@@ -20,7 +20,9 @@ If you have npm, `npm start` runs the same command. The gallery needs no depende
 - Open **ⓘ** beside a title for the artist, the drawing rule and the musical changes. Follow the linked line count to read the code. **Collection** below the player includes originals you can visit on the artists’ sites.
 - The gallery follows the browser’s reduced motion preference. Some drawings hold still and respond with changes of ink. Some motion controls disappear.
 
-**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.7.0/stray-signals-0.7.0.zip) includes `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All five open directly from disk after extraction.
+**[Play six Gȧrt prints](http://127.0.0.1:8000/studies/?gart).** Choose **Manual only**. In Pale Circles, touch a stack and drag across the page. Switch to Rugae, select Bass and C2, and play a strong note. Use **Compare** to watch the same note open the threads of Awaking.
+
+**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.8.0/stray-signals-0.8.0.zip) includes `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All six open directly from disk after extraction.
 
 ### Things to try
 
@@ -53,7 +55,8 @@ The programme notes pair close observations with ideas for playing the works. So
 
 - [What keeps moving after the note ends?](../collection/after-the-note.md) follows lights, pencils and a strip of paper.
 - [How much time fits in a print?](../collection/gart.md) looks at four drawings by Igor Spasić.
-- [Which marks belong to which voice?](../collection/studies.md) explores nine Gȧrt adaptations.
+- [Which marks belong to which voice?](../collection/studies.md) explores eight Gȧrt adaptations.
+- [How far can a note travel?](../collection/through-the-print.md) follows six more prints from a stack of circles to five years of code.
 - [Growth from a single line](../collection/substrate.md) follows Jared S Tarbell’s Substrate.
 - [What does a returning chord remember?](../collection/harmonium.md) explores a musical interpretation of Jeff Palmer’s Harmonium.
 - [What survives a change of pattern?](../collection/ediblemonad.md) visits Akshay Nair’s Entropy, Flow and Circles.
@@ -66,11 +69,12 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
-| [v0.7.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.7.0) · [Browser API](../release/README.md) | 17 studies and 63 playable selections. In [Entropy](../release/README.md#entropy), shared notes blend ten prints. Each melody note sends a bend through the contours. |
+| [v0.8.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.8.0) · [Browser API](../release/README.md) | 23 studies and 69 playable selections. [Six prints from Gȧrt](../release/README.md#six-prints-from-gȧrt) include an offline keyboard and a shared phrase. |
+| [v0.7.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.7.0/release/README.md) | In [Entropy](../release/README.md#entropy), shared notes blend ten prints. Each melody note sends a bend through the contours. |
 | [v0.6.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.6.0/release/README.md) | Licium Waves starts with straight threads. Each note shapes a travelling wave. |
 | [v0.5.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.5.0/release/README.md) | Includes Harmonium and the earlier Licium Waves, where notes follow fixed curves. |
 | [v0.4.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.4.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.4.0/release/README.md) | 16 studies and 62 playable selections. The release credits the original artists and links to the code for each drawing. |
-| [Development gallery](../catalogue.js) | The library plus six Gȧrt previews. |
+| [Development gallery](../catalogue.js) | The library plus five Gȧrt previews. |
 | [v0.3.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.3.0/release/README.md) | The last release with the original Tidal and Epicycle experiments. Their names now select Glider and In Passing respectively. |
 
 From a release ZIP, serve `web/stray-signals.js` and `web/stray-signals-worker.js` together on the same origin. Keep their notices. Save the following page beside them, or try the [existing example](../example.html) at the repository root. Give the drawing a container with a height.

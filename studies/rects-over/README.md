@@ -2,7 +2,7 @@
 
 Find an edge in [Igor Spasić’s print](https://github.com/igr/gart/blob/main/arts/rects/rects-over.png) and follow it with your eye. An edge that disappears behind one sheet may come back as the side of a triangle a few inches away.
 
-In the [study room](http://127.0.0.1:8000/studies/?gart&study=Rects+Over), hold a chord and play short notes at its pitch. Look for a narrow strip of colour where two corners pass each other. The next time those edges meet, the same colour will come back.
+In the [study room](http://127.0.0.1:8000/studies/?gart&study=Rects+Over), choose Chords, then tap a key twice. Look for a narrow strip of colour where two corners pass each other. The next time those edges meet, the same colour will come back.
 
 ## Source
 

@@ -90,6 +90,7 @@ test('programme headings stay out of the gallery', async () => {
 
 import { liveClock } from './live.js'
 import { prints, original } from './gart.js'
+import { gartPrints } from './studies/series.js'
 import { integrate } from './integrate.js'
 import { mkdtemp, writeFile, mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -101,10 +102,16 @@ test('all Gȧrt studies have a playable catalogue entry and matching original', 
   for (const programme of programmes)
     works.push(...entries(await readFile('collection/' + programme.file, 'utf8'), programme))
   assert.equal(Object.keys(prints).length, 8)
-  for (const title of Object.keys(prints)) {
-    const entry = works.find((w) => w.title === title)
+  const entriesByTitle = [
+    ...Object.keys(prints).map((name) => ({ name, href: original(name) })),
+    ...gartPrints,
+  ]
+  for (const { name: title, href } of entriesByTitle) {
+    const matches = works.filter((w) => w.title === title)
+    assert.equal(matches.length, 1, title)
+    const [entry] = matches
     assert.match(entry.artist, /Igor Spasić/)
-    assert.ok(entry.body[0].includes(original(title)))
+    assert.ok(entry.body[0].includes(href))
   }
 })
 

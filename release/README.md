@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.7.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.8.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 17 study names give you 63 playable selections. Open `entropy.html` at the top level of the extracted ZIP. Select **Bloom** and add B, then D. Watch the petals divide into rows and circles. This demo, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html` all run offline.
+The 23 study names give you 69 playable selections. Open `gart.html` at the top level of the extracted ZIP. Try a low bass in Rugae and follow the white crest, then play the same note in Awaking. This demo, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html` all run offline.
+
+**Upgrading from 0.7.0** — Update the module and worker together. [Six prints from Gȧrt](#six-prints-from-gȧrt) join the existing collection. Use `collectionInfo('Gȧrt').pieces` to discover the works and their placards. The host chooses the reference pitch and which voices to send.
 
 **Upgrading from 0.6.0** — Update the module and worker together. [Entropy](#entropy) responds more strongly to the melody, even with a single print selected. Use `studyInfo('Entropy').controls` to offer Drift, Response and Melody bend. A [chord map](#chords-as-print-choices) lets the host blend any of the ten prints and return to one on a chosen chord. All seven pattern menus support [`view.blend`](#collections-and-blends). The existing `control` and `canvas.dataset.pattern` still give the primary control and the dominant pattern.
 
@@ -75,6 +77,12 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 | [Kaleidoblot](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (p1 through p6) |
 | [Fractals](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (Candle flame, Ornaments, Scars) |
 | [Systems](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (ten choices) |
+| [Pale Circles](#six-prints-from-gȧrt) | all five voices and clock | `drift` |
+| [Rugae](#six-prints-from-gȧrt) | all five voices and clock | `drift` |
+| [Awaking](#six-prints-from-gȧrt) | all five voices and clock | `drift` |
+| [Orb2](#six-prints-from-gȧrt) | all five voices and clock | `drift` |
+| [Rects Over](#six-prints-from-gȧrt) | all five voices and clock | `drift` |
+| [Autobiography](#six-prints-from-gȧrt) | all five voices and clock | `drift` |
 
 ## Drive a mount
 
@@ -110,9 +118,34 @@ The default `'full'` mode uses at most one worker per view. Prefer it for galler
 
 The musical clock advances once per input frame. Each worker gets a complete snapshot including any waves still in motion. The canvas shows at most one finished frame per refresh. If painting falls behind, intermediate pictures can be dropped and notes still reach the next snapshot. This can cost an extra display interval of latency and more CPU and memory. Hosts should skip painting hidden layers.
 
+## Six prints from Gȧrt
+
+Open `gart.html` offline for a silent keyboard and a shared phrase. **Manual only** clears the phrase. Choose a voice, an octave and a strength. **Compare** lets you send the same note to two works.
+
+In a host, use the six names individually. Their drawing rules differ. The drawings share `drift` and the five voice names. Each attack takes an `amount` from 0 to 1. Give `pitch` in cents relative to the reference chosen by your player. The keyboard calls zero C4. A clock pulse alone never counts as a note.
+
+```js
+const view = mountStudy(element, 'Rugae')
+view.frame(0, [
+  { name: 'chord', pitch: 0, amount: 0.8, duration: 2 },
+  { name: 'bass', pitch: -1600, amount: 1, duration: 0.35 },
+])
+view.frame(0.12)
+view.frame(0.23, [{ name: 'melody', pitch: 700, amount: 0.7 }])
+```
+
+Continue calling `view.frame` on your clock. In a performance, feed the pulses once when due. Call `view.frame(null)` to clear them.
+
+- **Pale Circles** assigns 144 pitches from −7200 through +7100 cents to stacks. Each column holds a pitch class. Zero is row six, column six. Move up a row for an octave. The columns are staggered by five rows and wrap at the edges. Melody leaves vermilion, bass indigo, chords violet, plucks teal and drums amber. To show the whole voicing, send one `chord` pulse per pitch. Unpitched attacks step through the grid.
+- **Rugae** grows a ring of 12,000 points when mounted. The worker shows its construction for the first few seconds and keeps the incoming note times. A pitch aims the strike around the ring and an octave moves it farther out. A strong bass at −1400 cents or below can cross all the folds. It rises through eight layers to the ivory edge. Send one chord root and its `duration` to colour the print for the life of that chord. Simultaneous chord tones mix on the colour wheel. Melody and plucks trace ripples along the edge.
+- **Awaking** lights 200 threads from the centre. Each attack starts new bends in the threads before the last ones die away. Melody opens two arms, chords six and plucks nine. Bass opens the whole field. Pitch turns the arms through a full circle per octave. The last release leaves a single point.
+- **Orb2** uses pitch to pick a place around the disc. Bass pushes a swell through the current. A red curl follows the melody. Teal plucks turn against it. Chords twist the nearby threads and drums make short ripples.
+- **Rects Over** maps each semitone to a group of sheets. Bass slides them. Melody and plucks tug at opposite corners, chords open them and drums squeeze. Changing the geometry makes new intersections appear.
+- **Autobiography** uses Gȧrt’s own history. The five voices play the five annual rings. Bass plays 2022, chords 2023, drums 2024, melody 2025 and plucks 2026. Pitch selects a place in the year. Zero starts January, and an octave travels once around the calendar.
+
 ## Placards
 
-This build includes short, plain-text labels for 63 playable selections and 11 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
+This build includes short, plain-text labels for 69 playable selections and 11 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
 
 ```js
 import { collections, collectionInfo, placardFor, studyInfo } from './stray-signals.js'
@@ -366,6 +399,6 @@ This is a breaking change. The [0.1.0 kit](https://github.com/ragesoss/stray-sig
 
 ## Source and credits
 
-Original Stray Signals code uses BSD-2-Clause. Glider and In Passing adapt [Protonk’s Swirl](https://github.com/Protonk/swirl/tree/aab62f196be4e58316e2a9b581eed201a264a4e2/site). Keep the MIT notice for Adam Hyland. SF12, Overtone, Aestus Lagoon, Harmongraph and both Licium versions adapt [Igor Spasić’s Gȧrt](https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3) under BSD-2-Clause. Substrate is an independent interpretation of [Jared S Tarbell’s growth rule](https://www.jaredstarbell.com/algorithms/substrate/). It includes no Tarbell or XScreenSaver code or artwork. Harmonium interprets [Jeff Palmer’s account](https://jpalmer.dev/2022/07/harmonium/) independently and includes no Palmer code or images. Entropy adapts [Akshay Nair’s shaders](https://git.ediblemonad.dev/art-playground-love/tree/art/entropy?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Flow adapts [his Fennel particle studies](https://git.ediblemonad.dev/art-playground-love/tree/art/flow?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Reflections adapts [Circles p6](https://git.ediblemonad.dev/art-playground-love/tree/art/circles/p6.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Constraints, Kaleidoblot, Fractals and Systems also adapt [Nair’s work](https://git.ediblemonad.dev/art-playground-love/tree/art?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Retain his notice with the library. See `manifest.json` and `licences/stray-signals.txt` for the credits, changes and notices.
+Original Stray Signals code uses BSD-2-Clause. Glider and In Passing adapt [Protonk’s Swirl](https://github.com/Protonk/swirl/tree/aab62f196be4e58316e2a9b581eed201a264a4e2/site). Keep the MIT notice for Adam Hyland. SF12, Overtone, Aestus Lagoon, Harmongraph and both Licium versions adapt [Igor Spasić’s Gȧrt](https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3) under BSD-2-Clause. The [six further Gȧrt adaptations](https://github.com/igr/gart/tree/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5) include his original notices, Kotlin files and the history table used by Autobiography. Substrate is an independent interpretation of [Jared S Tarbell’s growth rule](https://www.jaredstarbell.com/algorithms/substrate/). It includes no Tarbell or XScreenSaver code or artwork. Harmonium interprets [Jeff Palmer’s account](https://jpalmer.dev/2022/07/harmonium/) independently and includes no Palmer code or images. Entropy adapts [Akshay Nair’s shaders](https://git.ediblemonad.dev/art-playground-love/tree/art/entropy?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Flow adapts [his Fennel particle studies](https://git.ediblemonad.dev/art-playground-love/tree/art/flow?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Reflections adapts [Circles p6](https://git.ediblemonad.dev/art-playground-love/tree/art/circles/p6.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Constraints, Kaleidoblot, Fractals and Systems also adapt [Nair’s work](https://git.ediblemonad.dev/art-playground-love/tree/art?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Retain his notice with the library. See `manifest.json` and `licences/stray-signals.txt` for the credits, changes and notices.
 
 Extract `licences/stray-signals-source.zip` separately. Run `npm ci`, `npm test` and `npm run release` with Node 22 and Python 3. The build checks source pins and produces the ZIP and checksum in `dist/`. The [full project](https://github.com/ragesoss/stray-signals) also includes the development gallery and host previews.
