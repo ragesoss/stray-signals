@@ -303,6 +303,7 @@ function select(i) {
     !print ||
       name === 'Aestus Lagoon' ||
       name === 'Substrate' ||
+      name === 'Soundings' ||
       Boolean(studyInfo(name)?.patterns),
   )
   get('credit').hidden = !source

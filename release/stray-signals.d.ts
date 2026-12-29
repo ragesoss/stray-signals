@@ -23,6 +23,7 @@ export const studies: readonly [
   'Orb2',
   'Rects Over',
   'Autobiography',
+  'Soundings',
 ]
 export type StudyName = (typeof studies)[number]
 export const collections: readonly [
@@ -116,6 +117,12 @@ type Control<K extends string> = Readonly<{
   initial: number
 }>
 export type Values = Partial<Record<ControlKey, number>> & {
+  /** Soundings only. Case-sensitive first island name, up to 100 characters. */
+  seed?: string
+  /** Soundings only. Hold the finished print with live voices. */
+  hold?: boolean
+  /** Soundings only. Pin any construction stage in seconds from 0 to 22. */
+  position?: number
   /** Entropy only. Depth of note-driven deformation, 0 to 1.5. Default 1. */
   response?: number
   /** Entropy only. Additional bend on melody attacks, 0 to 1.5. Default 1. */

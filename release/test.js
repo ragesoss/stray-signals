@@ -6,6 +6,7 @@ import '../entropy.test.js'
 import '../flow.test.js'
 import '../reflections.test.js'
 import '../swirl.test.js'
+import '../soundings/test.js'
 import '../placards.test.js'
 import '../studies/test.js'
 import { test } from 'node:test'
@@ -46,6 +47,7 @@ test('the release has a rights record for every study', async () => {
     'Orb2',
     'Rects Over',
     'Autobiography',
+    'Soundings',
   ])
   assert.deepEqual(Object.keys(selection.studies), studies)
   const types = await readFile('release/stray-signals.d.ts', 'utf8')
@@ -96,6 +98,19 @@ test('the release has a rights record for every study', async () => {
     }
     assert.equal(record.kind, 'adaptation')
     assert.deepEqual(credit.sourceLicense, { status: 'published', spdx: record.upstream.license })
+    if (id === 'Soundings') {
+      assert.equal(credit.work, 'The Ruby Trader')
+      assert.equal(credit.artist, 'Sage Ross')
+      assert.equal(record.upstream.license, 'MIT')
+      assert.match(record.upstream.source, /therubytrader\/tree\/[a-f0-9]{40}\/docs\/js$/)
+      assert.match(await readFile(record.upstream.notice, 'utf8'), /2026 Sage Ross/)
+      const [thirdParty] = record.upstream.dependencies
+      assert.equal(thirdParty.license, 'ISC AND Unlicense')
+      const terms = await readFile(thirdParty.notice, 'utf8')
+      assert.match(terms, /2026, Mapbox/)
+      assert.match(terms, /robust-predicates/)
+      continue
+    }
     if (record.files[0].startsWith('studies/')) {
       const gart =
         credit.collection === 'Gȧrt' || ['Harmongraph', 'Licium', 'Licium Waves'].includes(id)

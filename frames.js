@@ -35,6 +35,13 @@ export function pictureFor(info, t, pulses, values, reset) {
     if (control !== info.control && !Number.isFinite(value)) continue
     picture.values[key] = Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : initial
   }
+  if (info.name === 'Soundings') {
+    if (typeof values.seed === 'string' && values.seed.trim())
+      picture.values.seed = values.seed.trim().slice(0, 100)
+    if (values.hold === true) picture.values.hold = true
+    if (Number.isFinite(values.position))
+      picture.values.position = Math.min(22, Math.max(0, values.position))
+  }
   if (info.credit.collection === 'Swirl' && Array.isArray(values.stablePitches)) {
     const stable = values.stablePitches.filter(Number.isFinite)
     if (stable.length) {

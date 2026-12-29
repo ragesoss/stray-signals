@@ -569,6 +569,57 @@
       "generators": [
         "studies/autobiography/generate.py"
       ]
+    },
+    "Soundings": {
+      "kind": "adaptation",
+      "artist": "Sage Ross",
+      "work": "The Ruby Trader",
+      "upstream": {
+        "license": "MIT",
+        "notice": "upstream/ruby-trader/LICENSE",
+        "checksums": "upstream/ruby-trader/SHA256SUMS",
+        "source": "https://github.com/ragesoss/therubytrader/tree/2a4ea713b028cc258b68865d6c16561a7d2ece54/docs/js",
+        "references": [
+          "upstream/ruby-trader/docs/js/utilities/island.js",
+          "upstream/ruby-trader/docs/js/utilities/map_painter.js",
+          "upstream/ruby-trader/docs/js/utilities/random.js",
+          "upstream/ruby-trader/docs/js/utilities/noise.js",
+          "upstream/ruby-trader/docs/js/concepts/biome.js"
+        ],
+        "data": [
+          "upstream/ruby-trader/docs/js/vendor/delaunator.js",
+          "upstream/ruby-trader/docs/js/vendor/orient2d.js",
+          "upstream/ruby-trader/docs/js/vendor/util.js"
+        ],
+        "dependencies": [
+          {
+            "license": "ISC AND Unlicense",
+            "notice": "upstream/ruby-trader/docs/js/vendor/LICENSES.txt"
+          }
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "A reversible record of island generation, new topographic inks, a succession of named islands and signal-driven construction, tides, waterways and ridges.",
+      "files": [
+        "soundings/index.js",
+        "soundings/score.js",
+        "soundings/print.js",
+        "soundings/relief.js",
+        "soundings/island.js",
+        "upstream/ruby-trader/docs/js/utilities/random.js",
+        "upstream/ruby-trader/docs/js/utilities/noise.js",
+        "upstream/ruby-trader/docs/js/concepts/biome.js",
+        "upstream/ruby-trader/docs/js/vendor/delaunator.js",
+        "upstream/ruby-trader/docs/js/vendor/orient2d.js",
+        "upstream/ruby-trader/docs/js/vendor/util.js"
+      ],
+      "assets": [],
+      "generated": [
+        "soundings/island.js"
+      ],
+      "generators": [
+        "soundings/generate.py"
+      ]
     }
   }
 }

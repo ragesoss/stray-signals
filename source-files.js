@@ -269,4 +269,21 @@ export default {
       ["studies/autobiography/generate.py", "Python", 24],
     ],
   },
+  "Soundings": {
+    original: [
+      ["map_fetcher.rb", "Ruby", 42, "https://github.com/ragesoss/therubytrader/blob/1115cf5d52c6b97abdadfc1bd257fab5dc0f195f/utilities/map_fetcher.rb"],
+      ["island.js", "JavaScript", 552, "https://github.com/ragesoss/therubytrader/blob/2a4ea713b028cc258b68865d6c16561a7d2ece54/docs/js/utilities/island.js"],
+      ["map_painter.js", "JavaScript", 681, "https://github.com/ragesoss/therubytrader/blob/2a4ea713b028cc258b68865d6c16561a7d2ece54/docs/js/utilities/map_painter.js"],
+      ["random.js", "JavaScript", 96, "https://github.com/ragesoss/therubytrader/blob/2a4ea713b028cc258b68865d6c16561a7d2ece54/docs/js/utilities/random.js"],
+      ["noise.js", "JavaScript", 80, "https://github.com/ragesoss/therubytrader/blob/2a4ea713b028cc258b68865d6c16561a7d2ece54/docs/js/utilities/noise.js"],
+      ["biome.js", "JavaScript", 96, "https://github.com/ragesoss/therubytrader/blob/2a4ea713b028cc258b68865d6c16561a7d2ece54/docs/js/concepts/biome.js"],
+    ],
+    adaptation: [
+      ["soundings/index.js", "JavaScript", 109],
+      ["soundings/score.js", "JavaScript", 126],
+      ["soundings/print.js", "JavaScript", 549],
+      ["soundings/relief.js", "JavaScript", 101],
+      ["soundings/generate.py", "Python", 52],
+    ],
+  },
 }

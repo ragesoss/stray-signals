@@ -36,6 +36,7 @@ These links select the Mode Collapse demo so that the voice names match the sugg
 | [Substrate](http://127.0.0.1:8000/?demo=mc#study=Substrate) | Before pressing Play, tap Bass once and Melody several times. Each note adds a line. Watch the washes spread. |
 | [Entropy](http://127.0.0.1:8000/entropy.html) | Choose Bloom and add B, then D. Switch to Single print, set Drift to zero and move Response to see how far the notes can bend the petals. |
 | [Harmonium](http://127.0.0.1:8000/harmonium.html) | Follow the amber melody. The drum turns D in one drawing and A in the other. Drag the slider back to compare the turns. |
+| [Soundings](http://127.0.0.1:8000/soundings.html) | Scrub to **Gather the rain** and tap River. Select **Hold print** to follow the melody out to sea. **Link to this isle** saves the island by name. |
 | [Flow](http://127.0.0.1:8000/?demo=mc#study=Flow) | Tap Bass to release particles. Follow the currents as Prominence becomes Spiral, or select Windblown to stay by the water. |
 | [Reflections](http://127.0.0.1:8000/?demo=mc#study=Reflections) | Set Drift to zero. Tap Bass to draw the light inwards, then Drums to trace six bounces in the mirror. |
 | [Glider](http://127.0.0.1:8000/?demo=mc#study=Glider) | Press Play and try C, E and G. Then try F♯ before the travellers meet. Watch for 68 in place of 13. |
@@ -59,6 +60,7 @@ The programme notes pair close observations with ideas for playing the works. So
 - [How far can a note travel?](../collection/through-the-print.md) follows six more prints from a stack of circles to five years of code.
 - [Growth from a single line](../collection/substrate.md) follows Jared S Tarbell’s Substrate.
 - [What does a returning chord remember?](../collection/harmonium.md) explores a musical interpretation of Jeff Palmer’s Harmonium.
+- [Where does the rain go?](../collection/soundings.md) follows the rivers of Sage Ross’s The Ruby Trader.
 - [What survives a change of pattern?](../collection/ediblemonad.md) visits Akshay Nair’s Entropy, Flow and Circles.
 
 ## Use it in a music player
@@ -69,7 +71,8 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
-| [v0.8.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.8.0) · [Browser API](../release/README.md) | 23 studies and 69 playable selections. [Six prints from Gȧrt](../release/README.md#six-prints-from-gȧrt) include an offline keyboard and a shared phrase. |
+| [Current checkout](../release/README.md) | 24 studies and 70 playable selections. [Soundings](../release/README.md#soundings) adds an island generator and a standalone demo. |
+| [v0.8.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.8.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.8.0/release/README.md) | 23 studies and 69 playable selections. [Six prints from Gȧrt](../release/README.md#six-prints-from-gȧrt) include an offline keyboard and a shared phrase. |
 | [v0.7.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.7.0/release/README.md) | In [Entropy](../release/README.md#entropy), shared notes blend ten prints. Each melody note sends a bend through the contours. |
 | [v0.6.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.6.0/release/README.md) | Licium Waves starts with straight threads. Each note shapes a travelling wave. |
 | [v0.5.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.5.0/release/README.md) | Includes Harmonium and the earlier Licium Waves, where notes follow fixed curves. |

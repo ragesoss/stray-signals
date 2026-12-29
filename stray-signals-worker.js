@@ -1,11 +1,17 @@
 import { renderDynamic, snapshotPainter } from './surface.js'
 import { paintWorkerFrame } from './canvas.js'
+import { mapBuffers, relief } from './soundings/relief.js'
 
 let render, paint, width, height
 self.onmessage = ({ data }) => {
-  if (data.canvas) {
+  if (data.raise) {
+    const map = relief(data.raise)
+    self.postMessage(map, mapBuffers(map))
+  } else if (data.prepare) {
+    render.prepare(data.prepare)
+  } else if (data.canvas) {
     render = renderDynamic(data.canvas.getContext('2d'), data.name, data.reducedMotion)
-  } else if (data.width) {
+  } else if (!render && data.width) {
     width = data.width
     height = data.height
     paint = snapshotPainter(data.name)

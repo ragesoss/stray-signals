@@ -9,6 +9,8 @@ import { overtone } from './overtone.js'
 import { lagoon } from './lagoon.js'
 import { harmonium, side as harmoniumSize } from './harmonium.js'
 import { substrate, paperWidth } from './substrate.js'
+import { soundings } from './soundings/index.js'
+import { print as islandPrint } from './soundings/print.js'
 
 const paintings = {
   ...Object.fromEntries(series.map((entry) => [entry.name, entry])),
@@ -31,6 +33,7 @@ const paintings = {
   Overtone: { paint: overtone, width: 1024 },
   Harmonium: { paint: harmonium, width: harmoniumSize, height: harmoniumSize },
   Substrate: { paint: substrate, width: paperWidth },
+  Soundings: { paint: islandPrint },
   'Aestus Lagoon': { paint: lagoon, width: 1656 },
 }
 
@@ -61,7 +64,7 @@ export function mountDynamic(root, name, reducedMotion, fail, quality) {
     const work = parallel(root, paintings[name], name, url, fail)
     if (work) return work
   }
-  return mountSurface(
+  const surface = mountSurface(
     root,
     name,
     reducedMotion,
@@ -71,6 +74,7 @@ export function mountDynamic(root, name, reducedMotion, fail, quality) {
     paintings[name].width,
     paintings[name].height,
   )
+  return name === 'Soundings' ? soundings(surface, root, url, reducedMotion, fail) : surface
 }
 
 export { mountSurface, combinePictures } from './canvas.js'

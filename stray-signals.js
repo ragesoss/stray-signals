@@ -132,6 +132,20 @@ for (const entry of series) {
   register(name, full, credit, 'drift', 'Drift', choices)
 }
 
+register(
+  'Soundings',
+  full,
+  {
+    artist: 'Sage Ross',
+    work: 'The Ruby Trader',
+    href: 'https://github.com/ragesoss/therubytrader',
+    text: 'After Sage Ross’s The Ruby Trader',
+    sourceLicense: publishedLicense('MIT'),
+  },
+  'drift',
+  'Pace',
+)
+
 export const studies = Object.freeze([...catalogue.keys()])
 // Accept saved v0.2 selections without listing those experiments as Swirl titles.
 const replacements = new Map([
@@ -199,6 +213,7 @@ export function mountStudy(
       stopped && last ? last.values : { ...defaults, ...values },
       reset,
     )
+    if (name === 'Soundings' && stopped) picture.stopped = true
     last = { ...picture, stopped, pulses: [], reset: false }
     try {
       work.draw(picture)

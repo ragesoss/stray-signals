@@ -31,6 +31,10 @@
     "type": "Prints"
   },
   {
+    "file": "soundings.md",
+    "type": "Motion"
+  },
+  {
     "file": "ediblemonad.md",
     "type": "Prints"
   }

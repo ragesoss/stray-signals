@@ -32,7 +32,20 @@ export function paintWorkerFrame(paint, frame) {
   }
   const details = {}
   const pattern = paint(frame, details)
-  self.postMessage(typeof pattern === 'string' ? { pattern, blend: details.blend } : null)
+  self.postMessage(
+    details.dataset
+      ? { dataset: details.dataset }
+      : typeof pattern === 'string'
+        ? { pattern, blend: details.blend }
+        : null,
+  )
+}
+
+function publish(canvas, fields) {
+  if (!fields) return
+  for (const [key, value] of Object.entries(fields)) {
+    if (canvas.dataset[key] !== value) canvas.dataset[key] = value
+  }
 }
 
 // Publish an immutable snapshot only when the corresponding pixels arrive.
@@ -77,6 +90,7 @@ export function mountSurface(
   const display = patternDisplay(canvas)
   let worker,
     render,
+    prepare,
     pending,
     busy = false
   if (canvas.transferControlToOffscreen && typeof Worker !== 'undefined') {
@@ -89,6 +103,7 @@ export function mountSurface(
       throw error
     }
     worker.onmessageerror = worker.onerror = fail
+    prepare = (data, transfer) => worker.postMessage({ prepare: data }, transfer)
     render = (frame) => {
       if (busy) pending = Array.isArray(frame.pulses) ? combinePictures(pending, frame) : frame
       else {
@@ -98,6 +113,7 @@ export function mountSurface(
     }
     worker.onmessage = ({ data } = {}) => {
       display.show(typeof data === 'string' ? data : data?.pattern, data?.blend)
+      publish(canvas, data?.dataset)
       busy = false
       if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
       if (pending) {
@@ -112,17 +128,21 @@ export function mountSurface(
     }
   } else {
     const paint = renderPrint(canvas.getContext('2d'), name, reducedMotion)
+    prepare = (data) => paint.prepare(data)
     render = (frame) => {
       const details = {}
       const pattern = paint(frame, details)
       display.show(pattern, details.blend)
+      publish(canvas, details.dataset)
+      if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
     }
-    canvas.dataset.ready = 'true'
+    if (!paint.prepare) canvas.dataset.ready = 'true'
   }
   root.append(canvas)
   return {
     canvas,
     display,
+    prepare,
     resize() {},
     draw: render,
     dispose() {

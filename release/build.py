@@ -1,4 +1,5 @@
 """Build the browser library from local, reviewed files only."""
+import base64
 import hashlib
 import io
 import json
@@ -81,8 +82,14 @@ def offline_preview(files, version, name, link_text, source):
         raise ValueError(f'Cannot inline {name}')
     # Scope the demo separately from the module's own top-level declarations.
     template = template.replace('</script>', '}\n</script>').replace(entry, module + '\n{')
-    link = f'https://github.com/ragesoss/stray-signals/blob/v{version}/{source}'
-    return template.replace(link_text, f'<a href="{link}">Read the code ↗</a>').encode()
+    if source is None:
+        payload = base64.b64encode(files['licences/stray-signals-source.zip']).decode()
+        link = (f'<a href="data:application/zip;base64,{payload}" '
+                'download="stray-signals-source.zip">Download source</a>')
+    else:
+        address = f'https://github.com/ragesoss/stray-signals/blob/v{version}/{source}'
+        link = f'<a href="{address}">Read the code ↗</a>'
+    return template.replace(link_text, link).encode()
 
 
 def swirl_preview(source):
@@ -126,6 +133,9 @@ def collect(selection, version):
                'upstream/reflections/README.md', 'release/swirl-preview.html'}
     if Path('swirl.js').read_text() != runpy.run_path('release/swirl.py')['module']():
         raise ValueError('Swirl module differs from its sources. Run python3 release/swirl.py')
+    if Path('soundings/island.js').read_text() != runpy.run_path('soundings/generate.py')['module']():
+        raise ValueError('Island generator differs from its sources. Run python3 soundings/generate.py')
+    sources.update(['upstream/ruby-trader/README.md', 'soundings.html', 'soundings/test.js'])
     sources.update('studies/' + path for path in (
         'README.md', 'atlas.js', 'build.py', 'catalogue.js', 'index.html', 'index.js',
         'room.js', 'score.js', 'style.css', 'test.js', 'waves.js', 'keys.js', 'worker.js',
@@ -162,7 +172,9 @@ def collect(selection, version):
         sums = original['checksums']
         expected = {name: value for value, name in
                     (line.split() for line in Path(sums).read_text().splitlines())}
-        for file in [*original['references'], *original.get('data', []), original['notice']]:
+        dependencies = original.get('dependencies', [])
+        for file in [*original['references'], *original.get('data', []), original['notice'],
+                     *(dep['notice'] for dep in dependencies)]:
             path = Path(file)
             relative = str(path.relative_to(Path(sums).parent))
             if digest(path.read_bytes()) != expected[relative]:
@@ -174,6 +186,8 @@ def collect(selection, version):
             raise ValueError(f'Missing upstream licence record for {name}')
         notes.extend([f'Upstream · {upstream_terms}', original['source'],
                       f"Adaptation · {study['adapter']}", study['changes']])
+        for dep in dependencies:
+            notes.append(f"Dependencies · {terms(dep)} · {dep['notice']}")
 
     source = {file: Path(file).read_bytes() for file in sources | code}
     # Keep the source archive runnable on its own, without the gallery or preview servers.
@@ -209,6 +223,12 @@ def main():
     files['licences/stray-signals-source.zip'] = archive(source)
     files['web/stray-signals.d.ts'] = source['release/stray-signals.d.ts']
     files['web/harmonium.html'] = source['harmonium.html']
+    files['web/soundings.html'] = source['soundings.html'].replace(
+        b'./soundings/print.js', b'./source/soundings/print.js')
+    files['soundings.html'] = offline_preview(
+        files, version, 'soundings.html',
+        '<a href="./source/soundings/print.js">Read the print code ↗</a> · '
+        '<a href="./example.html?study=Soundings">Play the parts ↗</a>', None)
     files['web/entropy.html'] = source['entropy.html']
     files['web/licium.html'] = licium_demo(source)
     files['web/example.html'] = source['example.html']

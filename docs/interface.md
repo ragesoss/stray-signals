@@ -87,6 +87,12 @@ The chord event carries harmonic context even when the pad is off. Pitch class i
 
 The first paint shows part of the line immediately. By 130 ms about 95% of the stroke is visible. The local flash lasts 350 ms and pigment spreads for 900 ms. Older seams fade and disappear after 40 seconds. Strikes above 0.8 can cross seams at least seven seconds old. Reduced motion puts down settled strokes. Stop or a rewind clears the sheet. [Mode Collapse’s request and prototype](https://github.com/ragesoss/stray-signals/issues/1) informed the timing and placement.
 
+### Soundings
+
+The [island generator](../upstream/ruby-trader/README.md) tries several islands and keeps the one best suited to the game. Each attempt records its own mesh, ocean flood, elevation ranking and drainage order. The [print](../soundings/print.js) shows the chosen history in both directions. Each voice can change the timing of local decisions between stages. At the end of a stage the result meets the recorded value.
+
+The [score](../soundings/score.js) advances on the host timeline. Only the construction clock reverses. A second worker prepares the next map during the return trip. [Seed, pace and stage controls](../release/README.md#soundings) let a player revisit an island or stay with a particular process.
+
 ### Entropy
 
 [One study](../entropy.js) accepts all five voices and clock ticks. `studyInfo('Entropy').patterns` lists the ten named choices. Pass `{ pattern: 'Echoes', drift: 0.7 }` as the third argument to `frame` to keep a pattern. Omitting the name enables Cycle. The gallery stores the chosen pattern alongside the study in the URL.

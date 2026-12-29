@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soundings · Stray Signals</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e34;--paper:#f6f3e9;--accent:#a3361e;--line:#cec9bc}
+body{margin:0 auto;max-width:1700px;background:var(--paper);color:var(--ink);padding:0 clamp(14px,3vw,54px) 30px;font:15px/1.5 system-ui,sans-serif}
+header,nav,footer,form,.group,.col{display:flex;gap:14px;align-items:center}
+header,nav,footer{justify-content:space-between}
+header{padding:17px 0 16px}
+h1{font:normal clamp(36px,3.6vw,55px)/1 Georgia,serif;letter-spacing:-.045em;margin:4px 0 0}
+small,label,button em,output{font:11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
+small,label{color:var(--accent)}
+input,button{background:none;color:var(--ink);font:inherit;border:0;border-bottom:1px solid var(--line);padding:8px 11px}
+button,summary{cursor:pointer}
+button:hover,button.hit{color:var(--accent);border-color:var(--accent)}
+button.hit{background:#eee3ce}
+button span{font:18px Georgia,serif}
+button em{margin-left:9px;color:#635e54}
+input{font:23px Georgia,serif;padding:4px 0;width:12ch;min-width:0}
+form{align-items:end}
+label{display:flex;flex-direction:column}
+a{color:inherit;text-decoration-color:#aeaa9c;text-underline-offset:4px}
+#reroll{color:var(--accent)}
+#stage{width:100%;height:clamp(32vw,calc(100dvh - 300px),88vw);max-height:calc(90vw - 6px);min-height:min(535px,40vw);position:relative;background:#103447;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+#wait{position:absolute;inset:46% 0 auto;color:#fff0cb;text-align:center;font:italic 26px Georgia,serif}
+nav{padding:13px 0}
+.group{gap:5px}
+footer{font-size:14px;align-items:baseline;border-top:1px solid var(--line);padding:14px 0;gap:10px}
+details{max-width:min(68ch,100%)}
+summary{color:var(--accent)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+h2{font:26px Georgia,serif}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:1100px){button em{display:block;margin:2px 0 0}button{padding:7px 10px}nav{gap:6px}#stage{height:min(80vw,calc(100dvh - 308px))}}
+@media(max-width:760px){header,nav,footer{flex-wrap:wrap}header{padding:13px 0;gap:10px}form{justify-content:space-between;gap:8px;width:100%}input{width:100%}label{flex:1;min-width:0}#stage{height:97vw;max-height:none}footer{flex-direction:column;gap:10px}.group{order:-1;display:grid;grid-template-columns:repeat(5,1fr);width:100%;gap:4px}.group button{padding:6px 0}button span{font-size:16px}button em{font-size:10px}output{font-size:10px;letter-spacing:.025em}h1{font-size:38px}}
+#sequence{display:grid;align-items:center;gap:20px;grid-template-columns:minmax(265px,auto) 1fr 110px;padding-top:10px}
+#sequence input{accent-color:var(--accent);width:100%;margin:0;padding:5px 0;border:none;cursor:ew-resize}
+#sequence button{padding:6px 0;color:var(--accent);border:0}
+#phase{font:italic 19px/1.2 Georgia,serif}
+#phase small{display:inline-block;margin-right:10px;font-style:normal}
+#sequence+nav{padding:8px 0 12px}
+@media(max-width:720px){#sequence{grid-template-columns:1fr auto;gap:0 6px}#sequence input{grid-area:2/1/3/3}#phase{font-size:16px}#sequence button{font-size:13px}}
+</style>
+<header>
+  <div><small>Stray Signals &nbsp; / &nbsp; The Ruby Trader</small><h1>Soundings</h1></div>
+  <form><label>Isle name<input id="name" required maxlength="100" spellcheck="false" autocomplete="off"></label><button>Draw</button><button id="reroll" type="button">New isle</button></form>
+</header>
+<div id="stage"><div id="wait" role="status">Raising the island…</div></div>
+<section id="sequence" aria-label="Making the island">
+<div id="phase"></div>
+<input type="range" aria-label="Island generation" id="position" min="0" max="22" step=".01" value="0">
+<button id="skip" aria-pressed="false">Hold print</button>
+</section>
+<nav aria-label="Silent score">
+  <button id="run">Pause</button>
+  <div class="group">
+    <button data-part="bass"><span>Tide</span><em>Bass</em></button>
+    <button data-part="melody"><span>River</span><em>Melody</em></button>
+    <button data-part="chord"><span>Ridge</span><em>Chord</em></button>
+    <button data-part="pluck"><span>Shore</span><em>Pluck</em></button>
+    <button data-part="drum"><span>Surf</span><em>Drum</em></button>
+  </div>
+  <output id="count">Silent study</output>
+</nav>
+<footer>
+<details><summary>About the island and the code</summary>
+<h2>Soundings</h2>
+<p>In Sage Ross’s <a href="https://github.com/ragesoss/therubytrader/tree/18f9f703608a883d83336c836559e9fa0c2a3af6"><i>The Ruby Trader</i> (2019)</a>, the colour of a pixel helped decide where a town could stand. The island came from <a href="https://www.redblobgames.com/maps/mapgen2/">Amit Patel’s Mapgen2</a>. In April, Ross began a <a href="https://github.com/ragesoss/therubytrader/commit/1115cf5d52c6b97abdadfc1bd257fab5dc0f195f">Ruby experiment</a> to give every game a new island.</p>
+<p>Soundings takes up that idea. An island forms, retraces its steps until the last point vanishes, then gives way to a new one. Use <b>Link to this isle</b> to save a favourite, or enter its exact name to see it again.</p>
+<p>The generator follows <a href="https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/">Patel’s polygonal map method</a>. It scatters points, connects neighbours by Delaunay triangulation, floods the ocean from the edges and ranks the land by elevation. Rain falls across the mesh. Wherever enough water runs together, a river appears.</p>
+<p>Drag the slider to pause at a stage, then tap a voice to explore it. <b>Hold print</b> keeps the finished island in motion. <b>Resume loop</b> starts the return trip.</p>
+<p>The notes always travel forward. At first, pitch picks out rings of points and neighbouring edges. Bass shifts the flood front, chords change the height of the ridges, and drums hurry water down the drainage network. Melody and plucked notes pick out parts of the island where new vegetation appears.</p>
+<p>This print uses the game’s height filter, river paths and coastline. Stray Signals turns elevation and distance from shore into bands of ink. Bass raises the tide and percussion pulls it back. Chords shift the contour lines uphill. Melody chooses a river by pitch and follows its flow. Plucked notes send a line along the original shore.</p>
+<p>Original experiment (2019) · <a href="https://github.com/ragesoss/therubytrader/blob/1115cf5d52c6b97abdadfc1bd257fab5dc0f195f/utilities/map_fetcher.rb">42 lines of Ruby in map_fetcher.rb</a><br>
+Island generator from the game’s <a href="https://github.com/ragesoss/therubytrader/commit/1431b4f007b34964310ada0258e4d9ef861071c4">December 2026 AI rewrite</a> · <a href="https://github.com/ragesoss/therubytrader/blob/2a4ea713b028cc258b68865d6c16561a7d2ece54/docs/js/utilities/island.js">552 lines of JavaScript in island.js</a><br>
+Stray Signals · <a href="./soundings/print.js">Read the print code ↗</a> · <a href="./example.html?study=Soundings">Play the parts ↗</a></p>
+<details><summary>Credits and notices</summary><p>The included Ruby Trader generator files are by Sage Ross (MIT). Delaunator is by Mapbox (ISC) and robust-predicates by Vladimir Agafonkin (Unlicense).</p></details>
+</details>
+<span>Silent study &nbsp; · &nbsp; <a id="seed">Link to this isle</a></span>
+</footer>
+<script type="module">
+import { mountStudy } from './stray-signals.js'
+const el = (id) => document.getElementById(id)
+const keys = [...document.querySelectorAll('[data-part]')]
+const buttons = Object.fromEntries(keys.map((b) => [b.dataset.part, b]))
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+const pattern = ['bm', 'p', 'm', '', 'c', 'm', 'd', 'p', 'b', 'm', 'c', 'm', 'd', '', 'p', 'm']
+const voices = { b: 'bass', m: 'melody', p: 'pluck', c: 'chord', d: 'drum' }
+let view,
+  watcher,
+  handle,
+  last,
+  current,
+  position,
+  manual = 0,
+  beat,
+  due,
+  now,
+  running = !reduce,
+  pinned = false,
+  external = false
+function update() {
+  const { seed, stage, position, phase, count } = view.canvas.dataset
+  if (!seed) return
+  if (seed !== current) {
+    if (!current || el('name').value === current) el('name').value = seed
+    current = seed
+    const link = new URL(location.href)
+    link.searchParams.set('seed', seed)
+    el('seed').href = link.href
+    el('wait').hidden = true
+    if (running && !handle) handle = requestAnimationFrame(tick)
+  }
+  const slider = el('position')
+  slider.value = position
+  if (slider.getAttribute('aria-valuetext') !== phase) {
+    slider.setAttribute('aria-valuetext', phase)
+    const index = document.createElement('small')
+    index.textContent = stage.padStart(2, '0')
+    el('phase').replaceChildren(index, phase)
+  }
+  if (el('count').value !== count) el('count').value = count
+}
+function flash(name) {
+  const key = buttons[name]
+  if (!Object.hasOwn(buttons, name)) return
+  key.classList.add('hit')
+  clearTimeout(key.dim)
+  key.dim = setTimeout(() => key.classList.remove('hit'), 225)
+}
+function frame(t, events = []) {
+  now = t
+  for (const event of events) flash(event.name)
+  view.frame(now, events, { hold: pinned, position })
+}
+function tick(stamp) {
+  handle = null
+  if (!running || !current || external) return
+  const t = now + (last == null ? 0 : Math.min(0.12, (stamp - last) / 1000))
+  last = stamp
+  const events = []
+  if (t >= due) {
+    for (const ch of pattern[beat % pattern.length])
+      events.push({
+        name: voices[ch],
+        pitch: (beat * 700 + 300) % 1200,
+        amount: beat % 4 ? 0.63 : 1,
+      })
+    beat++
+    due = t + 0.56
+  }
+  frame(t, events)
+  handle = requestAnimationFrame(tick)
+}
+function toggle(on) {
+  running = on
+  last = null
+  el('run').textContent = running ? 'Pause' : 'Play'
+  cancelAnimationFrame(handle)
+  handle = running && current ? requestAnimationFrame(tick) : null
+}
+function pin(on) {
+  pinned = on
+  el('skip').textContent = on ? 'Resume loop' : 'Hold print'
+  el('skip').setAttribute('aria-pressed', String(on))
+}
+el('position').oninput = (e) => {
+  if (!current) return
+  external = false
+  toggle(false)
+  pin(false)
+  position = Number(e.target.value)
+  frame(now)
+}
+el('skip').onclick = () => {
+  if (!current) return
+  external = false
+  position = undefined
+  pin(!pinned)
+  frame(now)
+}
+el('run').onclick = () => {
+  external = false
+  due = now
+  if (!running) position = undefined
+  toggle(!running)
+}
+for (const key of keys)
+  key.onclick = () => {
+    if (!current) return
+    if (!running && !pinned) position = Number(el('position').value)
+    frame(running ? now : now + 0.3, [
+      { name: key.dataset.part, pitch: (++manual * 500) % 1200, t: now },
+    ])
+  }
+function draw(seed) {
+  watcher?.disconnect()
+  view?.dispose()
+  current = undefined
+  last = null
+  now = beat = due = 0
+  external = false
+  position = running ? undefined : 22
+  pin(false)
+  el('wait').hidden = false
+  el('wait').textContent = 'Raising the island…'
+  el('name').value = seed ?? ''
+  // Honour reduced motion by opening paused. Play and the scrubber are explicit opt-ins.
+  view = mountStudy(el('stage'), 'Soundings', {
+    reducedMotion: false,
+    values: { seed },
+    onError(error) {
+      toggle(false)
+      el('wait').hidden = false
+      el('wait').textContent = 'Could not raise the island. Try another name.'
+      console.error(error)
+    },
+  })
+  view.canvas.setAttribute('aria-label', 'Moving contour print of an island and its rivers')
+  watcher = new MutationObserver(update)
+  watcher.observe(view.canvas, {
+    attributes: true,
+    attributeFilter: ['data-position', 'data-seed', 'data-phase'],
+  })
+  frame(0)
+  update()
+  toggle(running)
+}
+document.querySelector('form').onsubmit = (e) => {
+  e.preventDefault()
+  if (el('name').value.trim()) draw(el('name').value.trim())
+}
+el('reroll').onclick = () => draw()
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) toggle(false)
+})
+window.soundings = {
+  get ready() {
+    return !!current && !view.canvas.dataset.loading
+  },
+  get seed() {
+    return current
+  },
+  frame(t, pulses) {
+    if (!current || !Number.isFinite(t) || t < 0) return
+    if (!external) {
+      toggle(false)
+      external = true
+      position = undefined
+      view.frame(null)
+    }
+    frame(t, pulses)
+  },
+}
+draw(new URL(location.href).searchParams.get('seed') || undefined)
+</script>
+</html>

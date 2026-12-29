@@ -190,6 +190,11 @@ const pieces = {
     'Straight cracks grow until they reach another crack or the edge of the sheet. A new crack can leave an older one at a right angle. Fine grains of pigment spread up to the next boundary, gradually dividing the page into city blocks.',
     'Each attack starts one line. Strong strikes can break through old seams, and after forty seconds a seam disappears, opening space for the next line.',
   ],
+  Soundings: [
+    source('2019-04-14', 'https://github.com/ragesoss/therubytrader/commit/1115cf5d52c6b97abdadfc1bd257fab5dc0f195f'),
+    'In The Ruby Trader, the colour of a pixel helped decide where a town could stand. Ross wanted a new island for every game. Following Amit Patel’s polygonal map method, a Delaunay mesh joins scattered points. The sea floods in from the edges. Rain collects downhill until the streams become rivers. The island retraces its growth, then another takes its place.',
+    'The beat sets the pace. Bass pushes the flood inland and drums hurry the runoff. Chords lift the ridges. As the print takes shape, melody notes follow rivers and plucks trace the shore.',
+  ],
   Harmonium: [
     Object.freeze({ value: '2022-06-30', kind: 'artwork', href: 'https://jpalmer.dev/2022/07/harmonium/' }),
     'A circle meets a gently warped grid. Blending their directions gives each point two paths at right angles. A line follows one of them both ways until it meets earlier ink. New lines start beside it. Long strokes have the broadest middles and each end comes to a point.',

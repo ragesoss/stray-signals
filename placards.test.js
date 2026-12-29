@@ -159,6 +159,12 @@ test('code credits are immutable and count exactly the linked files', async () =
         if (summary === code.adaptation) {
           assert.equal(href, new URL('./' + name, import.meta.url).href)
           assert.equal(lines, await lineCount(name))
+        } else if (language === 'Ruby') {
+          assert.equal(
+            href,
+            'https://github.com/ragesoss/therubytrader/blob/1115cf5d52c6b97abdadfc1bd257fab5dc0f195f/utilities/map_fetcher.rb',
+          )
+          assert.equal(lines, 42)
         } else if (language === 'Processing') {
           assert.equal(
             href,

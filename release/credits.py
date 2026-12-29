@@ -23,6 +23,8 @@ def measure(path, href=None):
 
 def link(upstream, path):
     url = upstream['source']
+    if path.startswith('upstream/ruby-trader/'):
+        return url.replace('/tree/', '/blob/') + '/' + path.split('/docs/js/')[1]
     if path.startswith('upstream/swirl/'):
         base = url.split('/site')[0].replace('/tree/', '/blob/')
         return base + '/' + path.removeprefix('upstream/swirl/')
@@ -45,7 +47,8 @@ def adapters(study):
     # Count the code that prepares history, excluding its generated table.
     # swirl.js joins Protonk's files mechanically. art.js is the musical adapter.
     generated = {'swirl.js', *study.get('generated', [])}
-    return [path for path in study['files'] if path not in generated] + study.get('generators', [])
+    return [path for path in study['files'] if path not in generated and
+            not path.startswith('upstream/')] + study.get('generators', [])
 
 
 def catalogue(selection):
@@ -59,6 +62,11 @@ def catalogue(selection):
         else:
             upstream = study['upstream']
             original = [measure(path, link(upstream, path)) for path in upstream['references']]
+            if name == 'Soundings':
+                # The 2019 Ruby experiment is linked only. Its last line has no newline.
+                original.insert(0, ['map_fetcher.rb', 'Ruby', 42,
+                    'https://github.com/ragesoss/therubytrader/blob/'
+                    '1115cf5d52c6b97abdadfc1bd257fab5dc0f195f/utilities/map_fetcher.rb'])
         rows[name] = dict(original=original, adaptation=[[p, *measure(p)[1:]] for p in adapters(study)])
     return rows
 
