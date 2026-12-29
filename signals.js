@@ -57,7 +57,13 @@ export function twoLights(replyPart) {
       for (const cue of cues) {
         if (cue.kind !== 'attack') continue
         const name = cue.part === 'bass' ? 'flare' : cue.part === replyPart ? 'reply' : null
-        if (name) pulses.push({ name, t: cue.t, amount: cue.strength ?? 0.5 })
+        if (name)
+          pulses.push({
+            name,
+            t: cue.t,
+            amount: cue.strength ?? 0.5,
+            ...(Number.isFinite(cue.pitch) && { pitch: cue.pitch }),
+          })
       }
       return { t, reset, state, pulses, values: {} }
     },

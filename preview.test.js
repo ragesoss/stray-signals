@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { chamber } from './chamber.js'
 import { chamberPulses, modeFrames } from './mode-stage.js'
 import { bandVoices, demoVoices } from './voices.js'
-import { catalogue, galleryControls, reference } from './catalogue.js'
+import { catalogue, galleryControls, galleryPlacard, reference } from './catalogue.js'
 
 const row = (kind, t, seq, extra) => Object.freeze({ kind, t, seq, ...extra })
 test('the adapter reads a frozen due prefix once and leaves the wheel its queue', () => {
@@ -33,7 +33,7 @@ test('the adapter reads a frozen due prefix once and leaves the wheel its queue'
   assert.deepEqual(frame(2.5, queue), first)
 })
 
-for (const name of ['Tidal', 'Epicycle']) {
+for (const name of ['Glider', 'In Passing']) {
   test(name + ' follows bass and melody only and drops backlog on return', () => {
     const frame = modeFrames(name)
     frame(0)
@@ -107,12 +107,12 @@ const events = Object.freeze(
 )
 
 test('multi-voice studies use the full queue, with separate credits and controls', () => {
-  assert.equal(catalogue.length, 13)
+  assert.equal(catalogue.length, 22)
   assert.equal(galleryControls.Substrate.key, 'pigment')
   assert.equal(galleryControls['Aestus Lagoon'].key, 'swell')
   assert.match(reference('Substrate').artist, /Tarbell/)
   assert.match(reference('Aestus Lagoon').artist, /Spasić/)
-  for (const name of ['Aestus Lagoon', 'Substrate', 'Flow']) {
+  for (const name of Object.keys(galleryControls)) {
     const read = modeFrames(name)
     assert.deepEqual(
       read(1, events).pulses.map((p) => p.name),
@@ -144,4 +144,32 @@ test('MC sends held bass and pitch classes, ignoring unrelated events and zero s
   )
   assert.ok(shot.tracks.some((p) => p.start === 0.2 && p.kind === 'delta'))
   assert.equal(shot.tracks.filter((p) => p.end === 0.2).length, 0)
+})
+
+test('the gallery credits the two playable Swirl adaptations by title', async () => {
+  const { onPaper } = await import('./catalogue.js')
+  for (const name of ['Glider', 'In Passing']) {
+    assert.equal(reference(name).artist, 'Protonk')
+    assert.equal(reference(name).relation, 'adaptation')
+    assert.equal(reference(name).work, name)
+    assert.ok(catalogue.includes(name))
+    assert.equal(onPaper(name), false)
+  }
+})
+
+test('all gallery previews have placards, including the six prints outside the kit', () => {
+  for (const name of catalogue) {
+    const work = galleryPlacard(name)
+    assert.equal(work.title, name)
+    assert.equal(work.href, reference(name).href)
+    assert.ok(work.date && work.description && work.response)
+    assert.ok(work.code.original.lines && work.code.adaptation.lines)
+    if (work.collection === 'Gȧrt') {
+      const [file] = work.code.original.files
+      assert.equal(file.language, 'Kotlin')
+      assert.ok(file.href.endsWith('/' + file.name) && file.name.endsWith('.kt'))
+    }
+  }
+  assert.equal(galleryPlacard('Butterfly').collection, 'Gȧrt')
+  assert.equal(galleryPlacard('Entropy', 'Butterfly').collection, 'Entropy')
 })

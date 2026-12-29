@@ -1,6 +1,7 @@
 // The wheel remains mounted. Mode Collapse owns the transport, queue and clock.
+import { studyInfo } from './stray-signals.js'
 import { study } from './art.js'
-import { catalogue, galleryControls, mountGallery, reference } from './catalogue.js'
+import { catalogue, galleryControls, mountGallery, reference, onPaper } from './catalogue.js'
 import { modeVoices } from './voices.js'
 import { withVoices } from './voice-controls.js'
 import { synth, twoLights } from './signals.js'
@@ -61,11 +62,11 @@ const installed = new WeakMap()
 // Playground only. The published API leaves the player and event wiring to the host.
 export function installStage() {
   const stage = document.getElementById('stagebody')
-  const initialStudy = new URLSearchParams(location.search).get('study')
-  return installSwitcher(stage, initialStudy).frame
+  const query = new URLSearchParams(location.search)
+  return installSwitcher(stage, query).frame
 }
 
-function installSwitcher(stage, initialStudy) {
+function installSwitcher(stage, query) {
   if (installed.has(stage)) return installed.get(stage)
   const mixers = new Map()
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -143,18 +144,19 @@ function installSwitcher(stage, initialStudy) {
     if (disposed) return
     showWheel()
     const name = picker.value
-    const print = reference(name)
-    surface.classList.toggle('print', Boolean(print))
+    const source = reference(name)
+    const print = onPaper(name)
+    surface.classList.toggle('print', print)
     surface.hidden = false
     stage.classList.add('show-art')
     wheel.classList.remove('sel')
     art.classList.add('sel')
     wheel.setAttribute('aria-pressed', 'false')
     art.setAttribute('aria-pressed', 'true')
-    credit.hidden = !print
-    if (print) {
-      credit.href = print.href
-      credit.textContent = print.artist + ' ↗'
+    credit.hidden = !source
+    if (source) {
+      credit.href = source.href
+      credit.textContent = (source.text ?? source.artist) + ' ↗'
     }
     try {
       work = print
@@ -164,7 +166,9 @@ function installSwitcher(stage, initialStudy) {
       if (control) {
         if (!mixers.has(name)) {
           const values =
-            name === 'Flow' ? { pattern: new URLSearchParams(location.search).get('pattern') } : {}
+            studyInfo(name)?.patterns
+              ? { pattern: query.get('pattern'), direction: query.get('direction') }
+              : {}
           mixers.set(name, { open: false, muted: new Set(), value: 100, values })
         }
         work = withVoices(work, motion.matches, mixers.get(name), toolbar, surface, control, resize)
@@ -203,6 +207,7 @@ function installSwitcher(stage, initialStudy) {
   }
   function select(name) {
     if (disposed) return
+    name = studyInfo(name)?.name ?? name
     if (!catalogue.includes(name)) return showWheel()
     if (work && picker.value === name) return
     picker.value = name
@@ -228,6 +233,6 @@ function installSwitcher(stage, initialStudy) {
     },
   }
   installed.set(stage, controls)
-  select(initialStudy)
+  select(query.get('study'))
   return controls
 }

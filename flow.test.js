@@ -30,7 +30,7 @@ function painter(reduced = false) {
     return { active, sample }
   }
 }
-test('Flow exposes eight immutable pattern choices and filters unknown titles', () => {
+test('Flow and Entropy own their pattern lists, including two different Echoes', () => {
   assert.equal(info.credit.artist, 'Akshay Nair')
   assert.equal(info.credit.href, 'https://ediblemonad.dev/creative-coding/flow')
   assert.equal(info.control.key, 'drift')
@@ -53,6 +53,7 @@ test('Flow exposes eight immutable pattern choices and filters unknown titles', 
   assert.deepEqual(selected.values, { pattern: ['Journey', 'Echoes', 'Spiral'], drift: 1 })
   const values = { pattern: ['Echoes', 'Journey'], direction: 'in' }
   assert.deepEqual(pictureFor(info, 0, [], values).values, { pattern: values.pattern, drift: 1 })
+  assert.equal(pictureFor(studyInfo('Entropy'), 0, [], values).values.pattern, 'Echoes')
   assert.equal(frame(0, { from: 'Bloom', to: 'Echoes', mix: 0.3 }).values.pattern, undefined)
 })
 

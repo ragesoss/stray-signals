@@ -33,6 +33,10 @@ Keep the artist’s title, credit and original link visible in the picker and in
 
 Use `adaptation` when the study draws on the artist’s source. Use `interpretation` for an independent implementation of a published rule. Compare [SF12](upstream/gart/README.md#comparison) with [Substrate](collection/substrate.md). In both cases the original artist gets a byline. When the work has several sources, distinguish the original idea, the algorithm and the particular code the study runs.
 
+When a study enters the kit, add [a placard](placards.js) for it and for each pattern and collection it brings in. Start with something the viewer can see. Explain the rule that produces it using the source, then describe the musical response separately. Link a date to the artist’s record of the work or to a dated revision of the relevant code. Use the [matching date kind](release/README.md#placards) and leave the date null when the evidence runs out.
+
+Make the code easy to find. Record each selected source file and its pinned link in the [release selection](release/selection.json). Update [the code credit generator](release/credits.py) for new languages or source layouts. Run `python3 release/credits.py` after changing a sketch or adapter, then check the [counts and scope](release/README.md#code-credits) with `npm test`. Run `python3 release/credits.py --check` to check for stale counts without rewriting the files.
+
 Follow the [licensing checklist](LICENSING.md#adding-a-work) for each host. Before distributing anything, record the licence or permission for the code, images, fonts, shaders and any preview separately. Keep the required notices with the build. When in doubt, keep the link and omit the copy. A link in the collection never causes the player to run remote code.
 
 Keep one small record beside the adaptation. Include the source URL and immutable revision or release digest, entry point, build command and tool versions, local changes, assets included, credits, permission evidence and a check against the original. See [keeping upstream work intact](BRIEF.md#keeping-upstream-work-intact).

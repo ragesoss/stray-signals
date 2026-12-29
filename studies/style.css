@@ -1,0 +1,197 @@
+:root {
+  --ink: #222724;
+  --soft: #64675e;
+  --line: #cfcec3;
+  --red: #b54222;
+  --paper: #f6f5ed;
+  --mono: 0.75rem/1.4 ui-monospace, monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.55 system-ui, sans-serif;
+  accent-color: var(--red);
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {width:min(93%, 1330px); margin:0 auto}
+header, h1, .switch, .byline, .source, #player, .transport, .tempo, .drift, .parts, .line, .settings {
+  display:flex; align-items:center;
+}
+header {gap:1.3rem; padding:1.1rem 0; border-bottom:1px solid var(--line)}
+h1,h2 {margin:0; font: normal 2rem/1.08 Georgia, serif; letter-spacing:-.045em}
+h1 {gap:.65rem; font-size:1.65rem}
+svg {width:1.2rem; height:1.2rem; stroke:currentColor; fill:none; stroke-width:1.6; display:block}
+h1 svg {width:2.1rem; height:1.8rem; stroke:var(--red)}
+.edition,.number,h3,.line,.tempo,.settings,.source span {font:var(--mono); color:var(--soft)}
+.edition,h3 {text-transform:uppercase; letter-spacing:.1em}
+.edition {border-left:1px solid var(--line); padding-left:1.3rem}
+a {color:inherit; text-underline-offset:.2em; text-decoration-color:#9d9c90}
+button,select {cursor:pointer; color:inherit; font:inherit; background:transparent}
+button {
+  border:1px solid var(--line);
+  border-radius:2rem;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  padding:.52rem .9rem;
+  font-size:.875rem;
+  line-height:1.4;
+  gap:.48rem;
+}
+button:hover {border-color:currentColor}
+a:hover,h2:hover {color:var(--red)}
+:focus-visible,h2:focus-within {outline:2px solid var(--red);outline-offset:3px}
+#compare {margin-left:auto}
+#compare[aria-pressed="true"],#play {background:var(--ink); color:var(--paper); border-color:transparent}
+nav {display:flex; gap:clamp(.75rem,3vw,3rem); overflow:auto; margin-bottom:1.35rem}
+nav button {padding:.95rem 0 .7rem; white-space:nowrap; border:0; border-bottom:2px solid transparent; border-radius:0}
+nav button[aria-current="true"] {border-color:var(--red); color:var(--red)}
+nav button:focus-visible {outline-offset:-2px}
+nav small {font:var(--mono); color:var(--soft)}
+#works {--side:clamp(24rem,calc(100svh - 19rem),52rem); display:grid; gap:2rem}
+article {display:grid; grid-template-columns:minmax(0, 1.8fr) minmax(20rem, 1fr); grid-template-rows:auto 1fr; grid-template-areas:"art title" "art notes"; column-gap:clamp(2rem,4vw,4rem)}
+.title {grid-area:title; min-width:0}
+.switch {gap:.4rem; margin-bottom:1.1rem}
+.switch button, #reset {width:2.3rem; height:2.3rem; padding:0; font-size:1.15rem}
+.number {margin-right:auto; font-variant-numeric:tabular-nums}
+h2 {position:relative; font-size:clamp(2rem,3.2vw,3.3rem); text-wrap:balance}
+h2 span::after {content:""; display:inline-block; width:.2em; height:.2em; border:solid currentColor; border-width:0 2px 2px 0; transform:translate(.4em,-.2em) rotate(45deg)}
+h2 select {position:absolute; inset:0; opacity:0; width:100%; font:1rem system-ui,sans-serif}
+.byline, .source {gap:.65rem; flex-wrap:wrap; font-size:.875rem; color:var(--soft); margin-top:.7rem}
+.byline time:not(:empty)::before {content:"·"; margin-right:.65rem}
+.sheet {grid-area:art; width:100%; height:var(--side); min-width:0; align-self:center; background:#e7e6dc; display:grid; place-items:center}
+.sheet canvas {min-width:0; min-height:0; max-width:100%; max-height:var(--side)}
+.notes {grid-area:notes; min-width:0; align-self:start}
+p {max-width:65ch; margin:.35rem 0 1.15rem}
+.about {margin-top:1.4rem}
+h3 {color:var(--red); margin:0}
+.settings {gap:1rem; flex-wrap:wrap; padding:.4rem 0}
+.patterns select {max-width:10rem; padding:.4rem; border:1px solid var(--line)}
+.drift,.tempo {gap:.7rem}
+input {margin:0; height:1.35rem; width:7rem; cursor:ew-resize}
+.source {border-top:1px solid var(--line); padding-top:.85rem; justify-content:space-between; font-size:.825rem}
+#player {border-top:1px solid var(--line); margin-top:1.45rem; padding:1.25rem 0 1rem; gap:clamp(1rem,2.8vw,3rem)}
+.transport, .parts {gap:.4rem}
+#play {min-width:6rem}
+#play:hover,#compare[aria-pressed="true"]:hover {background:var(--red)}
+.sequence {flex:1; min-width:8rem}
+#phrase {height:1rem; display:flex; align-items:end; gap:3px}
+#phrase i {height:55%; flex:1; background:var(--line)}
+#phrase i:nth-child(4n+1) {height:100%}
+#phrase i:nth-child(n+25) {background:transparent; border-bottom:2px solid var(--line)}
+#phrase i.played {background:var(--red); border:none}
+.line {justify-content:space-between; margin-top:.42rem}
+.parts button {padding:.42rem .7rem; font-size:.81rem}
+.parts button::before {content:""; width:.43rem; height:.43rem; border-radius:50%; background:var(--soft); transition:background-color .22s}
+.parts button.hit::before {background:#f04b15; box-shadow:0 0 0 3px #ed5e3626; transition:none}
+.parts button[aria-pressed="false"] {text-decoration:line-through; color:var(--soft)}
+.parts button[aria-pressed="false"]::before {background:var(--line)}
+.tempo output {width:7ch; text-align:right}
+footer { color:var(--soft); font-size:.83rem; margin:.5rem 0 2rem}
+#works.pair {grid-template-columns:repeat(2,minmax(0,1fr)); --side:min(44vw,62svh)}
+.pair article {display:flex; flex-direction:column; min-width:0}
+.pair .title {margin-bottom:1rem}
+.pair .switch {float:right; padding-left:.5rem; margin:0}
+.pair .number {display:none}
+.pair h2 {font-size:clamp(1.6rem,2.5vw,2.3rem)}
+.pair .sheet {margin-top:auto}
+.pair .notes {flex:1; width:100%}
+
+@media(max-width:1150px) {
+  #player {display:grid; grid-template-columns:auto 1fr auto; gap:1rem}
+  .parts {grid-row:2; grid-column:1/-1}
+}
+@media(max-width:1050px) {
+  .sheet {height:min(54vw,var(--side))}
+  .pair .sheet {height:var(--side)}
+  article {grid-template-columns:minmax(0,1.4fr) minmax(18rem,1fr); column-gap:1.5rem}
+}
+@media(max-width:740px) {
+  body {width:92%}
+  header {padding:.8rem 0}
+  h1 {font-size:1.4rem; gap:.45rem}
+  .edition {display:none}
+  nav {margin-bottom:.85rem; gap:1.2rem}
+  nav button {padding:.7rem 0; font-size:.82rem}
+  #works, #works.pair {display:block; --side:min(92vw,62svh)}
+  #works article {display:flex; flex-direction:column}
+  .switch {float:right; padding-left:.5rem; margin:0}
+  .number {display:none}
+  .sheet, .pair .sheet {height:var(--side)}
+  .title {margin-bottom:.8rem}
+  h2,.pair h2 {font-size:1.85rem}
+  .byline {margin-top:.4rem}
+  .about {margin-top:.9rem}
+  .notes {width:100%}
+  .pair article + article {margin-top:2rem}
+  #player {display:flex; flex-wrap:wrap; gap:.85rem; padding-top:1rem; margin-top:1rem}
+  .tempo {flex:1}
+  .tempo input {flex:1; min-width:4rem}
+  .sequence {flex-basis:100%; order:-1}
+  .parts {width:100%; flex-wrap:wrap; gap:.22rem; justify-content:space-between}
+  .parts button {font-size:.76rem; padding:.5rem .4rem; gap:.35rem}
+  #play {min-width:4.6rem}
+  .source {padding-top:.6rem}
+}
+@media(prefers-reduced-motion:reduce) {
+  .parts button::before {transition:none}
+}
+
+.patterns,.amount {display:flex; gap:.65rem; align-items:center; flex-wrap:wrap}
+.patterns {width:100%}
+.rule {font-size:.88rem; color:var(--soft); margin:.65rem 0}
+@media(min-width:741px) {
+  main:has(.pair) {display:flex; flex-direction:column}
+  main:has(.pair) nav {order:-2; margin-bottom:.3rem}
+  main:has(.pair) #player {order:-1; margin-top:0; border-bottom:1px solid var(--line); margin-bottom:1rem; padding:.9rem 0}
+  .pair .sheet {margin-top:0}
+  .pair .notes {flex:initial}
+}
+
+.waves {font-size:.83rem; margin:.7rem 0}
+.waves div, .waves label {display:flex; align-items:center; flex-wrap:wrap; gap:.5rem}
+.waves button, #solo {padding:.32rem .62rem; font-size:.8rem}
+.waves label {font:var(--mono)}
+.waves output {min-width:3ch}
+.waves p {color:var(--soft); margin:.4rem 0}
+#solo {margin-right:.4rem}
+#solo::before {display:none}
+#solo[aria-pressed=true] {background:var(--ink); color:var(--paper)}
+button:disabled {opacity:.5; cursor:default}
+
+@media(max-width:740px) {
+  #solo {flex-basis:100%; margin:0 0 .3rem}
+  #works.pair {display:grid; grid-template-columns:minmax(0,1fr); gap:0}
+  #works.pair article {display:contents}
+  .pair .title,.pair .sheet,.pair .notes {grid-area:auto}
+  .pair .sheet {height:min(92vw,37svh); margin-bottom:1rem}
+  .pair .sheet canvas {max-height:37svh}
+  .pair .title {margin-bottom:.55rem}
+  .pair .byline {font-size:.75rem}
+  .pair .notes {order:1; border-top:1px solid var(--line); margin:1rem 0; padding-top:1rem}
+  .pair .notes::before {content:attr(data-name); font:normal 1.5rem Georgia,serif}
+}
+.atlas {font-size:.75rem; padding:.35rem .6rem}
+#atlas {width:min(96vw,82vh,880px); padding:1rem 1.2rem 1.2rem; background:var(--paper); color:var(--ink); border:none}
+#atlas::backdrop {background:rgb(20 20 19 / .6)}
+#atlas form {display:flex; align-items:center; gap:1rem}
+#atlas output {margin-left:auto; font:var(--mono)}
+#atlas p {font-size:.85rem; line-height:1.3; margin:.8rem 0}
+#atlas h2 {font-size:1.8rem}
+#atlas h2:hover {color:var(--ink)}
+.grid {display:grid; grid-template-columns:minmax(1.6rem,max-content) repeat(var(--columns),minmax(0,1fr)); grid-template-rows:minmax(1.4rem,max-content); align-items:center; font:var(--mono); text-align:center}
+.grid span {max-width:15vw; padding:.15rem; line-height:1.25; overflow-wrap:anywhere}
+.grid span[data-label] {text-align:left; padding-right:.6rem}
+.grid span[data-label]::after {content:" " attr(data-label); color:var(--soft)}
+.grid button {border:0; border-radius:0; padding:0; background:var(--line)}
+.grid button:hover,.grid button:focus-visible {outline:3px solid #e54d18; outline-offset:-3px; z-index:1}
+.grid canvas {display:block; width:100%; height:auto}
+@media(max-width:600px) {
+  #atlas {padding:.75rem}
+  .grid span {font-size:.68rem}
+  .grid span[data-label] {padding-right:.15rem}
+  .grid span[data-label]::after {content:none}
+  #atlas output {font-size:.68rem}
+  #atlas h2 {font-size:1.25rem}
+  #atlas form {gap:.3rem}
+  #atlas button {font-size:.75rem}
+}

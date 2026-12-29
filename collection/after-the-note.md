@@ -6,35 +6,35 @@ Listen for a single attack and follow what it sets in motion. Each work here giv
 
 ## Glider
 
-**Protonk · Swirl** · [Watch](https://protonk.github.io/swirl/glider/) · [Print](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/site/glider/print.png) · [How it moves](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/notes/GLIDER.md)
+**Protonk · Swirl** · [Watch](https://protonk.github.io/swirl/glider/) · [Print](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/site/glider/print.png) · [How it moves](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/notes/GLIDER.md)
 
 The triangle points into empty space. Behind it, fine white curves run back to two lights. Follow the pair for a few meetings. Then choose **Turn one over**. Such a small change to make the journey end.
 
 **Try** letting a bass attack brighten the upper light and a reply from another part brighten the lower one. Keep the original pace. The players can sound together, trade places or sit out without ever changing who meets whom.
 
-**Source** · [Flight](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/site/glider/flight.js) sets the moves, [the player](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/site/glider/watch.js) times them and [the drawing](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/site/glider/draw.js) places the light. Start here for an event-driven version.
+**Source** · [Flight](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/site/glider/flight.js) sets the moves, [the player](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/site/glider/watch.js) times them and [the drawing](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/site/glider/draw.js) places the light. The Stray Signals version follows these rules until a pitch outside the selected set turns a guest.
 
 ## In Passing
 
-**Protonk · Swirl** · [Watch all four](https://protonk.github.io/swirl/) · [Print](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/site/quartet.png) · [The four drawings](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/notes/QUARTET.md)
+**Protonk · Swirl** · [Watch all four](https://protonk.github.io/swirl/) · [Print](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/site/quartet.png) · [The four drawings](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/notes/QUARTET.md)
 
 A filled red point leaves ink. A hollow one takes it away. Look at Five long enough to see a single line form. Now look at Six. Three pencils can have drawn and erased their lines in that time.
 
 **Try** giving all four drawings one gently changing tempo. Keep the different lengths of their journeys. Let the music turn a corner while one pencil is still retracing a phrase the others have finished.
 
-**Source** · [Quartet player](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/site/quartet.js#L156-L180). The four drawings already share time. Keep that relationship when connecting a beat.
+**Source** · [Quartet player](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/site/quartet.js#L156-L180). The four drawings already share time. In the Stray Signals version, try F♯ and watch the last pencil on Six get ahead.
 
 ## One ant
 
-**Protonk · Swirl** · [Visit the sky](https://protonk.github.io/swirl/sky/) · [Print](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/figures/ant-sky/horizon.jpg) · [Artist’s guide](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/figures/ant-sky/README.md)
+**Protonk · Swirl** · [Visit the sky](https://protonk.github.io/swirl/sky/) · [Print](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/figures/ant-sky/horizon.jpg) · [Artist’s guide](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/figures/ant-sky/README.md)
 
 A mesh of white strands seems to twist like a ribbon. Hold a finger on the sky, or hold Space. Each horizontal line is what one observer can see. Move up or down a little and the sky changes hands.
 
 **Try** letting one long note draw the eye to a narrow band of observers. Release it slowly back into the whole field. Preserve the individual readings and let a finger take over at any time.
 
-**Source** · [Drawing](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/figures/ant-sky/view.js) · [Single-file edition](https://github.com/Protonk/swirl/blob/5d8e8c7cd163cd7fe1533a09995ae74bd493f072/figures/ant-sky/offline/one-ant.html). Keep the edition as a reference. Integrate against the editable source.
+**Source** · [Drawing](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/figures/ant-sky/view.js) · [Single-file edition](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/figures/ant-sky/offline/one-ant.html). Keep the edition as a reference. Integrate against the editable source.
 
-All three Swirl pieces are linked for study. Check permission before adapting or distributing them.
+Glider and In Passing are playable in Stray Signals. Protonk published the [Swirl source under MIT](https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/LICENSE). One ant remains a link to the artist’s work.
 
 ## Unrolled
 

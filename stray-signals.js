@@ -1,36 +1,63 @@
 // Browser API. Each mount owns a single canvas, its drawing state and any worker.
 // The caller owns time, event selection, controls and layout.
-import { patterns, rotation } from './flow.js'
-import { patternChoice } from './patterns.js'
+import { patterns, rotation } from './entropy.js'
+import { patterns as flowPatterns, rotation as flowRotation } from './flow.js'
+import { series } from './studies/series.js'
+import { pictureFor } from './frames.js'
+import { collectionIndex, labelsFor } from './placards.js'
 import { study } from './art.js'
 import { isDynamic, mountDynamic } from './surface.js'
 
 const gart = 'https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/'
-const print = (path) => ({ artist: 'Igor Spasić · Gȧrt', href: gart + path + '.png' })
+const publishedLicense = (spdx) => Object.freeze({ status: 'published', spdx })
+const print = (path) => ({
+  artist: 'Igor Spasić · Gȧrt',
+  collection: 'Gȧrt',
+  href: gart + path + '.png',
+  sourceLicense: publishedLicense('BSD-2-Clause'),
+})
+const swirl = (work, path = '') => ({
+  artist: 'Protonk',
+  work,
+  collection: 'Swirl',
+  href: 'https://protonk.github.io/swirl/' + path,
+  text: 'After Protonk · Swirl',
+  sourceLicense: publishedLicense('MIT'),
+})
 const pair = ['bass', 'melody']
 const full = [...pair, 'chord', 'pluck', 'drum', 'clock']
 const catalogue = new Map()
-function register(name, inputs, credit = null, key, label, choices) {
+function register(name, inputs, credit, key, label, choices) {
   catalogue.set(
     name,
     Object.freeze({
       name,
       ...choices,
+      ...labelsFor(name, credit, choices?.patterns),
       inputs: Object.freeze(inputs),
-      credit: credit && Object.freeze(credit),
+      credit: Object.freeze({
+        work: name,
+        relation: 'adaptation',
+        text: 'After ' + credit.artist,
+        implementation: 'Stray Signals',
+        sourceLicense: null,
+        ...credit,
+      }),
       control: key ? Object.freeze({ key, label, min: 0, max: 1.5, initial: 1 }) : null,
     }),
   )
 }
 register('SF12', [...pair, 'pluck'], print('sf/sf12'))
-register('Tidal', pair)
-register('Epicycle', pair)
+register('Glider', pair, swirl('Glider', 'glider/'))
+register('In Passing', pair, swirl('In Passing'))
 register('Overtone', full, print('retro/overtone'), 'lens', 'Refraction')
 register(
   'Substrate',
   full,
   {
     artist: 'Jared S Tarbell',
+    relation: 'interpretation',
+    text: 'After Jared S Tarbell’s Substrate',
     href: 'https://www.jaredstarbell.com/algorithms/substrate/',
   },
   'pigment',
@@ -39,65 +66,78 @@ register(
 register('Aestus Lagoon', full, print('pixelmania/aestus-lagoon'), 'swell', 'Swell')
 
 register(
-  'Flow',
+  'Entropy',
   full,
   {
     artist: 'Akshay Nair',
-    text: 'After Akshay Nair',
-    work: 'Flow',
-    relation: 'adaptation',
-    implementation: 'Stray Signals',
-    sourceLicense: Object.freeze({ status: 'published', spdx: 'MIT' }),
-    href: 'https://ediblemonad.dev/creative-coding/flow',
+    sourceLicense: publishedLicense('MIT'),
+    href: 'https://ediblemonad.dev/creative-coding/entropy',
   },
   'drift',
   'Drift',
   { patterns, rotation },
 )
+register(
+  'Flow',
+  full,
+  {
+    artist: 'Akshay Nair',
+    sourceLicense: publishedLicense('MIT'),
+    href: 'https://ediblemonad.dev/creative-coding/flow',
+  },
+  'drift',
+  'Drift',
+  { patterns: flowPatterns, rotation: flowRotation },
+)
+
+register(
+  'Reflections',
+  full,
+  {
+    artist: 'Akshay Nair',
+    collection: 'Circles',
+    sourceLicense: publishedLicense('MIT'),
+    href: 'https://ediblemonad.dev/creative-coding/circles',
+  },
+  'drift',
+  'Drift',
+)
+
+for (const entry of series) {
+  const { name, artist, href, patterns, rotation = patterns } = entry
+  const credit = { artist, href, sourceLicense: publishedLicense(entry.license) }
+  if (!patterns) Object.assign(credit, { collection: 'Licium', work: 'Licium' })
+  const choices = patterns
+    ? { patterns: Object.freeze([...patterns]), rotation: Object.freeze([...rotation]) }
+    : name === 'Licium Waves'
+      ? { directions: Object.freeze(['up', 'down']) }
+      : {}
+  register(name, full, credit, 'drift', 'Drift', choices)
+}
 
 export const studies = Object.freeze([...catalogue.keys()])
+// Accept saved v0.2 selections without listing those experiments as Swirl titles.
+const replacements = new Map([
+  ['Tidal', 'Glider'],
+  ['Epicycle', 'In Passing'],
+])
 export function studyInfo(name) {
-  return catalogue.get(name)
+  return catalogue.get(replacements.get(name) ?? name)
 }
 
-// Copy only defined signal fields. A host event may carry arbitrary non-cloneable
-// data, and the renderer may be running in a worker.
-const localNames = { bass: 'flare', melody: 'reply', pluck: 'knock' }
-const legacyInputs = new Set(['Tidal', 'Epicycle', 'SF12'])
-export function pictureFor(info, t, pulses, values, reset) {
-  const due = []
-  for (const pulse of pulses) {
-    if (!info.inputs.includes(pulse?.name)) continue
-    const { name, t: at = t, amount = 1, beats = 1, pitch, duration, source } = pulse
-    if (!Number.isFinite(at) || at > t) continue
-    if (name === 'clock') {
-      if (Number.isFinite(beats) && beats > 0) due.push({ name, t: at, beats })
-      continue
-    }
-    if (!Number.isFinite(amount) || amount <= 0) continue
-    const hit = {
-      name: legacyInputs.has(info.name) ? localNames[name] : name,
-      t: at,
-      amount: Math.min(amount, 1),
-      source: typeof source === 'string' ? source : name,
-    }
-    if (Number.isFinite(pitch)) hit.pitch = pitch
-    if (Number.isFinite(duration) && duration >= 0) hit.duration = duration
-    due.push(hit)
-  }
-  due.sort((a, b) => a.t - b.t)
-  const picture = { t, reset, pulses: due, values: {} }
-  if (info.control) {
-    const { key, min, max, initial } = info.control
-    const value = values[key]
-    picture.values[key] = Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : initial
-  }
-  if (info.patterns) {
-    const selected = patternChoice(values.pattern, info.patterns)
-    if (selected) picture.values.pattern = selected
-  }
-  return picture
+const groups = collectionIndex([...catalogue.values()])
+export const collections = Object.freeze([...groups.keys()])
+export function collectionInfo(name) {
+  return groups.get(name)
 }
+
+export function placardFor(name, pattern) {
+  const info = studyInfo(name)
+  if (pattern === undefined) return info?.placard
+  if (info?.patterns?.includes(pattern)) return info.patternPlacards[pattern]
+}
+
+export { pictureFor } from './frames.js'
 
 export function mountStudy(
   root,
@@ -106,10 +146,12 @@ export function mountStudy(
     reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches,
     onError = (error) => console.error(error),
     values: defaults = {},
+    quality = 'full',
   } = {},
 ) {
   const info = studyInfo(name)
   if (!info) throw new RangeError('Unknown study ' + name)
+  name = info.name
   let work,
     observer,
     last,
@@ -147,7 +189,7 @@ export function mountStudy(
   }
   try {
     work = isDynamic(name)
-      ? mountDynamic(root, name, reducedMotion, failed)
+      ? mountDynamic(root, name, reducedMotion, failed, quality)
       : study(name).mount(root, { reducedMotion })
     const { canvas } = work
     canvas.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain'

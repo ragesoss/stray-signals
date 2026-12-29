@@ -1,9 +1,17 @@
 import { connect } from './live.js'
-import { catalogue as studies, galleryControls, reference, mountGallery } from './catalogue.js'
+import {
+  catalogue as studies,
+  galleryControls,
+  galleryPlacard,
+  reference,
+  mountGallery,
+  onPaper,
+} from './catalogue.js'
 import { band, synth, timeline, twoLights } from './signals.js'
 import { bandVoices, demoVoices } from './voices.js'
-import { studyInfo } from './stray-signals.js'
 import { study } from './art.js'
+import { collectionInfo, studyInfo } from './stray-signals.js'
+import { showCode } from './code-links.js'
 
 const get = (id) => document.getElementById(id)
 const player = get('player'),
@@ -13,28 +21,65 @@ if (new URLSearchParams(location.search).get('demo') === 'mc') host.value = 'mel
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 for (const name of studies) get('title').add(new Option(name, name))
 get('title').onchange = () => select(get('title').selectedIndex)
+const turn = get('turn'),
+  sheet = get('sheet'),
+  pencil = get('pencil')
+let turned = false
+turn.onclick = () => {
+  turned = !turned
+  turn.textContent = turned ? 'Restore pair' : 'Turn one over'
+  turn.setAttribute('aria-pressed', String(turned))
+  draw()
+}
+sheet.onchange = () => {
+  pencil.value = ''
+  pencil.hidden = !['4', '6'].includes(sheet.value)
+  pencil.options[3].hidden = sheet.value !== '6'
+  draw()
+}
+pencil.onchange = () => draw()
 const pattern = get('pattern')
-const flow = studyInfo('Flow')
-pattern.add(new Option('Cycle · ' + flow.rotation[0], ''))
-for (const title of flow.patterns) pattern.add(new Option(title, title))
+const selections = new Map()
+const direction = get('direction')
+let inward = false
+function displayDirection(active) {
+  direction.hidden = motion.matches || (pattern.value || active) !== 'Bloom'
+  direction.textContent = inward ? '↙ Inward' : '↗ Outward'
+  direction.title = inward ? 'Send layers out from the centre' : 'Draw layers into the centre'
+  direction.setAttribute('aria-pressed', String(inward))
+}
+direction.onclick = () => {
+  inward = !inward
+  displayDirection('Bloom')
+  updateLink('Entropy')
+  draw()
+}
 const showPattern = new MutationObserver(() => {
   const active = surface.querySelector('canvas')?.dataset.pattern
   if (active) pattern.options[0].textContent = 'Cycle · ' + active
+  displayDirection(active)
 })
 function readPattern() {
   const query = new URLSearchParams(location.hash.slice(1))
-  if (query.get('study') !== 'Flow') return
+  const name = query.get('study')
+  if (name === 'Entropy') inward = query.get('direction') === 'in'
   const choice = query.get('pattern')
-  pattern.value = flow.patterns.includes(choice) ? choice : ''
+  const patterns = studyInfo(name)?.patterns
+  if (patterns) selections.set(name, patterns.includes(choice) ? choice : '')
 }
 function updateLink(name) {
   if (parent !== window) return
   let hash = '#study=' + encodeURIComponent(name)
-  if (name === 'Flow' && pattern.value) hash += '&pattern=' + encodeURIComponent(pattern.value)
+  if (studyInfo(name)?.patterns && pattern.value)
+    hash += '&pattern=' + encodeURIComponent(pattern.value)
+  if (name === 'Entropy' && inward) hash += '&direction=in'
   history.replaceState(null, '', hash)
 }
 pattern.onchange = () => {
-  updateLink('Flow')
+  const name = studies[index]
+  selections.set(name, pattern.value)
+  displayDirection(studyInfo(name).rotation[0])
+  updateLink(name)
   draw()
 }
 let artwork,
@@ -56,19 +101,42 @@ const control = () => galleryControls[studies[index]]
 const levels = new Map()
 const buttons = ['bass', 'reply', 'third', 'pluck', 'drum'].map(get)
 
+const gliderHints = {
+  paired: 'F♯ turns the next guest.',
+  turning: 'Watch the next meeting.',
+  solo: 'F♯ splits the traveller.',
+  splitting: 'Watch for a new pair.',
+}
+
 function configureParts() {
   const extended = control()
-  const hasPatterns = studies[index] === 'Flow'
-  player.classList.toggle('has-patterns', hasPatterns)
-  get('pattern-line').hidden = !hasPatterns
-  pattern.options[0].hidden = motion.matches
-  if (hasPatterns && motion.matches && !pattern.value) pattern.value = flow.rotation[0]
-  if (hasPatterns && !pattern.value) pattern.options[0].textContent = 'Cycle · ' + flow.rotation[0]
+  const info = studyInfo(studies[index])
+  const glider = studies[index] === 'Glider'
+  const passing = studies[index] === 'In Passing'
+  player.classList.toggle('swirl', glider || passing)
+  get('swirl-controls').hidden = !glider && !passing
+  get('pitch-test').hidden = (!glider && !passing) || motion.matches
+  if (passing) get('pitch-hint').textContent = 'F♯ sends one pencil ahead on Six.'
+  turn.hidden = !glider
+  sheet.hidden = !passing
+  pencil.hidden = !passing || !['4', '6'].includes(sheet.value)
+  player.classList.toggle('has-patterns', Boolean(info?.patterns))
+  get('pattern-line').hidden = !info?.patterns
+  if (info?.patterns) {
+    const first = info.rotation[0]
+    pattern.setAttribute('aria-label', info.name + ' pattern')
+    pattern.replaceChildren(new Option('Cycle · ' + first, ''))
+    for (const title of info.patterns) pattern.add(new Option(title, title))
+    pattern.options[0].hidden = motion.matches
+    pattern.value = selections.get(info.name) || (motion.matches ? first : '')
+    displayDirection(first)
+  }
+
   player.classList.toggle('five-parts', Boolean(extended))
   if (extended) {
     get('lens-label').textContent = extended.label
     get('lens').setAttribute('aria-label', extended.label)
-    get('lens').value = levels.get(extended.key) ?? 100
+    get('lens').value = levels.get(studies[index]) ?? 100
     get('lens-value').textContent = get('lens').value + '%'
   }
   get('lens-control').hidden = !extended || motion.matches
@@ -137,13 +205,24 @@ function draw(inputs = [], reset = false, stopped = false) {
         pulses,
         values: {
           [control().key]: get('lens').valueAsNumber / 100,
-          ...(studies[index] === 'Flow' && { pattern: pattern.value }),
+          ...(studyInfo(studies[index])?.patterns && { pattern: pattern.value }),
+          ...(studies[index] === 'Entropy' && { direction: inward ? 'in' : 'out' }),
         },
       }
-    } else picture = mapping.map(snapshot)
+    } else {
+      picture = mapping.map(snapshot)
+      if (player.classList.contains('swirl')) picture.values.stablePitches = [0, 400, 700]
+      if (studies[index] === 'Glider') picture.values.turned = turned
+      if (studies[index] === 'In Passing') {
+        picture.values.focus = Number(sheet.value)
+        picture.values.pencil = Number(pencil.value)
+      }
+    }
     picture.reset ||= fresh
     fresh = false
-    artwork.draw(picture)
+    const status = artwork.draw(picture)
+    if (studies[index] === 'Glider' && get('pitch-hint').textContent !== gliderHints[status])
+      get('pitch-hint').textContent = gliderHints[status]
   } catch {
     fail()
   }
@@ -216,16 +295,20 @@ function select(i) {
   if (parent === window && (location.hash.startsWith('#study=') || artwork)) {
     updateLink(name)
   }
-  const print = reference(name)
-  player.classList.toggle('print', Boolean(print))
+  const source = reference(name)
+  const print = onPaper(name)
+  player.classList.add('print')
   player.classList.toggle(
     'wide-study',
-    name === 'Aestus Lagoon' || name === 'Substrate' || name === 'Flow',
+    !print ||
+      name === 'Aestus Lagoon' ||
+      name === 'Substrate' ||
+      Boolean(studyInfo(name)?.patterns),
   )
-  get('credit').hidden = !print
-  if (print) {
-    get('credit').href = print.href
-    get('credit').textContent = (print.text ?? print.artist) + ' ↗'
+  get('credit').hidden = !source
+  if (source) {
+    get('credit').href = source.href
+    get('credit').textContent = (source.text ?? source.artist) + ' ↗'
   }
   player.querySelector('[role=alert]').textContent = ''
   showPattern.disconnect()
@@ -235,7 +318,7 @@ function select(i) {
     artwork = print
       ? mountGallery(surface, name, motion.matches, fail)
       : study(name).mount(surface, { reducedMotion: motion.matches })
-    if (name === 'Flow')
+    if (studyInfo(name)?.patterns)
       showPattern.observe(artwork.canvas, { attributes: true, attributeFilter: ['data-pattern'] })
     fresh = true
     resize()
@@ -258,35 +341,75 @@ host.onchange = () => {
   newFeed()
   draw()
 }
-buttons.forEach((button, i) => {
-  button.onclick = () => {
-    const id = 'tap-' + manual++
-    if (!control())
-      return draw([
-        { kind: 'attack', part: i === 0 ? 'bass' : host.value, t: time, strength: 1, id },
-      ])
-    const names =
-      host.value === 'guitar'
-        ? ['bass', 'chord', 'melody', 'pluck', 'drum']
-        : ['bass', 'melody', 'chord', 'pluck', 'drum']
-    const name = names[i]
-    if (!playing && (time === 0 || ringUntil || sketching)) {
-      sketching = studies[index] === 'Substrate'
-      if (!ringUntil) {
-        origin = performance.now() - time * 1000
-        request = requestAnimationFrame(audition)
-      }
-      ringUntil = time + 3.5
+function tap(i, pitch) {
+  const id = 'tap-' + manual++
+  if (!playing && (time === 0 || ringUntil || sketching)) {
+    sketching =
+      ['Substrate', 'Reflections'].includes(studies[index]) || player.classList.contains('swirl')
+    if (!ringUntil) {
+      origin = performance.now() - time * 1000
+      request = requestAnimationFrame(audition)
     }
-    draw([{ id, name, source: name, amount: 1, t: time }])
+    ringUntil = time + (studies[index] === 'Glider' ? 9 : 3.5)
   }
+  if (!control())
+    return draw([
+      { kind: 'attack', part: i === 0 ? 'bass' : host.value, t: time, strength: 1, id, pitch },
+    ])
+  const names =
+    host.value === 'guitar'
+      ? ['bass', 'chord', 'melody', 'pluck', 'drum']
+      : ['bass', 'melody', 'chord', 'pluck', 'drum']
+  const name = names[i]
+  draw([{ id, name, source: name, amount: 1, t: time }])
+}
+buttons.forEach((button, i) => {
+  button.onclick = () => tap(i)
 })
+for (const key of get('pitch-test').querySelectorAll('button')) {
+  const pitch = Number(key.dataset.pitch)
+  key.onclick = () => tap(pitch ? 1 : 0, pitch)
+}
 get('lens').oninput = () => {
-  levels.set(control().key, get('lens').valueAsNumber)
+  levels.set(studies[index], get('lens').valueAsNumber)
   get('lens-value').textContent = get('lens').value + '%'
   draw()
 }
-get('about').onclick = () => document.querySelector('dialog').showModal()
+get('about').onclick = () => get('about-dialog').showModal()
+
+function showDate(link, date) {
+  link.hidden = !date
+  if (!date) return
+  link.textContent = (date.kind === 'source' ? 'Revision · ' : '') + date.value + ' ↗'
+  link.href = date.href
+}
+
+// Capture the pattern once so a rotation can't change the text mid-read.
+get('show-placard').onclick = () => {
+  const name = studies[index]
+  const active = pattern.value || artwork?.canvas.dataset.pattern
+  const work = galleryPlacard(name, studyInfo(name)?.patterns ? active : undefined)
+  const group = collectionInfo(work.collection)?.placard
+  get('work-kind').textContent = collectionInfo(work.title) ? 'Collection' : 'Study'
+  get('work-title').textContent = work.title
+  get('work-artist').textContent = work.artist + ' ↗'
+  get('work-artist').href = work.href
+  showDate(get('work-date'), work.date)
+  showCode(get('work-code'), work.code.original)
+  get('work-description').textContent = work.description
+  get('work-response').textContent = work.response
+  showCode(get('adapter-code'), work.code.adaptation, work.code.shared ? 'Shared module' : '')
+  get('work-group').hidden = !group
+  if (group) {
+    get('group-title').textContent = group.title + ' ↗'
+    get('group-title').href = group.href
+    showDate(get('group-date'), group.date)
+    get('group-description').textContent = group.description
+    showCode(get('group-code'), group.code.original, 'Selection')
+  }
+  get('placard').showModal()
+  get('placard').scrollTop = 0
+}
 
 const full = get('full')
 function updateFull() {
@@ -315,7 +438,7 @@ full.onclick = async () => {
 }
 document.addEventListener('fullscreenchange', updateFull)
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
+  if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
     player.classList.remove('expanded')
     updateFull()
   }
@@ -325,7 +448,7 @@ new ResizeObserver(resize).observe(surface)
 newFeed()
 function linkedStudy() {
   const name = new URLSearchParams(location.hash.slice(1)).get('study')
-  return studies.indexOf(name)
+  return studies.indexOf(studyInfo(name)?.name ?? name)
 }
 window.addEventListener('hashchange', () => {
   readPattern()

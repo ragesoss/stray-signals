@@ -21,26 +21,46 @@
     </h1>
     <nav><a href="#collection">Collection ↓</a> <button id="about">About</button></nav>
   </header>
-  <dialog>
+  <dialog id="about-dialog">
     <form method="dialog"><button>Close ×</button></form>
     <h2>Stray Signals</h2>
     <p>
       A collection of generative art to play with music. <a href="LICENSE">Stray Signals licence</a>
     </p>
     <p>
-      Tidal and Epicycle are original studies. Press Play to see a silent simulation of the Ugly
-      Duckling String Band or Mode Collapse. The green light follows the bass. The orange light
-      answers. Tap either part to add a pulse.
+      Press Play for a silent simulation of the Ugly Duckling String Band or Mode Collapse.
+      Tap either part to add a pulse.
     </p>
     <p>
-      <a href="https://ediblemonad.dev/creative-coding/flow">Flow</a> plays eight particle studies by Akshay Nair.
-      Use Cycle to let musical phrases change the pattern, or pick one to keep it.
+      <a href="https://protonk.github.io/swirl/glider/">Glider</a> and
+      <a href="https://protonk.github.io/swirl/">In Passing</a> adapt Protonk’s Swirl.
+      In Glider, the two parts light the travellers. Turn one over and watch the fifth number change. In Passing follows seven pencils. Bass marks the round ends
+      and the answering part marks the square ends. Choose a sheet to enlarge it.
+      C, E and G follow the original rules. In Glider, try F♯ before the first meeting
+      and again after the triangle disappears. In Passing, watch the last pencil on Six.
+      <a href="upstream/swirl/LICENSE">MIT licence</a>
+    </p>
+    <p>
+      In <a href="./studies/">the study room</a>, bend a Harmongraph curve,
+      send a note along a single Licium thread or compare two drawings on one clock.
+    </p>
+    <p>
+      Akshay Nair’s <a href="https://ediblemonad.dev/creative-coding/entropy">Entropy</a> has ten patterns.
+      In <a href="https://ediblemonad.dev/creative-coding/flow">Flow</a>, particles trace eight different currents.
       Try a bass note in Prominence and follow the new trails.
-      <a href="upstream/flow/LICENSE">MIT licence</a>
+      Use Cycle to let new phrases change the pattern, or pick one to keep it.
+      In Bloom, switch between Outward and Inward to reverse the rings. Turn Drift down to isolate the notes.
+      <a href="upstream/entropy/LICENSE">MIT licence</a>
     </p>
     <p>
-      Substrate starts on bare paper. Try Bass, then Melody. New cracks follow the lines
-      already on the page. Pigment controls how much colour the next strokes leave behind.
+      <a href="https://ediblemonad.dev/creative-coding/circles">Reflections</a> traces 2,000 rays
+      from a moving light in a circular mirror. Bass draws the light inwards.
+      Tap Drums to follow the six bounces. After Akshay Nair’s Circles.
+      <a href="upstream/reflections/LICENSE">MIT licence</a>
+    </p>
+    <p>
+      Substrate starts on bare paper. Each note strikes one line. Tap Melody quickly to see
+      the sheet fill, then watch the washes spread. Pigment sets the colour density of new strokes.
       After <a href="https://www.jaredstarbell.com/algorithms/substrate/">Jared S Tarbell</a>.
     </p>
     <p>
@@ -60,6 +80,29 @@
   <main>
     <section id="player" aria-label="Silent visual player">
       <div id="surface"></div>
+      <dialog id="placard" aria-labelledby="work-title">
+        <form method="dialog"><button aria-label="Close placard">×</button></form>
+        <small id="work-kind"></small>
+        <h2 id="work-title"></h2>
+        <div class="byline">
+          <a id="work-artist" target="_blank" rel="noopener noreferrer"></a>
+          <a id="work-date" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div id="work-code" class="code-links"></div>
+        <p id="work-description"></p>
+        <small>In Stray Signals</small>
+        <p id="work-response"></p>
+        <div id="adapter-code" class="code-links"></div>
+        <section id="work-group">
+          <small>Collection</small>
+          <div class="byline">
+            <h3><a id="group-title" target="_blank" rel="noopener noreferrer"></a></h3>
+            <a id="group-date" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <p id="group-description"></p>
+          <div id="group-code" class="code-links"></div>
+        </section>
+      </dialog>
       <div class="top">
         <div>
           <small>Stray Signals &nbsp; / &nbsp; Study <span id="number">01</span></small>
@@ -67,10 +110,37 @@
             <select id="title" aria-label="Choose study"></select>
             <button aria-label="Previous study" id="prev">←</button>
             <button aria-label="Next study" id="next">→</button>
+            <button id="show-placard" aria-label="About this work" title="About this work" aria-haspopup="dialog">i</button>
           </div>
           <a id="credit" target="_blank" rel="noopener noreferrer" hidden>Igor Spasić · Gȧrt ↗</a>
+          <div id="swirl-controls" hidden>
+            <button type="button" id="turn" aria-pressed="false">Turn one over</button>
+            <select id="sheet" aria-label="Enlarge sheet" hidden>
+              <option value="">All four sheets</option>
+              <option value="3">Three</option>
+              <option value="4">Four</option>
+              <option value="5">Five</option>
+              <option value="6">Six</option>
+            </select>
+            <select id="pencil" aria-label="Follow pencil" hidden>
+              <option value="">All pencils</option>
+              <option value="1">Pencil 1</option>
+              <option value="2">Pencil 2</option>
+              <option value="3">Pencil 3</option>
+            </select>
+          </div>
+          <div id="pitch-test" hidden>
+            <div role="group" aria-label="Test pitch classes">
+              <button data-pitch="0">C</button>
+              <button data-pitch="400">E</button>
+              <button data-pitch="700">G</button>
+              <button data-pitch="600">F♯</button>
+            </div>
+            <span id="pitch-hint"></span>
+          </div>
           <div id="pattern-line" hidden>
-            <select id="pattern" aria-label="Flow pattern"></select>
+            <select id="pattern" aria-label="Pattern"></select>
+            <button type="button" id="direction" aria-label="Reverse Bloom flow" aria-pressed="false" hidden>↗ Outward</button>
           </div>
           <label id="lens-control" hidden>
             <span id="lens-label">Refraction</span> <input id="lens" type="range" min="0" max="150" value="100" />

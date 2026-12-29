@@ -1,0 +1,57 @@
+import { patternChoice } from './patterns.js'
+
+// Copy only defined signal fields. A host event may carry arbitrary non-cloneable
+// data, and the renderer may be running in a worker.
+const localNames = { bass: 'flare', melody: 'reply', pluck: 'knock' }
+const legacyInputs = new Set(['Glider', 'In Passing', 'SF12'])
+export function pictureFor(info, t, pulses, values, reset) {
+  const due = []
+  for (const pulse of pulses) {
+    if (!info.inputs.includes(pulse?.name)) continue
+    const { name, t: at = t, amount = 1, beats = 1, pitch, duration, source } = pulse
+    if (!Number.isFinite(at) || at > t) continue
+    if (name === 'clock') {
+      if (Number.isFinite(beats) && beats > 0) due.push({ name, t: at, beats })
+      continue
+    }
+    if (!Number.isFinite(amount) || amount <= 0) continue
+    const hit = {
+      name: legacyInputs.has(info.name) ? localNames[name] : name,
+      t: at,
+      amount: Math.min(amount, 1),
+      source: typeof source === 'string' ? source : name,
+    }
+    if (info.directions?.includes(pulse.direction)) hit.direction = pulse.direction
+    if (Number.isFinite(pitch)) hit.pitch = pitch
+    if (Number.isFinite(duration) && duration >= 0) hit.duration = duration
+    due.push(hit)
+  }
+  due.sort((a, b) => a.t - b.t)
+  const picture = { t, reset, pulses: due, values: {} }
+  if (info.control) {
+    const { key, min, max, initial } = info.control
+    const value = values[key]
+    picture.values[key] = Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : initial
+  }
+  if (info.credit.collection === 'Swirl' && Array.isArray(values.stablePitches)) {
+    const stable = values.stablePitches.filter(Number.isFinite)
+    if (stable.length) {
+      picture.values.stablePitches = stable
+      if (Number.isFinite(values.tolerance))
+        picture.values.tolerance = Math.max(0, Math.min(600, values.tolerance))
+    }
+  }
+  if (info.name === 'Glider' && values.turned === true) picture.values.turned = true
+  if (info.name === 'In Passing' && [3, 4, 5, 6].includes(values.focus)) {
+    picture.values.focus = values.focus
+    const count = values.focus === 6 ? 3 : values.focus === 4 ? 2 : 1
+    if (Number.isInteger(values.pencil) && values.pencil >= 1 && values.pencil <= count)
+      picture.values.pencil = values.pencil
+  }
+  if (info.patterns) {
+    const selected = patternChoice(values.pattern, info.patterns)
+    if (selected) picture.values.pattern = selected
+    if (info.name === 'Entropy' && values.direction === 'in') picture.values.direction = 'in'
+  }
+  return picture
+}

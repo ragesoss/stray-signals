@@ -45,12 +45,13 @@ Read `studyInfo(name).inputs` before choosing a mapping. A simple host can send 
 ## Where to look in the code
 
 1. [The release entry point](../release/index.js) lists the public exports. [The browser module](../stray-signals.js) registers the studies, checks inputs and translates the calls into drawing instructions. The API and [TypeScript declarations](../release/stray-signals.d.ts) describe the supported interface.
-2. [The surface](../surface.js) gives each fixed-size study a canvas. With worker support it can skip intermediate paints while retaining all pending attacks and their times. Otherwise it draws on the main thread. [Tidal and Epicycle](../art.js) resize to the host element.
-3. The [gallery player](../player.js) and [two host previews](hosts.md) also use internal adapters. [signals.js](../signals.js) handles overlapping cue batches and two-part mappings. [voices.js](../voices.js) maps five parts and a separate clock. Apps using the browser library can choose their own mappings.
+2. [The surface](../surface.js) gives each fixed-size study a canvas. With worker support it can skip intermediate paints while retaining all pending attacks and their times. Otherwise it draws on the main thread. [The two Swirl views](../art.js) resize to the host element.
+3. [Placards](../placards.js) and [code credits](../code-credits.js) can be read without mounting a canvas. The current pattern is available after painting through `view.canvas.dataset.pattern`. Use `placardFor(name, view.canvas.dataset.pattern)` to follow it.
+4. The [gallery player](../player.js) and [two host previews](hosts.md) also use internal adapters. [signals.js](../signals.js) handles overlapping cue batches and two-part mappings. [voices.js](../voices.js) maps five parts and a separate clock. Apps using the browser library can choose their own mappings.
 
 ## Inside the studies
 
-[SF12](#sf12) · [Overtone](#overtone) · [Aestus Lagoon](#aestus-lagoon) · [Substrate](#substrate) · [Flow](#flow) · [Tidal and Epicycle](#tidal-and-epicycle)
+[SF12](#sf12) · [Overtone](#overtone) · [Aestus Lagoon](#aestus-lagoon) · [Substrate](#substrate) · [Entropy](#entropy) · [Flow](#flow) · [Reflections](#reflections) · [Swirl](#swirl) · [Study room](#study-room)
 
 ### SF12
 
@@ -82,18 +83,40 @@ The chord event carries harmonic context even when the pad is off. Pitch class i
 
 ### Substrate
 
-[The drawing](../substrate.js) starts empty. A chord introduces a new pair of opposite cracks and sets the palette offset. Bass starts a long two-way seam. Melody takes a perpendicular from an older line. Plucks try three nearby branches, drums two. When there is no usable parent yet, an attack seeds a pair. Pitch class guides the starting angle or branch location. Strength affects speed and ink, and clock intervals set the overall growth speed.
+[The drawing](../substrate.js) starts empty. Each accepted attack puts one line on the sheet. A chord starts in open space and sets the palette. Bass can extend both ways across an existing seam. Melody, pluck and drum strike one way, with different widths, flashes and washes. Melody pitch class sets the wash colour and tilts the line slightly away from perpendicular. Stronger notes seek larger openings. The host can choose to send every melody note and nothing else, including two at once. There is no note thinning or automatic branching. Clock ticks alone leave the sheet empty.
 
-Each tip stops at the page edge or another crack. A bass tip can start up to three subsequent generations, a chord tip two and a melody tip one. Earlier gestures can therefore keep growing after a visual voice is muted. The field is sampled in 60 steps per second, ordered by onset. When the sheet fills, a thin wash leaves a faint impression under the next one. Reduced motion draws complete paths on each attack and omits follow-on growth. Stop or a clock discontinuity clears the sheet.
+The first paint shows part of the line immediately. By 130 ms about 95% of the stroke is visible. The local flash lasts 350 ms and pigment spreads for 900 ms. Older seams fade and disappear after 40 seconds. Strikes above 0.8 can cross seams at least seven seconds old. Reduced motion puts down settled strokes. Stop or a rewind clears the sheet. [Mode Collapse’s request and prototype](https://github.com/ragesoss/stray-signals/issues/1) informed the timing and placement.
+
+### Entropy
+
+[One study](../entropy.js) accepts all five voices and clock ticks. `studyInfo('Entropy').patterns` lists the ten named choices. Pass `{ pattern: 'Echoes', drift: 0.7 }` as the third argument to `frame` to keep a pattern. Omitting the name enables Cycle. The gallery stores the chosen pattern alongside the study in the URL.
+
+Bass sends concentric pressure waves. Melody displaces the centre and twists three arms. Chords change the geometry over 1.8 seconds. Plucks add narrow bands and drums set off short ripples. Pitch sets the phase of a wave within its family. The beat and elapsed seconds advance the underlying pattern through rests. Drift changes speed continuously, even after a long performance.
+
+Cycle waits at least six seconds. It prefers a chord after seven beats or eight seconds, then a bass attack after twelve beats or eleven seconds. Any attack after fifteen seconds can start a change. A rest alone never advances the selection. Over 4.8 seconds, each field supplies a coordinate for the ink. Folding coordinates into the same 16-band range limits motion near singularities. Interpolating those levels produces new curves before the renderer applies the combined palette. Both fields hear the same gestures. The host can override the order or control the interpolation directly through the [API](../release/README.md#entropy-preview). In Bloom the layers advance from a central source or recede into a sink. Reversing direction preserves the current phase. Reduced motion holds the geometry and allows gentle ink changes and manual selection.
 
 ### Flow
 
-[Flow](../flow.js) accepts the five voices and clock. The `drift` control sets the speed of the ink. A chord, bass note or other attack can start a 4.8 second transition after a rest. `studyInfo('Flow').patterns` and `.rotation` give the exact names and default order. A string pins one, a list chooses an order and `{ from: 'Prominence', to: 'Spiral', mix: 0.4 }` sets an exact transition. See the [browser example](../release/README.md#flow).
+[Flow](../flow.js) accepts the five voices and clock. It shares [Entropy’s phrase timing](#entropy), the `drift` control and the three selection modes. `studyInfo('Flow').patterns` and `.rotation` give the exact names and default order. A string pins one, a list chooses an order and `{ from: 'Prominence', to: 'Spiral', mix: 0.4 }` sets an exact transition. See the [browser example](../release/README.md#flow).
 
 Bass launches a group of particles into the current. Melody bends nearby paths, chords shift the large bends, plucks sweep a narrow band and percussion forks a group of trails. Pitch class places the attacks, and the clock sets how quickly ink travels. At zero Drift, gestures still play. Reduced motion holds the geometry and allows short accents and manual choices.
 
 Each pattern supplies its own launch positions, 192 × 108 vector grid, acceleration, speed limit and brush. During a transition the renderer blends the two grids and launch positions before tracing new paths. Journey and Windblown interpolate the distances travelled before collision. Flōra adds a separate layer of vines. [Sources and differences from the prints](../upstream/flow/README.md).
 
-### Tidal and Epicycle
+### Reflections
 
-[These two early studies](../art.js) explore the same two-part mapping. Tidal draws ribbons of offset waves. Epicycle draws a family of closed curves. A bass attack and a melody attack each brighten one set of lines. The studies use independent curves.
+[Reflections](../reflections.js) stands alone. At rest, 2,000 evenly spaced rays leave the right side of a circular mirror. The renderer follows each ray for six bounces. The clock advances the source’s orbit and radial motion. Bass pulls it inwards, melody and chords turn it, a pluck selects a fan by pitch and drums light the whole fan. Each pluck and drum samples the source at the event time. The wave front travels 6.4 mirror radii per second along those paths, so rays with shorter chords bounce earlier. Use `drift: 0` at mount to start from the stationary print. Reduced motion keeps the original ray geometry. [Source and changes](../upstream/reflections/README.md).
+
+### Swirl
+
+[Protonk’s scripts](../upstream/swirl/README.md) supply the arithmetic, geometry and drawing. The [adapter](../art.js) supplies the host clock and musical responses. The [browser guide](../release/README.md#swirl-and-unexpected-pitches) describes the optional pitch set, tuning tolerance, event timing and controls.
+
+In [Glider](https://protonk.github.io/swirl/glider/) each slip replaces its smaller number by the sum. The two travellers call 8, 8, 13, 13. The guests meet at the table and their columns make 21 and 21. Turn one over and a lone traveller leaves with 39 and 29. An out-of-set note can turn the arriving slip at the meeting. A second intervention during the solo mirrors a slip (a, b) with a greater than b and builds a table at 2a + b. The pair can now continue between Fibonacci marks.
+
+[In Passing](https://protonk.github.io/swirl/) starts seven pencils together at 8.43 moves and advances one move every 1.45 seconds. They write on one lap and rub out on the next. Only Five rubs at move 60. All write at move 120. An outside note shifts one pencil’s time so that the shared return can fail. The line, pencil ends and ruler for that walk all use the same shifted time.
+
+### Study room
+
+[Harmongraph](../studies/harmongraph/README.md) pairs pencils by phase. [Licium](../studies/licium/README.md) uses a comb sort to give every thread a route. Each semitone owns a thread in Licium Waves. The host can put `direction: 'up'` or `direction: 'down'` on individual attacks.
+
+The four other series follow different rules for a change of pattern. [Constraints](../studies/constraints/README.md) changes how branches turn. [Kaleidoblot](../studies/kaleidoblot/README.md) replaces a mirrored field from the centre. [Fractals](../studies/fractals/README.md) changes a projection. [Systems](../studies/systems/README.md) moves the change along paths. All six use the [same browser API](../release/README.md#collections-and-blends).

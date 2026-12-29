@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study room · Stray Signals</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <h1><svg viewBox="0 0 40 32" aria-hidden="true">
+      <path d="M2 16h5L11 6l6 21L23 3l5 20 4-7h6M2 21l7-4 4 4 4-10 6 13 5-9 4-4 6 3"/>
+    </svg> Stray Signals</h1>
+    <span class="edition">Study room</span>
+    <button id="compare" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h8v16H2zm12 0h8v16h-8z"/></svg>
+      Compare
+    </button>
+  </header>
+  <main>
+    <nav aria-label="Series"></nav>
+    <section id="works" aria-label="Drawings"></section>
+    <section id="player" aria-label="Silent performance">
+      <div class="transport">
+        <button id="play" aria-keyshortcuts="Space">Play</button>
+        <button id="reset" aria-label="Start over" title="Start over">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>
+        </button>
+      </div>
+      <div class="sequence">
+        <div id="phrase" aria-hidden="true"></div>
+        <div class="line"><span>Silent phrase</span><output id="position"></output></div>
+      </div>
+      <div class="parts" role="group" aria-label="Enable or mute each voice"><button id="solo" hidden aria-pressed="false">Manual only</button></div>
+      <label class="tempo"><input id="bpm" type="range" min="48" max="160" value="88" aria-label="Tempo"><output for="bpm"></output></label>
+    </section>
+    <footer>Six bars of notes, two bars of rest. Select a voice to mute it. The clock keeps running.</footer>
+  </main>
+
+  <dialog id="atlas" aria-label="Harmongraph blend grid">
+    <form method="dialog"><h2>Harmongraph</h2><output></output><button>Close</button></form>
+    <p>Choose a print on the diagonal or a halfway point from any row to any column.</p>
+    <div class="grid"></div>
+  </dialog>
+  <template id="work">
+    <article>
+      <div class="title">
+        <div class="switch">
+          <span class="number"></span>
+          <button class="prev" title="Previous study" aria-label="Previous study">←</button>
+          <button class="next" title="Next study" aria-label="Next study">→</button>
+        </div>
+        <h2><span></span><select aria-label="Choose study"></select></h2>
+        <div class="byline"><a target="_blank" rel="noopener"></a><time></time></div>
+      </div>
+      <div class="sheet"></div>
+      <div class="notes">
+        <p class="about"></p>
+        <h3>In response</h3>
+        <p class="response"></p>
+        <div class="settings">
+          <div class="patterns" hidden>
+            <label>Pattern <select class="from"></select></label>
+            <label class="blend" hidden>Blend into <select class="to"></select></label>
+            <button class="atlas" hidden>Blend grid</button>
+            <label class="amount" hidden><input type="range" min="0" max="100" value="50" aria-label="Blend amount"><output>50%</output></label>
+          </div>
+          <label class="drift">Drift <input type="range" min="0" max="1.5" step="0.05" value="1"><output>1.00</output></label>
+        </div>
+        <div class="waves" hidden>
+          <div>
+            <label>Pitch <input type="range" min="-24" max="31" value="0"><output></output></label>
+            <button data-direction="up">↑ Up</button>
+            <button data-direction="down">↓ Down</button>
+            <button data-direction="both">Both</button>
+          </div>
+          <p>Tap a thread at the top or bottom to send a wave from that edge.</p>
+        </div>
+        <p class="rule" hidden></p>
+        <div class="source"><a target="_blank" rel="noopener"></a><span></span></div>
+      </div>
+    </article>
+  </template>
+  <script type="module" src="./room.js"></script>
+</body>
+</html>

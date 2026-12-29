@@ -1,14 +1,37 @@
 export const version: string
 export const studies: readonly [
   'SF12',
-  'Tidal',
-  'Epicycle',
+  'Glider',
+  'In Passing',
   'Overtone',
   'Substrate',
   'Aestus Lagoon',
+  'Entropy',
   'Flow',
+  'Reflections',
+  'Harmongraph',
+  'Licium',
+  'Licium Waves',
+  'Constraints',
+  'Kaleidoblot',
+  'Fractals',
+  'Systems',
 ]
 export type StudyName = (typeof studies)[number]
+export const collections: readonly [
+  'Gȧrt',
+  'Swirl',
+  'Entropy',
+  'Flow',
+  'Circles',
+  'Harmongraph',
+  'Licium',
+  'Constraints',
+  'Kaleidoblot',
+  'Fractals',
+  'Systems',
+]
+export type CollectionName = (typeof collections)[number]
 
 export type Pulse =
   | { name: 'clock'; t?: number; beats?: number }
@@ -18,11 +41,24 @@ export type Pulse =
       amount?: number
       /** Cents, 1200 per octave. */
       pitch?: number
+      /** Licium Waves only. Direction along the thread. */
+      direction?: 'up' | 'down'
       /** Seconds. */
       duration?: number
       source?: string
     }
 
+export type EntropyPattern =
+  | 'Accretion'
+  | 'Stains'
+  | 'Mitosis'
+  | 'Halo'
+  | 'Separation'
+  | 'Butterfly'
+  | 'Bloom'
+  | 'Friction'
+  | 'Echoes'
+  | 'Bubblegum'
 export type FlowPattern =
   | 'Turbulence'
   | 'Journey'
@@ -32,27 +68,159 @@ export type FlowPattern =
   | 'Windblown'
   | 'Echoes'
   | 'Flōra'
+export type HarmongraphPattern = 'HA' | 'HB' | 'HC' | 'HD' | 'HE' | 'HF' | 'HG' | 'HH'
+export type ConstraintsPattern = 'p1' | 'p2' | 'p3' | 'p4' | 'p5' | 'p6' | 'p7' | 'p8'
+export type KaleidoblotPattern = 'p1' | 'p2' | 'p3' | 'p4' | 'p5' | 'p6'
+export type FractalsPattern = 'Candle flame' | 'Ornaments' | 'Scars'
+export type SystemsPattern =
+  | 'Geomorphology'
+  | 'Phytology'
+  | 'Papyrology'
+  | 'Urbanism'
+  | 'Electronics'
+  | 'Manufacturing'
+  | 'Engineering'
+  | 'Epidemiology'
+  | 'Hematology'
+  | 'Theology'
+type Choice<P> = P | readonly P[] | { from: P; to: P; mix: number }
 export type PatternChoice =
-  | FlowPattern
-  | readonly FlowPattern[]
-  | { from: FlowPattern; to: FlowPattern; mix: number }
+  | Choice<EntropyPattern>
+  | Choice<FlowPattern>
+  | Choice<HarmongraphPattern>
+  | Choice<ConstraintsPattern>
+  | Choice<KaleidoblotPattern>
+  | Choice<FractalsPattern>
+  | Choice<SystemsPattern>
 type ControlKey = 'lens' | 'swell' | 'pigment' | 'drift'
-export type Values = Partial<Record<ControlKey, number>> & { pattern?: PatternChoice }
+export type Values = Partial<Record<ControlKey, number>> & {
+  /** Swirl only. Pitch classes in cents, octave equivalent. Omit to keep the original rules. */
+  stablePitches?: readonly number[]
+  /** Allowed distance in cents from a stable pitch, inclusive. Default 25. */
+  tolerance?: number
+  turned?: boolean
+  focus?: 3 | 4 | 5 | 6
+  pencil?: 1 | 2 | 3
+  pattern?: PatternChoice
+  direction?: 'in' | 'out'
+}
+
+export interface CodeFile {
+  readonly name: string
+  readonly language: string
+  readonly lines: number
+  readonly href: string
+}
+export interface CodeSummary {
+  /** Physical lines in the selected files, including comments and blank lines. */
+  readonly lines: number
+  readonly byLanguage: Readonly<Record<string, number>>
+  readonly files: readonly CodeFile[]
+}
+export interface Placard {
+  readonly title: string
+  readonly artist: string
+  /** Parent collection. Null for a collection itself or an independent work. */
+  readonly collection: CollectionName | null
+  readonly href: string
+  /** A documented artwork date or a dated source revision, when known. */
+  readonly date: Readonly<{ value: string; kind: 'artwork' | 'source'; href: string }> | null
+  readonly description: string
+  /** How the Stray Signals adaptation responds to music. */
+  readonly response: string
+  readonly code: Readonly<{
+    original: CodeSummary
+    adaptation: CodeSummary
+    /** The counted Stray Signals modules also draw other pieces. */
+    shared: boolean
+  }>
+}
+export interface CollectionInfo {
+  readonly name: CollectionName
+  readonly placard: Placard
+  readonly pieces: readonly (
+    | Readonly<{ study: 'Entropy'; pattern: EntropyPattern; placard: Placard }>
+    | Readonly<{ study: 'Flow'; pattern: FlowPattern; placard: Placard }>
+    | Readonly<{ study: 'Harmongraph'; pattern: HarmongraphPattern; placard: Placard }>
+    | Readonly<{ study: 'Constraints'; pattern: ConstraintsPattern; placard: Placard }>
+    | Readonly<{ study: 'Kaleidoblot'; pattern: KaleidoblotPattern; placard: Placard }>
+    | Readonly<{ study: 'Fractals'; pattern: FractalsPattern; placard: Placard }>
+    | Readonly<{ study: 'Systems'; pattern: SystemsPattern; placard: Placard }>
+    | Readonly<{
+        study: Exclude<
+          StudyName,
+          | 'Entropy'
+          | 'Flow'
+          | 'Harmongraph'
+          | 'Constraints'
+          | 'Kaleidoblot'
+          | 'Fractals'
+          | 'Systems'
+        >
+        pattern?: never
+        placard: Placard
+      }>
+  )[]
+}
+export function collectionInfo(name: CollectionName): CollectionInfo
+export function collectionInfo(name: string): CollectionInfo | undefined
+export function placardFor(name: StudySelection): Placard
+export function placardFor(name: 'Flow', pattern: FlowPattern): Placard
+export function placardFor(name: 'Entropy', pattern: EntropyPattern): Placard
+export function placardFor(name: 'Harmongraph', pattern: HarmongraphPattern): Placard
+export function placardFor(name: 'Constraints', pattern: ConstraintsPattern): Placard
+export function placardFor(name: 'Kaleidoblot', pattern: KaleidoblotPattern): Placard
+export function placardFor(name: 'Fractals', pattern: FractalsPattern): Placard
+export function placardFor(name: 'Systems', pattern: SystemsPattern): Placard
+export function placardFor(name: string, pattern?: string): Placard | undefined
 
 export interface StudyInfo {
   readonly name: StudyName
+  readonly placard: Placard
+  readonly patternPlacards?: Readonly<
+    Partial<
+      Record<
+        | EntropyPattern
+        | FlowPattern
+        | HarmongraphPattern
+        | ConstraintsPattern
+        | KaleidoblotPattern
+        | FractalsPattern
+        | SystemsPattern,
+        Placard
+      >
+    >
+  >
+  readonly patterns?: readonly (
+    | EntropyPattern
+    | FlowPattern
+    | HarmongraphPattern
+    | ConstraintsPattern
+    | KaleidoblotPattern
+    | FractalsPattern
+    | SystemsPattern
+  )[]
+  readonly rotation?: readonly (
+    | EntropyPattern
+    | FlowPattern
+    | HarmongraphPattern
+    | ConstraintsPattern
+    | KaleidoblotPattern
+    | FractalsPattern
+    | SystemsPattern
+  )[]
+  readonly directions?: readonly ('up' | 'down')[]
   readonly inputs: readonly Pulse['name'][]
-  readonly patterns?: readonly FlowPattern[]
-  readonly rotation?: readonly FlowPattern[]
   readonly credit: Readonly<{
     artist: string
+    work: string
+    collection?: CollectionName
     href: string
-    text?: string
-    work?: string
-    relation?: 'adaptation'
-    implementation?: string
-    sourceLicense?: Readonly<{ status: 'published'; spdx: string }>
-  }> | null
+    relation: 'interpretation' | 'adaptation'
+    text: string
+    implementation: string
+    sourceLicense: Readonly<{ status: 'published'; spdx: string }> | null
+  }>
   readonly control: Readonly<{
     key: ControlKey
     label: string
@@ -62,13 +230,23 @@ export interface StudyInfo {
   }> | null
 }
 
-export function studyInfo(
-  name: 'Flow',
-): StudyInfo & {
-  readonly patterns: readonly FlowPattern[]
-  readonly rotation: readonly FlowPattern[]
+type StudySelection = StudyName | 'Tidal' | 'Epicycle'
+type PatternStudy<P extends string> = Omit<
+  StudyInfo,
+  'patterns' | 'patternPlacards' | 'rotation'
+> & {
+  readonly patterns: readonly P[]
+  readonly patternPlacards: Readonly<Record<P, Placard>>
+  readonly rotation: readonly P[]
 }
-export function studyInfo(name: StudyName): StudyInfo
+export function studyInfo(name: 'Flow'): PatternStudy<FlowPattern>
+export function studyInfo(name: 'Entropy'): PatternStudy<EntropyPattern>
+export function studyInfo(name: 'Harmongraph'): PatternStudy<HarmongraphPattern>
+export function studyInfo(name: 'Constraints'): PatternStudy<ConstraintsPattern>
+export function studyInfo(name: 'Kaleidoblot'): PatternStudy<KaleidoblotPattern>
+export function studyInfo(name: 'Fractals'): PatternStudy<FractalsPattern>
+export function studyInfo(name: 'Systems'): PatternStudy<SystemsPattern>
+export function studyInfo(name: StudySelection): StudyInfo
 export function studyInfo(name: string): StudyInfo | undefined
 
 export interface StudyView {
@@ -80,6 +258,12 @@ export interface StudyView {
 
 export function mountStudy(
   root: HTMLElement,
-  name: StudyName,
-  options?: { values?: Values; reducedMotion?: boolean; onError?: (error: unknown) => void },
+  name: StudySelection,
+  options?: {
+    values?: Values
+    reducedMotion?: boolean
+    /** Playback lets Flow and Entropy draw successive frames in parallel at full resolution. */
+    quality?: 'full' | 'playback'
+    onError?: (error: unknown) => void
+  },
 ): StudyView

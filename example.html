@@ -15,6 +15,7 @@
     header,
     footer,
     #blend:not([hidden]),
+    #stream:not([hidden]),
     #hits {
       display: flex;
       align-items: center;
@@ -44,10 +45,18 @@
     a {
       color: #95dbcd;
     }
+    details {
+      max-width: 64ch;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #stream,
     #blend {
       margin-top: 1rem;
       justify-content: center;
     }
+    #stream input,
     #blend input {
       width: min(32vw, 20rem);
       accent-color: #f2aa72;
@@ -85,15 +94,31 @@
     <output for="mix">50%</output>
     <select id="to" aria-label="End pattern"></select>
   </div>
+  <div id="stream" hidden>
+    <label for="rate">Melody notes per second</label>
+    <input type="range" id="rate" min="0" max="6" value="0" />
+    <output for="rate">0</output>
+  </div>
   <div id="stage"></div>
   <footer>
     <div id="hits"></div>
     <button id="clear">Reset</button>
   </footer>
-  <p>Tap a part to send a silent pulse. The clock ticks twice a second.</p>
+  <p>Tap a part to send a silent pulse. <span id="rate-tip">Set the slider to zero to stop automatic notes.</span></p>
   <p id="credit"></p>
+  <details>
+    <summary>About this work</summary>
+    <p><strong id="piece"></strong> <a id="date"></a></p>
+    <div id="original-code"></div>
+    <p id="description"></p>
+    <p id="response"></p>
+    <div id="adapter-code"></div>
+    <p id="collection"></p>
+    <div id="group-code"></div>
+  </details>
   <script type="module">
-    import { mountStudy, studies, studyInfo } from './stray-signals.js'
+    import { mountStudy, studies, studyInfo, placardFor, collectionInfo } from './stray-signals.js'
+    import { showCode } from './code-links.js'
 
     const stage = document.querySelector('#stage')
     const select = document.querySelector('select')
@@ -112,16 +137,52 @@
     }
     select.value = studyInfo(query.get('study'))?.name ?? 'Substrate'
 
-    let view, start, beat, pending
+    // Silent event-rate test. Only this example chooses the note stream.
+    const stream = document.querySelector('#stream')
+    const rate = document.querySelector('#rate')
+    const readout = document.querySelector('output[for=rate]')
+    rate.value = query.has('melody') ? '3' : '0'
+    readout.value = rate.value
+    let view, start, beat, pending, nextNote, serial
+    rate.oninput = () => {
+      readout.value = rate.value
+      nextNote = (performance.now() - start) / 1000
+    }
     function reset() {
       start = performance.now()
       beat = -1
+      nextNote = serial = 0
       pending = []
       view.frame(null)
     }
+    // Read the dominant pattern only when it changes, including during morphs.
+    function showPlacard() {
+      const card = placardFor(select.value, view.canvas.dataset.pattern)
+      document.querySelector('#piece').textContent = card.title
+      const date = document.querySelector('#date')
+      date.hidden = !card.date
+      if (card.date) {
+        date.href = card.date.href
+        date.textContent = (card.date.kind === 'source' ? 'Revision · ' : '') + card.date.value
+      }
+      showCode(document.querySelector('#original-code'), card.code.original)
+      document.querySelector('#description').textContent = card.description
+      document.querySelector('#response').textContent = card.response
+      showCode(document.querySelector('#adapter-code'), card.code.adaptation,
+        card.code.shared ? 'Stray Signals shared module' : 'Stray Signals')
+      const group = card.collection && collectionInfo(card.collection).placard
+      document.querySelector('#collection').textContent = group ? group.title + ' · ' + group.description : ''
+      const groupCode = document.querySelector('#group-code')
+      if (group) showCode(groupCode, group.code.original, 'Selection')
+      else groupCode.replaceChildren()
+    }
+    const observer = new MutationObserver(showPlacard)
     function choose() {
+      observer.disconnect()
       view?.dispose()
       const info = studyInfo(select.value)
+      stream.hidden = info.name !== 'Substrate'
+      document.querySelector('#rate-tip').hidden = stream.hidden
       pattern.hidden = !info.patterns
       pattern.replaceChildren(new Option('Cycle', ''))
       if (info.patterns) {
@@ -139,6 +200,8 @@
       pattern.onchange()
       view = mountStudy(stage, info.name)
       reset()
+      showPlacard()
+      if (info.patterns) observer.observe(view.canvas, { attributeFilter: ['data-pattern'] })
       hits.replaceChildren()
       for (const name of info.inputs) {
         if (name === 'clock') continue
@@ -147,18 +210,28 @@
         button.onclick = () => pending.push({ name })
         hits.append(button)
       }
-      credit.textContent = 'Stray Signals'
-      if (info.credit) {
-        const link = document.createElement('a')
-        link.href = info.credit.href
-        link.textContent = info.credit.artist
-        credit.replaceChildren('After ', link)
-      }
+      const link = document.createElement('a')
+      link.href = info.credit.href
+      link.textContent = info.credit.text
+      credit.replaceChildren(link, ' · ' + info.credit.implementation)
     }
     function draw() {
       const t = (performance.now() - start) / 1000
       const next = Math.floor(t * 2)
-      if (beat !== next) pending.push({ name: 'clock', t: next / 2 })
+      if (stream.hidden && beat !== next) pending.push({ name: 'clock', t: next / 2 })
+      if (!stream.hidden && rate.valueAsNumber) {
+        if (t - nextNote > 1) nextNote = t
+        while (nextNote <= t) {
+          pending.push({
+            name: 'melody',
+            t: nextNote,
+            amount: [1, 0.6, 0.8, 0.6][serial % 4],
+            pitch: (serial % 12) * 100,
+          })
+          nextNote += 1 / rate.valueAsNumber
+          serial++
+        }
+      }
       beat = next
       const choice = blend.hidden
         ? pattern.value

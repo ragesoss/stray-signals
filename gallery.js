@@ -1,4 +1,5 @@
 import { reference } from './catalogue.js'
+import { collectionInfo } from './stray-signals.js'
 // Read the collection's small Markdown convention without injecting HTML.
 export function entries(markdown, programme) {
   const works = []
@@ -57,11 +58,21 @@ function row(work, i) {
   )
   const notes = element('div', '', 'notes')
   notes.append(...work.body.map(paragraph))
-  if (reference(work.title)) {
-    const open = element('button', 'Open study ↑', 'open-study')
+  const group = collectionInfo(work.title)
+  const target = reference(work.title)
+    ? work.title
+    : group?.pieces.length === 1
+      ? group.pieces[0].study
+      : null
+  if (target) {
+    const open = element(
+      'button',
+      target === work.title ? 'Open study ↑' : 'Open ' + target + ' ↑',
+      'open-study',
+    )
     open.onclick = () => {
       const picker = document.getElementById('title')
-      picker.value = work.title
+      picker.value = target
       picker.dispatchEvent(new Event('change'))
       picker.focus({ preventScroll: true })
       document.getElementById('player').scrollIntoView({ block: 'center' })

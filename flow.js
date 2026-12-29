@@ -1,6 +1,6 @@
 // After Akshay Nair's Flow (MIT, upstream/flow/LICENSE). Coordinates and
 // accelerations below are in the original 3840 × 2160 plate's units.
-import { collectionScore } from './patterns.js'
+import { collectionScore, paintCollection } from './patterns.js'
 import { packed, mix } from './ink.js'
 
 export const patterns = Object.freeze([
@@ -408,7 +408,8 @@ function move(path, out, map) {
   }
 }
 
-function brush(pixels) {
+function brush() {
+  let pixels
   function dot(x, y, r, c, a) {
     for (let v = max(0, ceil(y - r)); v <= min(flowHeight - 1, y + r); v++) {
       for (let u = max(0, ceil(x - r)); u <= min(flowWidth - 1, x + r); u++) {
@@ -459,26 +460,32 @@ function brush(pixels) {
       }
     }
   }
-  return { line, dot }
+  return {
+    line,
+    dot,
+    target(buffer) {
+      pixels = buffer
+    },
+  }
 }
 
 export function flow(context, reduced = false) {
-  const image = context.createImageData(flowWidth, flowHeight)
-  const pixels = new Uint32Array(image.data.buffer)
-  const { line, dot } = brush(pixels)
-  const score = flowScore(reduced),
-    currentMap = current()
+  return paintCollection(context, flowWidth, flowHeight, reduced, flowScore(reduced), renderFlow())
+}
+
+export function renderFlow() {
+  const currentMap = current()
   const plates = new Map(),
     routes = paths(),
     vines = paths()
-  let last
+  const { line, dot, target } = brush()
   const moved = new Float32Array(2 * segments + 2)
   const jet = new Float32Array(moved.length)
   function get(id) {
     if (!plates.has(id)) plates.set(id, plate(id))
     return plates.get(id)
   }
-  function draw({ grid, strands }, map, state, a, b, f, strength) {
+  function draw({ grid, strands }, map, state, a, b, f, strength, reduced) {
     const weight = (id) => (id === a ? 1 - f : 0) + (id === b ? f : 0)
     const spiral = weight(5),
       silk = weight(3),
@@ -598,27 +605,25 @@ export function flow(context, reduced = false) {
       }
     }
   }
-  return (picture) => {
-    const state = score(picture)
-    if (
-      !picture.reset &&
-      reduced &&
-      state.id === last?.id &&
-      state.from === last.from &&
-      state.progress === last.progress &&
-      state.accent === last.accent
-    )
-      return
-    last = state
+  return (state, pixels, reduced = false) => {
+    target(pixels)
     const a = state.from || state.id,
       b = state.progress === 0 ? a : state.id,
       f = state.progress
     const map = currentMap(state)
     pixels.fill(blend(paper[a], paper[b], f))
     if (a === 8 || b === 8)
-      draw(vines(get(9), get(9), 1), map, state, 9, 9, 1, (a === 8 ? 1 - f : 0) + (b === 8 ? f : 0))
-    draw(routes(get(a), get(b), f), map, state, a, b, f, 1)
-    context.putImageData(image, 0, 0)
+      draw(
+        vines(get(9), get(9), 1),
+        map,
+        state,
+        9,
+        9,
+        1,
+        (a === 8 ? 1 - f : 0) + (b === 8 ? f : 0),
+        reduced,
+      )
+    draw(routes(get(a), get(b), f), map, state, a, b, f, 1, reduced)
     return patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
   }
 }

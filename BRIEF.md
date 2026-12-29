@@ -20,19 +20,19 @@ Sometimes the best thing to do is point someone to the original. The [collection
 
 Try the same gesture early, late and twice in quick succession. Give the parts distinct jobs. A musician should be able to follow one of them by eye even when the others join in.
 
-In [Substrate](collection/substrate.md), a note can start a crack that branches as it grows. The first line becomes a boundary the next one might meet. In [Flow](collection/ediblemonad.md#flow), a note can bend the current that many particles follow. The drawings remember a performance in different ways.
+In [Substrate](collection/substrate.md), every note places a new line. The first line becomes a boundary the next one might meet. In [Flow](collection/ediblemonad.md#flow), a note can bend the current that many particles follow. The drawings remember a performance in different ways.
 
 A rest is part of the performance. Give the ink time to spread, a wake time to cross the water, a light time to finish its journey. A pause is the listener asking to hold that moment.
 
 ## Make departures visible
 
-Follow the original rule far enough to explain what would happen without the music. In [Prominence](collection/ediblemonad.md#flow), Akshay Nair sends particles along a diagonal current. In Spiral they begin on the arms of a spiral. Stray Signals lets a change of harmony move one pattern into the other. During that change we blend the two sets of starting points and currents before the particles move.
+Learn the original rule well enough to say what would have happened without the music. Sometimes the most interesting gesture breaks that rule. In Protonk’s [In Passing](collection/after-the-note.md#in-passing), the pencils share a clock. A host can choose a set of stable pitches and let one unexpected note send a pencil ahead. The audience can then see how much depended on the pencils returning together.
 
-The original fields belong to Nair. The transition is ours. The [eight sketches and adaptation notes](upstream/flow/README.md) put the two side by side.
+That intervention belongs to Stray Signals. The [artist’s original](https://protonk.github.io/swirl/) and the [account of our changes](upstream/swirl/README.md) should both be easy to find.
 
 ## Celebrate the code
 
-A few lines can describe a whole family of drawings. Link to the source and describe what the code does in terms a viewer can see. When we know only the date of a code revision, we say so.
+A few lines can describe a whole family of drawings. Every bundled piece and collection has a [placard](release/README.md#placards) that explains the artist’s method and our musical interpretation separately. It links to the source, names the languages and counts the lines. When we know only the date of a code revision, we say so.
 
 Credit the maker of the work, the author of an underlying algorithm and the people who adapted it in their respective roles. A translation, an independent implementation of a published idea and a change to the artist’s own code each deserve a clear account.
 

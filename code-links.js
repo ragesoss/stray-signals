@@ -1,0 +1,38 @@
+// The example and gallery use only the public code summary. No source is
+// fetched until a reader chooses a file.
+function count(lines, language) {
+  return lines.toLocaleString('en') + (lines === 1 ? ' line of ' : ' lines of ') + language
+}
+
+function link(file) {
+  const a = document.createElement('a')
+  a.href = file.href
+  a.target = '_blank'
+  a.rel = 'noopener noreferrer'
+  a.textContent = file.name + ' ↗'
+  return a
+}
+
+export function showCode(root, source, prefix = '') {
+  const { byLanguage, files } = source
+  const totals = Object.entries(byLanguage).map(([language, lines]) => count(lines, language))
+  const label = (prefix ? prefix + ' · ' : '') + totals.join(' + ')
+  if (files.length === 1) {
+    const a = link(files[0])
+    a.textContent = label + ' ↗'
+    a.title = 'Read ' + files[0].name
+    root.replaceChildren(a)
+    return
+  }
+  const details = document.createElement('details')
+  const summary = document.createElement('summary')
+  summary.textContent = label + ' · ' + files.length + ' files'
+  const list = document.createElement('ul')
+  for (const file of files) {
+    const item = document.createElement('li')
+    item.append(link(file), ' · ' + count(file.lines, file.language))
+    list.append(item)
+  }
+  details.append(summary, list)
+  root.replaceChildren(details)
+}

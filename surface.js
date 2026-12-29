@@ -1,11 +1,31 @@
-import { flow, flowWidth, flowHeight } from './flow.js'
+import { series } from './studies/series.js'
+import { mountSurface } from './canvas.js'
+import { parallel } from './parallel.js'
+import { reflections, size as reflectionSize } from './reflections.js'
+import { flow, renderFlow, flowScore, flowWidth, flowHeight } from './flow.js'
+import { entropy, renderEntropy, entropyScore, sheetWidth, sheetHeight } from './entropy.js'
 import { plate } from './sf12.js'
 import { overtone } from './overtone.js'
 import { lagoon } from './lagoon.js'
 import { substrate, paperWidth } from './substrate.js'
 
 const paintings = {
-  Flow: { paint: flow, width: flowWidth, height: flowHeight },
+  ...Object.fromEntries(series.map((entry) => [entry.name, entry])),
+  Reflections: { paint: reflections, width: reflectionSize, height: reflectionSize },
+  Flow: {
+    paint: flow,
+    score: flowScore,
+    snapshot: renderFlow,
+    width: flowWidth,
+    height: flowHeight,
+  },
+  Entropy: {
+    paint: entropy,
+    score: entropyScore,
+    snapshot: renderEntropy,
+    width: sheetWidth,
+    height: sheetHeight,
+  },
   SF12: { paint: plate, width: 1024 },
   Overtone: { paint: overtone, width: 1024 },
   Substrate: { paint: substrate, width: paperWidth },
@@ -21,99 +41,34 @@ export function renderDynamic(context, name, reducedMotion) {
   return paintings[name].paint(context, reducedMotion)
 }
 
-export function mountDynamic(root, name, reducedMotion, fail) {
+export function snapshotPainter(name) {
+  return paintings[name].snapshot()
+}
+
+export function mountDynamic(root, name, reducedMotion, fail, quality) {
+  const url = new URL('./stray-signals-worker.js', import.meta.url)
+  if (
+    quality === 'playback' &&
+    paintings[name].score &&
+    !reducedMotion &&
+    typeof Worker !== 'undefined' &&
+    typeof ImageData !== 'undefined' &&
+    typeof requestAnimationFrame === 'function' &&
+    globalThis.navigator?.hardwareConcurrency >= 4
+  ) {
+    const work = parallel(root, paintings[name], name, url, fail)
+    if (work) return work
+  }
   return mountSurface(
     root,
     name,
     reducedMotion,
     fail,
     renderDynamic,
-    new URL('./stray-signals-worker.js', import.meta.url),
+    url,
     paintings[name].width,
     paintings[name].height,
   )
 }
 
-// When the worker is behind, skip paints but preserve each pulse and
-// its audible time. A reset discards everything from the previous run.
-export function combinePictures(pending, frame) {
-  if (!pending || frame.reset) return frame
-  return {
-    ...frame,
-    reset: pending.reset,
-    resetAt: pending.resetAt ?? (pending.reset ? pending.t : undefined),
-    pulses: pending.pulses.concat(frame.pulses),
-  }
-}
-
-export function mountSurface(
-  root,
-  name,
-  reducedMotion,
-  fail,
-  renderPrint,
-  workerURL,
-  width = 1024,
-  height = 1024,
-) {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  function showPattern(pattern) {
-    if (typeof pattern === 'string' && pattern && canvas.dataset.pattern !== pattern)
-      canvas.dataset.pattern = pattern
-  }
-  let worker,
-    render,
-    pending,
-    busy = false
-  if (canvas.transferControlToOffscreen && typeof Worker !== 'undefined') {
-    worker = new Worker(workerURL, { type: 'module' })
-    try {
-      const surface = canvas.transferControlToOffscreen()
-      worker.postMessage({ canvas: surface, name, reducedMotion }, [surface])
-    } catch (error) {
-      worker.terminate()
-      throw error
-    }
-    worker.onmessageerror = worker.onerror = fail
-    render = (frame) => {
-      if (busy) pending = Array.isArray(frame.pulses) ? combinePictures(pending, frame) : frame
-      else {
-        busy = true
-        worker.postMessage(frame)
-      }
-    }
-    worker.onmessage = ({ data } = {}) => {
-      showPattern(data)
-      busy = false
-      if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
-      if (pending) {
-        const next = pending
-        pending = null
-        try {
-          render(next)
-        } catch (error) {
-          fail(error)
-        }
-      }
-    }
-  } else {
-    const paint = renderPrint(canvas.getContext('2d'), name, reducedMotion)
-    render = (frame) => showPattern(paint(frame))
-    canvas.dataset.ready = 'true'
-  }
-  root.append(canvas)
-  return {
-    canvas,
-    resize() {},
-    draw: render,
-    dispose() {
-      if (worker) {
-        worker.onmessage = worker.onmessageerror = worker.onerror = null
-        worker.terminate()
-      }
-      canvas.remove()
-    },
-  }
-}
+export { mountSurface, combinePictures } from './canvas.js'

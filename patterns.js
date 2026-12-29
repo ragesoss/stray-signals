@@ -170,3 +170,27 @@ export function collectionScore(patterns, cycle, reduced) {
     }
   }
 }
+
+// The single-worker and synchronous views use the very same snapshot
+// painter as the parallel view. A reduced-motion hold needs no repaint.
+export function paintCollection(context, width, height, reduced, score, paint) {
+  const image = context.createImageData(width, height)
+  const pixels = new Uint32Array(image.data.buffer)
+  let last
+  return (picture) => {
+    const state = score(picture)
+    if (
+      !picture.reset &&
+      reduced &&
+      state.id === last?.id &&
+      state.from === last.from &&
+      state.progress === last.progress &&
+      state.accent === last.accent
+    )
+      return
+    last = state
+    const pattern = paint(state, pixels, reduced)
+    context.putImageData(image, 0, 0)
+    return pattern
+  }
+}

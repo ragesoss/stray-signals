@@ -1,7 +1,12 @@
 import '../chamber.test.js'
 import '../overtone.test.js'
 import '../studies.test.js'
+import '../entropy.test.js'
 import '../flow.test.js'
+import '../reflections.test.js'
+import '../swirl.test.js'
+import '../placards.test.js'
+import '../studies/test.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -18,12 +23,21 @@ test('the release has a rights record for every study', async () => {
   assert.equal(selection.host, undefined)
   assert.deepEqual(studies, [
     'SF12',
-    'Tidal',
-    'Epicycle',
+    'Glider',
+    'In Passing',
     'Overtone',
     'Substrate',
     'Aestus Lagoon',
+    'Entropy',
     'Flow',
+    'Reflections',
+    'Harmongraph',
+    'Licium',
+    'Licium Waves',
+    'Constraints',
+    'Kaleidoblot',
+    'Fractals',
+    'Systems',
   ])
   assert.deepEqual(Object.keys(selection.studies), studies)
   const types = await readFile('release/stray-signals.d.ts', 'utf8')
@@ -35,9 +49,33 @@ test('the release has a rights record for every study', async () => {
   for (const [id, record] of Object.entries(selection.studies)) {
     assert.ok(record.files.length && record.artist)
     assert.deepEqual(record.assets, [])
-    if (record.kind === 'original') {
-      assert.equal(record.artist, 'Stray Signals')
-      assert.equal(record.upstream, undefined)
+    const { credit } = studyInfo(id)
+    assert.ok(Object.isFrozen(credit))
+    assert.equal(record.kind, credit.relation)
+    assert.equal(record.work, credit.work)
+    assert.ok(record.artist.startsWith(credit.artist))
+    assert.ok(credit.text.includes(credit.artist))
+    assert.equal(credit.implementation, 'Stray Signals')
+    if (record.artist === 'Protonk') {
+      assert.ok(['Glider', 'In Passing'].includes(id))
+      assert.equal(record.kind, 'adaptation')
+      assert.deepEqual(credit.sourceLicense, {
+        status: 'published',
+        spdx: 'MIT',
+      })
+      assert.equal(record.work, id)
+      assert.equal(record.collection, 'Swirl')
+      assert.equal(credit.collection, record.collection)
+      assert.equal(
+        credit.href,
+        'https://protonk.github.io/swirl/' + (id === 'Glider' ? 'glider/' : ''),
+      )
+      assert.match(record.upstream.source, /Protonk\/swirl\/tree\/[a-f0-9]{40}\/site/)
+      assert.equal(record.upstream.license, 'MIT')
+      assert.match(
+        await readFile(record.upstream.notice, 'utf8'),
+        /Copyright \(c\) 2026 Adam Hyland/,
+      )
       continue
     }
     if (record.kind === 'interpretation') {
@@ -48,12 +86,39 @@ test('the release has a rights record for every study', async () => {
       continue
     }
     assert.equal(record.kind, 'adaptation')
+    assert.deepEqual(credit.sourceLicense, { status: 'published', spdx: record.upstream.license })
+    if (record.files[0].startsWith('studies/')) {
+      const gart = ['Harmongraph', 'Licium', 'Licium Waves'].includes(id)
+      const original = record.upstream
+      assert.equal(original.license, gart ? 'BSD-2-Clause' : 'MIT')
+      assert.match(
+        original.source,
+        gart
+          ? /github\.com\/igr\/gart\/(?:blob|tree)\/[a-f0-9]{40}\//
+          : /art-playground-love\/tree\/art\/\w+\?id=[a-f0-9]{40}$/,
+      )
+      assert.match(
+        await readFile(original.notice, 'utf8'),
+        gart ? /2022, Igor Spasić/ : /2026 Akshay Nair/,
+      )
+      assert.ok(record.changes && original.references.length)
+      assert.equal(record.collection, credit.collection)
+      continue
+    }
+    if (id === 'Reflections') {
+      assert.equal(record.upstream.license, 'MIT')
+      assert.equal(credit.collection, 'Circles')
+      assert.equal(record.collection, credit.collection)
+      assert.match(
+        record.upstream.source,
+        /art-playground-love\/tree\/art\/circles\/p6\.fnl\?id=[a-f0-9]{40}$/,
+      )
+      assert.match(await readFile(record.upstream.notice, 'utf8'), /Copyright 2026 Akshay Nair/)
+      assert.deepEqual(record.upstream.references, ['upstream/reflections/p6.fnl'])
+      continue
+    }
     if (id === 'Flow') {
       assert.equal(record.upstream.license, 'MIT')
-      const { credit } = studyInfo(id)
-      assert.equal(credit.work, id)
-      assert.equal(credit.implementation, 'Stray Signals')
-      assert.deepEqual(credit.sourceLicense, { status: 'published', spdx: 'MIT' })
       assert.match(record.upstream.source, /art-playground-love\/tree\/art\/flow\?id=[a-f0-9]{40}$/)
       assert.match(await readFile(record.upstream.notice, 'utf8'), /Copyright 2026 Akshay Nair/)
       for (const file of [
@@ -70,6 +135,17 @@ test('the release has a rights record for every study', async () => {
         'p9',
       ])
         assert.ok(record.upstream.references.includes('upstream/flow/' + file + '.fnl'))
+      continue
+    }
+    if (id === 'Entropy') {
+      assert.equal(record.upstream.license, 'MIT')
+      assert.match(
+        record.upstream.source,
+        /art-playground-love\/tree\/art\/entropy\?id=[a-f0-9]{40}$/,
+      )
+      assert.match(await readFile(record.upstream.notice, 'utf8'), /Copyright 2026 Akshay Nair/)
+      for (let i = 1; i <= 10; i++)
+        assert.ok(record.upstream.references.includes('upstream/entropy/p' + i + '.glsl'))
       continue
     }
     assert.ok(['SF12', 'Overtone', 'Aestus Lagoon'].includes(id))
@@ -102,7 +178,7 @@ test('hosts can discover each input and send the same pulses to independent stud
     assert.deepEqual(structuredClone(picture), picture)
     const names = picture.pulses.map((p) => p.name)
     if (name === 'SF12') assert.deepEqual(names, ['flare', 'reply', 'knock'])
-    else if (name === 'Tidal' || name === 'Epicycle') assert.deepEqual(names, ['flare', 'reply'])
+    else if (name === 'Glider' || name === 'In Passing') assert.deepEqual(names, ['flare', 'reply'])
     else {
       assert.deepEqual(
         names,
@@ -228,4 +304,162 @@ test('a mount appends only its canvas and owns its worker until disposal', (t) =
   assert.equal(terminated, 1)
   assert.equal(removed, 1)
   assert.equal(worker.onmessage, null)
+})
+
+test('existing playback hosts retain every pixel at the opening, during a morph and on reset', (t) => {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, 'document', saved)
+    else delete globalThis.document
+  })
+  globalThis.document = {
+    createElement() {
+      const canvas = { style: {}, dataset: {}, remove() {} }
+      const context = {
+        canvas,
+        createImageData(w, h) {
+          assert.deepEqual([w, h], [canvas.width, canvas.height])
+          return { data: new Uint8ClampedArray(4 * w * h) }
+        },
+        putImageData(image) {
+          canvas.pixels = Buffer.from(image.data)
+        },
+      }
+      canvas.getContext = () => context
+      return canvas
+    },
+  }
+  const root = { append() {} }
+  const opts = { reducedMotion: false, onError: assert.fail }
+  for (const [name, full] of [
+    ['Flow', [1152, 648]],
+    ['Entropy', [960, 720]],
+    ['Reflections', [800, 800]],
+  ]) {
+    const a = mountStudy(root, name, opts)
+    const b = mountStudy(root, name, { ...opts, quality: 'playback' })
+    const dimensions = ({ canvas }) => [canvas.width, canvas.height]
+    assert.deepEqual(dimensions(a), full)
+    assert.deepEqual(dimensions(b), full)
+    assert.ok(a.canvas.pixels.equals(b.canvas.pixels), name)
+    const opening = b.canvas.pixels
+    const notes = [
+      { name: 'drum', t: 0.1 },
+      { name: 'pluck', t: 0.2, pitch: 700 },
+    ]
+    const patterns = studyInfo(name).patterns
+    const values = patterns ? { pattern: { from: patterns[0], to: 'Echoes', mix: 0.7 } } : {}
+    for (const view of [a, b]) {
+      view.frame(0)
+      view.frame(0.4, notes, values)
+      assert.equal(view.canvas.dataset.pattern, patterns && 'Echoes')
+    }
+    assert.ok(a.canvas.pixels.equals(b.canvas.pixels), name)
+    assert.ok(!b.canvas.pixels.equals(opening))
+    b.frame(null)
+    // A reset keeps the last selection. Restore the opening selection too.
+    b.frame(0)
+    assert.ok(b.canvas.pixels.equals(opening))
+    a.dispose()
+    b.dispose()
+  }
+})
+
+test('parallel playback preserves the phrase, ignores old frames and recycles the pixels', (t) => {
+  const workers = []
+  const refreshes = new Set()
+  const displayed = []
+  const canvas = {
+    style: {},
+    dataset: {},
+    remove() {},
+    getContext: () => ({ putImageData: (image) => displayed.push(image.id) }),
+  }
+  function replace(name, value) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, name)
+    Object.defineProperty(globalThis, name, { configurable: true, value })
+    t.after(() => {
+      if (old) Object.defineProperty(globalThis, name, old)
+      else delete globalThis[name]
+    })
+  }
+  replace('document', { createElement: () => canvas })
+  replace('navigator', { hardwareConcurrency: 4 })
+  replace('requestAnimationFrame', (fn) => {
+    refreshes.add(fn)
+    return fn
+  })
+  replace('cancelAnimationFrame', (fn) => refreshes.delete(fn))
+  replace('ImageData', class {})
+  replace(
+    'Worker',
+    class {
+      constructor() {
+        workers.push(this)
+      }
+      postMessage(job) {
+        this.job = job
+      }
+      finish() {
+        const { id, state } = this.job
+        this.onmessage({
+          data: { id, bitmap: { id, data: new Uint8Array(16) }, pattern: 'p' + state.id },
+        })
+      }
+      terminate() {
+        this.stopped = true
+      }
+    },
+  )
+  function show() {
+    assert.equal(refreshes.size, 1)
+    const [fn] = refreshes
+    refreshes.clear()
+    fn()
+  }
+  const view = mountStudy({ append() {} }, 'Flow', {
+    quality: 'playback',
+    reducedMotion: false,
+    onError: assert.fail,
+  })
+  // The host only installs its worker constructor for the mount.
+  Object.defineProperty(globalThis, 'Worker', { configurable: true, value: undefined })
+  view.frame(0)
+  view.frame(0.1, [{ name: 'bass' }])
+  view.frame(0.2, [{ name: 'pluck' }])
+  view.frame(0.3)
+  assert.equal(workers.length, 2)
+  const [a, b] = workers
+  b.finish()
+  assert.equal(b.job.id, 5)
+  assert.deepEqual(
+    b.job.state.currents.map((h) => h.part),
+    [0, 3],
+  )
+  show()
+  a.finish() // opening from before the reset
+  assert.equal(refreshes.size, 0)
+  view.frame(0.4)
+  assert.ok(a.job.buffer instanceof ArrayBuffer)
+  a.finish()
+  b.finish()
+  show()
+  show()
+  assert.deepEqual(displayed, [2, 5, 6])
+  view.frame(0.5)
+  view.frame(0.6)
+  b.finish()
+  show()
+  a.finish() // 7 arrived after 8 was displayed
+  assert.deepEqual(displayed, [2, 5, 6, 8])
+  assert.equal(refreshes.size, 0)
+  view.frame(0.7)
+  a.finish()
+  view.frame(null)
+  show()
+  assert.deepEqual(displayed, [2, 5, 6, 8])
+  a.finish()
+  view.dispose()
+  assert.equal(refreshes.size, 0)
+  assert.ok(workers.every((worker) => worker.stopped))
 })

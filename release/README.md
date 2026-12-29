@@ -1,14 +1,30 @@
-# Stray Signals 0.3.0 · Browser API
+# Stray Signals · Browser API
 
-[Try it](#try-it) · [Choose a study](#choose-a-study) · [Playback](#drive-a-mount) · [Source and credits](#source-and-credits)
+**Version 0.4.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
-[Download the ZIP and checksum](https://github.com/ragesoss/stray-signals/releases/tag/v0.3.0). Serve `web/stray-signals.js` and `web/stray-signals-worker.js` side by side on the same origin. TypeScript projects can copy `web/stray-signals.d.ts` alongside them. Keep the notices in the files. The library uses browser JavaScript modules and Canvas 2D. It needs no other runtime dependencies.
+Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-Your app chooses a study, provides a sized element and calls `frame` on its own clock. It owns event mapping, playback, controls and study selection. Stray Signals appends one canvas. You can mount several studies independently.
+The 16 study names give you 62 playable selections. For the quickest look, open `study-room.html` directly from the extracted ZIP. Choose any two Harmongraph prints and move the slider. The two drawings share a clock when you turn on **Compare**.
+
+**Upgrading from 0.3.0** — [Glider and In Passing](#swirl-and-unexpected-pitches) replace Tidal and Epicycle. The old names still load, but the drawings change. Substrate now starts one stroke per attack. Flow keeps its patterns and has an optional [playback mode](#playback-quality).
 
 ## Try it
 
-Unzip the download, run `python3 -m http.server 8000 --bind 127.0.0.1` in that directory and open the [silent example](http://127.0.0.1:8000/web/example.html). Tap Bass, wait for a line to grow, then tap Melody. Switch to Aestus Lagoon and try the same two signals.
+Unzip the distribution and run this command from the folder that contains `web/`.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open the [silent example](http://127.0.0.1:8000/web/example.html). Tap Bass, then Melody several times. Switch to Aestus Lagoon and send the same signals. All local example links in this guide use that server.
+
+In [One phrase, three drawings](http://127.0.0.1:8000/web/docs/phrase.html), three canvases share a single sequence of notes. Drag backwards to replay the events up to a particular instant. The example is in `web/docs/phrase.html`.
+
+For a separate offline demonstration, open `swirl-preview.html` directly from the ZIP’s extracted folder. Try F♯ before Glider’s first meeting. Expand **About** beneath either work to read its placard and the shared adaptation code.
+
+### Add a drawing to a page
+
+Serve `web/stray-signals.js` and `web/stray-signals-worker.js` from the same build, side by side on the page’s origin. Keep their notices. The library uses browser modules and Canvas 2D with no extra runtime dependencies. TypeScript users can copy `web/stray-signals.d.ts` alongside the scripts. Serve `web/source/` as well for links to the [adaptation code](#code-credits).
 
 Here is a minimal page to put beside the two scripts. It sends one bass attack, then advances time through the rest.
 
@@ -28,13 +44,42 @@ Here is a minimal page to put beside the two scripts. It sends one bass attack, 
 </script>
 ```
 
+## Choose a study
+
+Use `studies` for mountable names, `studyInfo(name)` for metadata and `mountStudy(root, name, options?)` to draw. The module also exports `version`, `collections`, `collectionInfo` and `placardFor`. Names are case sensitive. `studyInfo` returns read-only metadata or `undefined` for an unknown name. Each entry has `name`, `inputs`, `placard`, `credit` (see below), and `control` (key, label, min, max, initial, or null).
+
+For a byline, display `credit.text` linked to `credit.href`. The structured fields `artist`, `work`, `relation` and `implementation` distinguish the source and the browser implementation. An `interpretation` implements the published rule independently. An `adaptation` draws on the artist’s source code. A published source licence appears in `credit.sourceLicense.spdx`. The value is null when there is no source-code licence to report. Keep the bundled notices with the code.
+
+| Study | Accepted inputs | Optional value |
+| --- | --- | --- |
+| SF12 | bass, melody, pluck | |
+| [Glider](#swirl-and-unexpected-pitches) | bass, melody | `turned`, `stablePitches`, `tolerance` |
+| [In Passing](#swirl-and-unexpected-pitches) | bass, melody | `focus`, `pencil`, `stablePitches`, `tolerance` |
+| Overtone | all five voices and clock | `lens` adjusts refraction |
+| [Substrate](#substrate) | all five voices and clock | `pigment` adjusts new washes |
+| Aestus Lagoon | all five voices and clock | `swell` adjusts wave height |
+| [Entropy](#entropy) | all five voices and clock | `drift`, `pattern` (ten choices), `direction` for Bloom |
+| [Flow](#flow) | all five voices and clock | `drift`, `pattern` (eight choices) |
+| [Reflections](#reflections) | all five voices and clock | `drift` sets the speed of the light source |
+| [Harmongraph](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (HA through HH) |
+| [Licium](#licium) | all five voices and clock | `drift` adjusts the motion of the sort |
+| [Licium Waves](#licium) | all five voices and clock | `drift` adjusts wave speed. Each pulse accepts `direction` |
+| [Constraints](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (p1 through p8) |
+| [Kaleidoblot](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (p1 through p6) |
+| [Fractals](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (Candle flame, Ornaments, Scars) |
+| [Systems](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (ten choices) |
+
 ## Drive a mount
 
-- `view.frame(seconds, pulses = [], values = {})` draws at the given time in seconds. Send each due pulse once. Keep calling through rests. Hold the clock and skip calls to pause. Passing an earlier time starts a new run.
+- `view.frame(seconds, pulses = [], values = {})` draws on the host’s audible timeline. `options.values` sets defaults when mounting. Values passed to `frame` override those defaults for one frame. Send each due pulse once. Keep calling through rests. Hold the clock and skip calls to pause. Passing an earlier time starts a new run.
 - `view.frame(null)` restores the opening image and clears pending activity. Use it before a forward seek to skip the intervening passage.
-- `view.canvas` is the mounted canvas. CSS controls the size of the parent. The two responsive studies track resize automatically. The five fixed-size studies keep their proportions.
-- `view.dispose()` removes the canvas, disconnects observers and terminates the worker. Cancel the host's animation callback when leaving. To switch, dispose the old mount and mount the new study.
+- `view.canvas` is the mounted canvas. CSS controls the size of the parent. Glider and In Passing track resize automatically. The fixed-size studies keep their proportions.
+- `view.dispose()` removes the canvas, disconnects observers and terminates the worker. Cancel the host’s animation callback when leaving. To switch, dispose the old mount and mount the new study.
 - `options.reducedMotion` defaults to the browser preference at mount time. Pass a boolean to override it. Remount to apply a change. Setup errors throw. A rendering failure disposes the mount and calls `options.onError(error)`, which defaults to logging. When worker rendering is unavailable the studies can draw on the main thread.
+
+### Pulses and values
+
+Here is one frame for Substrate. The clock and bass pulses carry their original times. The drum hit defaults to the frame time.
 
 ```js
 view.frame(2.15, [
@@ -45,27 +90,136 @@ view.frame(2.15, [
 ```
 
 - Voice names are `bass`, `melody`, `chord`, `pluck` and `drum`. An optional `t` is the onset in seconds on the same timeline, defaulting to the current frame time. Send future events when they become due. Unsupported names and future events are ignored. Simultaneous attacks keep their order.
-- `amount` is strength from 0 to 1, default 1. Zero is silent. Optional `pitch` is in cents, with 1200 per octave. The studies use pitch class. Optional `duration` is in seconds. A `source` string can distinguish gestures such as kick and hat.
+- `amount` is strength from 0 to 1, default 1. Zero is silent. Optional `pitch` is in cents, with 1200 per octave. The pitch reference belongs to the host. Licium Waves also uses the octave. Optional `duration` is in seconds. A `source` string can distinguish gestures such as kick and hat.
 - The `clock` pulse is independent of note attacks. Send a tick at each beat, or set `beats` to the fraction since the previous tick, e.g. 0.25 for sixteenths. The default is 1. Keep sending ticks through rests for continuous tempo-driven movement.
-- Set defaults in `options.values`. Per-frame values override them for that frame. Continuous controls range from 0 to 1.5 and default to 1. Send the current value every frame while overriding it. Substrate keeps existing pigment on the sheet.
+- The continuous controls `lens`, `swell`, `pigment` and `drift` range from 0 to 1.5. Each starts at 1 unless you supply a different default in `options.values`. Substrate keeps existing pigment on the sheet.
 
-## Choose a study
+### Playback quality
 
-The module exports `version`, `studies` (an array of names), `studyInfo(name)` and `mountStudy(root, name, options?)`. Names are case sensitive. `studyInfo` returns read-only metadata or `undefined` for an unknown name. Each entry has `name`, `inputs`, `credit` (artist and href, or null for an original), and `control` (key, label, min, max, initial, or null).
+For a single live view, pass `{ quality: 'playback' }` to `mountStudy`. This lets Entropy and Flow draw independent frames in parallel. Both modes keep every stroke and the same resolution. Flow draws at 1152 × 648, Entropy at 960 × 720 and Reflections at 800 × 800.
 
-| Study | Accepted inputs | Optional value |
-| --- | --- | --- |
-| SF12 | bass, melody, pluck | |
-| Tidal | bass, melody | |
-| Epicycle | bass, melody | |
-| Overtone | all five voices and clock | `lens` adjusts refraction |
-| Substrate | all five voices and clock | `pigment` adjusts new washes |
-| Aestus Lagoon | all five voices and clock | `swell` adjusts wave height |
-| Flow | all five voices and clock | `drift` sets speed, `pattern` chooses among eight particle fields |
+The default `'full'` mode uses at most one worker per view. Prefer it for galleries and low-power devices. With playback enabled and at least four logical processors reported, the library starts workers as needed, up to two on smaller machines and four on machines reporting eight or more. Other drawings, reduced motion and browsers without the required worker support keep the default behaviour.
 
-## Flow
+The musical clock advances once per input frame. Each worker gets a complete snapshot including any waves still in motion. The canvas shows at most one finished frame per refresh. If painting falls behind, intermediate pictures can be dropped and notes still reach the next snapshot. This can cost an extra display interval of latency and more CPU and memory. Hosts should skip painting hidden layers.
 
-[Steer a silent morph](http://127.0.0.1:8000/web/example.html?study=Flow&blend) or pick a name in the example’s Pattern menu. The eight names are Turbulence, Journey, Prominence, Spill, Spiral, Windblown, Echoes and Flōra. Use `studyInfo('Flow').patterns` to build the menu and `.rotation` for the default order. Flow credits Akshay Nair in `studyInfo('Flow').credit`. Link `credit.text` to `credit.href` in your player.
+## Placards
+
+This build includes short, plain-text labels for 62 playable selections and 11 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
+
+```js
+import { collections, collectionInfo, placardFor, studyInfo } from './stray-signals.js'
+
+const work = placardFor('Reflections')           // also studyInfo('Reflections').placard
+const series = collectionInfo(work.collection)  // Circles
+const bloom = placardFor('Entropy', 'Bloom')    // also studyInfo('Entropy').patternPlacards.Bloom
+
+for (const name of collections) {
+  const { placard, pieces } = collectionInfo(name)
+  console.log(placard.title, placard.description)
+  for (const { study, pattern, placard } of pieces) {
+    // Select with mountStudy(element, study, { values: { pattern } })
+    console.log(study, pattern, placard.title)
+  }
+}
+```
+
+- Each placard has a `title`, `artist`, `href` to the work or its source, and a parent `collection` name when applicable. `description` explains the drawing rule. `response` describes how Stray Signals connects it to music. Keep using `studyInfo(name).credit` for attribution and licensing.
+- `date` is either null or an object with `value`, `kind` and an evidence link in `href`. An `artwork` date keeps the precision supplied by the artist, for example 2003-06 for June 2003. Label a `source` date “Revision” and keep its YYYY-MM-DD string intact. It dates a documented upstream revision. The artwork may be older.
+- `collectionInfo(name).pieces` lists only the bundled selections. Gȧrt, Swirl, Circles and Licium group separately mountable studies. The other seven collections each have a pattern menu. Their study placard is the collection placard and each pattern has its own. Substrate stands alone.
+- For a running view use `placardFor(name, view.canvas.dataset.pattern)`. During a morph the dominant pattern switches halfway through. Before a pattern is available, the result is the study placard. Use the study name to distinguish Flow’s Echoes from Entropy’s Echoes. Unknown names and invalid study and pattern pairs return `undefined`.
+
+### Code credits
+
+Each placard has two code records. `code.original` describes the artist’s selected source files. `code.adaptation` describes the Stray Signals study modules. Both give a total in `lines`, a `byLanguage` breakdown and a `files` array with a direct link per file.
+
+```js
+const { code } = placardFor('Entropy', 'Echoes')
+console.log(code.original.byLanguage) // { GLSL: 63, Fennel: 51 }
+for (const { name, href, lines, language } of code.original.files) {
+  const link = document.createElement('a')
+  link.href = href
+  link.textContent = name + ' · ' + lines + ' lines of ' + language
+  element.append(link)
+}
+```
+
+- Counts include comments and blank lines. Each file contributes once per summary. A pattern gets its own sketch files. The collection covers the bundled selection, including shared sources such as Flow’s field modules and Gȧrt’s palette. Frameworks and unrelated works in the artist’s repository fall outside these counts.
+- `code.shared` means the same Stray Signals module draws multiple works. Label its size as a shared module. The adaptation count excludes player infrastructure and generated `swirl.js`. The Swirl adapter is `art.js`. Protonk’s scripts have their own original credits.
+- The artist links point to pinned revisions where available. [Tarbell’s linked Processing sketch](https://www.complexification.net/gallery/machines/substrate/appletl/substrate_l.pde) is a later edition of the 2003 work. Its 273 lines are measured separately from the independent JavaScript interpretation. No Processing source ships in this kit.
+- `code.adaptation.files` links resolve relative to the installed module and expect the optional `source/` directory. Hosts that skip this folder can still show counts and original links. The silent example uses `code-links.js` for its file list. Only opening a link requests the code.
+
+## Playing individual studies
+
+### Collections and blends
+
+Check `studyInfo(name).patterns` for the exact names. Omit `values.pattern` to use the phrase-driven cycle in `studyInfo(name).rotation`. Pass one name to stay there, an ordered array to make a playlist, or a pair to place the drawing anywhere between two members of the same series. Send the pair with each frame as you change `mix` from zero to one.
+
+```js
+const view = mountStudy(element, 'Harmongraph')
+view.frame(0, [], { pattern: 'HD' })
+view.frame(0.2, [{ name: 'pluck', pitch: 700 }], {
+  pattern: { from: 'HD', to: 'HH', mix: 0.5 },
+})
+```
+
+- [Harmongraph](http://127.0.0.1:8000/web/example.html?study=Harmongraph&blend) interpolates the equations of the pencils before drawing. All 28 pairs respond throughout the change.
+- **Constraints** changes the angle and length of the pens’ next steps. Earlier branches keep their bends.
+- **Kaleidoblot** opens the second mirrored pattern from the centre. Reversing the order changes the drawing.
+- **Fractals** projects the same quadratic orbit through three different views. Small details soften near the projection’s pole.
+- **Systems** replaces individual strokes as a curved boundary moves across the page. A pulse can reroute two parallel paths. The ten choices run from Geomorphology through Theology.
+
+Use `view.canvas.dataset.pattern` after a paint to get the dominant selection. Pass that value to `placardFor` with the study name.
+
+### Licium
+
+**Licium** lets notes change the order of a comb sort. **Licium Waves** follows the original 56 routes. Use cents relative to your chosen zero. The 56 pitches run from −2400 through +3100 in semitone steps. Other pitches round to a semitone and fold by octave. Without a pitch, attacks step through the threads.
+
+Bass and pluck travel up. Melody, chord and drum travel down. Set `direction` on a pulse to override this. Send the same pitch twice from opposite ends to see the waves meet. The cloth returns to the print as waves leave it.
+
+```js
+const cloth = mountStudy(element, 'Licium Waves')
+cloth.frame(0, [
+  { name: 'melody', pitch: 700, direction: 'up' },
+  { name: 'melody', pitch: 700, direction: 'down' },
+])
+cloth.frame(0.6)
+```
+
+### Swirl and unexpected pitches
+
+[Glider](https://protonk.github.io/swirl/glider/) and [In Passing](https://protonk.github.io/swirl/) are by Protonk. The default keeps the artist’s rules. Bass and melody light the two travellers in Glider or mark the round and square pencil ends in In Passing. To let selected notes change the rules, supply `stablePitches`. The host chooses which voices and pitches to send. No key detection or audio input is required.
+
+```js
+// Use the same reference for both the allowed notes and the incoming pitches.
+// With C at zero, C, E and G are stable in every octave.
+const view = mountStudy(element, 'Glider', {
+  values: { stablePitches: [0, 400, 700], tolerance: 25 }
+})
+view.frame(0, [{ name: 'bass', pitch: -1200 }])
+view.frame(1, [{ name: 'melody', pitch: 1600 }])
+view.frame(2, [{ name: 'melody', pitch: 600 }]) // F♯ turns a guest
+// Continue calling frame on the host clock through the meeting.
+view.frame(8, [{ name: 'melody', pitch: 600 }]) // split the survivor
+```
+
+- `pitch` and `stablePitches` use cents, with 1200 per octave. For MIDI notes multiply by 100. For frequencies use `1200 * Math.log2(hz / referenceHz)`. The choice of reference is yours.
+- `tolerance` is the inclusive distance to the nearest stable pitch class, default 25 cents, clamped to 0–600. A pitch of 1190 is ten cents from zero. An omitted or empty set disables new disruptions. Unpitched attacks still light the drawing. Zero strength, unknown voices and nonfinite pitches cannot break a rule.
+- Set defaults at mount or override them for each frame. All notes delivered together use that frame’s set. Split deliveries at a key change if they need different sets. A new set affects future decisions. It leaves existing changes in place. Call `frame(null)` to clear the history. Reduced motion holds the opening geometry and limits responses to accents.
+- **Glider** uses an outside pitch to turn the incoming guest at the next meeting. The triangle turns amber while the change is pending. The usual opening produces a lone traveller that calls 68. An outside pitch during the solo mirrors the traveller at its next arrival and builds a new table two calls ahead. Multiple outside notes before the same arrival count once. Changing `turned` restarts with either two matching slips (`true`) or the original opposite pair (`false`).
+- **In Passing** starts all seven pencils together. An outside pitch offsets one pencil over 1.2 seconds. Melody advances it and bass pulls it back by `1.5 * amount` moves before easing. Offsets accumulate. Round the pitch class to a semitone from 0 to 11, wrapping at the octave, and take the remainder modulo 7. Indices 0, 1–2, 3 and 4–6 belong to Three, Four, Five and Six respectively. With C at zero, F♯ selects the third pencil on Six. `focus: 6` enlarges Six. Add `pencil: 3` to isolate that pencil. Focus accepts 3 through 6. Pencil numbers are one-based within the focused sheet. These controls only affect the view.
+- The experiments named Tidal and Epicycle in 0.3.0 used independent curves. For saved selections, `studyInfo` and `mountStudy` accept those names as aliases for Glider and In Passing respectively. Display the returned `name` and linked credit. Only the current works appear in `studies`.
+
+### Substrate
+
+[Try the silent rate test](http://127.0.0.1:8000/web/example.html?study=Substrate&melody). Move the slider between zero and six notes per second. Every accepted note strikes a line, including notes with identical timestamps. Clock ticks draw nothing. Hosts wanting a melody-only picture send only `melody`. Forward each onset exactly once, including simultaneous ones. A fast phrase fills the sheet more quickly. Strength changes both reach and weight. Melody pitch class sets the wash colour and the lean from perpendicular. The strike starts immediately and reaches about 95% of its length by 130 ms. Only the new seam flashes. The wash spreads for 0.9 seconds. The drawing forgets seams by age at 40 seconds. Reduced motion paints the settled stroke immediately.
+
+### Reflections
+
+`mountStudy(element, 'Reflections')` plays one study from Akshay Nair’s Circles. The light starts at the right edge of a circular mirror. Time and clock ticks carry it around the rim and into the interior. Set `drift` to zero at mount to hold the original arrangement until a note arrives. Bass pulls the source inwards, melody nudges it along the arc and chords steer its bearing. A pluck lights a narrow fan selected by pitch. A drum lights a broad wave. Both travel at constant speed along the paths set when the note arrived, even while the source moves. Reduced motion keeps the source still and allows small brightness changes.
+
+### Flow
+
+[Steer a silent morph](http://127.0.0.1:8000/web/example.html?study=Flow&blend) or pick a name in the example’s Pattern menu. The eight names are Turbulence, Journey, Prominence, Spill, Spiral, Windblown, Echoes and Flōra. Use `studyInfo('Flow').patterns` to build the menu and `.rotation` for the default order. Flow and Entropy each have their own Echoes.
 
 ```js
 const view = mountStudy(element, 'Flow', { values: { pattern: 'Prominence' } })
@@ -87,12 +241,38 @@ view.frame(2, [{ name: 'pluck' }], { pattern, drift: 0.8 })
 - Bass releases fresh particles. Melody turns nearby strands, chord changes the broad bends, pluck sweeps across the field and drum splits some trails. Pitch class in cents places the gesture. With no pitch the renderer assigns positions in a repeatable sequence.
 - Time and clock ticks advance the ink. Set `drift` to zero to isolate the voices. Reduced motion holds one pattern, allows manual choices and limits attacks to gentle colour changes.
 
+### Entropy
+
+One mount supports a single pattern, a rotation and a host-controlled morph. All three take the same pulses and controls. The `patterns` and `rotation` lists are available from `studyInfo('Entropy')`.
+
+```js
+const view = mountStudy(element, 'Entropy', {
+  values: { pattern: 'Bloom', direction: 'out' }
+})
+view.frame(0)
+view.frame(0.3, [{ name: 'bass' }])
+
+// A custom cycle. Keep passing the same sequence while it plays.
+const order = ['Mitosis', 'Echoes', 'Bloom']
+view.frame(1, [], { pattern: order })
+
+// The host can also choose an exact point between any two patterns.
+const pattern = { from: 'Bloom', to: 'Mitosis', mix: 0.4 }
+view.frame(2, [{ name: 'melody', pitch: 700 }], { pattern, drift: 0.5 })
+```
+
+- Set defaults in `options.values`. Values passed to `frame` override those defaults for that frame. A reset restores the opening of the current selection.
+- A name pins one piece. An array cycles in order, waiting for musical attacks between changes. Omit the setting to cycle through all ten starting with Bloom. Unknown names are ignored. An empty list uses the default order.
+- A pair with `mix` from 0 to 1 interpolates the contour fields before sampling the ink. The endpoints reproduce the two named pieces. The [silent example](http://127.0.0.1:8000/web/example.html?study=Entropy&blend) lets you move through the intermediate forms by hand.
+- `direction` is `'out'` or `'in'` for Bloom’s central source or sink. `drift` controls the continuous motion. Zero leaves the musical gestures active. Reduced motion holds the geometry and disables automatic rotation.
+- After painting, `view.canvas.dataset.pattern` gives the dominant pattern.
+
 ## Migrating from 0.1.0
 
-The 0.2.0 browser API continues to work. Moving from 0.1.0 requires a host change. The [0.1.0 kit](https://github.com/ragesoss/stray-signals/releases/tag/v0.1.0) remains available for hosts that call `installModeCollapse()`. Update the host integration before replacing its scripts. The app now mounts a study in its own element, sends due pulses instead of the raw event queue and manages its own UI. No page patch is required by the library.
+This is a breaking change. The [0.1.0 kit](https://github.com/ragesoss/stray-signals/releases/tag/v0.1.0) remains available for hosts that call `installModeCollapse()`. Update the host integration before replacing its scripts. The app now mounts a study in its own element, sends due pulses instead of the raw event queue and manages its own UI. No page patch is required by the library.
 
 ## Source and credits
 
-The shared library and original work use BSD-2-Clause. SF12, Overtone and Aestus Lagoon adapt [Igor Spasić’s Gȧrt](https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3) under BSD-2-Clause. Substrate is an independent interpretation of [Jared S Tarbell’s growth rule](https://www.jaredstarbell.com/algorithms/substrate/). It includes no Tarbell or XScreenSaver code or artwork. Flow adapts [Akshay Nair’s particle studies](https://git.ediblemonad.dev/art-playground-love/tree/art/flow?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Keep his notice with the library. See `manifest.json` and `licences/stray-signals.txt` for the credits, changes and notices.
+Original Stray Signals code uses BSD-2-Clause. Glider and In Passing adapt [Protonk’s Swirl](https://github.com/Protonk/swirl/tree/aab62f196be4e58316e2a9b581eed201a264a4e2/site). Keep the MIT notice for Adam Hyland. SF12, Overtone, Aestus Lagoon, Harmongraph and both Licium versions adapt [Igor Spasić’s Gȧrt](https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3) under BSD-2-Clause. Substrate is an independent interpretation of [Jared S Tarbell’s growth rule](https://www.jaredstarbell.com/algorithms/substrate/). It includes no Tarbell or XScreenSaver code or artwork. Entropy adapts [Akshay Nair’s shaders](https://git.ediblemonad.dev/art-playground-love/tree/art/entropy?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Flow adapts [his Fennel particle studies](https://git.ediblemonad.dev/art-playground-love/tree/art/flow?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Reflections adapts [Circles p6](https://git.ediblemonad.dev/art-playground-love/tree/art/circles/p6.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Constraints, Kaleidoblot, Fractals and Systems also adapt [Nair’s work](https://git.ediblemonad.dev/art-playground-love/tree/art?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Retain his notice with the library. See `manifest.json` and `licences/stray-signals.txt` for the credits, changes and notices.
 
-Extract `licences/stray-signals-source.zip` separately. Run `npm ci`, `npm test` and `npm run release` with Node 22 and Python 3. The build checks source pins and produces the ZIP and checksum in `dist/`. The [full project](https://github.com/ragesoss/stray-signals/tree/v0.3.0) also includes the development gallery and host previews.
+Extract `licences/stray-signals-source.zip` separately. Run `npm ci`, `npm test` and `npm run release` with Node 22 and Python 3. The build checks source pins and produces the ZIP and checksum in `dist/`. The [full project](https://github.com/ragesoss/stray-signals) also includes the development gallery and host previews.

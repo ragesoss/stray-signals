@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import tempfile
 import zipfile
@@ -32,6 +33,7 @@ def bundle(files, notice):
         subprocess.run([
             'node_modules/.bin/esbuild', 'stray-signals=release/index.js',
             'stray-signals-worker=stray-signals-worker.js', '--bundle',
+            '--define:import.meta.sourceRoot="./source/"',
             '--target=es2022', '--charset=utf8', '--format=esm', '--log-level=warning',
             f'--outdir={temp}', f'--banner:js={banner}', f'--metafile={meta}',
         ], check=True)
@@ -42,11 +44,53 @@ def bundle(files, notice):
         return {'web/' + p.name: p.read_bytes() for p in Path(temp).glob('*.js')}
 
 
+def swirl_preview(source):
+    """One file that can be opened directly from disk for the artist's review."""
+    template = source['release/swirl-preview.html']
+    notice = b'/*!\n' + source['upstream/swirl/LICENSE'] + b'\n' + source['LICENSE'] + b'\n*/\n'
+    with tempfile.TemporaryDirectory() as temp:
+        meta = Path(temp, 'meta.json')
+        subprocess.run([
+            'node_modules/.bin/esbuild', '--bundle', '--charset=utf8',
+            '--format=iife', '--global-name=SwirlStudy', '--target=es2022',
+            f'--metafile={meta}', f'--outfile={temp}/art.js', '--log-level=warning',
+        ], input=b"export {study} from './art.js'; export {showCode} from './code-links.js'", check=True)
+        if set(json.loads(meta.read_text())['inputs']) != {
+                '<stdin>', 'art.js', 'timing.js', 'swirl.js', 'code-links.js'}:
+            raise ValueError('Unexpected module in Swirl preview')
+        script = notice + Path(temp, 'art.js').read_bytes()
+    # Use the public catalogue at build time. Never embed build-machine URLs.
+    group = subprocess.check_output(['node', '--input-type=module', '-e', """
+        import { collectionInfo } from './stray-signals.js'
+        const group = collectionInfo('Swirl')
+        process.stdout.write(JSON.stringify(group, (key, value) =>
+          key === 'href' && value.startsWith('file:') ? undefined : value))
+    """])
+    if b'file://' in group:
+        raise ValueError('Unexpected local link in Swirl preview')
+    script += b'\nconst swirlGroup = ' + group + b';\n'
+    script += b'const adapterText = ' + json.dumps(source['art.js'].decode()).encode() + b';\n'
+    if b'</script' in script.lower() or template.count(b'/* SWIRL_BUNDLE */') != 1:
+        raise ValueError('Cannot inline Swirl preview')
+    return template.replace(b'/* SWIRL_BUNDLE */', script)
+
+
 def collect(selection, version):
     code = set(selection['shared'])
     sources = {'package.json', 'package-lock.json', 'release/build.py', *TESTS,
-               'release/selection.json', 'release/README.md', 'example.html',
-               'release/stray-signals.d.ts', 'upstream/flow/README.md'}
+               'release/selection.json', 'release/README.md', 'release/credits.py', 'example.html', 'code-links.js',
+               'docs/phrase.html', 'voices.js',
+               'release/stray-signals.d.ts', 'release/swirl.py', 'upstream/swirl/README.md',
+               'upstream/entropy/README.md', 'upstream/flow/README.md',
+               'upstream/reflections/README.md', 'release/swirl-preview.html'}
+    if Path('swirl.js').read_text() != runpy.run_path('release/swirl.py')['module']():
+        raise ValueError('Swirl module differs from its sources. Run python3 release/swirl.py')
+    sources.update('studies/' + path for path in (
+        'README.md', 'atlas.js', 'build.py', 'catalogue.js', 'index.html', 'index.js',
+        'room.js', 'score.js', 'style.css', 'test.js', 'waves.js', 'worker.js',
+    ))
+    sources.update(str(p) for p in Path('studies').rglob('*.test.js'))
+    sources.update(str(p) for p in Path('studies').glob('*/README.md'))
     notices = {}
     checksums = {}
 
@@ -63,7 +107,10 @@ def collect(selection, version):
     for name, study in selection['studies'].items():
         code.update(study['files'])
         license_id = terms(study.get('newCodeLicense', default))
-        notes.extend(['', f"{name} · {study['artist']}", f'Stray Signals code · {license_id}'])
+        byline = study['artist']
+        if 'collection' in study:
+            byline += ' · ' + study['collection']
+        notes.extend(['', f'{name} · {byline}', f'Stray Signals code · {license_id}'])
         if study['kind'] == 'original':
             continue
         if study['kind'] == 'interpretation':
@@ -80,13 +127,20 @@ def collect(selection, version):
                 raise ValueError(f'Upstream file changed: {file}')
             checksums.setdefault(sums, set()).add(f'{expected[relative]}  {relative}\n')
             sources.add(file)
-        notes.extend([f'Upstream · {terms(original)}', original['source'],
+        upstream_terms = terms(original)
+        if not upstream_terms:
+            raise ValueError(f'Missing upstream licence record for {name}')
+        notes.extend([f'Upstream · {upstream_terms}', original['source'],
                       f"Adaptation · {study['adapter']}", study['changes']])
 
     source = {file: Path(file).read_bytes() for file in sources | code}
     # Keep the source archive runnable on its own, without the gallery or preview servers.
     package = json.loads(source['package.json'])
-    package['scripts'] = {'test': 'node release/test.js', 'release': 'python3 release/build.py'}
+    package['scripts'] = {
+        'start': package['scripts']['start'],
+        'test': 'node release/test.js',
+        'release': 'python3 release/build.py',
+    }
     source['package.json'] = (json.dumps(package, indent=2) + '\n').encode()
     for file, lines in checksums.items():
         source[file] = ''.join(sorted(lines)).encode()
@@ -95,19 +149,36 @@ def collect(selection, version):
     return code, source, '\n'.join(notes) + '\n'
 
 
-TESTS = ['release/test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js', 'flow.test.js']
+TESTS = ['release/test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js', 'entropy.test.js', 'flow.test.js', 'reflections.test.js', 'swirl.test.js', 'placards.test.js']
 
 
 def main():
+    subprocess.run(['python3', 'release/credits.py', '--check'], check=True)
     subprocess.run(['node', 'release/test.js'], check=True)
     version = json.loads(Path('package.json').read_text())['version']
     selection = json.loads(Path('release/selection.json').read_text())
     code, source, notice = collect(selection, version)
     files = bundle(code, notice)
+    adapters = runpy.run_path('release/credits.py')['adapters']
+    for study in selection['studies'].values():
+        for module in adapters(study):
+            files['web/source/' + module] = source[module]
     files['licences/stray-signals.txt'] = notice.encode()
     files['licences/stray-signals-source.zip'] = archive(source)
     files['web/stray-signals.d.ts'] = source['release/stray-signals.d.ts']
     files['web/example.html'] = source['example.html']
+    files['web/docs/phrase.html'] = source['docs/phrase.html']
+    files['web/code-links.js'] = source['code-links.js']
+    files['swirl-preview.html'] = swirl_preview(source)
+    subprocess.run(['python3', 'studies/build.py'], check=True)
+    # The room has its own entry points. Keep its complete build inputs in the
+    # release source archive even when an import is only used by its controls.
+    with zipfile.ZipFile('dist/study-room.zip') as room:
+        inputs = {name.removeprefix('source/') for name in room.namelist()
+                  if name.startswith('source/')}
+        if missing := inputs - source.keys():
+            raise ValueError(f'Missing study room sources: {sorted(missing)}')
+        files['study-room.html'] = room.read('study-room.html')
     files['LICENSE'] = source['LICENSE']
     files['README.md'] = source['release/README.md']
     manifest = dict(version=version, **selection)
@@ -116,6 +187,7 @@ def main():
     output = Path('dist', f'stray-signals-{version}.zip')
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(archive(files))
+    (output.parent / 'swirl-preview.html').write_bytes(files['swirl-preview.html'])
     checksum = f'{digest(output.read_bytes())}  {output.name}'
     output.with_suffix('.zip.sha256').write_text(checksum + '\n')
     print(f'{output} · {output.stat().st_size:,} bytes\n{checksum}')

@@ -1,0 +1,26 @@
+import { studies as harmongraph } from './harmongraph/index.js'
+import { studies as licium } from './licium/index.js'
+import { studies as constraints } from './constraints/index.js'
+import { studies as kaleidoblot } from './kaleidoblot/index.js'
+import { studies as fractals } from './fractals/index.js'
+import { studies as systems } from './systems/index.js'
+
+export const sets = new Map([
+  ['Harmongraph', harmongraph],
+  ['Licium', licium],
+  ['Constraints', constraints],
+  ['Kaleidoblot', kaleidoblot],
+  ['Fractals', fractals],
+  ['Systems', systems],
+])
+
+// The public player selects the eight Harmongraph drawings through pattern.
+// The study room also includes a shortcut for each print.
+export const series = [
+  harmongraph[0],
+  ...licium,
+  ...constraints,
+  ...kaleidoblot,
+  ...fractals,
+  ...systems,
+]

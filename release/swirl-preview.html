@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Swirl · Protonk × Stray Signals</title>
+<style>
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: auto; max-width: 72rem; padding: 1.3rem 3vw; background: #f8f6f0; color: #202821; font: 1rem/1.45 system-ui,sans-serif }
+  header, nav, .group, footer, section { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem }
+  header, footer, section { justify-content: space-between }
+  header { margin-bottom: 1rem }
+  h1 { font: 2.6rem Georgia,serif; margin: 0; letter-spacing: -.04em }
+  small { font-size: .76rem; color: #566256 }
+  a { color: inherit; text-underline-offset: .2em }
+  button, select { border: 1px solid #c3c5b9; color: inherit; padding: .62rem .98rem; font: inherit; background: transparent; border-radius: 2rem; cursor: pointer }
+  button:hover, select:hover { border-color: currentColor }
+  button[aria-pressed=true], #play { color: #f8f6f0; background: #1d302a; border-color: #1d302a }
+  #stage { height: clamp(16rem, 58vh, 46rem); background: #090909; overflow: hidden; border-radius: 1.1rem }
+  #stage canvas { width: 100%; height: 100%; display: block }
+  #notes button { font: 1.35rem Georgia, serif; min-width: 3.2rem }
+  #notes button:last-child { color: #8c330d; border-color: #db995f; background: #ffdfbb }
+  #notes button:active { background: #95cac1; color: #152820 }
+  section { margin: 1rem 0 }
+  #hint { font: 1.33rem/1.35 Georgia,serif; margin: 1rem 0 .4rem }
+  p { margin: .3rem 0 .8rem }
+  #placard { margin: 1.1rem 0; max-width: 66ch }
+  #placard summary { color: #215946; cursor: pointer; padding: .25rem 0 }
+  #placard h2 { font: 1.65rem Georgia,serif; margin: .9rem 0 .35rem }
+  #placard ul { list-style: none; padding: 0; margin: .3rem 0 }
+  #placard li { padding: .2rem 0 }
+  #work-code, #adapter-code, #series-code { font: .9rem/1.6 monospace; color: #215946 }
+  footer { padding: .9rem 0; border-top: 1px solid #d6d4cb }
+  @media (max-width:640px) {
+    body { font-size: .9rem; padding-top: .8rem }
+    header { margin-bottom: .7rem }
+    #stage { height: min(46dvh,110vw) }
+    nav { width: 100% }
+    nav button { flex: 1 }
+    button, select { padding: .52rem .8rem }
+    section { margin-top: .8rem }
+    #notes { width: 100% }
+    #notes button { flex: 1 }
+    #hint { font-size: 1.17rem }
+  }
+</style>
+<header>
+  <div>
+    <h1>Swirl <span style="font-size:.52em;letter-spacing:0">by Protonk</span></h1>
+    <small>Stray Signals · Silent, offline preview</small>
+  </div>
+  <nav aria-label="Choose a work">
+    <button id="glider" aria-pressed="true">Glider</button>
+    <button id="passing" aria-pressed="false">In Passing</button>
+  </nav>
+</header>
+<main>
+  <div id="stage"></div>
+  <section aria-label="Playback and signals">
+    <div class="group">
+      <button id="play">Play</button>
+      <button id="reset">Reset</button>
+      <button id="turn" aria-pressed="false">Turn one over</button>
+      <select id="focus" aria-label="Focus on a sheet" hidden>
+        <option value="">All sheets</option>
+        <option value="3">Three</option>
+        <option value="4">Four</option>
+        <option value="5">Five</option>
+        <option value="6">Six</option>
+      </select>
+    </div>
+    <div id="notes" class="group" aria-label="Send a silent note">
+      <button data-pitch="0">C</button><button data-pitch="400">E</button>
+      <button data-pitch="700">G</button><button data-pitch="600">F♯</button>
+    </div>
+  </section>
+  <p id="hint" aria-live="polite"></p>
+  <p>Play follows the original rules. C, E and G add light. F♯ changes the motion. Reset restores the opening.</p>
+  <details id="placard">
+    <summary id="about"></summary>
+    <h2 id="work-name"></h2>
+    <small>Protonk · <a id="work-date" target="_blank" rel="noopener noreferrer"></a></small>
+    <div id="work-code"></div>
+    <p id="description"></p>
+    <small>In Stray Signals</small>
+    <p id="response"></p>
+    <div id="adapter-code"></div>
+    <h2>Swirl</h2>
+    <small>Collection · <a id="series-date" target="_blank" rel="noopener noreferrer"></a></small>
+    <p id="series-description"></p>
+    <div id="series-code"></div>
+  </details>
+</main>
+<footer>
+  <small>Adapted by Stray Signals. Swirl © 2026 Adam Hyland · <a href="https://github.com/Protonk/swirl/blob/aab62f196be4e58316e2a9b581eed201a264a4e2/LICENSE">MIT licence</a>.</small>
+  <small><a id="original" href="https://protonk.github.io/swirl/glider/">Original work ↗</a>
+    &nbsp; <a href="https://github.com/Protonk/swirl/tree/aab62f196be4e58316e2a9b581eed201a264a4e2/site">Protonk’s source ↗</a></small>
+</footer>
+<script>/* SWIRL_BUNDLE */</script>
+<script>
+  const byId = id => document.getElementById(id)
+  const stage = byId('stage'), turn = byId('turn'), focus = byId('focus'), play = byId('play')
+  const adapterUrl = URL.createObjectURL(new Blob([adapterText], {type:'text/plain;charset=utf-8'}))
+  function showDate(id, date) {
+    byId(id).href = date.href
+    byId(id).textContent = 'Revision · ' + date.value + ' ↗'
+  }
+  const series = swirlGroup.placard
+  byId('series-description').textContent = series.description
+  showDate('series-date', series.date)
+  SwirlStudy.showCode(byId('series-code'), series.code.original, 'Selection')
+  series.code.adaptation.files[0].href = adapterUrl
+  SwirlStudy.showCode(byId('adapter-code'), series.code.adaptation, 'Shared module')
+  function showPlacard(name) {
+    const card = swirlGroup.pieces.find(piece => piece.study === name).placard
+    byId('about').textContent = 'About ' + card.title + ' and the code'
+    byId('work-name').textContent = card.title
+    byId('original').href = card.href
+    byId('description').textContent = card.description
+    byId('response').textContent = card.response
+    showDate('work-date', card.date)
+    SwirlStudy.showCode(byId('work-code'), card.code.original)
+  }
+  const hints = {
+    paired: 'Try F♯ before the next meeting to turn the incoming guest.',
+    turning: 'Watch the amber triangle when the two meet.',
+    solo: 'One traveller remains. Try F♯ to bring back a pair.',
+    splitting: 'Watch for the new pair at the next arrival.',
+  }
+  let work, passing, turned, running, elapsed, last, request
+  function draw(pulses = [], reset = false) {
+    const values = { stablePitches: [0, 400, 700], turned, focus: Number(focus.value) || undefined }
+    const state = work.draw({ t: elapsed, reset, pulses, values })
+    const text = passing ? 'Choose Six and try F♯ to send the third pencil ahead of the others.' : hints[state]
+    if (byId('hint').textContent !== text) byId('hint').textContent = text
+  }
+  function resize() {
+    work.resize(stage.clientWidth, stage.clientHeight, devicePixelRatio || 1)
+    draw()
+  }
+  function tick(now) {
+    elapsed += Math.max(0, now - last) / 1000
+    last = now
+    draw()
+    request = requestAnimationFrame(tick)
+  }
+  function run(on) {
+    cancelAnimationFrame(request)
+    running = on
+    play.textContent = on ? 'Pause' : 'Play'
+    if (on) {
+      last = performance.now()
+      request = requestAnimationFrame(tick)
+    }
+  }
+  function reset() {
+    run(false)
+    elapsed = 0
+    draw([], true)
+  }
+  function select(next) {
+    run(false)
+    work?.dispose()
+    elapsed = 0
+    passing = next
+    turned = false
+    turn.setAttribute('aria-pressed', 'false')
+    turn.textContent = 'Turn one over'
+    focus.value = ''
+    turn.hidden = next
+    focus.hidden = !next
+    byId('glider').setAttribute('aria-pressed', String(!next))
+    byId('passing').setAttribute('aria-pressed', String(next))
+    const name = next ? 'In Passing' : 'Glider'
+    showPlacard(name)
+    work = SwirlStudy.study(name).mount(stage)
+    resize()
+  }
+  byId('glider').onclick = () => select(false)
+  byId('passing').onclick = () => select(true)
+  byId('reset').onclick = reset
+  play.onclick = () => run(!running)
+  turn.onclick = () => {
+    turned = !turned
+    turn.setAttribute('aria-pressed', String(turned))
+    turn.textContent = turned ? 'Restore pair' : 'Turn one over'
+    elapsed = 0
+    draw([], true)
+  }
+  focus.onchange = () => draw()
+  byId('notes').onclick = event => {
+    const pitch = Number(event.target.dataset.pitch)
+    if (!Number.isFinite(pitch)) return
+    draw([{ name: pitch === 0 ? 'flare' : 'reply', pitch, t: elapsed, amount: 1 }])
+    if (!running) run(true)
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) run(false) })
+  select(false)
+  new ResizeObserver(resize).observe(stage)
+</script>
+</html>

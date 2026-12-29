@@ -1,13 +1,23 @@
 {
-  "projectLicense": { "license": "BSD-2-Clause", "notice": "LICENSE" },
+  "projectLicense": {
+    "license": "BSD-2-Clause",
+    "notice": "LICENSE"
+  },
   "shared": [
     "release/index.js",
     "stray-signals.js",
     "timing.js",
     "patterns.js",
+    "placards.js",
+    "code-credits.js",
+    "source-files.js",
+    "parallel.js",
     "surface.js",
+    "canvas.js",
+    "frames.js",
     "stray-signals-worker.js",
-    "ink.js"
+    "ink.js",
+    "studies/series.js"
   ],
   "studies": {
     "SF12": {
@@ -18,24 +28,69 @@
         "notice": "upstream/gart/LICENSE",
         "checksums": "upstream/gart/SHA256SUMS",
         "source": "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/sf/src/sf/SF12.kt",
-        "references": ["upstream/gart/SF12.kt", "upstream/gart/RetroColors.kt"]
+        "references": [
+          "upstream/gart/SF12.kt",
+          "upstream/gart/RetroColors.kt"
+        ]
       },
       "adapter": "Stray Signals",
       "changes": "Canvas port with a continuous beam, collisions timed to notes, red families and fading tracks. Neutral pair decays are omitted.",
-      "files": ["chamber.js", "sf12.js"],
-      "assets": []
+      "files": [
+        "chamber.js",
+        "sf12.js"
+      ],
+      "assets": [],
+      "work": "SF12"
     },
-    "Tidal": {
-      "kind": "original",
-      "artist": "Stray Signals",
-      "files": ["art.js"],
-      "assets": []
+    "Glider": {
+      "kind": "adaptation",
+      "artist": "Protonk",
+      "work": "Glider",
+      "changes": "The original queue, ruler and drawing follow host time. The two parts light the travellers. With stable pitches configured, an outside pitch can turn a guest or split a survivor.",
+      "files": [
+        "art.js",
+        "swirl.js"
+      ],
+      "assets": [],
+      "collection": "Swirl",
+      "adapter": "Stray Signals",
+      "upstream": {
+        "license": "MIT",
+        "notice": "upstream/swirl/LICENSE",
+        "checksums": "upstream/swirl/SHA256SUMS",
+        "source": "https://github.com/Protonk/swirl/tree/aab62f196be4e58316e2a9b581eed201a264a4e2/site/glider",
+        "references": [
+          "upstream/swirl/site/slips.js",
+          "upstream/swirl/site/glider/flight.js",
+          "upstream/swirl/site/glider/draw.js",
+          "upstream/swirl/site/glider/watch.js"
+        ]
+      }
     },
-    "Epicycle": {
-      "kind": "original",
-      "artist": "Stray Signals",
-      "files": ["art.js"],
-      "assets": []
+    "In Passing": {
+      "kind": "adaptation",
+      "artist": "Protonk",
+      "work": "In Passing",
+      "changes": "Composite four surfaces on one canvas and accent the two ends of every pencil. With stable pitches configured, an outside pitch shifts one pencil off the shared clock.",
+      "files": [
+        "art.js",
+        "swirl.js"
+      ],
+      "assets": [],
+      "collection": "Swirl",
+      "adapter": "Stray Signals",
+      "upstream": {
+        "license": "MIT",
+        "notice": "upstream/swirl/LICENSE",
+        "checksums": "upstream/swirl/SHA256SUMS",
+        "source": "https://github.com/Protonk/swirl/tree/aab62f196be4e58316e2a9b581eed201a264a4e2/site",
+        "references": [
+          "upstream/swirl/site/journeys.js",
+          "upstream/swirl/site/sheets.js",
+          "upstream/swirl/site/impression.js",
+          "upstream/swirl/site/quartet.js"
+        ]
+      }
     },
     "Overtone": {
       "kind": "adaptation",
@@ -45,20 +100,29 @@
         "notice": "upstream/gart/LICENSE",
         "checksums": "upstream/gart/SHA256SUMS",
         "source": "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/retro/src/retro/overtone/Overtone.kt",
-        "references": ["upstream/gart/Overtone.kt", "upstream/gart/RetroColors.kt"]
+        "references": [
+          "upstream/gart/Overtone.kt",
+          "upstream/gart/RetroColors.kt"
+        ]
       },
       "adapter": "Stray Signals",
       "changes": "Canvas port with five visual voices, a sun that orbits every 24 beats and adjustable refraction. The 45 harmonic strings return to their resting positions on Stop.",
-      "files": ["overtone.js"],
-      "assets": []
+      "files": [
+        "overtone.js"
+      ],
+      "assets": [],
+      "work": "Overtone"
     },
     "Substrate": {
       "kind": "interpretation",
       "artist": "Jared S Tarbell · Substrate (2003)",
       "inspiration": "https://www.jaredstarbell.com/algorithms/substrate/",
-      "changes": "Stray Signals independently implemented the published perpendicular growth rule with new brushes, palette, musical gestures and a renewing sheet. No Tarbell or XScreenSaver code or images are included.",
-      "files": ["substrate.js"],
-      "assets": []
+      "changes": "Stray Signals independently implemented the published perpendicular growth rule with new brushes and palette. One stroke per note, local flashes and age-based fading draw on Mode Collapse’s prototype in issue #1. No Tarbell or XScreenSaver code or images are included.",
+      "files": [
+        "substrate.js"
+      ],
+      "assets": [],
+      "work": "Substrate"
     },
     "Aestus Lagoon": {
       "kind": "adaptation",
@@ -68,12 +132,47 @@
         "notice": "upstream/gart/LICENSE",
         "checksums": "upstream/gart/SHA256SUMS",
         "source": "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/pixelmania/src/pixelmania/aestus/Aestus.kt",
-        "references": ["upstream/gart/Aestus.kt"]
+        "references": [
+          "upstream/gart/Aestus.kt"
+        ]
       },
       "adapter": "Stray Signals",
       "changes": "Canvas port of the Lagoon palette and stippled bands with seeded grain spacing, a beat-driven current, travelling wakes and spray from five voices.",
-      "files": ["lagoon.js"],
-      "assets": []
+      "files": [
+        "lagoon.js"
+      ],
+      "assets": [],
+      "work": "Aestus Lagoon"
+    },
+    "Entropy": {
+      "kind": "adaptation",
+      "artist": "Akshay Nair · Entropy",
+      "upstream": {
+        "license": "MIT",
+        "notice": "upstream/entropy/LICENSE",
+        "checksums": "upstream/entropy/SHA256SUMS",
+        "source": "https://git.ediblemonad.dev/art-playground-love/tree/art/entropy?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f",
+        "references": [
+          "upstream/entropy/p1.glsl",
+          "upstream/entropy/p2.glsl",
+          "upstream/entropy/p3.glsl",
+          "upstream/entropy/p4.glsl",
+          "upstream/entropy/p5.glsl",
+          "upstream/entropy/p6.glsl",
+          "upstream/entropy/p7.glsl",
+          "upstream/entropy/p8.glsl",
+          "upstream/entropy/p9.glsl",
+          "upstream/entropy/p10.glsl",
+          "upstream/entropy/p9.fnl"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Ten compute shaders reinterpreted as one Canvas study with seeded contour ink, independent circle packing, timed waves, harmonic changes, reduced motion and optional transitions between patterns.",
+      "files": [
+        "entropy.js"
+      ],
+      "assets": [],
+      "work": "Entropy"
     },
     "Flow": {
       "kind": "adaptation",
@@ -99,9 +198,222 @@
       },
       "adapter": "Stray Signals",
       "changes": "Eight Fennel particle studies adapted to Canvas with interpolated fields, sampled trails, a moving current, pitch responses and transitions between any two patterns.",
-      "files": ["flow.js"],
+      "files": [
+        "flow.js"
+      ],
       "assets": [],
       "work": "Flow"
+    },
+    "Reflections": {
+      "kind": "adaptation",
+      "artist": "Akshay Nair",
+      "work": "Reflections",
+      "collection": "Circles",
+      "upstream": {
+        "license": "MIT",
+        "notice": "upstream/reflections/LICENSE",
+        "checksums": "upstream/reflections/SHA256SUMS",
+        "source": "https://git.ediblemonad.dev/art-playground-love/tree/art/circles/p6.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f",
+        "references": [
+          "upstream/reflections/p6.fnl"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Canvas port of 2,000 rays and six specular reflections with a moving source, softer later reflections and sampled waves of light that follow their original paths as the source moves.",
+      "files": [
+        "reflections.js"
+      ],
+      "assets": []
+    },
+    "Harmongraph": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić",
+      "work": "Harmongraph",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "studies/harmongraph/LICENSE",
+        "checksums": "studies/harmongraph/SHA256SUMS",
+        "source": "https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/harmongraph/src/harmongraph/formulas",
+        "references": [
+          "studies/harmongraph/upstream/h.kt",
+          "studies/harmongraph/upstream/hA.kt",
+          "studies/harmongraph/upstream/hB.kt",
+          "studies/harmongraph/upstream/hC.kt",
+          "studies/harmongraph/upstream/hD.kt",
+          "studies/harmongraph/upstream/hE.kt",
+          "studies/harmongraph/upstream/hF.kt",
+          "studies/harmongraph/upstream/hG.kt",
+          "studies/harmongraph/upstream/hH.kt"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Eight two-ink prints share a phase clock. Notes bend groups of pencils and transitions interpolate the harmonic coefficients before drawing.",
+      "files": [
+        "studies/harmongraph/index.js"
+      ],
+      "assets": []
+    },
+    "Licium": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić",
+      "work": "Licium",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "studies/licium/LICENSE",
+        "checksums": "studies/licium/SHA256SUMS",
+        "source": "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/lines/src/lines/licium/Licium.kt",
+        "references": [
+          "studies/licium/Licium.kt"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Recreate the comb sort from the print. Chords and melody disturb the order of the threads as the comb moves down the page.",
+      "files": [
+        "studies/licium/index.js"
+      ],
+      "assets": [],
+      "collection": "Licium"
+    },
+    "Licium Waves": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić",
+      "work": "Licium",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "studies/licium/LICENSE",
+        "checksums": "studies/licium/SHA256SUMS",
+        "source": "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/lines/src/lines/licium/Licium.kt",
+        "references": [
+          "studies/licium/Licium.kt"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Keep the original sort and send a travelling wave in either direction along the thread belonging to each semitone.",
+      "files": [
+        "studies/licium/index.js"
+      ],
+      "assets": [],
+      "collection": "Licium"
+    },
+    "Constraints": {
+      "kind": "adaptation",
+      "artist": "Akshay Nair",
+      "work": "Constraints",
+      "upstream": {
+        "license": "MIT",
+        "notice": "studies/constraints/upstream/LICENSE",
+        "checksums": "studies/constraints/upstream/SHA256SUMS",
+        "source": "https://git.ediblemonad.dev/art-playground-love/tree/art/constraints?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f",
+        "references": [
+          "studies/constraints/upstream/constraints.fnl",
+          "studies/constraints/upstream/p1.fnl",
+          "studies/constraints/upstream/p2.fnl",
+          "studies/constraints/upstream/p3.fnl",
+          "studies/constraints/upstream/p4.fnl",
+          "studies/constraints/upstream/p5.fnl",
+          "studies/constraints/upstream/p6.fnl",
+          "studies/constraints/upstream/p7.fnl",
+          "studies/constraints/upstream/p8.fnl"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Eight turning rules grow branching paths, with musical forks and a short memory of recent strokes.",
+      "files": [
+        "studies/constraints/index.js"
+      ],
+      "assets": []
+    },
+    "Kaleidoblot": {
+      "kind": "adaptation",
+      "artist": "Akshay Nair",
+      "work": "Kaleidoblot",
+      "upstream": {
+        "license": "MIT",
+        "notice": "studies/kaleidoblot/LICENSE",
+        "checksums": "studies/kaleidoblot/SHA256SUMS",
+        "source": "https://git.ediblemonad.dev/art-playground-love/tree/art/kaleidoscope?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f",
+        "references": [
+          "studies/kaleidoblot/upstream/base.glsl",
+          "studies/kaleidoblot/upstream/p1.fnl",
+          "studies/kaleidoblot/upstream/p1.glsl",
+          "studies/kaleidoblot/upstream/p2.fnl",
+          "studies/kaleidoblot/upstream/p2.glsl",
+          "studies/kaleidoblot/upstream/p3.fnl",
+          "studies/kaleidoblot/upstream/p3.glsl",
+          "studies/kaleidoblot/upstream/p4.fnl",
+          "studies/kaleidoblot/upstream/p4.glsl",
+          "studies/kaleidoblot/upstream/p5.fnl",
+          "studies/kaleidoblot/upstream/p5.glsl",
+          "studies/kaleidoblot/upstream/p6.fnl",
+          "studies/kaleidoblot/upstream/p6.glsl"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Fold six animated patterns into mirrored wedges with smoother timing and transitions that open from the centre.",
+      "files": [
+        "studies/kaleidoblot/index.js",
+        "studies/kaleidoblot/motifs.js"
+      ],
+      "assets": []
+    },
+    "Fractals": {
+      "kind": "adaptation",
+      "artist": "Akshay Nair",
+      "work": "Fractals",
+      "upstream": {
+        "license": "MIT",
+        "notice": "studies/fractals/LICENSE",
+        "checksums": "studies/fractals/SHA256SUMS",
+        "source": "https://git.ediblemonad.dev/art-playground-love/tree/art/fractal?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f",
+        "references": [
+          "studies/fractals/upstream/p1.fnl",
+          "studies/fractals/upstream/p1.glsl",
+          "studies/fractals/upstream/p3.fnl",
+          "studies/fractals/upstream/p3.glsl",
+          "studies/fractals/upstream/p4.fnl",
+          "studies/fractals/upstream/p4.glsl"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Three quadratic fractals share an orbit. Musical changes in projection and magnification carry a single bud between views.",
+      "files": [
+        "studies/fractals/index.js",
+        "studies/fractals/orbit.js"
+      ],
+      "assets": []
+    },
+    "Systems": {
+      "kind": "adaptation",
+      "artist": "Akshay Nair",
+      "work": "Systems",
+      "upstream": {
+        "license": "MIT",
+        "notice": "studies/systems/LICENSE",
+        "checksums": "studies/systems/SHA256SUMS",
+        "source": "https://git.ediblemonad.dev/art-playground-love/tree/art/walker?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f",
+        "references": [
+          "studies/systems/upstream/p1.fnl",
+          "studies/systems/upstream/p10.fnl",
+          "studies/systems/upstream/p11.fnl",
+          "studies/systems/upstream/p2.fnl",
+          "studies/systems/upstream/p3.fnl",
+          "studies/systems/upstream/p4.fnl",
+          "studies/systems/upstream/p5.fnl",
+          "studies/systems/upstream/p6.fnl",
+          "studies/systems/upstream/p7.fnl",
+          "studies/systems/upstream/p8.fnl",
+          "studies/systems/upstream/walker.fnl"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Ten self-avoiding walks exchange turns on musical attacks. The six strokes in Engineering and Theology use fixed outer offsets.",
+      "files": [
+        "studies/systems/index.js",
+        "studies/systems/noise.js",
+        "studies/systems/print.js",
+        "studies/systems/walker.js"
+      ],
+      "assets": []
     }
   }
 }

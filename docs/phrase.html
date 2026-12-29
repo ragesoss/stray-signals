@@ -17,9 +17,8 @@
   button { font: inherit; min-width: 6rem; padding: .55rem 1rem; background: #232723; color: white; border: 0; border-radius: 2rem; cursor: pointer; }
   input { flex: 1; min-width: 0; accent-color: #ba471f; cursor: ew-resize; margin: 0; }
   output { text-align: end; width: 15ch; font: .9rem ui-monospace,monospace; }
-  section { display: grid; grid-template-columns: 9fr 9fr 16fr; gap: .55vw; }
+  section { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .55vw; }
   .paper { aspect-ratio: 1; }
-  .paper:last-child { aspect-ratio: 16/9; }
   article { padding: 1.2rem 5% 0 0; }
   article a { font-size: .875rem; }
   @media (max-width: 650px) {
@@ -30,7 +29,7 @@
     article p { margin: .3rem 0; }
   }
 </style>
-<header><strong>Stray Signals</strong><a href="../">Open the gallery ↗</a></header>
+<header><strong>Stray Signals</strong><a href="../example.html">Try individual studies ↗</a></header>
 <main>
   <h1>One phrase, three drawings</h1>
   <p>Four seconds of notes, then four seconds of rest. All three drawings receive the same signals. Play the silent phrase or drag through it to see what each one remembers.</p>
@@ -42,12 +41,12 @@
   <section aria-label="Drawings">
     <div class="paper" data-study="SF12"></div>
     <div class="paper" data-study="Overtone"></div>
-    <div class="paper" data-study="Flow"></div>
+    <div class="paper" data-study="Reflections"></div>
   </section>
   <section aria-label="What to watch">
     <article><h2>SF12</h2><a></a><p>Find the tip of a track just before a bass note. A collision sends fragments off in new directions. The next note can catch one in flight.</p></article>
     <article><h2>Overtone</h2><a></a><p>Look at the broad strings on the left. Bass splits their leaves. Follow a pluck across the finer strings and watch them settle.</p></article>
-    <article><h2>Flow</h2><a></a><p>Bass sends a fresh group of particles into the current. Melody bends the nearby threads. Follow the gold strands as the music falls quiet.</p></article>
+    <article><h2>Reflections</h2><a></a><p>Bass pulls the light away from the rim. A pluck lights up a fan of rays that keeps travelling as the source moves on.</p></article>
   </section>
 </main>
 <script type="module">
@@ -58,7 +57,7 @@
     const name = root.dataset.study
     const { credit } = studyInfo(name)
     links[i].href = credit.href
-    links[i].textContent = credit.text ?? "After " + credit.artist
+    links[i].textContent = credit.text
     const view = mountStudy(root, name)
     view.canvas.setAttribute('aria-label', name)
     return view
