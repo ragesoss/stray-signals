@@ -163,3 +163,126 @@ export function* contours(iterations = 640) {
     if (i % 5 === 0 || i === iterations - 1) yield { x: x.subarray(0, n), y: y.subarray(0, n) }
   }
 }
+
+// After the last split the ring keeps the same vertices. Follow a vertex
+// through the remaining ages. It has two neighbours on the ring, and may
+// also face another fold across a narrow channel. Cache that contact at
+// rest so that the live solver needs no all-pairs search during playback.
+export function bed(first, last) {
+  const { x, y } = first
+  const n = x.length
+  const array = () => new Float32Array(n)
+  const heads = new Int32Array(stride * stride).fill(-1)
+  const next = new Int32Array(n)
+  const other = new Int32Array(n)
+  const ux = array(),
+    uy = array(),
+    nx = array(),
+    ny = array()
+  for (let i = 0; i < n; i++) {
+    const at = cell(x[i]) + cell(y[i]) * stride
+    next[i] = heads[at]
+    heads[at] = i
+  }
+  for (let i = 0; i < n; i++) {
+    const a = (i + n - 2) % n,
+      b = (i + 2) % n
+    const dx = y[b] - y[a],
+      dy = x[a] - x[b]
+    const length = max(1, sqrt(dx * dx + dy * dy))
+    // Keep the direction the fold was growing, including inward folds.
+    const growth = ((last.x[i] - x[i]) * dx + (last.y[i] - y[i]) * dy) / length
+    const rate = Math.tanh(growth / 12) / length
+    nx[i] = dx * rate
+    ny[i] = dy * rate
+    const at = cell(x[i]) + cell(y[i]) * stride
+    let best = radius * radius
+    other[i] = i
+    for (let row = at - stride; row <= at + stride; row += stride)
+      for (let h = row - 1; h <= row + 1; h++)
+        for (let j = heads[h]; j !== -1; j = next[j]) {
+          const gap = Math.abs(i - j)
+          if (gap <= 7 || gap >= n - 7) continue
+          const dx = x[i] - x[j],
+            dy = y[i] - y[j]
+          const d = dx * dx + dy * dy
+          if (d >= best || d < 1e-6) continue
+          best = d
+          other[i] = j
+          ux[i] = dx / sqrt(d)
+          uy[i] = dy / sqrt(d)
+        }
+  }
+  return { x, y, nx, ny, other, ux, uy }
+}
+
+// Measure the journey to the bottom of each stack once per strike.
+// A low, loud attack can feed growth all the way across the plate.
+export function strike(bed, point, pitch, gain) {
+  const depth = min(1, max(0, (1000 - pitch) / 2400))
+  const energy = gain * (0.32 + 0.68 * depth)
+  const reach = 190 + 1430 * energy ** 1.4
+  const speed = 1080 + 330 * depth
+  const n = bed.x.length
+  const delay = new Float32Array(n),
+    fx = new Float32Array(n),
+    fy = new Float32Array(n)
+  const power = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const dx = bed.x[i] - point.x,
+      dy = bed.y[i] - point.y
+    const distance = sqrt(dx * dx + dy * dy)
+    delay[i] = distance / speed
+    const decay = min(1, max(0, (distance / reach - 0.36) / 0.64))
+    power[i] = energy * (1 - decay * decay * (3 - 2 * decay))
+    const outward = 19 / max(85, distance)
+    fx[i] = outward * dx + 13 * bed.nx[i]
+    fy[i] = outward * dy + 13 * bed.ny[i]
+  }
+  return { delay, fx, fy, power }
+}
+
+// Start from equilibrium for each frame. A delayed impulse climbs up
+// a column of descendants. As in the initial growth, midpoint tension
+// pulls neighbours together and opposite folds resist compression.
+export function tissue(bed) {
+  const n = bed.x.length
+  const array = () => new Float32Array(n)
+  const px = array(),
+    py = array(),
+    x = array(),
+    y = array(),
+    food = array()
+  const { ux, uy, other } = bed
+  return (pulses, height) => {
+    px.fill(0)
+    py.fill(0)
+    food.fill(0)
+    for (const { wake, age } of pulses) {
+      const { delay, power, fx, fy } = wake
+      const t = age - 0.157 * height
+      if (t <= 0) continue
+      for (let i = 0; i < n; i++) {
+        const dt = t - delay[i]
+        if (dt <= 0 || dt >= 0.39 || !power[i]) continue
+        const peak = max(0, 1 - ((dt - 0.094) / 0.094) ** 2)
+        const trough = max(0, 1 - ((dt - 0.266) / 0.122) ** 2)
+        const force = power[i] * (peak * peak - 0.46 * trough * trough)
+        food[i] += force
+        px[i] += fx[i] * force
+        py[i] += fy[i] * force
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const a = i ? i - 1 : n - 1,
+        b = i === n - 1 ? 0 : i + 1,
+        j = other[i]
+      const compression = max(0, (px[j] - px[i]) * ux[i] + (py[j] - py[i]) * uy[i])
+      const repel = 0.4 * compression
+      const lift = (0.48 + 0.76 * height) / max(1, Math.abs(food[i]))
+      x[i] = lift * (0.55 * px[i] + 0.225 * (px[a] + px[b]) + repel * ux[i])
+      y[i] = lift * (0.55 * py[i] + 0.225 * (py[a] + py[b]) + repel * uy[i])
+    }
+    return { x, y, food }
+  }
+}

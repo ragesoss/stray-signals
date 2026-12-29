@@ -1,5 +1,5 @@
 // Rugae, after Igor Spasić. See upstream/ for Rugae.kt and the BSD notice.
-import { contours } from './growth.js'
+import { contours, bed, tissue, strike } from './growth.js'
 
 const { floor, max, min, round, sin, cos, sqrt, tanh } = Math
 
@@ -11,14 +11,18 @@ const inks = [
   [235, 104, 65],
   [237, 201, 81],
 ]
-export function colour(i) {
+function pigment(i) {
   const j = (2 * i) % 241
   const k = min(3, floor(j / 60))
   const steps = k === 3 ? 61 : 60
   const n = j - 60 * k
   const t = n === steps - 1 ? 1 : n / steps
   const rgb = inks[k].map((v, c) => round(v + t * (inks[k + 1][c] - v)))
-  return `rgb(${rgb.join(',')})`
+  return rgb
+}
+
+export function colour(i) {
+  return `rgb(${pigment(i).join(',')})`
 }
 
 function trace(c, { x, y }) {
@@ -36,27 +40,40 @@ function* print(c, iterations = 640) {
   // capacity, fit the remaining colours into fewer, wider pen strokes.
   const last = Math.ceil((iterations - 1) / 5)
   let s = 0,
-    edge
+    edge,
+    image
+  const layers = []
+  // The noisier early history stays on paper. After the final split
+  // follow eight contours at the same material indices all the way up.
+  const ages = new Set(
+    [96, 101, 106, 111, 116, 120, 124, 128].map(
+      (age) => 96 + round(((age - 96) * (last - 96)) / 32),
+    ),
+  )
   for (const ring of contours(iterations)) {
+    if (s === 96) image = c.getImageData(0, 0, 1200, 1200)
     trace(c, ring)
     const late = max(0, (s - 90) / (last - 90))
     c.strokeStyle = colour(s <= 90 ? s : 90 + round(late * 150))
     c.globalAlpha = floor(150 + (105 * s) / last) / 255
     c.lineWidth = 1.2 + (0.6 * s) / last + (late * (240 - last)) / 88
     c.stroke()
+    if (ages.has(s) || s === last) {
+      const rgb = pigment(90 + round(late * 150))
+      layers.push({
+        x: ring.x.slice(),
+        y: ring.y.slice(),
+        height: (s - 96) / (last - 96),
+        width: s === last ? 5.5 : 6.6,
+        rgb,
+      })
+    }
     if (s === last) edge = ring
     else yield
     s++
   }
-  c.filter = 'blur(6px)'
-  c.strokeStyle = '#edc9516e'
-  c.lineWidth = 5.5
-  c.stroke()
-  c.filter = 'none'
-  c.strokeStyle = '#fffaf0'
-  c.lineWidth = 2
-  c.stroke()
-  original = { path: pathOf(edge), image: c.getImageData(0, 0, 1200, 1200) }
+  layers.push({ ...layers.at(-1), rgb: [255, 250, 240], width: 2 })
+  original = { path: pathOf(edge), layers, bed: bed(layers[0], edge), image }
 }
 
 // Sample the living edge by distance. A crowded bend and a long straight
@@ -241,49 +258,7 @@ export function palette(data) {
   }
 }
 
-// The pressure wave crosses the sheet from the exact point where
-// the two travelling ripples start. A fold moves out as the crest
-// arrives and pulls back into the trough. Before and after, it stays put.
-function thump(field, point, { pitch, gain, start }, now) {
-  const age = now - start
-  if (age <= 0) return
-  const depth = ease((1000 - pitch) / 2400)
-  const energy = gain * (0.32 + 0.68 * depth)
-  const reach = 200 + 1430 * energy ** 1.4
-  const width = 64 + 92 * energy
-  const front = age * (1040 + 310 * depth)
-  const end = min(reach, front + width)
-  const begin = max(0, front - 2.35 * width)
-  if (begin >= end) return
-  const kick = energy * ease(age / 0.065)
-  const xmin = max(0, Math.ceil((point.x - end) / step))
-  const xmax = min(side - 1, floor((point.x + end) / step))
-  const ymin = max(0, Math.ceil((point.y - end) / step))
-  const ymax = min(side - 1, floor((point.y + end) / step))
-  for (let j = ymin; j <= ymax; j++) {
-    const dy = j * step - point.y
-    for (let i = xmin; i <= xmax; i++) {
-      const dx = i * step - point.x
-      const d = sqrt(dx * dx + dy * dy)
-      if (d >= end || d <= begin) continue
-      const phase = (front - d) / width
-      const crest = max(0, 1 - phase * phase)
-      const trough = max(0, 1 - (phase - 1.35) ** 2)
-      const strength = kick * (1 - ease((d / reach - 0.36) / 0.64))
-      const pressure = strength * (crest * crest - 0.54 * trough * trough)
-      const pull = (0.36 * width * pressure) / max(d, width * 0.67)
-      const k = j * side + i
-      // Pin the normal at the paper's edge so the retreating wave
-      // never stretches one column of pixels into an exposed stripe.
-      field.x[k] += dx * pull * ease(min(i, side - 1 - i) / 12)
-      field.y[k] += dy * pull * ease(min(j, side - 1 - j) / 12)
-      field.light[k] += 32 * pressure
-      field.tint[k] += 18 * pressure
-    }
-  }
-}
-
-export function motion(path, reduced = false) {
+export function motion(path, reduced = false, bed) {
   const field = { x: grid(), y: grid(), light: grid(), tint: grid() }
   let last, anchor, position, speed, serial, beats, notes, wash
   return ({ t, reset, resetAt, pulses = [], values }) => {
@@ -315,8 +290,13 @@ export function motion(path, reduced = false) {
       const hold = min(8, max(0, p.duration ?? 0)) * speed
       if (voice === voices.chord)
         wash = chord(wash, pitch, p.amount * (reduced ? 0.4 : 1), start, hold)
-      if (now < start + hold + voice.release)
-        notes.push({ voice, pitch, at: origin(path, pitch), gain: p.amount, start, hold })
+      const deep = bed && !reduced && voice === voices.bass
+      const end = start + hold + voice.release + (deep ? 0.157 : 0)
+      if (now < end) {
+        const at = origin(path, pitch)
+        const wake = deep ? strike(bed, path[at], pitch, p.amount) : null
+        notes.push({ voice, at, gain: p.amount, start, hold, wake, end })
+      }
     }
     if (rate !== speed) {
       anchor = t
@@ -324,10 +304,16 @@ export function motion(path, reduced = false) {
       speed = rate
     }
     last = t
-    notes = notes.filter((n) => now < n.start + n.hold + n.voice.release)
+    notes = notes.filter((n) => now < n.end)
     if (!notes.length) return
     for (const a of Object.values(field)) a.fill(0)
-    for (const note of notes) excite(path, field, note, now, reduced)
+    const bass = []
+    for (const note of notes) {
+      const age = now - note.start
+      if (note.wake && age < 1.63) bass.push({ wake: note.wake, age })
+      if (!note.wake || age > 0.157)
+        excite(path, field, note, note.wake ? now - 0.157 : now, reduced)
+    }
     for (let i = 0; i < field.light.length; i++) {
       if (!field.light[i]) continue
       field.x[i] = 20 * tanh(field.x[i])
@@ -335,85 +321,130 @@ export function motion(path, reduced = false) {
       field.tint[i] = (reduced ? 14 : 50) * tanh(field.tint[i])
       field.light[i] = (reduced ? 24 : 66) * tanh(field.light[i])
     }
-    if (!reduced)
-      for (const note of notes) {
-        if (note.voice === voices.bass) thump(field, path[note.at], note, now)
-      }
-    return { ...field, hue: hueAt(wash, now) }
+    return { ...field, bass, hue: hueAt(wash, now) }
   }
 }
 
-// Bilinear samples of both the displacement and the original ink. Read
-// from the same pristine print every time, never the preceding frame.
-function mix(a, i, t) {
-  return a[i] + (a[i + side] - a[i]) * t
+// The final folds are drawn afresh, from the oldest contour up. These
+// pens use fractional edge coverage and pack two channels at a time.
+function blend(dst, i, rgb, a) {
+  const old = dst[i]
+  const rb = old & 0xff00ff,
+    g = old & 0xff00
+  dst[i] =
+    0xff000000 |
+    ((rb + (Math.imul((rgb & 0xff00ff) - rb, a) >> 8)) & 0xff00ff) |
+    ((g + ((((rgb & 0xff00) - g) * a) >> 8)) & 0xff00)
 }
-function warp(src, dst, { x, y, light, tint }) {
-  for (let j = 0; j < side - 1; j++) {
-    for (let i = 0; i < side - 1; i++) {
-      const k = j * side + i
-      if (!(light[k] || light[k + 1] || light[k + side] || light[k + side + 1])) continue
-      for (let dy = 0; dy < step; dy++) {
-        const f = dy / step
-        const a = mix(x, k, f),
-          b = mix(y, k, f)
-        const l = mix(light, k, f),
-          r = mix(tint, k, f)
-        const da = (mix(x, k + 1, f) - a) / step,
-          db = (mix(y, k + 1, f) - b) / step
-        const dl = (mix(light, k + 1, f) - l) / step,
-          dr = (mix(tint, k + 1, f) - r) / step
-        const row = j * step + dy
-        let at = 4 * (row * 1200 + i * step)
-        for (let dx = 0; dx < step; dx++) {
-          const u = min(1199, max(0, i * step + dx - a - da * dx))
-          const v = min(1199, max(0, row - b - db * dx))
-          const left = min(1198, floor(u)),
-            top = min(1198, floor(v))
-          const from = 4 * (top * 1200 + left)
-          const p = u - left,
-            q = v - top
-          const power = l + dl * dx,
-            hue = r + dr * dx
-          for (let c = 0; c < 3; c++) {
-            const s = from + c
-            const above = src[s] + p * (src[s + 4] - src[s])
-            const below = src[s + 4800] + p * (src[s + 4804] - src[s + 4800])
-            const glow = c === 0 ? power + hue : c === 1 ? power : power - hue
-            dst[at + c] = above + q * (below - above) + glow
-          }
-          at += 4
+
+function stroke(dst, x, y, tx, ty, ink, width) {
+  const dx = tx - x,
+    dy = ty - y
+  const steep = Math.abs(dx) < Math.abs(dy)
+  const lo = steep ? min(y, ty) : min(x, tx)
+  const hi = steep ? max(y, ty) : max(x, tx)
+  if (hi <= lo) return
+  const slope = steep ? dx / dy : dy / dx
+  const origin = steep ? x - slope * y : y - slope * x
+  const r = 0.5 * width * sqrt(1 + slope * slope)
+  const inc = steep ? 1 : 1200
+  const end = min(1199, floor(hi))
+  for (let i = max(0, floor(lo)); i <= end; i++) {
+    const mid = origin + slope * (i + 0.5)
+    const a = max(0, mid - r),
+      b = min(1200, mid + r)
+    if (a >= b) continue
+    let j = floor(a),
+      at = steep ? i * 1200 + j : i + j * 1200
+    blend(dst, at, ink, ((min(b - j, 1) - (a - j)) * 256) | 0)
+    while (++j + 1 <= b) dst[(at += inc)] = ink
+    if (j < b) blend(dst, at + inc, ink, ((b - j) * 256) | 0)
+  }
+}
+
+function pens(layers) {
+  const values = new Uint8ClampedArray(layers.length * 4)
+  for (const [i, layer] of layers.entries()) {
+    values.set(layer.rgb, i * 4)
+    values[i * 4 + 3] = 255
+  }
+  return palette(values)
+}
+
+function liveInk(layers, bed) {
+  const solve = tissue(bed)
+  const colours = pens(layers)
+  return (dst, { hue = 0, bass = [], light, tint, x, y }) => {
+    const inks = colours(hue)
+    let top
+    for (let l = 0; l < layers.length; l++) {
+      const layer = layers[l]
+      const z = layer.height
+      if (z !== 1 || !top) top = solve(bass, z)
+      const r = inks[4 * l],
+        g = inks[4 * l + 1],
+        b = inks[4 * l + 2]
+      const n = layer.x.length
+      let px, py
+      const stride = z < 0.99 ? 2 : 1
+      for (let i = n; i >= 0; i -= stride) {
+        const k = i === n ? 0 : i
+        let vx = layer.x[k] + top.x[k],
+          vy = layer.y[k] + top.y[k]
+        const food = min(1, max(-1, top.food[k]))
+        let glow = food * (z > 0.97 ? 23 : 70),
+          warm = food * 17
+        if (light) {
+          const gx = min(side - 1.001, max(0, vx / step)),
+            gy = min(side - 1.001, max(0, vy / step))
+          const a = floor(gx) + floor(gy) * side
+          const t = gx - floor(gx),
+            u = gy - floor(gy)
+          const scale = 0.35 + z * 0.65
+          vx += scale * sample(x, a, t, u)
+          vy += scale * sample(y, a, t, u)
+          glow += sample(light, a, t, u)
+          warm += sample(tint, a, t, u)
         }
+        const ink =
+          0xff000000 |
+          min(255, max(0, r + glow + warm)) |
+          (min(255, max(0, g + glow)) << 8) |
+          (min(255, max(0, b + glow - warm)) << 16)
+        if (i < n) stroke(dst, px, py, vx, vy, ink, layer.width * (1 + 0.46 * food))
+        px = vx
+        py = vy
       }
     }
   }
+}
+function sample(a, i, t, u) {
+  return (
+    (1 - t) * (a[i] + u * (a[i + side] - a[i])) + t * (a[i + 1] + u * (a[i + side + 1] - a[i + 1]))
+  )
 }
 
 let original
 function paint(c, reduced) {
-  let play, frame, dye
+  let play, frame, dye, folds, pixels
   let resting = false
   function draw(time) {
     if (!play) {
-      // A synchronous canvas or reduced motion goes straight to the print.
-      if (!original)
-        for (const _ of draw.opening ?? print(c)) {
-        }
-      play = motion(original.path, reduced)
+      if (!original) {
+        const steps = draw.opening ?? print(c)
+        while (!steps.next().done) {}
+      }
+      play = motion(original.path, reduced, original.bed)
       frame = c.createImageData(1200, 1200)
+      pixels = new Uint32Array(frame.data.buffer)
       dye = palette(original.image.data)
+      folds = liveInk(original.layers, original.bed)
     }
-    const { image } = original
     const field = play(time)
-    if (!field) {
-      if (!resting) c.putImageData(image, 0, 0)
-      resting = true
-      return
-    }
-    resting = false
-    const ink = dye(field.hue)
-    frame.data.set(ink)
-    warp(ink, frame.data, field)
+    if (resting && !field) return
+    resting = !field
+    frame.data.set(dye(field?.hue))
+    folds(pixels, field ?? {})
     c.putImageData(frame, 0, 0)
   }
   if (!original && !reduced) draw.opening = print(c)
@@ -433,7 +464,7 @@ export const studies = [
     description:
       'A ring of fifty points grows crowded. Neighbours pull together, other points push apart and the ring folds back on itself. The older curves show through in teal and ember. One white line traces the newest fold.',
     response:
-      'Each note sends two ripples along the white line. A bass note sends a crest across the folds from its pitch. Watch the trough follow. Low, loud notes can reach the far edge. Chords turn the palette, leaving the white line lit. Follow a pluck as it races ahead.',
+      'Bass pushes up from the older folds. Watch a crest rise through the ink and split in two along the white edge. Low, loud notes reach the far side. Chords turn the palette. Plucks race along the surface.',
     width: 1200,
     height: 1200,
     paint,

@@ -464,7 +464,7 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "The worker grows 640 steps of a seeded ring and draws 129 contours. Attacks travel by arc length along the final edge. Bass also pushes across the folds and chord pitches rotate the ink palette.",
+      "changes": "The worker grows a seeded ring for 640 steps. Bass pressure propagates through eight live layers of growth. The edge carries ripples by arc length and chord pitches rotate the ink palette.",
       "files": [
         "studies/rugae/growth.js",
         "studies/rugae/index.js"

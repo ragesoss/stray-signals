@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { contours } from './growth.js'
+import { contours, bed, tissue } from './growth.js'
 import { colour, motion, palette, pathOf } from './index.js'
 
 test('The seed folds and spreads with reproducible ages and two cool85 cycles', () => {
@@ -93,28 +93,32 @@ test('Reduced motion holds the lit bend still. A drift change preserves phase.',
   assert.deepEqual(play({ t: 0.75, values: { drift: 0 } }), sample(0.5, [note()]))
 })
 
-test('A bass crest crosses successive folds from its pitch and leaves a trough behind', () => {
+test('Pressure starts deep at the bass pitch, rises to the lip and crosses the folds', () => {
   const low = note('bass', -2400)
   const south = note('bass', -1800)
-  const mid = 60 * 121 + 60
-  const far = 106 * 121 + 60
-  // A low C strikes (600,290), so the far side has not moved at 90 ms.
-  const early = sample(0.09, [low])
-  assert.ok(early.y[41 * 121 + 60] > 40)
-  assert.equal(early.y[mid], 0)
-  assert.equal(early.y[far], 0)
-  // One location sees the crest and then the undertow, another is still ahead.
-  const middle = sample(0.23, [low])
-  assert.ok(middle.y[mid] > 50)
-  assert.equal(middle.y[far], 0)
-  assert.ok(sample(0.385, [low]).y[mid] < -20)
-  assert.ok(sample(0.23, [south]).y[mid] < -50)
-  const late = sample(0.57, [low])
-  assert.equal(late.y[mid], 0)
-  assert.ok(late.y[far] > 40)
-  assert.equal(sample(0.57, [{ ...low, amount: 0.3 }]).y[far], 0)
-  assert.equal(sample(0.57, [note('bass', 1200)]).y[far], 0)
-  assert.equal(sample(0.57, [low], 1, true).y[far], 0)
+  const ring = { x: path.map((p) => p.x), y: path.map((p) => p.y) }
+  const material = bed(ring, ring)
+  const solve = tissue(material)
+  const impact = (age, height, source = low) => {
+    const frame = motion(path, false, material)({ t: age, pulses: [source], resetAt: 0 })
+    return solve(frame.bass, height)
+  }
+  // At ninety milliseconds the buried ring is under pressure. Nothing
+  // has reached the crest. F sharp starts on the opposite lip.
+  const first = path.findIndex((p) => p.x === 600 && p.y === 290)
+  const opposite = path.findIndex((p) => p.x === 600 && p.y === 910)
+  assert.ok(impact(0.094, 0).food[first] > 0.95)
+  assert.ok(!impact(0.094, 1).food.some(Boolean))
+  assert.ok(impact(0.094, 0, south).food[opposite] > 0.95)
+  assert.ok(impact(0.251, 1).food[first] > 0.95)
+  assert.equal(impact(0.251, 1).food[opposite], 0)
+  assert.ok(impact(0.42, 1).food[first] < -0.4)
+  const arrival = 0.251 + 620 / 1410
+  assert.ok(impact(arrival, 1).y[opposite] > 20)
+  assert.equal(impact(arrival, 1).food[first], 0)
+  assert.equal(impact(arrival, 1, { ...low, amount: 0.3 }).food[opposite], 0)
+  assert.equal(impact(arrival, 1, note('bass', 1200)).food[opposite], 0)
+  assert.deepEqual(motion(path, true, material)({ t: 0.1, pulses: [low] }).bass, [])
 })
 
 test('Chord roots shift all the inks, cross the seam smoothly and hold through an accent', () => {
