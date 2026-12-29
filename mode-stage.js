@@ -162,7 +162,11 @@ function installSwitcher(stage, initialStudy) {
         : study(name).mount(surface, { reducedMotion: motion.matches })
       const control = galleryControls[name]
       if (control) {
-        if (!mixers.has(name)) mixers.set(name, { open: false, muted: new Set(), value: 100 })
+        if (!mixers.has(name)) {
+          const values =
+            name === 'Flow' ? { pattern: new URLSearchParams(location.search).get('pattern') } : {}
+          mixers.set(name, { open: false, muted: new Set(), value: 100, values })
+        }
         work = withVoices(work, motion.matches, mixers.get(name), toolbar, surface, control, resize)
       }
       next = modeFrames(name)

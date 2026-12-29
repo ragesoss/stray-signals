@@ -2,6 +2,7 @@ import { connect } from './live.js'
 import { catalogue as studies, galleryControls, reference, mountGallery } from './catalogue.js'
 import { band, synth, timeline, twoLights } from './signals.js'
 import { bandVoices, demoVoices } from './voices.js'
+import { studyInfo } from './stray-signals.js'
 import { study } from './art.js'
 
 const get = (id) => document.getElementById(id)
@@ -12,6 +13,30 @@ if (new URLSearchParams(location.search).get('demo') === 'mc') host.value = 'mel
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 for (const name of studies) get('title').add(new Option(name, name))
 get('title').onchange = () => select(get('title').selectedIndex)
+const pattern = get('pattern')
+const flow = studyInfo('Flow')
+pattern.add(new Option('Cycle · ' + flow.rotation[0], ''))
+for (const title of flow.patterns) pattern.add(new Option(title, title))
+const showPattern = new MutationObserver(() => {
+  const active = surface.querySelector('canvas')?.dataset.pattern
+  if (active) pattern.options[0].textContent = 'Cycle · ' + active
+})
+function readPattern() {
+  const query = new URLSearchParams(location.hash.slice(1))
+  if (query.get('study') !== 'Flow') return
+  const choice = query.get('pattern')
+  pattern.value = flow.patterns.includes(choice) ? choice : ''
+}
+function updateLink(name) {
+  if (parent !== window) return
+  let hash = '#study=' + encodeURIComponent(name)
+  if (name === 'Flow' && pattern.value) hash += '&pattern=' + encodeURIComponent(pattern.value)
+  history.replaceState(null, '', hash)
+}
+pattern.onchange = () => {
+  updateLink('Flow')
+  draw()
+}
 let artwork,
   index = 0,
   mapping,
@@ -33,6 +58,12 @@ const buttons = ['bass', 'reply', 'third', 'pluck', 'drum'].map(get)
 
 function configureParts() {
   const extended = control()
+  const hasPatterns = studies[index] === 'Flow'
+  player.classList.toggle('has-patterns', hasPatterns)
+  get('pattern-line').hidden = !hasPatterns
+  pattern.options[0].hidden = motion.matches
+  if (hasPatterns && motion.matches && !pattern.value) pattern.value = flow.rotation[0]
+  if (hasPatterns && !pattern.value) pattern.options[0].textContent = 'Cycle · ' + flow.rotation[0]
   player.classList.toggle('five-parts', Boolean(extended))
   if (extended) {
     get('lens-label').textContent = extended.label
@@ -104,7 +135,10 @@ function draw(inputs = [], reset = false, stopped = false) {
         reset: snapshot.reset,
         state,
         pulses,
-        values: { [control().key]: get('lens').valueAsNumber / 100 },
+        values: {
+          [control().key]: get('lens').valueAsNumber / 100,
+          ...(studies[index] === 'Flow' && { pattern: pattern.value }),
+        },
       }
     } else picture = mapping.map(snapshot)
     picture.reset ||= fresh
@@ -180,23 +214,29 @@ function select(i) {
   configureParts()
   get('title').selectedIndex = index
   if (parent === window && (location.hash.startsWith('#study=') || artwork)) {
-    history.replaceState(null, '', '#study=' + encodeURIComponent(name))
+    updateLink(name)
   }
   const print = reference(name)
   player.classList.toggle('print', Boolean(print))
-  player.classList.toggle('wide-study', name === 'Aestus Lagoon' || name === 'Substrate')
+  player.classList.toggle(
+    'wide-study',
+    name === 'Aestus Lagoon' || name === 'Substrate' || name === 'Flow',
+  )
   get('credit').hidden = !print
   if (print) {
     get('credit').href = print.href
-    get('credit').textContent = print.artist + ' ↗'
+    get('credit').textContent = (print.text ?? print.artist) + ' ↗'
   }
   player.querySelector('[role=alert]').textContent = ''
+  showPattern.disconnect()
   artwork?.dispose()
   artwork = null
   try {
     artwork = print
       ? mountGallery(surface, name, motion.matches, fail)
       : study(name).mount(surface, { reducedMotion: motion.matches })
+    if (name === 'Flow')
+      showPattern.observe(artwork.canvas, { attributes: true, attributeFilter: ['data-pattern'] })
     fresh = true
     resize()
   } catch {
@@ -288,8 +328,10 @@ function linkedStudy() {
   return studies.indexOf(name)
 }
 window.addEventListener('hashchange', () => {
+  readPattern()
   if (linkedStudy() >= 0) select(linkedStudy())
 })
+readPattern()
 select(Math.max(0, linkedStudy()))
 
 const live = new URLSearchParams(location.search).get('live')

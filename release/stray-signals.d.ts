@@ -6,6 +6,7 @@ export const studies: readonly [
   'Overtone',
   'Substrate',
   'Aestus Lagoon',
+  'Flow',
 ]
 export type StudyName = (typeof studies)[number]
 
@@ -22,14 +23,38 @@ export type Pulse =
       source?: string
     }
 
-export type Values = Partial<Record<'lens' | 'swell' | 'pigment', number>>
+export type FlowPattern =
+  | 'Turbulence'
+  | 'Journey'
+  | 'Prominence'
+  | 'Spill'
+  | 'Spiral'
+  | 'Windblown'
+  | 'Echoes'
+  | 'Flōra'
+export type PatternChoice =
+  | FlowPattern
+  | readonly FlowPattern[]
+  | { from: FlowPattern; to: FlowPattern; mix: number }
+type ControlKey = 'lens' | 'swell' | 'pigment' | 'drift'
+export type Values = Partial<Record<ControlKey, number>> & { pattern?: PatternChoice }
 
 export interface StudyInfo {
   readonly name: StudyName
   readonly inputs: readonly Pulse['name'][]
-  readonly credit: Readonly<{ artist: string; href: string }> | null
+  readonly patterns?: readonly FlowPattern[]
+  readonly rotation?: readonly FlowPattern[]
+  readonly credit: Readonly<{
+    artist: string
+    href: string
+    text?: string
+    work?: string
+    relation?: 'adaptation'
+    implementation?: string
+    sourceLicense?: Readonly<{ status: 'published'; spdx: string }>
+  }> | null
   readonly control: Readonly<{
-    key: keyof Values
+    key: ControlKey
     label: string
     min: number
     max: number
@@ -37,6 +62,12 @@ export interface StudyInfo {
   }> | null
 }
 
+export function studyInfo(
+  name: 'Flow',
+): StudyInfo & {
+  readonly patterns: readonly FlowPattern[]
+  readonly rotation: readonly FlowPattern[]
+}
 export function studyInfo(name: StudyName): StudyInfo
 export function studyInfo(name: string): StudyInfo | undefined
 
@@ -50,5 +81,5 @@ export interface StudyView {
 export function mountStudy(
   root: HTMLElement,
   name: StudyName,
-  options?: { reducedMotion?: boolean; onError?: (error: unknown) => void },
+  options?: { values?: Values; reducedMotion?: boolean; onError?: (error: unknown) => void },
 ): StudyView

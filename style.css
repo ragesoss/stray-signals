@@ -601,3 +601,91 @@ body.live {
     height: min(84dvh, calc(280px + 74vw));
   }
 }
+
+#pattern-line {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#pattern {
+  display: block;
+  width: 190px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ffffff40;
+  border-radius: 8px;
+  font-size: 15px;
+  background: #142126;
+  color: #fff9f2;
+}
+@media (max-width: 920px) and (min-height: 481px) {
+  #player.has-patterns #surface {
+    top: 185px;
+    height: calc(100% - 307px);
+  }
+  #player.has-patterns:not(:fullscreen):not(.expanded) {
+    height: min(89dvh, calc(314px + 74vw));
+  }
+  #pattern-line { margin-top: 7px; }
+  #pattern {
+    width: min(164px, 45vw);
+    padding: 5px 8px;
+  }
+}
+@media (max-height: 480px) {
+  #pattern-line { margin-top: 4px; }
+  #pattern {
+    font-size: 13px;
+    width: 154px;
+    padding: 4px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 580px) {
+  #player.has-patterns #surface {
+    left: 216px;
+    width: auto;
+    right: 58px;
+  }
+  #player.has-patterns .top > div {
+    padding: 0;
+    background: transparent;
+    max-width: 192px;
+  }
+  #player.has-patterns .top {
+    padding: 10px;
+  }
+  #player.has-patterns .top small {
+    display: none;
+  }
+  #player.has-patterns #title {
+    font-size: 20px;
+  }
+  #player.has-patterns .title {
+    gap: 4px;
+  }
+}
+@media (min-width: 921px) and (min-height: 481px) {
+  #pattern-line {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 360px) {
+  #player.has-patterns small {
+    font-size: 10px;
+  }
+  #pattern-line {
+    gap: 4px;
+  }
+}
+@media (max-width: 920px) and (min-height: 481px) {
+  #pattern-line {
+    width: min(82vw, 280px);
+  }
+  #player.has-patterns .top > div {
+    max-width: calc(100% - 48px);
+  }
+}

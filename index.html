@@ -33,6 +33,12 @@
       answers. Tap either part to add a pulse.
     </p>
     <p>
+      <a href="https://ediblemonad.dev/creative-coding/flow">Flow</a> plays eight particle studies by Akshay Nair.
+      Use Cycle to let musical phrases change the pattern, or pick one to keep it.
+      Try a bass note in Prominence and follow the new trails.
+      <a href="upstream/flow/LICENSE">MIT licence</a>
+    </p>
+    <p>
       Substrate starts on bare paper. Try Bass, then Melody. New cracks follow the lines
       already on the page. Pigment controls how much colour the next strokes leave behind.
       After <a href="https://www.jaredstarbell.com/algorithms/substrate/">Jared S Tarbell</a>.
@@ -63,6 +69,9 @@
             <button aria-label="Next study" id="next">→</button>
           </div>
           <a id="credit" target="_blank" rel="noopener noreferrer" hidden>Igor Spasić · Gȧrt ↗</a>
+          <div id="pattern-line" hidden>
+            <select id="pattern" aria-label="Flow pattern"></select>
+          </div>
           <label id="lens-control" hidden>
             <span id="lens-label">Refraction</span> <input id="lens" type="range" min="0" max="150" value="100" />
             <output id="lens-value" for="lens">100%</output>

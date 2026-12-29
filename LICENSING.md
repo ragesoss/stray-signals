@@ -1,6 +1,6 @@
 # Licensing the collection
 
-The [BSD 2-Clause licence](LICENSE) covers original Stray Signals code, including the player, Tidal, Epicycle and our contributions to the Gȧrt ports. Preserve Igor Spasić’s [original BSD notice](upstream/gart/LICENSE) with the Gȧrt studies. The browser distribution includes the two BSD notices and each study’s credits.
+The [BSD 2-Clause licence](LICENSE) covers original Stray Signals code, including the player, Tidal, Epicycle and our contributions to the Gȧrt ports. Preserve Igor Spasić’s [original BSD notice](upstream/gart/LICENSE) with the Gȧrt studies. The browser distribution includes the two BSD notices, Akshay Nair’s [MIT notice](upstream/flow/LICENSE) and each study’s credits.
 
 ## Scope
 
@@ -11,6 +11,7 @@ Keep each upstream notice in full. When the upstream terms require a different l
 | Shared JS, Tidal and Epicycle | Original Stray Signals code under BSD-2-Clause. |
 | SF12, Overtone and Aestus Lagoon | Igor Spasić’s [SF12](upstream/gart/SF12.kt), [Overtone](upstream/gart/Overtone.kt) and [Aestus](upstream/gart/Aestus.kt) under BSD-2-Clause. Retain his notice, identify the port and document our changes. BSD-2-Clause for new contributions. |
 | Substrate | [Original Stray Signals implementation](substrate.js) under BSD-2-Clause, after [Jared S Tarbell’s published growth rule](https://www.jaredstarbell.com/algorithms/substrate/). It includes no code or images from Tarbell’s sketch or XScreenSaver. |
+| Flow | Retain Akshay Nair’s [MIT notice](upstream/flow/LICENSE) for the [eight particle studies](upstream/flow/README.md). New contributions use BSD-2-Clause. |
 | Links, images and other assets | Links carry no grant from Stray Signals. No external prints, previews, fonts or music are in the kit. Review each asset separately before copying it. |
 
 The [v0.1.0 Mode Collapse patches](https://github.com/ragesoss/stray-signals/tree/v0.1.0/release) use [GPL-3.0-or-later](legacy/v0.1.0/GPL-3.0.txt). They are excluded from the v0.2.0 browser library. Hosts handle the terms and distribution of their own integrations.

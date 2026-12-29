@@ -46,7 +46,7 @@ def collect(selection, version):
     code = set(selection['shared'])
     sources = {'package.json', 'package-lock.json', 'release/build.py', *TESTS,
                'release/selection.json', 'release/README.md', 'example.html',
-               'release/stray-signals.d.ts'}
+               'release/stray-signals.d.ts', 'upstream/flow/README.md'}
     notices = {}
     checksums = {}
 
@@ -95,7 +95,7 @@ def collect(selection, version):
     return code, source, '\n'.join(notes) + '\n'
 
 
-TESTS = ['release/test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js']
+TESTS = ['release/test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js', 'flow.test.js']
 
 
 def main():

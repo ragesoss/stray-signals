@@ -88,7 +88,7 @@ export function withVoices(work, reduced, settings, bar, surface, { key, label }
           }
         }
       }
-      work.draw({ ...frame, pulses, values: { [key]: settings.value / 100 } })
+      work.draw({ ...frame, pulses, values: { ...settings.values, [key]: settings.value / 100 } })
     },
     dispose() {
       overlay?.remove()

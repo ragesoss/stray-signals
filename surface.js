@@ -1,9 +1,11 @@
+import { flow, flowWidth, flowHeight } from './flow.js'
 import { plate } from './sf12.js'
 import { overtone } from './overtone.js'
 import { lagoon } from './lagoon.js'
 import { substrate, paperWidth } from './substrate.js'
 
 const paintings = {
+  Flow: { paint: flow, width: flowWidth, height: flowHeight },
   SF12: { paint: plate, width: 1024 },
   Overtone: { paint: overtone, width: 1024 },
   Substrate: { paint: substrate, width: paperWidth },
@@ -28,6 +30,7 @@ export function mountDynamic(root, name, reducedMotion, fail) {
     renderDynamic,
     new URL('./stray-signals-worker.js', import.meta.url),
     paintings[name].width,
+    paintings[name].height,
   )
 }
 
@@ -51,10 +54,15 @@ export function mountSurface(
   renderPrint,
   workerURL,
   width = 1024,
+  height = 1024,
 ) {
   const canvas = document.createElement('canvas')
   canvas.width = width
-  canvas.height = 1024
+  canvas.height = height
+  function showPattern(pattern) {
+    if (typeof pattern === 'string' && pattern && canvas.dataset.pattern !== pattern)
+      canvas.dataset.pattern = pattern
+  }
   let worker,
     render,
     pending,
@@ -76,7 +84,8 @@ export function mountSurface(
         worker.postMessage(frame)
       }
     }
-    worker.onmessage = () => {
+    worker.onmessage = ({ data } = {}) => {
+      showPattern(data)
       busy = false
       if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
       if (pending) {
@@ -90,7 +99,8 @@ export function mountSurface(
       }
     }
   } else {
-    render = renderPrint(canvas.getContext('2d'), name, reducedMotion)
+    const paint = renderPrint(canvas.getContext('2d'), name, reducedMotion)
+    render = (frame) => showPattern(paint(frame))
     canvas.dataset.ready = 'true'
   }
   root.append(canvas)

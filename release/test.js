@@ -1,6 +1,7 @@
 import '../chamber.test.js'
 import '../overtone.test.js'
 import '../studies.test.js'
+import '../flow.test.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -15,7 +16,15 @@ test('the release has a rights record for every study', async () => {
     /Stray Signals contributors/,
   )
   assert.equal(selection.host, undefined)
-  assert.deepEqual(studies, ['SF12', 'Tidal', 'Epicycle', 'Overtone', 'Substrate', 'Aestus Lagoon'])
+  assert.deepEqual(studies, [
+    'SF12',
+    'Tidal',
+    'Epicycle',
+    'Overtone',
+    'Substrate',
+    'Aestus Lagoon',
+    'Flow',
+  ])
   assert.deepEqual(Object.keys(selection.studies), studies)
   const types = await readFile('release/stray-signals.d.ts', 'utf8')
   const names = types.match(/const studies: readonly \[([^\]]+)\]/)[1]
@@ -39,6 +48,30 @@ test('the release has a rights record for every study', async () => {
       continue
     }
     assert.equal(record.kind, 'adaptation')
+    if (id === 'Flow') {
+      assert.equal(record.upstream.license, 'MIT')
+      const { credit } = studyInfo(id)
+      assert.equal(credit.work, id)
+      assert.equal(credit.implementation, 'Stray Signals')
+      assert.deepEqual(credit.sourceLicense, { status: 'published', spdx: 'MIT' })
+      assert.match(record.upstream.source, /art-playground-love\/tree\/art\/flow\?id=[a-f0-9]{40}$/)
+      assert.match(await readFile(record.upstream.notice, 'utf8'), /Copyright 2026 Akshay Nair/)
+      for (const file of [
+        'flow',
+        'flow-config',
+        'flow-field',
+        'flora',
+        'p3',
+        'p4',
+        'p5',
+        'p6',
+        'p7',
+        'p8',
+        'p9',
+      ])
+        assert.ok(record.upstream.references.includes('upstream/flow/' + file + '.fnl'))
+      continue
+    }
     assert.ok(['SF12', 'Overtone', 'Aestus Lagoon'].includes(id))
     const file = id === 'Aestus Lagoon' ? 'Aestus' : id
     assert.ok(record.upstream.source.endsWith('/' + file + '.kt'))

@@ -20,5 +20,9 @@
   {
     "file": "substrate.md",
     "type": "Motion"
+  },
+  {
+    "file": "ediblemonad.md",
+    "type": "Prints"
   }
 ]

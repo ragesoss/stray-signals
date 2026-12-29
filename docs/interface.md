@@ -174,3 +174,11 @@ The chord event carries harmonic context even when the pad is off. Pitch class i
 [The drawing](../substrate.js) starts empty. A chord introduces a new pair of opposite cracks and sets the palette offset. Bass starts a long two-way seam. Melody takes a perpendicular from an older line. Plucks try three nearby branches, drums two. When there is no usable parent yet, an attack seeds a pair. Pitch class guides the starting angle or branch location. Strength affects speed and ink, and clock intervals set the overall growth speed.
 
 Each tip stops at the page edge or another crack. A bass tip can start up to three subsequent generations, a chord tip two and a melody tip one. Earlier gestures can therefore keep growing after a visual voice is muted. The field is sampled in 60 steps per second, ordered by onset. When the sheet fills, a thin wash leaves a faint impression under the next one. Reduced motion draws complete paths on each attack and omits follow-on growth. Stop or a clock discontinuity clears the sheet.
+
+## Flow
+
+[Flow](../flow.js) accepts the five voices and clock. The `drift` control sets the speed of the ink. A chord, bass note or other attack can start a 4.8 second transition after a rest. `studyInfo('Flow').patterns` and `.rotation` give the exact names and default order. A string pins one, a list chooses an order and `{ from: 'Prominence', to: 'Spiral', mix: 0.4 }` sets an exact transition. See the [browser example](../release/README.md#flow).
+
+Bass launches a group of particles into the current. Melody bends nearby paths, chords shift the large bends, plucks sweep a narrow band and percussion forks a group of trails. Pitch class places the attacks, and the clock sets how quickly ink travels. At zero Drift, gestures still play. Reduced motion holds the geometry and allows short accents and manual choices.
+
+Each pattern supplies its own launch positions, 192 × 108 vector grid, acceleration, speed limit and brush. During a transition the renderer blends the two grids and launch positions before tracing new paths. Journey and Windblown interpolate the distances travelled before collision. Flōra adds a separate layer of vines. [Sources and differences from the prints](../upstream/flow/README.md).

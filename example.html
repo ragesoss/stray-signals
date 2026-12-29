@@ -14,6 +14,7 @@
     }
     header,
     footer,
+    #blend:not([hidden]),
     #hits {
       display: flex;
       align-items: center;
@@ -43,6 +44,31 @@
     a {
       color: #95dbcd;
     }
+    #blend {
+      margin-top: 1rem;
+      justify-content: center;
+    }
+    #blend input {
+      width: min(32vw, 20rem);
+      accent-color: #f2aa72;
+    }
+    #blend output {
+      min-width: 4ch;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 600px) {
+      #blend input {
+        order: 3;
+        width: 70%;
+      }
+      #blend output {
+        order: 4;
+      }
+      #blend select {
+        max-width: 47%;
+        padding: 0.4rem;
+      }
+    }
     #stage {
       height: min(65vh, 75vw);
       margin: 1rem 0;
@@ -51,7 +77,14 @@
   <header>
     <strong>Stray Signals</strong>
     <select aria-label="Study"></select>
+    <select aria-label="Pattern" hidden></select>
   </header>
+  <div id="blend" hidden>
+    <select id="from" aria-label="Start pattern"></select>
+    <input id="mix" type="range" aria-label="Morph" min="0" max="100" value="50" />
+    <output for="mix">50%</output>
+    <select id="to" aria-label="End pattern"></select>
+  </div>
   <div id="stage"></div>
   <footer>
     <div id="hits"></div>
@@ -64,10 +97,20 @@
 
     const stage = document.querySelector('#stage')
     const select = document.querySelector('select')
+    const pattern = document.querySelector('[aria-label="Pattern"]')
     const hits = document.querySelector('#hits')
     const credit = document.querySelector('#credit')
     for (const name of studies) select.add(new Option(name, name))
-    select.value = 'Substrate'
+    const query = new URLSearchParams(location.search)
+    const blend = document.querySelector('#blend')
+    const from = document.querySelector('#from')
+    const to = document.querySelector('#to')
+    const mix = document.querySelector('#mix')
+    mix.oninput = () => (document.querySelector('output').value = mix.value + '%')
+    pattern.onchange = () => {
+      blend.hidden = pattern.value !== 'mix'
+    }
+    select.value = studyInfo(query.get('study'))?.name ?? 'Substrate'
 
     let view, start, beat, pending
     function reset() {
@@ -79,6 +122,21 @@
     function choose() {
       view?.dispose()
       const info = studyInfo(select.value)
+      pattern.hidden = !info.patterns
+      pattern.replaceChildren(new Option('Cycle', ''))
+      if (info.patterns) {
+        pattern.add(new Option('Morph', 'mix'))
+        from.replaceChildren()
+        to.replaceChildren()
+        for (const title of info.patterns) {
+          for (const menu of [pattern, from, to]) menu.add(new Option(title, title))
+        }
+        from.value = info.rotation[0]
+        to.value = info.rotation[1]
+        if (info.patterns.includes(query.get('pattern'))) pattern.value = query.get('pattern')
+        if (query.has('blend')) pattern.value = 'mix'
+      }
+      pattern.onchange()
       view = mountStudy(stage, info.name)
       reset()
       hits.replaceChildren()
@@ -89,7 +147,7 @@
         button.onclick = () => pending.push({ name })
         hits.append(button)
       }
-      credit.textContent = 'Original study by Stray Signals'
+      credit.textContent = 'Stray Signals'
       if (info.credit) {
         const link = document.createElement('a')
         link.href = info.credit.href
@@ -102,7 +160,14 @@
       const next = Math.floor(t * 2)
       if (beat !== next) pending.push({ name: 'clock', t: next / 2 })
       beat = next
-      view.frame(t, pending)
+      const choice = blend.hidden
+        ? pattern.value
+        : {
+            from: from.value,
+            to: to.value,
+            mix: mix.valueAsNumber / 100,
+          }
+      view.frame(t, pending, { pattern: choice })
       pending = []
       requestAnimationFrame(draw)
     }

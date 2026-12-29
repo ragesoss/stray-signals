@@ -1,5 +1,7 @@
 // Browser API. Each mount owns a single canvas, its drawing state and any worker.
 // The caller owns time, event selection, controls and layout.
+import { patterns, rotation } from './flow.js'
+import { patternChoice } from './patterns.js'
 import { study } from './art.js'
 import { isDynamic, mountDynamic } from './surface.js'
 
@@ -8,11 +10,12 @@ const print = (path) => ({ artist: 'Igor Spasić · Gȧrt', href: gart + path + 
 const pair = ['bass', 'melody']
 const full = [...pair, 'chord', 'pluck', 'drum', 'clock']
 const catalogue = new Map()
-function register(name, inputs, credit = null, key, label) {
+function register(name, inputs, credit = null, key, label, choices) {
   catalogue.set(
     name,
     Object.freeze({
       name,
+      ...choices,
       inputs: Object.freeze(inputs),
       credit: credit && Object.freeze(credit),
       control: key ? Object.freeze({ key, label, min: 0, max: 1.5, initial: 1 }) : null,
@@ -34,6 +37,23 @@ register(
   'Pigment',
 )
 register('Aestus Lagoon', full, print('pixelmania/aestus-lagoon'), 'swell', 'Swell')
+
+register(
+  'Flow',
+  full,
+  {
+    artist: 'Akshay Nair',
+    text: 'After Akshay Nair',
+    work: 'Flow',
+    relation: 'adaptation',
+    implementation: 'Stray Signals',
+    sourceLicense: Object.freeze({ status: 'published', spdx: 'MIT' }),
+    href: 'https://ediblemonad.dev/creative-coding/flow',
+  },
+  'drift',
+  'Drift',
+  { patterns, rotation },
+)
 
 export const studies = Object.freeze([...catalogue.keys()])
 export function studyInfo(name) {
@@ -72,6 +92,10 @@ export function pictureFor(info, t, pulses, values, reset) {
     const value = values[key]
     picture.values[key] = Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : initial
   }
+  if (info.patterns) {
+    const selected = patternChoice(values.pattern, info.patterns)
+    if (selected) picture.values.pattern = selected
+  }
   return picture
 }
 
@@ -81,6 +105,7 @@ export function mountStudy(
   {
     reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches,
     onError = (error) => console.error(error),
+    values: defaults = {},
   } = {},
 ) {
   const info = studyInfo(name)
@@ -106,7 +131,13 @@ export function mountStudy(
     const stopped = t === null
     if (stopped && last?.stopped) return
     const reset = stopped || !last || last.stopped || t < last.t
-    const picture = pictureFor(info, t ?? 0, stopped ? [] : pulses, values, reset)
+    const picture = pictureFor(
+      info,
+      t ?? 0,
+      stopped ? [] : pulses,
+      stopped && last ? last.values : { ...defaults, ...values },
+      reset,
+    )
     last = { ...picture, stopped, pulses: [], reset: false }
     try {
       work.draw(picture)

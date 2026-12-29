@@ -4,6 +4,7 @@
     "release/index.js",
     "stray-signals.js",
     "timing.js",
+    "patterns.js",
     "surface.js",
     "stray-signals-worker.js",
     "ink.js"
@@ -73,6 +74,34 @@
       "changes": "Canvas port of the Lagoon palette and stippled bands with seeded grain spacing, a beat-driven current, travelling wakes and spray from five voices.",
       "files": ["lagoon.js"],
       "assets": []
+    },
+    "Flow": {
+      "kind": "adaptation",
+      "artist": "Akshay Nair",
+      "upstream": {
+        "license": "MIT",
+        "notice": "upstream/flow/LICENSE",
+        "checksums": "upstream/flow/SHA256SUMS",
+        "source": "https://git.ediblemonad.dev/art-playground-love/tree/art/flow?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f",
+        "references": [
+          "upstream/flow/flow.fnl",
+          "upstream/flow/flow-config.fnl",
+          "upstream/flow/flow-field.fnl",
+          "upstream/flow/p3.fnl",
+          "upstream/flow/p4.fnl",
+          "upstream/flow/p5.fnl",
+          "upstream/flow/p6.fnl",
+          "upstream/flow/p7.fnl",
+          "upstream/flow/p8.fnl",
+          "upstream/flow/p9.fnl",
+          "upstream/flow/flora.fnl"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Eight Fennel particle studies adapted to Canvas with interpolated fields, sampled trails, a moving current, pitch responses and transitions between any two patterns.",
+      "files": ["flow.js"],
+      "assets": [],
+      "work": "Flow"
     }
   }
 }

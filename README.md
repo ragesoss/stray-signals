@@ -6,9 +6,9 @@ Some pieces already listen. Others began as prints, instruments or experiments. 
 
 ## Browser library
 
-[Download v0.2.0](https://github.com/ragesoss/stray-signals/releases/tag/v0.2.0) · [API and migration guide](release/README.md) · [Silent example](example.html)
+[Download v0.3.0](https://github.com/ragesoss/stray-signals/releases/tag/v0.3.0) · [API and migration guide](release/README.md) · [Silent example](example.html)
 
-Use **SF12**, **Tidal**, **Epicycle**, **Overtone**, **Substrate** or **Aestus Lagoon** in a browser app. Your app chooses the study and supplies time and pulses. Stray Signals draws into the element you give it.
+Use **SF12**, **Tidal**, **Epicycle**, **Overtone**, **Substrate**, **Aestus Lagoon** or **Flow** in a browser app. Your app chooses the study and supplies time and pulses. Stray Signals draws into the element you give it.
 
 ```js
 import { mountStudy } from './stray-signals.js'
@@ -21,6 +21,8 @@ art.frame(0.3, [{ name: 'melody', pitch: 700 }], { swell: 1.2 })
 To build the ZIP and checksum in `dist/`, run `npm ci` and `npm run release` with Node 22 and Python 3. [Study rights and source pins](release/selection.json) travel with the library.
 
 ## New in the gallery
+
+**[Flow](http://127.0.0.1:8000/?demo=mc#study=Flow)** plays eight particle studies by Akshay Nair. Press Play to watch the gold and red streams of Prominence turn into Spiral. Choose [Windblown](http://127.0.0.1:8000/?demo=mc#study=Flow&pattern=Windblown) to stay by the water, or [steer a morph](http://127.0.0.1:8000/example.html?study=Flow&blend) between any two patterns. Tap Bass to release a group of particles into the changing field. [Source, licence and changes](upstream/flow/README.md).
 
 Run `npm start` and open a silent study. Choose **Mode Collapse** or **String Band**, press Play or try the five parts by hand.
 
@@ -59,11 +61,11 @@ node integrate.js mc /path/to/mode-collapse/_site .mode-collapse
 npm run mode
 ```
 
-Open [the local Disco preset](http://127.0.0.1:8013/#disco), press **Play**, then switch between **Wheel** and **Art** above the stage. The menu opens any of the 12 studies. Most use bass and melody. Overtone, Aestus Lagoon and Substrate have separate visual mixers. On narrow screens the bottom Wheel tab contains both views.
+Open [the local Disco preset](http://127.0.0.1:8013/#disco), press **Play**, then switch between **Wheel** and **Art** above the stage. The menu opens any of the 13 studies. Most use bass and melody. Overtone, Aestus Lagoon, Substrate and Flow have separate visual mixers. On narrow screens the bottom Wheel tab contains both views.
 
 ## Connect live events
 
-For the 12-study development preview, start from an **unminified static web build** of the player. Choose one command and supply the directory containing its index and scripts, plus a new destination outside that directory.
+For the 13-study development preview, start from an **unminified static web build** of the player. Choose one command and supply the directory containing its index and scripts, plus a new destination outside that directory.
 
 ```sh
 node integrate.js ud /path/to/band-web /tmp/band-with-art
@@ -95,7 +97,7 @@ Start with two lights in the dark. Follow them into a tangle of lines, then see 
 
 ## About the collection
 
-The collection currently links to the artists’ work. The gallery renders selected Gȧrt studies from code and includes an independent interpretation of Substrate. Other musical interpretations remain proposals.
+The collection currently links to the artists’ work. The gallery renders Flow and selected Gȧrt studies from code and includes an independent interpretation of Substrate. Other musical interpretations remain proposals.
 
 - **Found something?** [Add a work](CURATING.md). A link, a credit and a good observation are enough to start.
 - **Want to make a piece playable?** [Read the starting brief](BRIEF.md). The first two intended hosts are the Ugly Duckling String Band and Mode Collapse.
@@ -103,4 +105,4 @@ The collection currently links to the artists’ work. The gallery renders selec
 
 ## Licence
 
-Original Stray Signals code is available under [BSD-2-Clause](LICENSE). Keep [Igor Spasić’s notice](upstream/gart/LICENSE) with the Gȧrt adaptations. See [licensing the collection](LICENSING.md) for the scope of each licence and how to add a study.
+Original Stray Signals code is available under [BSD-2-Clause](LICENSE). Keep [Igor Spasić’s notice](upstream/gart/LICENSE) with the Gȧrt adaptations. Keep [Akshay Nair’s MIT notice](upstream/flow/LICENSE) with Flow. See [licensing the collection](LICENSING.md) for the scope of each licence and how to add a study.

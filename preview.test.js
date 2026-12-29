@@ -106,13 +106,13 @@ const events = Object.freeze(
   ),
 )
 
-test('the two local studies use the full queue, with separate credits and controls', () => {
-  assert.equal(catalogue.length, 12)
+test('multi-voice studies use the full queue, with separate credits and controls', () => {
+  assert.equal(catalogue.length, 13)
   assert.equal(galleryControls.Substrate.key, 'pigment')
   assert.equal(galleryControls['Aestus Lagoon'].key, 'swell')
   assert.match(reference('Substrate').artist, /Tarbell/)
   assert.match(reference('Aestus Lagoon').artist, /Spasić/)
-  for (const name of ['Aestus Lagoon', 'Substrate']) {
+  for (const name of ['Aestus Lagoon', 'Substrate', 'Flow']) {
     const read = modeFrames(name)
     assert.deepEqual(
       read(1, events).pulses.map((p) => p.name),
