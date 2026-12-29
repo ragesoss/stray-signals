@@ -470,6 +470,27 @@
         "studies/rugae/index.js"
       ],
       "assets": []
+    },
+    "Awaking": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić",
+      "work": "Awaking",
+      "collection": "Gȧrt",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "studies/awaking/upstream/LICENSE",
+        "checksums": "studies/awaking/upstream/SHA256SUMS",
+        "source": "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/circledots/src/circledots/awaking/awaking.kt",
+        "references": [
+          "studies/awaking/upstream/awaking.kt"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "A bass note opens the whole drawing. A melody draws out two opposing arms, a chord six. Pitch aims them. Plucks send fine points racing towards the rim. As the last note dies away, the drawing folds into a single point.",
+      "files": [
+        "studies/awaking/index.js"
+      ],
+      "assets": []
     }
   }
 }

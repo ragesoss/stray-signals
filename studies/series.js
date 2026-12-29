@@ -6,8 +6,9 @@ import { studies as fractals } from './fractals/index.js'
 import { studies as systems } from './systems/index.js'
 import { studies as paleCircles } from './pale-circles/index.js'
 import { studies as rugae } from './rugae/index.js'
+import { studies as awaking } from './awaking/index.js'
 
-export const gartPrints = [...paleCircles, ...rugae]
+export const gartPrints = [...paleCircles, ...rugae, ...awaking]
 
 export const sets = new Map([
   ['Harmongraph', harmongraph],

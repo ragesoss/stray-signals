@@ -107,7 +107,7 @@ const events = Object.freeze(
 )
 
 test('multi-voice studies use the full queue, with separate credits and controls', () => {
-  assert.equal(catalogue.length, 25)
+  assert.equal(catalogue.length, 26)
   assert.equal(galleryControls.Substrate.key, 'pigment')
   assert.equal(galleryControls['Aestus Lagoon'].key, 'swell')
   assert.match(reference('Substrate').artist, /Tarbell/)

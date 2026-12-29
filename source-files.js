@@ -231,4 +231,12 @@ export default {
       ["studies/rugae/index.js", "JavaScript", 308],
     ],
   },
+  "Awaking": {
+    original: [
+      ["awaking.kt", "Kotlin", 73, "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/circledots/src/circledots/awaking/awaking.kt"],
+    ],
+    adaptation: [
+      ["studies/awaking/index.js", "JavaScript", 285],
+    ],
+  },
 }
