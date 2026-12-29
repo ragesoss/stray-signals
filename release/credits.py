@@ -47,7 +47,10 @@ def adapters(study):
 def catalogue(selection):
     rows = {}
     for name, study in selection['studies'].items():
-        if name == 'Substrate':
+        if name == 'Harmonium':
+            # The essay is the reference. No original code was used or counted.
+            original = []
+        elif name == 'Substrate':
             original = [TARBELL]
         else:
             upstream = study['upstream']

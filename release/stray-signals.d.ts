@@ -7,6 +7,7 @@ export const studies: readonly [
   'Substrate',
   'Aestus Lagoon',
   'Entropy',
+  'Harmonium',
   'Flow',
   'Reflections',
   'Harmongraph',
@@ -92,7 +93,7 @@ export type PatternChoice =
   | Choice<KaleidoblotPattern>
   | Choice<FractalsPattern>
   | Choice<SystemsPattern>
-type ControlKey = 'lens' | 'swell' | 'pigment' | 'drift'
+type ControlKey = 'lens' | 'swell' | 'pigment' | 'drift' | 'breadth'
 export type Values = Partial<Record<ControlKey, number>> & {
   /** Swirl only. Pitch classes in cents, octave equivalent. Omit to keep the original rules. */
   stablePitches?: readonly number[]

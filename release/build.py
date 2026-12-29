@@ -79,7 +79,7 @@ def collect(selection, version):
     code = set(selection['shared'])
     sources = {'package.json', 'package-lock.json', 'release/build.py', *TESTS,
                'release/selection.json', 'release/README.md', 'release/credits.py', 'example.html', 'code-links.js',
-               'docs/phrase.html', 'voices.js',
+               'docs/phrase.html', 'voices.js', 'harmonium.html',
                'release/stray-signals.d.ts', 'release/swirl.py', 'upstream/swirl/README.md',
                'upstream/entropy/README.md', 'upstream/flow/README.md',
                'upstream/reflections/README.md', 'release/swirl-preview.html'}
@@ -149,7 +149,7 @@ def collect(selection, version):
     return code, source, '\n'.join(notes) + '\n'
 
 
-TESTS = ['release/test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js', 'entropy.test.js', 'flow.test.js', 'reflections.test.js', 'swirl.test.js', 'placards.test.js']
+TESTS = ['release/test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js', 'harmonium.test.js', 'entropy.test.js', 'flow.test.js', 'reflections.test.js', 'swirl.test.js', 'placards.test.js']
 
 
 def main():
@@ -166,6 +166,7 @@ def main():
     files['licences/stray-signals.txt'] = notice.encode()
     files['licences/stray-signals-source.zip'] = archive(source)
     files['web/stray-signals.d.ts'] = source['release/stray-signals.d.ts']
+    files['web/harmonium.html'] = source['harmonium.html']
     files['web/example.html'] = source['example.html']
     files['web/docs/phrase.html'] = source['docs/phrase.html']
     files['web/code-links.js'] = source['code-links.js']

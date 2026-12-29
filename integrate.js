@@ -69,6 +69,8 @@ export async function integrate(host, input, output) {
     'source-files.js',
     'preview-files.js',
     'substrate.js',
+    'harmonium.js',
+    'harmonium.html',
     'overtone.js',
     'lagoon.js',
     'voices.js',

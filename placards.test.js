@@ -10,7 +10,7 @@ function checkCard(card) {
   if (!date) return
   assert.ok(Object.isFrozen(date))
   assert.equal(new URL(date.href).protocol, 'https:')
-  if (date.kind === 'artwork') assert.match(date.value, /^\d{4}(-\d{2})?$/)
+  if (date.kind === 'artwork') assert.match(date.value, /^\d{4}(-\d{2}){0,2}$/)
   else {
     assert.equal(date.kind, 'source')
     assert.match(date.value, /^\d{4}-\d{2}-\d{2}$/)
@@ -146,7 +146,9 @@ test('code credits are immutable and count exactly the linked files', async () =
     for (const summary of [code.original, code.adaptation]) {
       assert.ok(Object.isFrozen(summary) && Object.isFrozen(summary.files))
       assert.ok(Object.isFrozen(summary.byLanguage))
-      assert.ok(summary.files.length)
+      if (code === placardFor('Harmonium').code && summary === code.original) {
+        assert.equal(summary.files.length, 0)
+      } else assert.ok(summary.files.length)
       assert.equal(new Set(summary.files.map((file) => file.href)).size, summary.files.length)
       const byLanguage = {}
       for (const file of summary.files) {

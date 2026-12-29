@@ -75,6 +75,13 @@ export default {
       ["entropy.js", "JavaScript", 473],
     ],
   },
+  "Harmonium": {
+    original: [
+    ],
+    adaptation: [
+      ["harmonium.js", "JavaScript", 408],
+    ],
+  },
   "Flow": {
     original: [
       ["flow.fnl", "Fennel", 49, "https://git.ediblemonad.dev/art-playground-love/tree/art/flow/flow.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],

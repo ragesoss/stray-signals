@@ -345,7 +345,7 @@ function tap(i, pitch) {
   const id = 'tap-' + manual++
   if (!playing && (time === 0 || ringUntil || sketching)) {
     sketching =
-      ['Substrate', 'Reflections'].includes(studies[index]) || player.classList.contains('swirl')
+      ['Substrate', 'Harmonium', 'Reflections'].includes(studies[index]) || player.classList.contains('swirl')
     if (!ringUntil) {
       origin = performance.now() - time * 1000
       request = requestAnimationFrame(audition)

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonium · One drum hit apart</title>
+<style>
+  * {box-sizing:border-box}
+  :root {--paper:#f4f1e8;--ink:#172f34;--dim:#516767;--amber:#ae4a1a;--rule:#bdc5bd;--mono:ui-monospace,Consolas,monospace}
+  body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+  main {width:min(94vw,1230px,max(810px, 200svh - 654px));margin:auto;padding:clamp(16px,2.2vh,30px) 0}
+  header,nav,footer,figcaption,.mark,.controls {display:flex;align-items:center;gap:12px}
+  nav,header,figcaption,footer {justify-content:space-between}
+  nav {font-size:13px;margin-bottom:16px}
+  .mark {gap:9px;font-weight:600;letter-spacing:-.015em}
+  svg {display:block}
+  a {color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+  a:hover {color:var(--amber)}
+  h1 {font:normal clamp(42px,6.5vh,74px)/1 Georgia,serif;letter-spacing:-.05em;margin:0 0 .15em}
+  p {margin:0;color:var(--dim);font-size:clamp(14px,1.35vw,17px)}
+  .prints {display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,22px);margin:clamp(16px,2.3vh,30px) 0}
+  figure {min-width:0;margin:0}
+  .page {aspect-ratio:1;background:#09131c}
+  canvas {display:block}
+  figcaption {padding:0 0 10px;font-size:15px;font-weight:540}
+  .letter {font:italic 22px Georgia,serif;margin-right:10px}
+  .signal {font:12px var(--mono);color:var(--amber)}
+  button {font:inherit;font-size:14px;border:1px solid var(--rule);color:inherit;background:none;cursor:pointer;height:44px;border-radius:23px;display:inline-flex;justify-content:center;align-items:center;gap:9px}
+  button:hover {border-color:var(--ink)}
+  #play {width:110px;color:var(--paper);background:var(--ink);border:none}
+  #play:hover {background:#2b565a}
+  #back {width:44px}
+  :focus-visible {outline:3px solid #da8047;outline-offset:3px}
+  .track {display:grid;grid-template-columns:1fr auto;gap:0 24px;align-items:center}
+  .ruler {position:relative;line-height:0;padding-bottom:23px;align-self:start}
+  #time {width:100%;margin:0;accent-color:var(--amber);cursor:ew-resize;height:24px}
+  #time:focus-visible {outline-offset:-2px;border-radius:12px}
+  .ticks {display:flex;justify-content:space-between;position:absolute;top:25px;left:7px;right:7px;font:12px var(--mono);color:var(--dim)}
+  .ticks span {position:absolute;transform:translateX(-50%)}
+  .ticks span:first-child {transform:none}
+  .ticks span[data-note] {color:var(--amber);font-weight:600}
+  output {font:13px var(--mono);font-variant-numeric:tabular-nums}
+  footer {font-size:13px;border-top:1px solid var(--rule);padding-top:12px;margin-top:8px;color:var(--dim);flex-wrap:wrap}
+  b {font-weight:600;color:var(--amber)}
+  @media(max-width:760px) {
+    header {align-items:flex-start;flex-wrap:wrap}
+    header p {max-width:60ch}
+    .prints {margin-top:16px}
+    .signal {font-size:10px}
+    .letter {font-size:18px;margin-right:6px}
+    figcaption {font-size:13px}
+    footer {gap:9px}
+    .controls {gap:6px}
+  }
+  @media(max-width:580px) {
+    main {width:min(92vw,450px);padding-top:13px}
+    nav {margin-bottom:12px;font-size:12px}
+    h1 {font-size:39px}
+    p {font-size:14px}
+    header {position:relative}
+    #play {width:80px;height:38px;font-size:13px}
+    #back {height:38px;width:38px}
+    .controls {position:absolute;right:0;top:1px}
+    header p {margin-top:8px}
+    .prints {grid-template-columns:1fr;gap:12px;margin-bottom:8px}
+    figure {width:min(100%,max(245px,50svh - 161px));justify-self:center}
+    figcaption {padding-bottom:4px}
+    .track {gap:10px}
+    output {font-size:11px}
+    .ticks {font-size:10px}
+    footer {font-size:12px}
+  }
+  @media(max-width:345px){h1{font-size:32px}.controls{top:0}#play{width:68px;gap:5px}}
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <span class="mark"><svg width="32" height="24" viewBox="0 0 40 30" aria-hidden="true">
+    <path d="M2 16h5L11 6l6 21L23 3l5 20 4-7h6M2 21l7-4 4 4 4-10 6 13 5-9 4-4 6 3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Stray Signals</span>
+    <a href="https://jpalmer.dev/2022/07/harmonium/">After Jeff Palmer · 2022 ↗</a>
+  </nav>
+  <header>
+    <div>
+      <h1>Harmonium</h1>
+      <p>One drum hit moves from D to A. Watch the <b>amber melody</b> turn 90°.</p>
+    </div>
+    <div class="controls">
+      <button id="back" aria-label="Restart phrase" title="Restart phrase"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 .4 6M4 4v6h6"/></svg></button>
+      <button id="play"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor"/></svg><span>Play</span></button>
+    </div>
+  </header>
+  <div class="prints">
+    <figure>
+      <figcaption><span><i class="letter">I</i>Drum before D</span><span class="signal"></span></figcaption>
+      <div class="page"></div>
+    </figure>
+    <figure>
+      <figcaption><span><i class="letter">II</i>Drum before A</span><span class="signal"></span></figcaption>
+      <div class="page"></div>
+    </figure>
+  </div>
+  <div class="track">
+    <div class="ruler">
+      <input id="time" aria-label="Position in phrase, seconds" type="range" min="0" max="16" step="0.01" value="0">
+      <div class="ticks" aria-hidden="true"><span>C</span><span style="left:12.5%" data-note>D</span><span style="left:25%" data-note>A</span><span style="left:37.5%">F</span><span style="left:62.5%">C</span><span style="left:87.5%">Rest</span></div>
+    </div>
+    <output for="time" aria-live="off"></output>
+  </div>
+  <footer>
+    <span>Drag to replay. When C returns, the field remembers the curve and the ink changes its path.</span>
+    <a href="./example.html?study=Harmonium">Play the parts ↗</a>
+  </footer>
+</main>
+<script type="module">
+import { mountStudy } from './stray-signals.js'
+
+const $ = (selector) => document.querySelector(selector)
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const play = $('#play'),
+  slider = $('#time')
+const views = [...document.querySelectorAll('.page')].map((el, i) => {
+  const work = mountStudy(el, 'Harmonium')
+  work.canvas.setAttribute('aria-label', 'Harmonium with drum before ' + (i ? 'A' : 'D'))
+  const notes = []
+  const hit = (t, name, pitch) => notes.push({ t, name, pitch, amount: 1 })
+  hit(0, 'chord', 0)
+  hit(0, 'bass', 0)
+  hit(0.5, 'pluck', 400)
+  hit(1, 'pluck', 900)
+  hit(i ? 3.875 : 1.875, 'drum')
+  hit(2, 'melody', 200)
+  hit(4, 'melody', 900)
+  hit(5, 'pluck', 400)
+  hit(5.5, 'pluck', 700)
+  for (const [start, pitch] of [
+    [6, 500],
+    [10, 0],
+  ]) {
+    hit(start, 'chord', pitch)
+    hit(start, 'bass', pitch)
+    hit(start + 0.5, 'pluck', 700)
+    hit(start + 1, 'melody', 200)
+    hit(start + 1.5, 'pluck', 400)
+    hit(start + 2, 'bass', 700)
+    hit(start + 2.5, 'melody', 900)
+    hit(start + 3, 'pluck', 700)
+    hit(start + 3.5, 'pluck', 1100)
+  }
+  return {
+    work,
+    notes: notes.sort((a, b) => a.t - b.t),
+    label: el.parentNode.querySelector('.signal'),
+  }
+})
+let running = !reduced,
+  elapsed = reduced ? 5 : 0.92,
+  previous = -1,
+  last,
+  request
+function draw(t) {
+  const seek = t < previous
+  if (seek) previous = -1
+  for (const [i, { work, notes, label }] of views.entries()) {
+    const due = notes.filter((note) => note.t > previous && note.t <= t)
+    if (seek) work.frame(null)
+    work.frame(t, due)
+    const turns = (t >= 2 && t < 4 && !i) || (t >= 4 && t < 5 && i)
+    const cue =
+      t < 2
+        ? 'C · Bass'
+        : t < 4
+          ? 'D'
+          : t < 5
+            ? 'A'
+            : t < 6
+              ? 'Pluck'
+              : t < 10
+                ? 'F · Chord'
+                : t < 14
+                  ? 'C · Return'
+                  : 'Rest'
+    label.textContent = cue + (turns ? ' · Turn' : '')
+  }
+  previous = t
+  slider.value = t
+  $('output').value = t.toFixed(1) + ' / 16 s'
+}
+function tick(ms) {
+  if (running && last != null) {
+    elapsed += Math.min(0.12, (ms - last) / 1000)
+    if (elapsed >= 16) elapsed = 0
+    draw(elapsed)
+  }
+  last = ms
+  if (running) request = requestAnimationFrame(tick)
+}
+function sync() {
+  $('#play span').textContent = running ? 'Pause' : 'Play'
+  $('#play path').setAttribute('d', running ? 'M2 1h3v12H2zm7 0h3v12H9z' : 'M2 1v12l10-6z')
+}
+function setPlaying(next) {
+  if (next === running) return
+  running = next
+  sync()
+  cancelAnimationFrame(request)
+  if (next) {
+    last = undefined
+    request = requestAnimationFrame(tick)
+  }
+}
+play.onclick = () => setPlaying(!running)
+$('#back').onclick = () => {
+  elapsed = 0
+  draw(0)
+  setPlaying(true)
+}
+slider.oninput = () => {
+  setPlaying(false)
+  elapsed = slider.valueAsNumber
+  draw(elapsed)
+}
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+    e.preventDefault()
+    setPlaying(!running)
+  }
+})
+sync()
+draw(elapsed)
+if (running) request = requestAnimationFrame(tick)
+</script>
+</body>
+</html>

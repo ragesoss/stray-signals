@@ -33,6 +33,7 @@ These links select the Mode Collapse demo so that the voice names match the sugg
 | [Aestus Lagoon](http://127.0.0.1:8000/?demo=mc#study=Aestus%20Lagoon) | Lower Swell and tap Drums to see two ripples separate. Add Bass and follow one crest across the water. |
 | [Substrate](http://127.0.0.1:8000/?demo=mc#study=Substrate) | Before pressing Play, tap Bass once and Melody several times. Each note adds a line. Watch the washes spread. |
 | [Entropy](http://127.0.0.1:8000/?demo=mc#study=Entropy&pattern=Bloom) | Reverse the flow of Bloom’s rings. Choose Cycle and press Play to let changes of harmony reshape the field. |
+| [Harmonium](http://127.0.0.1:8000/harmonium.html) | Follow the amber melody. The drum turns D in one drawing and A in the other. Drag the slider back to compare the turns. |
 | [Flow](http://127.0.0.1:8000/?demo=mc#study=Flow) | Tap Bass to release particles. Follow the currents as Prominence becomes Spiral, or select Windblown to stay by the water. |
 | [Reflections](http://127.0.0.1:8000/?demo=mc#study=Reflections) | Set Drift to zero. Tap Bass to draw the light inwards, then Drums to trace six bounces in the mirror. |
 | [Glider](http://127.0.0.1:8000/?demo=mc#study=Glider) | Press Play and try C, E and G. Then try F♯ before the travellers meet. Watch for 68 in place of 13. |
@@ -54,7 +55,7 @@ The programme notes pair close observations with ideas for playing the works. So
 - [How much time fits in a print?](../collection/gart.md) looks at four drawings by Igor Spasić.
 - [Which marks belong to which voice?](../collection/studies.md) explores nine Gȧrt adaptations.
 - [Growth from a single line](../collection/substrate.md) follows Jared S Tarbell’s Substrate.
-- [What does a returning chord remember?](../collection/harmonium.md) proposes a musical interpretation of Jeff Palmer’s Harmonium.
+- [What does a returning chord remember?](../collection/harmonium.md) explores a musical interpretation of Jeff Palmer’s Harmonium.
 - [What survives a change of pattern?](../collection/ediblemonad.md) visits Akshay Nair’s Entropy, Flow and Circles.
 
 ## Use it in a music player
@@ -65,7 +66,8 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
-| [v0.4.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.4.0) · [Browser API](../release/README.md) | 16 studies and 62 playable selections. The release credits the original artists and links to the code for each drawing. |
+| [Harmonium preview](../release/README.md#harmonium) | 17 studies and 63 playable selections, including the [two phrases](http://127.0.0.1:8000/harmonium.html). |
+| [v0.4.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.4.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.4.0/release/README.md) | 16 studies and 62 playable selections. The release credits the original artists and links to the code for each drawing. |
 | [Development gallery](../catalogue.js) | The library plus six Gȧrt previews. |
 | [v0.3.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.3.0/release/README.md) | The previous release with the original Tidal and Epicycle experiments. Their names now select Glider and In Passing respectively. |
 
@@ -87,7 +89,7 @@ From a release ZIP, serve `web/stray-signals.js` and `web/stray-signals-worker.j
 
 This draws one moment and holds it. During playback, call `view.frame(seconds, pulses)` on each animation frame with the **audible** time and only the new events due by then. Keep future events in the player. Send each attack once. A rest advances time with an empty list. Pause holds time. Use `view.frame(null)` to stop and reset, and `view.dispose()` when removing a drawing.
 
-- [Browser API](../release/README.md) covers voices, pitch, clock ticks, controls, pattern changes, credits and playback quality for v0.4.0.
+- [Browser API](../release/README.md) covers voices, pitch, clock ticks, controls, pattern changes, credits and playback quality for this checkout.
 - [From a note to a mark](interface.md) traces a single event through the code.
 - [Host examples](hosts.md) show how two existing players supply time and events, including the optional preview tools.
 

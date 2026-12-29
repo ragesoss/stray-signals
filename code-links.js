@@ -15,6 +15,10 @@ function link(file) {
 
 export function showCode(root, source, prefix = '') {
   const { byLanguage, files } = source
+  if (!files.length) {
+    root.replaceChildren('Independent implementation from the artist’s description')
+    return
+  }
   const totals = Object.entries(byLanguage).map(([language, lines]) => count(lines, language))
   const label = (prefix ? prefix + ' · ' : '') + totals.join(' + ')
   if (files.length === 1) {

@@ -78,6 +78,18 @@ register(
   { patterns, rotation },
 )
 register(
+  'Harmonium',
+  full,
+  {
+    artist: 'Jeff Palmer',
+    relation: 'interpretation',
+    text: 'After Jeff Palmer’s Harmonium',
+    href: 'https://jpalmer.dev/2022/07/harmonium/',
+  },
+  'breadth',
+  'Breadth',
+)
+register(
   'Flow',
   full,
   {

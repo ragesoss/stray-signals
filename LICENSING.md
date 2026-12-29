@@ -15,6 +15,7 @@ Keep each upstream notice in full. When the upstream terms require a different l
 | SF12, Overtone and Aestus Lagoon | Igor Spasić’s [SF12](upstream/gart/SF12.kt), [Overtone](upstream/gart/Overtone.kt) and [Aestus](upstream/gart/Aestus.kt) under BSD-2-Clause. Retain his notice, identify the port and document our changes. BSD-2-Clause for new contributions. |
 | Substrate | [Original Stray Signals implementation](substrate.js) under BSD-2-Clause, after [Jared S Tarbell’s published growth rule](https://www.jaredstarbell.com/algorithms/substrate/). It includes no code or images from Tarbell’s sketch or XScreenSaver. |
 | Entropy | Retain Akshay Nair’s [MIT notice](upstream/entropy/LICENSE) for the [ten shader adaptations](upstream/entropy/README.md). New contributions use BSD-2-Clause. |
+| Harmonium | [Independent JavaScript implementation](harmonium.js) under BSD-2-Clause, after [Jeff Palmer’s description of Harmonium](https://jpalmer.dev/2022/07/harmonium/). No Palmer code or images are included. |
 | Flow | Retain Akshay Nair’s [MIT notice](upstream/flow/LICENSE) for the [eight particle studies](upstream/flow/README.md). New contributions use BSD-2-Clause. |
 | Reflections | Retain Akshay Nair’s [MIT notice](upstream/reflections/LICENSE) for [Circles p6](upstream/reflections/README.md). New contributions use BSD-2-Clause. |
 | Harmongraph, Licium and Licium Waves | Preserve Igor Spasić’s BSD-2-Clause notice with the [eight Harmongraph prints](studies/harmongraph/README.md) and [both versions of Licium](studies/licium/README.md). |

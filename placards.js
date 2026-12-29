@@ -182,6 +182,11 @@ const pieces = {
     'Straight cracks grow until they reach another crack or the edge of the sheet. A new crack can leave an older one at a right angle. Fine grains of pigment spread up to the next boundary, gradually dividing the page into city blocks.',
     'Each attack starts one line. Strong strikes can break through old seams, and after forty seconds a seam disappears, opening space for the next line.',
   ],
+  Harmonium: [
+    Object.freeze({ value: '2022-06-30', kind: 'artwork', href: 'https://jpalmer.dev/2022/07/harmonium/' }),
+    'A circle meets a gently warped grid. Blending their directions gives each point two paths at right angles. A line follows one of them both ways until it meets earlier ink. New lines start beside it. Long strokes have the broadest middles and each end comes to a point.',
+    'A returning chord recalls the field. Bass draws a contour and melody pitch chooses where the amber lines begin. Plucks find gaps. A drum turns the next group by a quarter turn. The oldest groups make way as the page fills.',
+  ],
   Reflections: [
     nairDate('2026-11-23', 'dfdad42106639c1f18f8bc0faecd56cc78732d8d'),
     'A point on the rim sends 2,000 rays across a circular mirror. Each reflects six times, leaving at the angle it arrived and losing light at each bounce. Neighbouring rays gather into bright curves called caustics. Every line drawn is straight.',

@@ -7,6 +7,7 @@ import { entropy, renderEntropy, entropyScore, sheetWidth, sheetHeight } from '.
 import { plate } from './sf12.js'
 import { overtone } from './overtone.js'
 import { lagoon } from './lagoon.js'
+import { harmonium, side as harmoniumSize } from './harmonium.js'
 import { substrate, paperWidth } from './substrate.js'
 
 const paintings = {
@@ -28,6 +29,7 @@ const paintings = {
   },
   SF12: { paint: plate, width: 1024 },
   Overtone: { paint: overtone, width: 1024 },
+  Harmonium: { paint: harmonium, width: harmoniumSize, height: harmoniumSize },
   Substrate: { paint: substrate, width: paperWidth },
   'Aestus Lagoon': { paint: lagoon, width: 1656 },
 }

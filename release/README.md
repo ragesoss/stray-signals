@@ -1,10 +1,10 @@
 # Stray Signals · Browser API
 
-**Version 0.4.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Harmonium preview · 0.5.0-harmonium.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 16 study names give you 62 playable selections. For the quickest look, open `study-room.html` directly from the extracted ZIP. Choose any two Harmongraph prints and move the slider. The two drawings share a clock when you turn on **Compare**.
+The 17 study names give you 63 playable selections. For the quickest look, open `study-room.html` directly from the extracted ZIP. Choose any two Harmongraph prints and move the slider. The two drawings share a clock when you turn on **Compare**.
 
 **Upgrading from 0.3.0** — [Glider and In Passing](#swirl-and-unexpected-pitches) replace Tidal and Epicycle. The old names still load, but the drawings change. Substrate now starts one stroke per attack. Flow keeps its patterns and has an optional [playback mode](#playback-quality).
 
@@ -59,6 +59,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 | [Substrate](#substrate) | all five voices and clock | `pigment` adjusts new washes |
 | Aestus Lagoon | all five voices and clock | `swell` adjusts wave height |
 | [Entropy](#entropy) | all five voices and clock | `drift`, `pattern` (ten choices), `direction` for Bloom |
+| [Harmonium](#harmonium) | all five voices and clock | `breadth` adjusts the number of neighbouring lines |
 | [Flow](#flow) | all five voices and clock | `drift`, `pattern` (eight choices) |
 | [Reflections](#reflections) | all five voices and clock | `drift` sets the speed of the light source |
 | [Harmongraph](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (HA through HH) |
@@ -92,7 +93,7 @@ view.frame(2.15, [
 - Voice names are `bass`, `melody`, `chord`, `pluck` and `drum`. An optional `t` is the onset in seconds on the same timeline, defaulting to the current frame time. Send future events when they become due. Unsupported names and future events are ignored. Simultaneous attacks keep their order.
 - `amount` is strength from 0 to 1, default 1. Zero is silent. Optional `pitch` is in cents, with 1200 per octave. The pitch reference belongs to the host. Licium Waves also uses the octave. Optional `duration` is in seconds. A `source` string can distinguish gestures such as kick and hat.
 - The `clock` pulse is independent of note attacks. Send a tick at each beat, or set `beats` to the fraction since the previous tick, e.g. 0.25 for sixteenths. The default is 1. Keep sending ticks through rests for continuous tempo-driven movement.
-- The continuous controls `lens`, `swell`, `pigment` and `drift` range from 0 to 1.5. Each starts at 1 unless you supply a different default in `options.values`. Substrate keeps existing pigment on the sheet.
+- The continuous controls `lens`, `swell`, `pigment`, `breadth` and `drift` range from 0 to 1.5. Each starts at 1 unless you supply a different default in `options.values`. Substrate keeps existing pigment on the sheet.
 
 ### Playback quality
 
@@ -104,7 +105,7 @@ The musical clock advances once per input frame. Each worker gets a complete sna
 
 ## Placards
 
-This build includes short, plain-text labels for 62 playable selections and 11 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
+This build includes short, plain-text labels for 63 playable selections and 11 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
 
 ```js
 import { collections, collectionInfo, placardFor, studyInfo } from './stray-signals.js'
@@ -144,6 +145,7 @@ for (const { name, href, lines, language } of code.original.files) {
 ```
 
 - Counts include comments and blank lines. Each file contributes once per summary. A pattern gets its own sketch files. The collection covers the bundled selection, including shared sources such as Flow’s field modules and Gȧrt’s palette. Frameworks and unrelated works in the artist’s repository fall outside these counts.
+- When `code.original.files` is empty, link to `placard.href` in place of an original line count. Harmonium draws on Jeff Palmer’s essay. A zero total means there were no source files to count.
 - `code.shared` means the same Stray Signals module draws multiple works. Label its size as a shared module. The adaptation count excludes player infrastructure and generated `swirl.js`. The Swirl adapter is `art.js`. Protonk’s scripts have their own original credits.
 - The artist links point to pinned revisions where available. [Tarbell’s linked Processing sketch](https://www.complexification.net/gallery/machines/substrate/appletl/substrate_l.pde) is a later edition of the 2003 work. Its 273 lines are measured separately from the independent JavaScript interpretation. No Processing source ships in this kit.
 - `code.adaptation.files` links resolve relative to the installed module and expect the optional `source/` directory. Hosts that skip this folder can still show counts and original links. The silent example uses `code-links.js` for its file list. Only opening a link requests the code.
@@ -217,6 +219,24 @@ view.frame(8, [{ name: 'melody', pitch: 600 }]) // split the survivor
 
 `mountStudy(element, 'Reflections')` plays one study from Akshay Nair’s Circles. The light starts at the right edge of a circular mirror. Time and clock ticks carry it around the rim and into the interior. Set `drift` to zero at mount to hold the original arrangement until a note arrives. Bass pulls the source inwards, melody nudges it along the arc and chords steer its bearing. A pluck lights a narrow fan selected by pitch. A drum lights a broad wave. Both travel at constant speed along the paths set when the note arrived, even while the source moves. Reduced motion keeps the source still and allows small brightness changes.
 
+### Harmonium
+
+[Compare two silent phrases](http://127.0.0.1:8000/web/harmonium.html). Move the drum across D and the amber fan moves to A. Both drawings keep the ink that came before. At ten seconds the first chord returns, with its curves intact and less room to draw.
+
+```js
+const view = mountStudy(element, 'Harmonium')
+view.frame(0, [{ name: 'chord', pitch: 0 }, { name: 'bass', pitch: 0 }])
+view.frame(1, [{ name: 'drum', t: 0.9 }, { name: 'melody', pitch: 200 }])
+view.frame(2, [{ name: 'melody', pitch: 900 }])
+view.frame(4) // Let the last lines finish.
+```
+
+- Send one `chord` per harmony, with the root in cents. The nearest semitone modulo an octave selects one of twelve fields. A chord with no pitch moves up five semitones. The field changes only the paths of new lines.
+- `bass` starts a broad contour. The pitch of a `melody` note within the octave picks a position along the latest bass contour if it belongs to this field. Otherwise the note seeks an open spot near the circle. Only melody draws in amber. A `pluck` searches for gaps beside recent lines.
+- A `drum` tells the next bass, melody or pluck to take the perpendicular path. Several drums before a note still give one turn. A chord or tick leaves the turn waiting. Send simultaneous events in the order you want them applied.
+- `breadth` controls how many neighbours a new stroke tries to grow, from a single line at 0 to the largest groups at 1.5. Stronger attacks can grow more lines. Old groups leave in arrival order as the page fills.
+- Clock ticks set the drawing pace. Keep advancing time through rests to finish the strokes. Freeze time to pause. Reduced motion shows each group complete on arrival.
+
 ### Flow
 
 [Steer a silent morph](http://127.0.0.1:8000/web/example.html?study=Flow&blend) or pick a name in the example’s Pattern menu. The eight names are Turbulence, Journey, Prominence, Spill, Spiral, Windblown, Echoes and Flōra. Use `studyInfo('Flow').patterns` to build the menu and `.rotation` for the default order. Flow and Entropy each have their own Echoes.
@@ -273,6 +293,6 @@ This is a breaking change. The [0.1.0 kit](https://github.com/ragesoss/stray-sig
 
 ## Source and credits
 
-Original Stray Signals code uses BSD-2-Clause. Glider and In Passing adapt [Protonk’s Swirl](https://github.com/Protonk/swirl/tree/aab62f196be4e58316e2a9b581eed201a264a4e2/site). Keep the MIT notice for Adam Hyland. SF12, Overtone, Aestus Lagoon, Harmongraph and both Licium versions adapt [Igor Spasić’s Gȧrt](https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3) under BSD-2-Clause. Substrate is an independent interpretation of [Jared S Tarbell’s growth rule](https://www.jaredstarbell.com/algorithms/substrate/). It includes no Tarbell or XScreenSaver code or artwork. Entropy adapts [Akshay Nair’s shaders](https://git.ediblemonad.dev/art-playground-love/tree/art/entropy?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Flow adapts [his Fennel particle studies](https://git.ediblemonad.dev/art-playground-love/tree/art/flow?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Reflections adapts [Circles p6](https://git.ediblemonad.dev/art-playground-love/tree/art/circles/p6.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Constraints, Kaleidoblot, Fractals and Systems also adapt [Nair’s work](https://git.ediblemonad.dev/art-playground-love/tree/art?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Retain his notice with the library. See `manifest.json` and `licences/stray-signals.txt` for the credits, changes and notices.
+Original Stray Signals code uses BSD-2-Clause. Glider and In Passing adapt [Protonk’s Swirl](https://github.com/Protonk/swirl/tree/aab62f196be4e58316e2a9b581eed201a264a4e2/site). Keep the MIT notice for Adam Hyland. SF12, Overtone, Aestus Lagoon, Harmongraph and both Licium versions adapt [Igor Spasić’s Gȧrt](https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3) under BSD-2-Clause. Substrate is an independent interpretation of [Jared S Tarbell’s growth rule](https://www.jaredstarbell.com/algorithms/substrate/). It includes no Tarbell or XScreenSaver code or artwork. Harmonium interprets [Jeff Palmer’s account](https://jpalmer.dev/2022/07/harmonium/) independently and includes no Palmer code or images. Entropy adapts [Akshay Nair’s shaders](https://git.ediblemonad.dev/art-playground-love/tree/art/entropy?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Flow adapts [his Fennel particle studies](https://git.ediblemonad.dev/art-playground-love/tree/art/flow?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Reflections adapts [Circles p6](https://git.ediblemonad.dev/art-playground-love/tree/art/circles/p6.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Constraints, Kaleidoblot, Fractals and Systems also adapt [Nair’s work](https://git.ediblemonad.dev/art-playground-love/tree/art?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) under MIT. Retain his notice with the library. See `manifest.json` and `licences/stray-signals.txt` for the credits, changes and notices.
 
 Extract `licences/stray-signals-source.zip` separately. Run `npm ci`, `npm test` and `npm run release` with Node 22 and Python 3. The build checks source pins and produces the ZIP and checksum in `dist/`. The [full project](https://github.com/ragesoss/stray-signals) also includes the development gallery and host previews.

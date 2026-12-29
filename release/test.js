@@ -1,6 +1,7 @@
 import '../chamber.test.js'
 import '../overtone.test.js'
 import '../studies.test.js'
+import '../harmonium.test.js'
 import '../entropy.test.js'
 import '../flow.test.js'
 import '../reflections.test.js'
@@ -29,6 +30,7 @@ test('the release has a rights record for every study', async () => {
     'Substrate',
     'Aestus Lagoon',
     'Entropy',
+    'Harmonium',
     'Flow',
     'Reflections',
     'Harmongraph',
@@ -79,9 +81,10 @@ test('the release has a rights record for every study', async () => {
       continue
     }
     if (record.kind === 'interpretation') {
-      assert.equal(id, 'Substrate')
+      assert.ok(['Substrate', 'Harmonium'].includes(id))
       assert.equal(record.inspiration, studyInfo(id).credit.href)
-      assert.match(record.artist, /Jared S Tarbell/)
+      assert.match(record.artist, id === 'Harmonium' ? /Jeff Palmer/ : /Jared S Tarbell/)
+      assert.equal(credit.sourceLicense, null)
       assert.ok(record.changes && !record.upstream)
       continue
     }
