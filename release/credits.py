@@ -28,6 +28,8 @@ def link(upstream, path):
         return base + '/' + path.removeprefix('upstream/swirl/')
     if path.startswith('studies/harmongraph/'):
         return url.replace('/tree/', '/blob/') + '/' + Path(path).name
+    if path.startswith('studies/') and '/igr/gart/blob/' in url:
+        return url.rsplit('/', 1)[0] + '/' + Path(path).name
     if path.startswith(('upstream/entropy/', 'upstream/flow/')) or (
             path.startswith('studies/') and '?id=' in url):
         folder, revision = url.split('?')

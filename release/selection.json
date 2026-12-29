@@ -426,6 +426,28 @@
         "studies/systems/walker.js"
       ],
       "assets": []
+    },
+    "Pale Circles": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić",
+      "work": "Pale Circles",
+      "collection": "Gȧrt",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "studies/pale-circles/upstream/LICENSE",
+        "checksums": "studies/pale-circles/upstream/SHA256SUMS",
+        "source": "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/palecircles/src/palecircles/PaleCircles.kt",
+        "references": [
+          "studies/pale-circles/upstream/PaleCircles.kt",
+          "studies/pale-circles/upstream/CircleSet.kt"
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Each pitch sets one stack turning. The curl starts at the small end and travels outwards. Its four neighbours stir a moment later. Try a low held note beside a quick pluck, then go up an octave to move one place up the column.",
+      "files": [
+        "studies/pale-circles/index.js"
+      ],
+      "assets": []
     }
   }
 }

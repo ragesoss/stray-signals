@@ -4,6 +4,9 @@ import { studies as constraints } from './constraints/index.js'
 import { studies as kaleidoblot } from './kaleidoblot/index.js'
 import { studies as fractals } from './fractals/index.js'
 import { studies as systems } from './systems/index.js'
+import { studies as paleCircles } from './pale-circles/index.js'
+
+export const gartPrints = [...paleCircles]
 
 export const sets = new Map([
   ['Harmongraph', harmongraph],
@@ -12,6 +15,7 @@ export const sets = new Map([
   ['Kaleidoblot', kaleidoblot],
   ['Fractals', fractals],
   ['Systems', systems],
+  ['Gȧrt', gartPrints],
 ])
 
 // The public player selects the eight Harmongraph drawings through pattern.
@@ -23,4 +27,5 @@ export const series = [
   ...kaleidoblot,
   ...fractals,
   ...systems,
+  ...gartPrints,
 ]

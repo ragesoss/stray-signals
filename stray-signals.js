@@ -2,7 +2,7 @@
 // The caller owns time, event selection, controls and layout.
 import { patterns, rotation } from './entropy.js'
 import { patterns as flowPatterns, rotation as flowRotation } from './flow.js'
-import { series } from './studies/series.js'
+import { gartPrints, series } from './studies/series.js'
 import { pictureFor } from './frames.js'
 import { collectionIndex, labelsFor } from './placards.js'
 import { study } from './art.js'
@@ -122,7 +122,8 @@ register(
 for (const entry of series) {
   const { name, artist, href, patterns, rotation = patterns } = entry
   const credit = { artist, href, sourceLicense: publishedLicense(entry.license) }
-  if (!patterns) Object.assign(credit, { collection: 'Licium', work: 'Licium' })
+  if (gartPrints.includes(entry)) credit.collection = 'Gȧrt'
+  else if (!patterns) Object.assign(credit, { collection: 'Licium', work: 'Licium' })
   const choices = patterns
     ? { patterns: Object.freeze([...patterns]), rotation: Object.freeze([...rotation]) }
     : name === 'Licium Waves'

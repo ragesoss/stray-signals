@@ -1,6 +1,7 @@
 // Original files point to the artist's code. Local links open the unbundled
 // study modules. The release places readable copies in web/source/.
 import sources from './source-files.js'
+import { gartPrints } from './studies/series.js'
 
 function summary(rows) {
   const byLanguage = {}
@@ -41,7 +42,7 @@ function together(names) {
 // The palette is shared across Gȧrt prints. Count it once in the collection,
 // and keep the artist's individual sketch counts independent of the toolkit.
 const series = new Map([
-  ['Gȧrt', together(['SF12', 'Overtone', 'Aestus Lagoon'])],
+  ['Gȧrt', together(['SF12', 'Overtone', 'Aestus Lagoon', ...gartPrints.map((p) => p.name)])],
   ['Swirl', together(['Glider', 'In Passing'])],
   ['Circles', together(['Reflections'])],
   ['Licium', together(['Licium', 'Licium Waves'])],

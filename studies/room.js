@@ -1,13 +1,18 @@
 import { atlas } from './atlas.js'
 import { playThreads } from './waves.js'
+import { playPrint } from './keys.js'
 import { sets } from './catalogue.js'
-import { mountStudy, studies, studyInfo } from './index.js'
+import { mountStudy, studies as allStudies, studyInfo } from './index.js'
 import { score, length } from './score.js'
 import { parts } from '../voices.js'
 
 const $ = (selector, parent = document) => parent.querySelector(selector)
 const works = $('#works')
 const params = new URLSearchParams(location.search)
+// The focused Gȧrt programme puts all six drawings one tap apart.
+const programme = params.has('gart') ? sets.get('Gȧrt') : null
+const studies = programme ? programme.map((p) => p.name) : allStudies
+if (programme) $('.edition').textContent = 'Gȧrt · Igor Spasić'
 const panes = []
 const tabs = new Map()
 const voices = new Map()
@@ -41,11 +46,16 @@ function updateAddress() {
   } catch {
     /* Some file viewers disallow this. */
   }
-  for (const [group, tab] of tabs)
-    tab.setAttribute('aria-current', group === panes[0].info.credit.collection)
+  const selected = programme ? panes[0].info.name : panes[0].info.credit.collection
+  for (const [group, tab] of tabs) tab.setAttribute('aria-current', group === selected)
   $('#compare').setAttribute('aria-pressed', panes.length === 2)
+  $('#compare').hidden = studies.length < 2
   works.classList.toggle('pair', panes.length === 2)
-  solo.hidden = !panes.some((p) => p.info.directions)
+  const keyboard = $('#works:not(.pair) .keyboard:not([hidden])')
+  const settings = keyboard?.closest('.notes').querySelector('.settings')
+  if (settings) settings.append(solo)
+  else if (solo.parentElement !== $('.parts')) $('.parts').prepend(solo)
+  solo.hidden = !panes.some((p) => p.info.directions || p.info.credit.collection === 'Gȧrt')
   if (solo.hidden) setManual(false)
   document.title = panes.map((p) => p.info.name).join(' + ') + ' · Stray Signals'
 }
@@ -65,6 +75,7 @@ function pane() {
   const keys = panes.length ? ['other', 'otherTo', 'otherMix'] : ['pattern', 'to', 'mix']
   panes.push(state)
   for (const [group, list] of sets) {
+    if (programme && list !== programme) continue
     const section = document.createElement('optgroup')
     section.label = group
     for (const { name } of list) section.append(new Option(name, name))
@@ -162,6 +173,9 @@ function pane() {
     const keysPanel = find('.waves')
     keysPanel.hidden = !info.directions
     if (info.directions) playThreads(keysPanel, state.view.canvas, strike)
+    const keyboard = find('.keyboard')
+    keyboard.hidden = info.credit.collection !== 'Gȧrt'
+    if (!keyboard.hidden) playPrint(keyboard, state.view.canvas, name, strike)
     if (info.patterns) {
       function placard() {
         const title = state.view.canvas.dataset.pattern
@@ -189,7 +203,9 @@ function compare(name) {
     updateAddress()
   } else {
     const first = panes[0].info
-    const other = studies.find((n) => studyInfo(n).credit.collection !== first.credit.collection)
+    const other = programme
+      ? studies[(studies.indexOf(first.name) + 1) % studies.length]
+      : studies.find((n) => studyInfo(n).credit.collection !== first.credit.collection)
     pane().choose(name ?? other ?? studies.find((n) => n !== first.name), Boolean(name))
   }
 }
@@ -214,7 +230,7 @@ for (const [key, label] of Object.entries(parts)) {
   voices.set(key, voice)
   $('.parts').append(button)
 }
-for (const [group, list] of sets) {
+for (const [group, list] of programme ? programme.map((print) => [print.name, [print]]) : sets) {
   const button = document.createElement('button')
   button.textContent = group
   const number = document.createElement('small')
@@ -306,7 +322,7 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault()
 })
 const first = params.get('study')
-pane().choose(studyInfo(first) ? first : studies[0], true)
-if (studyInfo(params.get('compare'))) compare(params.get('compare'))
+pane().choose(studies.includes(first) ? first : studies[0], true)
+if (studies.includes(params.get('compare'))) compare(params.get('compare'))
 if (params.get('grid') === '1' && panes[0].info.patterns) $('.atlas').click()
 sync()

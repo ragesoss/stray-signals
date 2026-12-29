@@ -24,6 +24,7 @@ class Paper {
     this.trace?.push(Math.round(x * 1000), Math.round(y * 1000))
   }
 }
+const previous = globalThis.OffscreenCanvas
 globalThis.OffscreenCanvas = Paper
 
 const [study] = studies
@@ -92,3 +93,6 @@ for (let i = 1; i <= 140; i++)
 assert.deepEqual(c.trace, batched)
 assert.equal(run({ t: 19, values: { pattern: pair } }), 'p8')
 assert.deepEqual(shot(0, [], { from: 'p2', to: 'p8', mix: 1 }), shot(0, [], 'p8'))
+
+if (previous === undefined) delete globalThis.OffscreenCanvas
+else globalThis.OffscreenCanvas = previous

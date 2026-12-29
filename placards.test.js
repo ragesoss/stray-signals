@@ -208,13 +208,18 @@ test('sketch, shared module and collection counts keep their scopes', () => {
   }
 })
 
-test('the study room and host API agree on the 37 new playable selections', async () => {
+test('the study room and host API agree on every shared selection', async () => {
   const room = await import('./studies/index.js')
   let count = 0
   for (const name of room.collections) {
     const published = collectionInfo(name)
     const preview = room.collectionInfo(name)
-    assert.equal(published.pieces.length, preview.pieces.length)
+    // SF12, Overtone and Aestus Lagoon predate the comparison room.
+    const outside = name === 'Gȧrt' ? ['SF12', 'Overtone', 'Aestus Lagoon'] : []
+    assert.deepEqual(
+      published.pieces.filter((p) => !outside.includes(p.study)).map((p) => [p.study, p.pattern]),
+      preview.pieces.map((p) => [p.study, p.pattern]),
+    )
     for (const { study, pattern, placard } of preview.pieces) {
       const info = studyInfo(study)
       const card = placardFor(study, pattern)
@@ -236,5 +241,5 @@ test('the study room and host API agree on the 37 new playable selections', asyn
       count++
     }
   }
-  assert.equal(count, 37)
+  assert.equal(count, 38)
 })

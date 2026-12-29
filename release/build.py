@@ -128,7 +128,7 @@ def collect(selection, version):
         raise ValueError('Swirl module differs from its sources. Run python3 release/swirl.py')
     sources.update('studies/' + path for path in (
         'README.md', 'atlas.js', 'build.py', 'catalogue.js', 'index.html', 'index.js',
-        'room.js', 'score.js', 'style.css', 'test.js', 'waves.js', 'worker.js',
+        'room.js', 'score.js', 'style.css', 'test.js', 'waves.js', 'keys.js', 'worker.js',
     ))
     sources.update(str(p) for p in Path('studies').rglob('*.test.js'))
     sources.update(str(p) for p in Path('studies').glob('*/README.md'))

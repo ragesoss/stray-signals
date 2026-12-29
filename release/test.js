@@ -40,6 +40,7 @@ test('the release has a rights record for every study', async () => {
     'Kaleidoblot',
     'Fractals',
     'Systems',
+    'Pale Circles',
   ])
   assert.deepEqual(Object.keys(selection.studies), studies)
   const types = await readFile('release/stray-signals.d.ts', 'utf8')
@@ -91,7 +92,8 @@ test('the release has a rights record for every study', async () => {
     assert.equal(record.kind, 'adaptation')
     assert.deepEqual(credit.sourceLicense, { status: 'published', spdx: record.upstream.license })
     if (record.files[0].startsWith('studies/')) {
-      const gart = ['Harmongraph', 'Licium', 'Licium Waves'].includes(id)
+      const gart =
+        credit.collection === 'Gȧrt' || ['Harmongraph', 'Licium', 'Licium Waves'].includes(id)
       const original = record.upstream
       assert.equal(original.license, gart ? 'BSD-2-Clause' : 'MIT')
       assert.match(
@@ -326,9 +328,12 @@ test('a mount appends only its canvas and owns its worker until disposal', (t) =
 
 function withCanvas(t) {
   const saved = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  const offscreen = Object.getOwnPropertyDescriptor(globalThis, 'OffscreenCanvas')
   t.after(() => {
     if (saved) Object.defineProperty(globalThis, 'document', saved)
     else delete globalThis.document
+    if (offscreen) Object.defineProperty(globalThis, 'OffscreenCanvas', offscreen)
+    else delete globalThis.OffscreenCanvas
   })
   globalThis.document = {
     createElement() {
@@ -356,6 +361,11 @@ function withCanvas(t) {
       canvas.getContext = () => context
       return canvas
     },
+  }
+  globalThis.OffscreenCanvas = class {
+    constructor(width, height) {
+      return Object.assign(document.createElement('canvas'), { width, height })
+    }
   }
   return { append() {} }
 }

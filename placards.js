@@ -37,7 +37,7 @@ const groups = [
     'Gȧrt',
     'Igor Spasić',
     null,
-    'https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3',
+    'https://github.com/igr/gart/tree/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5',
     gartDate('2022-01-25', '749d8ee57ec805c9646d20bb0de539840d294f3b'),
     'Spasić’s Kotlin toolkit doubles as a collection of prints. A repeated mark makes a hidden quantity visible. The spacing of bubbles records momentum, the size of a leaf gives the order of a harmonic, and dots of colour measure depth below a wave.',
     'The prints unfold in time. Each voice can change the rule that places the next marks.',
@@ -120,6 +120,9 @@ const revisions = {
   ],
 }
 const seriesByName = new Map(series.map((entry) => [entry.name, entry]))
+const printRevisions = {
+  'Pale Circles': '5c3ab78491eea89c7580b723bf2a78b2c9a2c50e',
+}
 const liciumDate = gartDate('2026-12-09', 'd90c5771387c60b98a08b30d7a6abab4ef570730')
 function seriesDate(entry, index) {
   const date = entry.patternPlacards[entry.patterns[index]].date
@@ -342,6 +345,18 @@ export function labelsFor(name, credit, patterns) {
   if (credit.collection === 'Licium') {
     const { artist, href, description, response } = seriesByName.get(name)
     return { placard: card(name, artist, 'Licium', href, liciumDate, description, response) }
+  }
+  if (credit.collection === 'Gȧrt' && seriesByName.has(name)) {
+    const { date, description, response } = seriesByName.get(name)
+    return {
+      placard: gartCard(
+        name,
+        credit.href,
+        gartDate(date, printRevisions[name]),
+        description,
+        response,
+      ),
+    }
   }
   const [date, description, response] = pieces[name]
   const placard = card(
