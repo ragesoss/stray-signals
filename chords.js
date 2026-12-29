@@ -2,7 +2,8 @@
 // pitched pulse. Store a set of semitones per print, independent of voicing.
 const tone = (cents) => ((Math.round(cents / 100) % 12) + 12) % 12
 
-export function chordChoice(value, patterns) {
+export function chordChoice(choice, patterns) {
+  const value = choice?.chords
   if (!value || typeof value !== 'object') return
   const chords = {}
   for (const name of Object.keys(value)) {
@@ -10,7 +11,10 @@ export function chordChoice(value, patterns) {
     const notes = new Set(value[name].filter(Number.isFinite).map(tone))
     if (notes.size >= 2) chords[name] = Array.from(notes, (n) => n * 100).sort((a, b) => a - b)
   }
-  if (Object.keys(chords).length) return { chords }
+  if (!Object.keys(chords).length) return
+  if (patterns.includes(choice.to) && Number.isFinite(choice.mix))
+    return { chords, to: choice.to, mix: Math.max(0, Math.min(1, choice.mix)) }
+  return { chords }
 }
 
 // Let each sounding pitch vote among the most complete chords containing it.
@@ -108,6 +112,11 @@ export function chordScore(patterns) {
     release(t)
     const span = 1.8
     while (turns.length > 1 && t - turns[1].at >= span) turns.shift()
+    // A host can lean from the live blend to one print. Keep scoring even
+    // under a single print so releasing it reveals the current harmony.
+    const { to, mix = 0 } = values.pattern
+    const targetId = patterns.indexOf(to) + 1
+    if (mix === 1) return [{ id: targetId, weight: 1 }]
     const weights = new Float64Array(anchors.length)
     let previous = 0
     for (let i = turns.length - 1; i >= 0; i--) {
@@ -118,9 +127,13 @@ export function chordScore(patterns) {
       previous = amount
     }
     // Skip vanishing contributions below the ink table's precision.
-    const layers = anchors
-      .map(({ id }, i) => ({ id, weight: weights[i] }))
-      .filter(({ weight }) => weight > 0.00001)
+    const blend = anchors.map(({ id }, i) => ({ id, weight: weights[i] * (1 - mix) }))
+    if (mix) {
+      const target = blend.find((layer) => layer.id === targetId)
+      if (target) target.weight += mix
+      else blend.push({ id: targetId, weight: mix })
+    }
+    const layers = blend.filter(({ weight }) => weight > 0.00001)
     const total = layers.reduce((s, l) => s + l.weight, 0)
     for (const layer of layers) layer.weight /= total
     return layers

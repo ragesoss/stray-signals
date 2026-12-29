@@ -62,7 +62,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 | Overtone | all five voices and clock | `lens` adjusts refraction |
 | [Substrate](#substrate) | all five voices and clock | `pigment` adjusts new washes |
 | Aestus Lagoon | all five voices and clock | `swell` adjusts wave height |
-| [Entropy](#entropy) | all five voices and clock | `drift`, `response`, `pattern` (ten prints or a chord map), `direction` for Bloom |
+| [Entropy](#entropy) | all five voices and clock | `drift`, `response`, `melodyDepth`, `pattern` (ten prints or a chord map), `direction` for Bloom |
 | [Harmonium](#harmonium) | all five voices and clock | `breadth` adjusts the number of neighbouring lines |
 | [Flow](#flow) | all five voices and clock | `drift`, `pattern` (eight choices) |
 | [Reflections](#reflections) | all five voices and clock | `drift` sets the speed of the light source |
@@ -285,6 +285,8 @@ Try the [silent keyboard](http://127.0.0.1:8000/web/entropy.html). Choose **Sing
 
 Each note has its own `amount` from 0 to 1. The study applies `response` to the combined motion and highlights. At zero, only drift and print selection remain active. To hold the drawing still, also set `drift: 0` and pin one name. The `patterns` and `rotation` lists are available from `studyInfo('Entropy')`.
 
+Each `melody` attack sends two bends out towards the edges. The first pitched note sets the middle register. Higher pitches land higher, including across octaves. The bends rise in about a tenth of a second and last longer for sustained notes. Adjust `melodyDepth` from 0 to 1.5 to bring them forward or set it to zero to keep only the slower melodic motion. This slider leaves chord matching unchanged.
+
 ```js
 const view = mountStudy(element, 'Entropy', {
   values: { pattern: 'Bloom', direction: 'out' }
@@ -331,6 +333,17 @@ view.frame(4, [{ name: 'pluck', pitch: 1400, amount: 0.6, duration: 1 }])
 - Pitched `bass`, `melody` and `pluck` notes join for their duration in seconds, with a minimum of 0.38 and a default of 1.1. Drums and unpitched attacks still move the lines. Rests hold the last matched shape as temporary tones release.
 - Matching rounds to the nearest semitone modulo an octave. The strongest doubling counts once. Each pitch favours the most complete chords containing it. A tie shares its pull in proportion to the quietest sounding member of each chord. With equal strengths, adding B to C major gives Bloom and Mitosis half each. D brings in Echoes.
 - Changes ease over 1.8 seconds and can overlap. The contour levels combine before the ink is sampled. Reduced motion holds the first mapped print. Larger chords can cost more to draw because every contributing field is evaluated.
+
+To resolve on a particular harmony, keep the same chord map and supply `to` and `mix` together. The host chooses when and how far to move. This example reaches Bloom midway through a tonic chord and stays there until the last quarter. Pass every pulse as usual. The other prints keep following the music while Bloom is visible.
+
+```js
+// progress is the fraction of the current chord that has elapsed, from 0 to 1.
+const x = isTonic ? Math.min(1, 2 * progress, 4 * (1 - progress)) : 0
+const mix = x * x * (3 - 2 * x)
+view.frame(t, pulses, { pattern: { chords, to: 'Bloom', mix } })
+```
+
+At 0 the entire live blend is visible. At 1 the named print receives all the weight, with its full response to the notes. An intermediate value such as 0.6 leaves 40% of the blend. The target can be any Entropy print.
 
 ## Migrating from 0.1.0
 

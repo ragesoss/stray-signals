@@ -30,6 +30,7 @@ export const rotation = Object.freeze(cycle.map((id) => patterns[id - 1]))
 export function entropyScore(reduced = false) {
   const advance = collectionScore(patterns, cycle, reduced)
   const follow = chordScore(patterns)
+  const melody = melodyScore()
   return (frame) => {
     const layers = follow(frame, reduced)
     // Pin the ordinary playlist while the chord map owns the selection.
@@ -54,7 +55,42 @@ export function entropyScore(reduced = false) {
     for (const wave of state.waves) wave.power *= gain
     const { currents, ...snapshot } = state
     snapshot.shape = gestures(currents, gain)
+    snapshot.bows = reduced ? [] : melody(frame, gain * (frame.values?.melodyDepth ?? 1))
     return snapshot
+  }
+}
+
+// Keep the slow, overlapping turns of the phrase. Give each melody attack
+// its own much faster bend as well. Register survives octave doubling here,
+// even though a chord map treats the two pitches as the same note.
+function melodyScore() {
+  let last, centre, notes
+  return ({ t, reset, pulses }, gain) => {
+    if (reset || last == null || t < last) {
+      centre = undefined
+      notes = []
+    }
+    last = t
+    for (const p of pulses) {
+      if (p.name !== 'melody' || p.t > t || !(p.amount > 0)) continue
+      if (Number.isFinite(p.pitch)) centre ??= p.pitch
+      const pitch = p.pitch ?? centre ?? 0
+      notes.push({
+        at: p.t,
+        duration: 0.68 + min(0.72, p.duration ?? 0.28),
+        amount: p.amount,
+        height: -0.29 * Math.tanh((pitch - (centre ?? 0)) / 1370),
+        angle: tau * fract(pitch / 1200),
+      })
+    }
+    notes = notes.filter((n) => t - n.at < n.duration)
+    if (!gain) return []
+    return notes.map((n) => {
+      const age = t - n.at
+      const progress = age / n.duration
+      const power = gain * n.amount * ease(clamp(age / 0.105)) * (1 - ease(progress))
+      return { height: n.height, angle: n.angle, progress, power }
+    })
   }
 }
 
@@ -220,6 +256,36 @@ function spatialTerms() {
     }
   }
   return terms
+}
+
+// Draw two outward-moving bends in contour space. Each pushes the lines
+// together on one edge and apart on the other. Evaluate this just once per
+// frame, even when the harmony brings several fields into the drawing.
+function bowField(field, bows) {
+  if (!bows.length) return null
+  field.fill(0)
+  for (const { height, angle, progress: p, power } of bows) {
+    const front = 0.61 * p * (2 - p)
+    const width = 0.125 + 0.085 * p
+    for (let i = 0; i < cols; i++) {
+      const x = (i * step - sheetWidth / 2) / sheetWidth
+      const along = (abs(x) - front) / (0.24 + 0.19 * p)
+      if (abs(along) >= 1) continue
+      const center = height + 0.068 * sin(angle + 13 * abs(x) - 4 * p) + 0.085 * x * cos(angle)
+      const strength = power * (1 - along * along) ** 2
+      const low = max(0, floor(((center - width) * sheetWidth + sheetHeight / 2) / step))
+      const high = min(rows, ((center + width) * sheetWidth + sheetHeight / 2) / step)
+      for (let j = low; j < high; j++) {
+        const v = ((j * step - sheetHeight / 2) / sheetWidth - center) / width
+        if (abs(v) < 1) field[j * cols + i] += strength * v * (1 - v * v) ** 3
+      }
+    }
+  }
+  for (let k = 0; k < field.length; k++) {
+    const f = field[k] * 3.7
+    field[k] = (405 * f) / sqrt(1 + f * f)
+  }
+  return field
 }
 
 function trace(
@@ -455,29 +521,37 @@ function scanline() {
   return {
     level: new Float32Array(sheetWidth),
     light: new Float32Array(sheetWidth),
-    filter: new Float32Array(sheetWidth),
+    filter: new Float32Array(sheetWidth / step),
+    rgb: new Int32Array(sheetWidth),
   }
 }
-function sample(row, { id, weight, grid: { line, tint }, wash }, y, first) {
+function sample(row, { id, weight, grid: { line, tint }, wash }, y) {
   const q = (y % step) / step
   let k = floor(y / step) * cols
   let edge = line[k] + (line[k + cols] - line[k]) * q
   let tone = tint[k] + (tint[k + cols] - tint[k]) * q
-  for (let x = 0; x < sheetWidth; ) {
+  const { level, filter, light } = row
+  for (let x = 0; x < sheetWidth; x += step) {
     k++
-    let v = edge,
+    const v = edge,
       m = tone
     edge = line[k] + (line[k + cols] - line[k]) * q
     tone = tint[k] + (tint[k + cols] - tint[k]) * q
     const dx = (edge - v) / step,
       dm = (tone - m) / step
     const rate = max(abs(dx), abs(line[k + cols] - line[k]) / step)
-    const filter = (min(255, rate * 5) | 0) * weight
-    for (let z = 0; z < step; z++, x++, v += dx, m += dm) {
-      row.level[x] = (first ? 0 : row.level[x]) + abs(((v + 32768) & 2047) - 1024) * weight
-      row.filter[x] = (first ? 0 : row.filter[x]) + filter
-      row.light[x] = (first ? 0 : row.light[x]) + light(id, Math.fround(m)) * weight
-      if (wash) wash[x] = m
+    // The filter is constant for the four pixels between grid points.
+    filter[x / step] += (min(255, rate * 5) | 0) * weight
+    for (let z = 0; z < step; z++) {
+      level[x + z] += abs(((v + z * dx + 32768) & 2047) - 1024) * weight
+    }
+    if (wash) {
+      for (let z = 0; z < step; z++) wash[x + z] = m + z * dm
+      if (id === 5)
+        for (let z = 0; z < step; z++)
+          light[x + z] -= 0.36 * clamp(1 - abs(abs(wash[x + z]) - 0.06) * 15) * weight
+    } else if (id !== 3 && id !== 10) {
+      for (let z = 0; z < step; z++) light[x + z] += Math.fround(m + z * dm) * weight
     }
   }
 }
@@ -521,59 +595,82 @@ function paletteFor(layers, blended, travel) {
   return blended
 }
 
-// Secondary materials on Stains, Halo, Separation and Echoes.
-function tintInk(id, rgb, m, grain, ink, alpha) {
+// Apply each wash along a full scanline. Keep the choice of material
+// outside the per-pixel loop, preserving the layering order of the inks.
+function applyWash({ id, wash, ink, alpha }, row, grain, offset) {
+  if (!alpha) return
   if (id === 2) {
-    const weft = ink.soft[((m * 64) | 0) & 2047]
-    const clothColor = mix(cloth, mix(rgb, weft, 125), 110)
-    return mix(
-      rgb,
-      (weft & 255) > 85 && grain > 195 ? mix(clothColor, scarlet, 76) : clothColor,
-      alpha,
-    )
+    for (let x = 0; x < sheetWidth; x++) {
+      const weft = ink.soft[((wash[x] * 64) | 0) & 2047]
+      const clothColor = mix(cloth, mix(row[x], weft, 125), 110)
+      row[x] = mix(
+        row[x],
+        (weft & 255) > 85 && grain[offset + x] > 195 ? mix(clothColor, scarlet, 76) : clothColor,
+        alpha,
+      )
+    }
+  } else if (id === 4) {
+    for (let x = 0; x < sheetWidth; x++)
+      row[x] = mix(row[x], pale, (clamp(wash[x] * 1.25) * alpha * 0.515625) | 0)
+  } else if (id === 5) {
+    for (let x = 0; x < sheetWidth; x++) {
+      const m = wash[x]
+      if (abs(m) < 0.06) row[x] = mix(row[x], mix(stone, cloth, grain[offset + x] >> 2), alpha)
+      else if (m < 0) row[x] = mix(row[x], mix(stone, scarlet, min(256, (row[x] & 255) * 2)), alpha)
+    }
+  } else if (id === 9) {
+    for (let x = 0; x < sheetWidth; x++) {
+      if (wash[x] > 0) row[x] = mix(row[x], stone, alpha >> 2)
+      else if (wash[x] < 0 && (row[x] & 255) > 32 && grain[offset + x] > 210)
+        row[x] = mix(row[x], rust, (alpha * 0.40625) | 0)
+    }
   }
-  if (id === 4) return mix(rgb, pale, (clamp(m * 1.25) * alpha * 0.515625) | 0)
-  if (id === 5) {
-    let layer = rgb
-    if (abs(m) < 0.06) layer = mix(stone, cloth, grain >> 2)
-    else if (m < 0) layer = mix(stone, scarlet, min(256, (rgb & 255) * 2))
-    return mix(rgb, layer, alpha)
-  }
-  if (id === 9) {
-    if (m < 0 && (rgb & 255) > 32 && grain > 210) return mix(rgb, rust, (alpha * 0.40625) | 0)
-    if (m > 0) return mix(rgb, stone, alpha >> 2)
-  }
-  return rgb
 }
 
-function light(id, m) {
-  if (id === 5) return -0.36 * clamp(1 - abs(abs(m) - 0.06) * 15)
-  return id === 2 || id === 4 || id === 9 ? 0 : m
+// A melody acts on the combined contours so opposite slopes in different
+// prints cannot cancel the attack. Stay within the ink table near zero.
+function bend(row, field, y) {
+  const q = (y % step) / step
+  let k = floor(y / step) * cols
+  let edge = field[k] + (field[k + cols] - field[k]) * q
+  for (let x = 0; x < sheetWidth; ) {
+    k++
+    let v = edge
+    edge = field[k] + (field[k + cols] - field[k]) * q
+    const dv = (edge - v) / step
+    for (let z = 0; z < step; z++, x++, v += dv) {
+      row.level[x] = abs(row.level[x] + v)
+      row.light[x] += v * 0.0012
+    }
+  }
 }
 
-// Fold each continuous field before combining the levels. This is one
-// contour drawing, with as many simultaneous influences as the chord has.
-function develop(pixels, layers, row, blended, grain, { accent, travel }) {
+function develop(pixels, layers, row, blended, grain, { accent, travel }, bow) {
   const { table, soft, haze } = paletteFor(layers, blended, travel)
   const roughness = 0.049 + 0.171 * (layers.find((l) => l.id === 5)?.weight ?? 0)
   const washes = layers.filter((l) => l.wash)
   const baseLight = 235 + accent * 117
   for (let y = 0, k = 0; y < sheetHeight; y++) {
-    for (let i = 0; i < layers.length; i++) sample(row, layers[i], y, i === 0)
-    for (let x = 0; x < sheetWidth; x++, k++) {
+    row.filter.fill(0)
+    row.level.fill(0)
+    row.light.fill(0)
+    for (let i = 0; i < layers.length; i++) sample(row, layers[i], y)
+    if (bow) bend(row, bow, y)
+    for (let x = 0; x < sheetWidth; x++) {
       const level = row.level[x],
-        filter = row.filter[x],
-        brightness = row.light[x]
-      const fleck = grain[k] - 128
+        filter = row.filter[floor(x / step)],
+        fleck = grain[k + x] - 128
       const n = (level + 128 + fleck * roughness) | 0
       let rgb = filter > 115 ? haze[n] : filter > 30 ? soft[n] : table[n]
       if (filter > 140) rgb = mix(rgb, haze[n + 65], (filter - 140) | 0)
-      for (let i = 0; i < washes.length; i++) {
-        const l = washes[i]
-        rgb = tintInk(l.id, rgb, l.wash[x], grain[k], l.ink, l.alpha)
-      }
+      row.rgb[x] = rgb
+    }
+    for (const l of washes) applyWash(l, row.rgb, grain, k)
+    for (let x = 0; x < sheetWidth; x++, k++) {
+      const brightness = row.light[x],
+        fleck = grain[k] - 128
       const exposure = min(256, max(0, (baseLight + brightness * 235 + fleck * 0.28) | 0))
-      pixels[k] = mix(black, rgb, exposure)
+      pixels[k] = mix(black, row.rgb[x], exposure)
     }
   }
 }
@@ -591,7 +688,8 @@ export function entropy(context, reduced = false) {
 
 export function renderEntropy() {
   const pool = [],
-    row = scanline()
+    row = scanline(),
+    bends = new Float32Array(cols * rows)
   const blended = {
     table: new Uint32Array(2048),
     soft: new Uint32Array(2048),
@@ -601,6 +699,7 @@ export function renderEntropy() {
   const rand = random(90210)
   for (let i = 0; i < size; i++) grain[i] = rand() * 256
   return (state, pixels) => {
+    const bow = bowField(bends, state.bows)
     const layers =
       state.layers ??
       (state.from
@@ -623,7 +722,7 @@ export function renderEntropy() {
           wash: [2, 4, 5, 9].includes(id) ? slot.tint : null,
         }
       })
-    develop(pixels, active, row, blended, grain, state)
+    develop(pixels, active, row, blended, grain, state, bow)
     return patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
   }
 }

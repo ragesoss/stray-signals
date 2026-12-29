@@ -199,7 +199,7 @@ const weights = (state) =>
 test('Entropy copies the chord map, bounds response and retains the original primary control', () => {
   assert.deepEqual(
     info.controls.map((c) => c.key),
-    ['drift', 'response'],
+    ['drift', 'response', 'melodyDepth'],
   )
   assert.equal(info.control, info.controls[0])
   assert.ok(Object.isFrozen(info.controls) && info.controls.every(Object.isFrozen))
@@ -326,4 +326,78 @@ test('a settled chord reaches the named print and a third field changes the cont
   const three = draw(mapped, [0, 400, 700, 1100, 200])
   assert.ok(!three.pixels.equals(pair.pixels))
   assert.ok(!three.pixels.equals(pinned.pixels))
+})
+
+test('a host can resolve to one print while shared tones keep tracking new harmony', () => {
+  const play = entropyScore(),
+    live = entropyScore()
+  const route = (to, mix) => ({ pattern: { chords, to, mix }, drift: 0 })
+  const both = chord(0, 0, 400, 700, 1100)
+  const start = frame(2, both, mapped, true)
+  assert.deepEqual(play(start), live(start))
+  const mid = play(frame(2, [], route('Bloom', 0.5)))
+  assert.deepEqual(weights(mid), { Bloom: 0.75, Mitosis: 0.25 })
+  assert.deepEqual(weights(play(frame(2, [], route('Stains', 0.5)))), {
+    Bloom: 0.25,
+    Mitosis: 0.25,
+    Stains: 0.5,
+  })
+  const next = [...chord(2.3, 700, 1100, 200), note('melody', 2.45, 200)]
+  const resolved = play(frame(2.6, next, route('Bloom', 1)))
+  const continuing = live(frame(2.6, next, mapped))
+  assert.deepEqual(weights(resolved), { Bloom: 1 })
+  assert.deepEqual(resolved.bows, continuing.bows)
+  assert.ok(resolved.bows[0].power > 0)
+  assert.deepEqual(play(frame(2.6, [], route('Bloom', 0))), continuing)
+  assert.deepEqual(weights(play(frame(5, [], route('Bloom', 1)))), { Bloom: 1 })
+  assert.deepEqual(weights(play(frame(5, [], mapped))), { Echoes: 1 })
+  assert.deepEqual(frame(1, [], route('bad', 1)).values, frame(1, [], mapped).values)
+  assert.equal(frame(1, [], route('Mitosis', 2)).values.pattern.mix, 1)
+})
+
+test('melody bends begin on the note and separate by height, strength and duration', () => {
+  const play = entropyScore()
+  const notes = [
+    { ...note('melody', 0, 600), duration: 0.3 },
+    { ...note('melody', 0, 1800), duration: 0.06, amount: 0.5 },
+    note('bass', 0, 900),
+  ]
+  assert.ok(play(frame(0, notes, mapped)).bows.every((b) => b.power === 0))
+  const state = play(frame(0.11, [], mapped))
+  const [low, high] = state.bows
+  assert.equal(state.bows.length, 2)
+  assert.ok(low.power > 0.7 && high.power > 0 && high.power < low.power * 0.51)
+  assert.ok(high.height < low.height && high.progress > low.progress)
+  assert.deepEqual(play(frame(0.11, [], { ...mapped, melodyDepth: 0 })).bows, [])
+  assert.deepEqual(play(frame(0.11, [], mapped)), state)
+  assert.deepEqual(play(frame(0.11, [], { ...mapped, response: 0 })).bows, [])
+  assert.deepEqual(entropyScore(true)(frame(0.11, notes, mapped)).bows, [])
+  assert.equal(play(frame(0.8, [], mapped)).bows.length, 1)
+  assert.deepEqual(play(frame(1, [], mapped)).bows, [])
+  assert.deepEqual(play(frame(0, [], mapped)).bows, [])
+})
+
+test('melody attacks bend the combined drawing before a short note has ended', () => {
+  const play = entropyScore()
+  const start = frame(0, chord(0, 0, 400, 700, 1100, 200), mapped, true)
+  play(start)
+  const attack = frame(2, [note('melody', 2, 500)], mapped)
+  play(attack)
+  const hit = frame(2.1, [], mapped)
+  const state = play(hit)
+  assert.deepEqual(entropyScore()([start, attack, hit].reduce(combinePictures)), state)
+  const quiet = play(frame(2.1, [], { ...mapped, melodyDepth: 0 }))
+  assert.deepEqual(quiet.layers, state.layers)
+  const paint = renderEntropy()
+  const draw = (s) => {
+    const px = new Uint32Array(sheetWidth * sheetHeight)
+    paint(s, px)
+    return px
+  }
+  const a = draw(quiet),
+    b = draw(state)
+  let changed = 0
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) changed++
+  assert.ok(changed > a.length * 0.035 && changed < a.length * 0.55)
+  assert.ok(draw(quiet).every((v, i) => v === a[i]))
 })

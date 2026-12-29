@@ -79,7 +79,7 @@ register(
   'drift',
   'Drift',
   { patterns, rotation },
-  [slider('response', 'Response')],
+  [slider('response', 'Response'), slider('melodyDepth', 'Melody bend')],
 )
 register(
   'Harmonium',

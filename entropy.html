@@ -52,8 +52,9 @@
   #keys button.hit {background:#fff1b4}
   #keys button:hover {background:#ffdd9d;color:var(--ground)}
   p {font-size:14px;color:var(--dim);margin:12px 0 19px;min-height:2.9em}
-  .strength {display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .strength {display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
   .strength > div {min-width:0}
+  .strength > div:last-child {grid-column:1/-1}
   label {font-weight:500}
   input {width:100%;height:25px;cursor:pointer;accent-color:var(--gold);margin:7px 0 0}
   @media(max-width:900px){
@@ -126,6 +127,10 @@
           <label class="row" for="drift">Drift <output id="rate"></output></label>
           <input id="drift" type="range" min="0" max="150" value="100" step="1">
         </div>
+        <div>
+          <label class="row" for="bend">Melody bend <output id="depth"></output></label>
+          <input id="bend" type="range" min="0" max="150" value="100" step="1">
+        </div>
       </div>
     </aside>
   </div>
@@ -159,7 +164,12 @@
   const view = mountStudy($('sheet'), 'Entropy', {quality:'playback', reducedMotion:false})
 
   function draw(){
-    view.frame(t,pending,{pattern,response:$('gain').valueAsNumber/100,drift:$('drift').valueAsNumber/100})
+    view.frame(t,pending,{
+      pattern,
+      response:$('gain').valueAsNumber/100,
+      drift:$('drift').valueAsNumber/100,
+      melodyDepth:$('bend').valueAsNumber/100,
+    })
     pending = []
   }
   new MutationObserver(()=>{
@@ -172,6 +182,7 @@
     $('play').querySelector('span').textContent = running ? 'Pause' : 'Play'
     $('level').value = $('gain').value + '%'
     $('rate').value = $('drift').value + '%'
+    $('depth').value = $('bend').value + '%'
   }
   function showKeys(){
     for(const [i,button] of [...$('keys').children].entries()) pressed(button,keys.includes(i))
@@ -237,7 +248,7 @@
     }
     $('keys').append(b)
   })
-  $('gain').oninput = $('drift').oninput = ()=>{ controls(); draw() }
+  $('gain').oninput = $('drift').oninput = $('bend').oninput = ()=>{ controls(); draw() }
   $('play').onclick = ()=>{running=!running;controls()}
   $('tour').onclick = ()=>{
     auto = !auto

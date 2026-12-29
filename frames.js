@@ -53,7 +53,7 @@ export function pictureFor(info, t, pulses, values, reset) {
   if (info.patterns) {
     const selected =
       patternChoice(values.pattern, info.patterns) ??
-      (info.name === 'Entropy' && chordChoice(values.pattern?.chords, info.patterns))
+      (info.name === 'Entropy' && chordChoice(values.pattern, info.patterns))
     if (selected) picture.values.pattern = selected
     if (info.name === 'Entropy' && values.direction === 'in') picture.values.direction = 'in'
   }

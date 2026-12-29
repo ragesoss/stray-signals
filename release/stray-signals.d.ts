@@ -88,7 +88,13 @@ type Choice<P> = P | readonly P[] | { from: P; to: P; mix: number }
 export type PatternChoice =
   | Choice<EntropyPattern>
   /** Entropy only. Two or more distinct pitch classes in cents per print. */
-  | { chords: Readonly<Partial<Record<EntropyPattern, readonly number[]>>> }
+  | {
+      chords: Readonly<Partial<Record<EntropyPattern, readonly number[]>>>
+      /** Steer from the current chord mixture to a named print. */
+      to?: EntropyPattern
+      /** Host-controlled fraction from 0 (live blend) to 1 (one print). */
+      mix?: number
+    }
   | Choice<FlowPattern>
   | Choice<HarmongraphPattern>
   | Choice<ConstraintsPattern>
@@ -106,6 +112,8 @@ type Control<K extends string> = Readonly<{
 export type Values = Partial<Record<ControlKey, number>> & {
   /** Entropy only. Depth of note-driven deformation, 0 to 1.5. Default 1. */
   response?: number
+  /** Entropy only. Additional bend on melody attacks, 0 to 1.5. Default 1. */
+  melodyDepth?: number
   /** Swirl only. Pitch classes in cents, octave equivalent. Omit to keep the original rules. */
   stablePitches?: readonly number[]
   /** Allowed distance in cents from a stable pitch, inclusive. Default 25. */
@@ -235,7 +243,7 @@ export interface StudyInfo {
   }>
   /** Primary slider, retained for hosts that present one control. */
   readonly control: Control<ControlKey> | null
-  readonly controls: readonly Control<ControlKey | 'response'>[]
+  readonly controls: readonly Control<ControlKey | 'response' | 'melodyDepth'>[]
 }
 
 type StudySelection = StudyName | 'Tidal' | 'Epicycle'
