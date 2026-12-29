@@ -1,7 +1,7 @@
 import { parts } from './voices.js'
 
-// These switches only gate the drawing. Let already-ringing strings decay.
-export function withVoices(work, reduced, settings, bar, surface) {
+// These switches only gate the drawing. Let earlier attacks finish their gestures.
+export function withVoices(work, reduced, settings, bar, surface, { key, label }, redraw) {
   const toggle = document.createElement('button')
   toggle.type = 'button'
   toggle.className = 'chip'
@@ -35,19 +35,21 @@ export function withVoices(work, reduced, settings, bar, surface) {
     panel.append(button)
     buttons[name] = button
   }
-  const lens = document.createElement('label')
-  lens.style.cssText = 'display:flex;gap:6px;align-items:center'
-  lens.innerHTML =
-    'Refraction <input aria-label="Refraction" type="range" min="0" max="150" style="width:92px"> <output></output>'
-  const slider = lens.querySelector('input')
-  const value = lens.querySelector('output')
-  slider.value = settings.lens
+  const control = document.createElement('label')
+  control.style.cssText = 'display:flex;gap:6px;align-items:center'
+  control.innerHTML = '<input type="range" min="0" max="150" style="width:92px"> <output></output>'
+  control.prepend(label)
+  const slider = control.querySelector('input')
+  slider.setAttribute('aria-label', label)
+  const value = control.querySelector('output')
+  slider.value = settings.value
   value.textContent = slider.value + '%'
   slider.oninput = () => {
-    settings.lens = slider.valueAsNumber
-    value.textContent = settings.lens + '%'
+    settings.value = slider.valueAsNumber
+    value.textContent = settings.value + '%'
+    redraw()
   }
-  if (!reduced) panel.append(lens)
+  if (!reduced) panel.append(control)
   toggle.onclick = () => {
     settings.open = !settings.open
     reveal()
@@ -86,7 +88,7 @@ export function withVoices(work, reduced, settings, bar, surface) {
           }
         }
       }
-      work.draw({ ...frame, pulses, values: { lens: settings.lens / 100 } })
+      work.draw({ ...frame, pulses, values: { [key]: settings.value / 100 } })
     },
     dispose() {
       overlay?.remove()

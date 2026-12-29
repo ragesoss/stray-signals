@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { timeline, band, synth, twoLights, envelope } from './signals.js'
+import { timeline, band, synth, twoLights } from './signals.js'
+import { envelope } from './timing.js'
 import { entries } from './gallery.js'
 
 test('both clocks produce the same glow at different frame rates', () => {
@@ -156,7 +157,20 @@ for (const host of ['ud', 'mc']) {
     await writeFile(join(input, file), script)
     await integrate(host, input, out)
     assert.equal(await readFile(join(input, file), 'utf8'), script)
-    for (const asset of ['chamber.js', 'sf12.js', 'print-worker.js']) {
+    for (const asset of [
+      'chamber.js',
+      'timing.js',
+      'sf12.js',
+      'print-worker.js',
+      'catalogue.js',
+      'ink.js',
+      'substrate.js',
+      'lagoon.js',
+      'overtone.js',
+      'voices.js',
+      'voice-controls.js',
+      'stray-signals-worker.js',
+    ]) {
       assert.deepEqual(await readFile(join(out, 'stray-signals', asset)), await readFile(asset))
     }
     const linked = await readFile(join(out, file), 'utf8')

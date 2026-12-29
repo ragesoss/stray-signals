@@ -1,54 +1,71 @@
-# Stray Signals for Mode Collapse
+# Stray Signals 0.2.0 · Browser API
 
-[Download v0.1.0](https://github.com/ragesoss/stray-signals/releases/tag/v0.1.0). Choose **stray-signals-0.1.0.zip** for the ready-to-install kit and download the adjacent checksum. The kit includes SF12, Tidal, Epicycle and Overtone. It needs no runtime dependencies beyond the host browser.
+[Download the ZIP and checksum](https://github.com/ragesoss/stray-signals/releases/tag/v0.2.0). Serve `web/stray-signals.js` and `web/stray-signals-worker.js` side by side on the same origin. TypeScript projects can copy `web/stray-signals.d.ts` alongside them. Keep the notices in the files. The library uses browser JavaScript modules and Canvas 2D. It needs no other runtime dependencies.
 
-## Install or upgrade
+Your app chooses a study, provides a sized element and calls `frame` on its own clock. It owns event mapping, playback, controls and study selection. Stray Signals appends one canvas. You can mount several studies independently.
 
-Start in the Mode Collapse checkout. The supplied patches target [acfe7bf](https://github.com/ragesoss/mode-collapse/tree/acfe7bf0f9795465ee7cb68f090021366aad0f55). Choose **one** patch.
+## Try it
 
-- For a fresh install, use `mode-collapse.patch`.
-- For an installation made with the original 0.1.0-rc.1 patch, set `patch=upgrade-rc.1.patch`. This updates the mobile study list and artist credit.
-- For a host with its own controls, follow [custom controls](#custom-controls) below.
+Unzip the download, run `python3 -m http.server 8000 --bind 127.0.0.1` in that directory and open the [silent example](http://127.0.0.1:8000/web/example.html). Tap Bass, wait for a line to grow, then tap Melody. Switch to Aestus Lagoon and try the same two signals.
 
-```sh
-set -e
-dist=/absolute/path/to/downloads
-zip=stray-signals-0.1.0.zip
-patch=mode-collapse.patch
-kit=$(mktemp -d)
-(cd "$dist" && sha256sum -c "$zip.sha256")
-unzip -q "$dist/$zip" -d "$kit"
-(cd "$kit" && sha256sum -c SHA256SUMS)
-git apply --check "$kit/$patch"
-git apply "$kit/$patch"
-cp "$kit"/web/stray-signals*.js web/
-cp "$kit"/licences/stray-signals* licences/
-python3 tools/build.py
+Here is a minimal page to put beside the two scripts. It sends one bass attack, then advances time through the rest.
+
+```html
+<div id="art" style="height: 60vh"></div>
+<script type="module">
+  import { mountStudy } from './stray-signals.js'
+
+  const view = mountStudy(document.querySelector('#art'), 'Substrate')
+  const start = performance.now()
+  view.frame(0, [{ name: 'bass', amount: 0.9 }])
+  function draw() {
+    view.frame((performance.now() - start) / 1000)
+    requestAnimationFrame(draw)
+  }
+  draw()
+</script>
 ```
 
-Always replace both scripts and both licence files together. The host versions the JavaScript files in one app directory. The worker URL is relative to the module. To roll back, restore the previous versions of the four files and reverse the applied patch with `git apply -R "$kit/$patch"`, then rebuild. For removal after a fresh install, delete the four installed files instead of restoring them.
+## Choose a study
 
-## Try Overtone
+The module exports `version`, `studies` (an array of names), `studyInfo(name)` and `mountStudy(root, name, options?)`. Names are case sensitive. `studyInfo` returns read-only metadata or `undefined` for an unknown name. Each entry has `name`, `inputs`, `credit` (artist and href, or null for an original), and `control` (key, label, min, max, initial, or null).
 
-Serve the host as usual. Open `/?study=Overtone#trance`. Playback starts when you press Play. **Voices** toggles the influence of bass, chords, melody, arpeggios and drums on the drawing. Earlier notes keep ringing. Switch all five off to follow the sun alone. It completes an orbit every 24 beats. **Refraction** adjusts the spacing of the strings and the lens inside the disc from 0 to 150%. Reduced motion fixes the geometry and varies the ink density.
+| Study | Accepted inputs | Optional value |
+| --- | --- | --- |
+| SF12 | bass, melody, pluck | |
+| Tidal | bass, melody | |
+| Epicycle | bass, melody | |
+| Overtone | all five voices and clock | `lens` adjusts refraction |
+| Substrate | all five voices and clock | `pigment` adjusts new washes |
+| Aestus Lagoon | all five voices and clock | `swell` adjusts wave height |
 
-Switch to SF12, Tidal or Epicycle mid-phrase. Wheel should show the same performance immediately. A normal URL keeps the host’s default view. On phones the Wheel tab contains both views. Stop restores the opening print.
+## Drive a mount
 
-## Custom controls
+- `view.frame(seconds, pulses = [], values = {})` draws at the given time in seconds. Send each due pulse once. Keep calling through rests. Hold the clock and skip calls to pause. Passing an earlier time starts a new run.
+- `view.frame(null)` restores the opening image and clears pending activity. Use it before a forward seek to skip the intervening passage.
+- `view.canvas` is the mounted canvas. CSS controls the size of the parent. The two responsive studies track resize automatically. The four fixed-size studies keep their proportions.
+- `view.dispose()` removes the canvas, disconnects observers and terminates the worker. Cancel the host's animation callback when leaving. To switch, dispose the old mount and mount the new study.
+- `options.reducedMotion` defaults to the browser preference at mount time. Pass a boolean to override it. Remount to apply a change. Setup errors throw. A rendering failure disposes the mount and calls `options.onError(error)`, which defaults to logging. When worker rendering is unavailable the studies can draw on the main thread.
 
-Verify and extract the ZIP as above. Keep your existing clock hook and UI. Copy the four files, add `Overtone` to the host’s study list and deep-link handling, and allow the controls and credit to wrap on narrow screens. Credit both SF12 and Overtone to Igor Spasić’s Gȧrt. Retain links to `licences/stray-signals.txt` and `licences/stray-signals-source.zip`. Rebuild and test on a phone.
+```js
+view.frame(2.15, [
+  { name: 'clock', t: 2, beats: 0.25 },
+  { name: 'bass', t: 2.1, pitch: 700, amount: 0.8 },
+  { name: 'drum', source: 'kick' },
+], { pigment: 0.6 })
+```
 
-The ES module exports `version`, frozen `studies` and `installModeCollapse(stage, { initialStudy })`. Pass Mode Collapse’s #stagebody element. Installation is idempotent on that element. If replacing the supplied toolbar, move its artist link into your controls and remove the bar before selecting a study. Overtone then mounts its Voices control inside the stage.
+- Voice names are `bass`, `melody`, `chord`, `pluck` and `drum`. An optional `t` is the onset in seconds on the same timeline, defaulting to the current frame time. Send future events when they become due. Unsupported names and future events are ignored. Simultaneous attacks keep their order.
+- `amount` is strength from 0 to 1, default 1. Zero is silent. Optional `pitch` is in cents, with 1200 per octave. The studies use pitch class. Optional `duration` is in seconds. A `source` string can distinguish gestures such as kick and hat.
+- The `clock` pulse is independent of note attacks. Send a tick at each beat, or set `beats` to the fraction since the previous tick, e.g. 0.25 for sixteenths. The default is 1. Keep sending ticks through rests for continuous tempo-driven movement.
+- Values range from 0 to 1.5 and default to 1 on each frame. Send the current value every frame while overriding it. Substrate keeps existing pigment on the sheet.
 
-- Call `controls.frame(now, queue)` just before the wheel drains its sorted queue. Use heardNow() in seconds or null while stopped or awaiting the audible clock. Pass the full queue. The adapter skips echoes and future rows and leaves the queue intact.
-- Overtone uses step, bass, bassheld, chord, stab, melody, arp, glint and drum. SF12 uses bass, bassheld, melody, arp and glint. Tidal and Epicycle use bass and melody.
-- `controls.study` gives the active title or null. `controls.select('Overtone')` changes study. Null or an unknown title returns to Wheel.
-- `controls.dispose()` removes the UI, worker and listeners. A failed import leaves the host alone. A drawing failure restores the wheel. SF12 and Overtone use Canvas on the main thread when OffscreenCanvas transfer is unavailable.
+## Migrating from 0.1.0
 
-## Source and terms
+This is a breaking change. The [0.1.0 kit](https://github.com/ragesoss/stray-signals/releases/tag/v0.1.0) remains available for hosts that call `installModeCollapse()`. Update the host integration before replacing its scripts. The app now mounts a study in its own element, sends due pulses instead of the raw event queue and manages its own UI. No page patch is required by the library.
 
-Unzip licences/stray-signals-source.zip into an empty directory. Run `npm ci` with Node 22 and `npm run release` with Python 3. The archive includes the release tests, build script, pinned esbuild dependency and Kotlin references. The generated ZIP is in dist. The full gallery lives in the [Stray Signals repository](https://github.com/ragesoss/stray-signals/tree/v0.1.0).
+## Source and credits
 
-The shared player and original code use BSD-2-Clause. SF12 and Overtone adapt [Gȧrt](https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3) by Igor Spasić under BSD-2-Clause. See manifest.json and licences/stray-signals.txt for the files, changes and notices.
+The shared library and original work use BSD-2-Clause. SF12, Overtone and Aestus Lagoon adapt [Igor Spasić’s Gȧrt](https://github.com/igr/gart/tree/b1d72bb12787bf58975272a1e7d43d32d7f31dc3) under BSD-2-Clause. Substrate is an independent interpretation of [Jared S Tarbell’s growth rule](https://www.jaredstarbell.com/algorithms/substrate/). It includes no Tarbell or XScreenSaver code or artwork. See `manifest.json` and `licences/stray-signals.txt` for the credits, changes and notices.
 
-Mode Collapse specifies GPL-3.0-or-later in web/about.html. Both patches use those terms. Keep the GPL text and modification notices with the combined application and make the matching source for the complete modified host available when distributing it. The add-on source ZIP covers the visualizations and patches alone.
+Extract `licences/stray-signals-source.zip` separately. Run `npm ci`, `npm test` and `npm run release` with Node 22 and Python 3. The build checks source pins and produces the ZIP and checksum in `dist/`. The [full project](https://github.com/ragesoss/stray-signals/tree/v0.2.0) also includes the development gallery and host previews.

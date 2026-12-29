@@ -490,32 +490,32 @@ body.live {
   min-width: 4ch;
   font-variant-numeric: tabular-nums;
 }
-.overtone .parts {
+.five-parts .parts {
   gap: 6px;
 }
-#player.overtone .parts button {
+#player.five-parts .parts button {
   padding: 0 12px;
 }
-#player.overtone .parts button::before {
+#player.five-parts .parts button::before {
   display: none;
 }
-#player.overtone .parts button:active {
+#player.five-parts .parts button:active {
   background: #f3c798;
   color: #131819;
 }
 @media (max-width: 1060px) {
-  .overtone .controls {
+  .five-parts .controls {
     flex-wrap: wrap;
     gap: 8px;
     justify-content: center;
     padding: 10px;
   }
-  .overtone .parts {
+  .five-parts .parts {
     order: 3;
     width: 100%;
     justify-content: center;
   }
-  .overtone .source {
+  .five-parts .source {
     width: auto;
     order: 2;
     display: grid;
@@ -524,51 +524,80 @@ body.live {
     border: 0;
     padding: 0;
   }
-  .overtone #host {
+  .five-parts #host {
     max-width: 43vw;
   }
-  .overtone .parts button {
+  .five-parts .parts button {
     flex: 1;
     max-width: 120px;
   }
-  #player.overtone .parts button {
+  #player.five-parts .parts button {
     padding: 0 4px;
     font-size: 13px;
   }
-  #player.overtone #surface {
+  #player.five-parts #surface {
     height: calc(100% - 130px);
   }
 }
 @media (max-width: 920px) {
-  #player.overtone #surface {
+  #player.five-parts #surface {
     top: 158px;
     height: calc(100% - 280px);
   }
   #lens-control {
     margin: 8px 0 0;
   }
-  .overtone .parts {
+  .five-parts .parts {
     gap: 4px;
   }
 }
 @media (max-height: 480px) {
-  #player.overtone #surface {
+  #player.five-parts #surface {
     top: 4px;
     height: calc(100% - 115px);
   }
-  #player.overtone .controls {
+  #player.five-parts .controls {
     padding: 4px;
   }
 }
 
 @media (max-width: 390px) {
-  #player.overtone .parts button {
+  #player.five-parts .parts button {
     flex: 1 1 auto;
     padding: 0 2px;
     font-size: 12px;
   }
-  .overtone .source {
+  .five-parts .source {
     max-width: 42vw;
     min-width: 0;
+  }
+}
+
+/* Give the wider drawings a clear sheet beside the controls. */
+@media (min-width: 921px) and (min-height: 481px) {
+  #player.wide-study .top > div {
+    padding: 0;
+    background: none;
+  }
+  #player.wide-study .title {
+    display: grid;
+    grid-template-columns: 40px 40px;
+    margin: 10px 0;
+  }
+  #player.wide-study #title {
+    grid-column: 1 / 3;
+    font-size: clamp(25px, 2.4vw, 34px);
+    max-width: 23vw;
+    width: max-content;
+  }
+  #player.wide-study #surface {
+    left: min(26vw, 316px);
+    right: 82px;
+    width: auto;
+  }
+}
+@media (max-width: 920px) and (min-height: 481px) {
+  #player.wide-study:not(:fullscreen):not(.expanded) {
+    height: min(84dvh, calc(280px + 74vw));
   }
 }

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stray Signals · Silent example</title>
+  <style>
+    body {
+      margin: auto;
+      max-width: 58rem;
+      padding: 1rem;
+      background: #111b1e;
+      color: #ebeee8;
+      font: 1rem/1.5 system-ui;
+    }
+    header,
+    footer,
+    #hits {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+    }
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      background: #233337;
+      border: 1px solid #526468;
+      padding: 0.42rem 0.8rem;
+      border-radius: 0.4rem;
+    }
+    button {
+      cursor: pointer;
+      text-transform: capitalize;
+    }
+    button:active {
+      background: #8d432b;
+    }
+    a {
+      color: #95dbcd;
+    }
+    #stage {
+      height: min(65vh, 75vw);
+      margin: 1rem 0;
+    }
+  </style>
+  <header>
+    <strong>Stray Signals</strong>
+    <select aria-label="Study"></select>
+  </header>
+  <div id="stage"></div>
+  <footer>
+    <div id="hits"></div>
+    <button id="clear">Reset</button>
+  </footer>
+  <p>Tap a part to send a silent pulse. The clock ticks twice a second.</p>
+  <p id="credit"></p>
+  <script type="module">
+    import { mountStudy, studies, studyInfo } from './stray-signals.js'
+
+    const stage = document.querySelector('#stage')
+    const select = document.querySelector('select')
+    const hits = document.querySelector('#hits')
+    const credit = document.querySelector('#credit')
+    for (const name of studies) select.add(new Option(name, name))
+    select.value = 'Substrate'
+
+    let view, start, beat, pending
+    function reset() {
+      start = performance.now()
+      beat = -1
+      pending = []
+      view.frame(null)
+    }
+    function choose() {
+      view?.dispose()
+      const info = studyInfo(select.value)
+      view = mountStudy(stage, info.name)
+      reset()
+      hits.replaceChildren()
+      for (const name of info.inputs) {
+        if (name === 'clock') continue
+        const button = document.createElement('button')
+        button.textContent = name
+        button.onclick = () => pending.push({ name })
+        hits.append(button)
+      }
+      credit.textContent = 'Original study by Stray Signals'
+      if (info.credit) {
+        const link = document.createElement('a')
+        link.href = info.credit.href
+        link.textContent = info.credit.artist
+        credit.replaceChildren('After ', link)
+      }
+    }
+    function draw() {
+      const t = (performance.now() - start) / 1000
+      const next = Math.floor(t * 2)
+      if (beat !== next) pending.push({ name: 'clock', t: next / 2 })
+      beat = next
+      view.frame(t, pending)
+      pending = []
+      requestAnimationFrame(draw)
+    }
+    select.onchange = choose
+    document.querySelector('#clear').onclick = reset
+    choose()
+    draw()
+  </script>
+</html>

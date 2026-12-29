@@ -1,6 +1,6 @@
 // Canvas studies after Igor Spasić's Gȧrt. BSD-2-Clause, see upstream/gart/LICENSE.
-import { envelope } from './signals.js'
-import { mountSurface, mountDynamic } from './surface.js'
+import { envelope } from './timing.js'
+import { isDynamic, mountSurface, mountDynamic } from './surface.js'
 export { combinePictures } from './surface.js'
 
 const { sin, cos, PI, atan2, hypot, floor, max, min } = Math
@@ -104,33 +104,6 @@ function tapes([c, white, rust], rnd) {
       }
       c.restore()
     })
-  }
-}
-
-function lagoon([c, deep, foam], rnd) {
-  const palette = ['#0f3550', '#1f7a86', '#8fd0b4', '#f2e6b8', '#f5c49a', '#f2a183', '#e97c6a']
-  field(c, palette[6])
-  for (let i = -1; i < 6; i++) {
-    const wave = (x) =>
-      i * 281.6 -
-      (130 * x * (0.7 - x)) / 0.1225 +
-      58 * sin(16 * x + i * 4) +
-      30 * sin(29 * x + i * 2) +
-      13 * cos(39 * x + i * 3)
-    const edge = Array.from({ length: 415 }, (_, j) => [j * 4, wave(j / 414)])
-    const below = (dy) => [...edge.map(([x, y]) => [x, y + dy]), [1656, 2000], [0, 2000]]
-    polygon(c, below(0), palette[0])
-    polygon(c, below(172), palette[6])
-    for (let j = 0; j < 32; j++)
-      for (let k = 0; k < 140; k++) {
-        const x = k * 12 + rnd() * 10,
-          depth = j * 12 + 12 + rnd() * 10
-        const y = wave(x / 1656) + depth
-        const r = max(0.4, 8 - Math.abs(depth - 172) / 23 + rnd() * 2)
-        const color = palette[min(5, max(0, floor((depth + 125 * rnd() - 62) / 56)))]
-        dot(c, x, y, r, color)
-        dot(depth < 130 ? deep : foam, x, y, r, depth < 130 ? '#5ed8ca99' : '#fff0c49a')
-      }
   }
 }
 
@@ -328,14 +301,13 @@ function fractions(c, bass, reply) {
 
 const painters = {
   TapesB: tapes,
-  'Aestus Lagoon': lagoon,
   Flight: flight,
   Butterfly: butterfly,
   'Rects Over': rects,
   'SF11 A': rays,
 }
 
-export function renderPrint(c, name) {
+export function renderPrint(c, name, reducedMotion) {
   if (name === 'Fractions') return (levels) => fractions(c, ...levels)
   const paint = painters[name]
   const plates = Array.from({ length: 3 }, () => layer(c.canvas.width))
@@ -348,7 +320,7 @@ export function renderPrint(c, name) {
 }
 
 export function mountPrint(root, name, reducedMotion, fail) {
-  if (name === 'SF12' || name === 'Overtone') return mountDynamic(root, name, reducedMotion, fail)
+  if (isDynamic(name)) return mountDynamic(root, name, reducedMotion, fail)
   const surface = mountSurface(
     root,
     name,
@@ -356,7 +328,6 @@ export function mountPrint(root, name, reducedMotion, fail) {
     fail,
     renderPrint,
     new URL('./print-worker.js', import.meta.url),
-    name === 'Aestus Lagoon' ? 1656 : 1024,
   )
   const bass = envelope(),
     reply = envelope()

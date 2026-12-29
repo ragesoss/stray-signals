@@ -16,7 +16,7 @@ Two loops fold back over themselves. Follow a strip through a crossing by lookin
 
 A dark edge cuts cleanly through a cloud of dots. On the far side, the dots dissolve into peach.
 
-**Try** lighting the deep water with bass. Let a higher note find the foam.
+**Try** lowering Swell, then tapping Bass to send a single crest through the water. The next ridge picks it up a little later. Raise Swell and listen for the melody in the spray. Arpeggios skip along the surface and drums send two ripples apart.
 
 ## Flight
 

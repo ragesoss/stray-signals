@@ -1,4 +1,4 @@
-import { prints } from './gart.js'
+import { reference } from './catalogue.js'
 // Read the collection's small Markdown convention without injecting HTML.
 export function entries(markdown, programme) {
   const works = []
@@ -57,7 +57,7 @@ function row(work, i) {
   )
   const notes = element('div', '', 'notes')
   notes.append(...work.body.map(paragraph))
-  if (Object.hasOwn(prints, work.title)) {
+  if (reference(work.title)) {
     const open = element('button', 'Open study ↑', 'open-study')
     open.onclick = () => {
       const picker = document.getElementById('title')

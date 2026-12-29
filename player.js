@@ -1,5 +1,5 @@
 import { connect } from './live.js'
-import { prints, original, mountPrint } from './gart.js'
+import { catalogue as studies, galleryControls, reference, mountGallery } from './catalogue.js'
 import { band, synth, timeline, twoLights } from './signals.js'
 import { bandVoices, demoVoices } from './voices.js'
 import { study } from './art.js'
@@ -10,7 +10,6 @@ const player = get('player'),
   host = get('host')
 if (new URLSearchParams(location.search).get('demo') === 'mc') host.value = 'melody'
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
-const studies = ['Tidal', 'Epicycle', ...Object.keys(prints)]
 for (const name of studies) get('title').add(new Option(name, name))
 get('title').onchange = () => select(get('title').selectedIndex)
 let artwork,
@@ -26,13 +25,21 @@ let playing = false,
   request
 let fresh = true
 let ringUntil = 0
+let sketching = false
 
-const overtone = () => studies[index] === 'Overtone'
+const control = () => galleryControls[studies[index]]
+const levels = new Map()
 const buttons = ['bass', 'reply', 'third', 'pluck', 'drum'].map(get)
 
 function configureParts() {
-  const extended = overtone()
-  player.classList.toggle('overtone', extended)
+  const extended = control()
+  player.classList.toggle('five-parts', Boolean(extended))
+  if (extended) {
+    get('lens-label').textContent = extended.label
+    get('lens').setAttribute('aria-label', extended.label)
+    get('lens').value = levels.get(extended.key) ?? 100
+    get('lens-value').textContent = get('lens').value + '%'
+  }
   get('lens-control').hidden = !extended || motion.matches
   get('host').options[0].textContent = extended ? 'String Band' : 'Ugly Duckling String Band'
   const labels =
@@ -60,7 +67,7 @@ function interval() {
 
 function attacks(n) {
   const t = n * interval()
-  if (overtone())
+  if (control())
     return demoVoices(host.value, n, t).map((p, i) => ({ ...p, id: 'demo-' + n + '/' + i }))
   if (host.value === 'guitar') {
     if (n % 24 >= 15) return []
@@ -89,7 +96,7 @@ function draw(inputs = [], reset = false, stopped = false) {
     const state = stopped ? 'stopped' : playing || inputs.length ? 'running' : 'paused'
     const snapshot = frame(time, inputs, state, reset)
     let picture
-    if (overtone()) {
+    if (control()) {
       const pulses = snapshot.cues.filter((c) => c.name)
       pulses.push(...bandVoices(snapshot.cues.filter((c) => !c.name)))
       picture = {
@@ -97,7 +104,7 @@ function draw(inputs = [], reset = false, stopped = false) {
         reset: snapshot.reset,
         state,
         pulses,
-        values: { lens: get('lens').valueAsNumber / 100 },
+        values: { [control().key]: get('lens').valueAsNumber / 100 },
       }
     } else picture = mapping.map(snapshot)
     picture.reset ||= fresh
@@ -121,16 +128,22 @@ function tick() {
 
 // A single tap on the stopped print can ring out without starting the demo.
 // A deliberately paused performance keeps its frozen clock.
-function endAudition() {
-  if (!ringUntil) return
+function endAudition(keepDrawing = false) {
+  if (!ringUntil && !sketching) return
   cancelAnimationFrame(request)
+  if (sketching && keepDrawing) {
+    ringUntil = 0
+    nextStep = Math.ceil(time / interval())
+    return
+  }
+  sketching = false
   time = ringUntil = 0
   fresh = true
 }
 function audition() {
   if (time >= ringUntil) {
-    endAudition()
-    draw([], true, true)
+    endAudition(true)
+    if (!sketching) draw([], true, true)
     return
   }
   time = (performance.now() - origin) / 1000
@@ -139,7 +152,8 @@ function audition() {
 }
 
 function toggle() {
-  endAudition()
+  endAudition(true)
+  sketching = false
   if (!artwork) return
   playing = !playing
   get('play').textContent = playing ? 'Ⅱ   Pause' : '▶   Play'
@@ -168,16 +182,20 @@ function select(i) {
   if (parent === window && (location.hash.startsWith('#study=') || artwork)) {
     history.replaceState(null, '', '#study=' + encodeURIComponent(name))
   }
-  const print = Object.hasOwn(prints, name)
-  player.classList.toggle('print', print)
+  const print = reference(name)
+  player.classList.toggle('print', Boolean(print))
+  player.classList.toggle('wide-study', name === 'Aestus Lagoon' || name === 'Substrate')
   get('credit').hidden = !print
-  if (print) get('credit').href = original(name)
+  if (print) {
+    get('credit').href = print.href
+    get('credit').textContent = print.artist + ' ↗'
+  }
   player.querySelector('[role=alert]').textContent = ''
   artwork?.dispose()
   artwork = null
   try {
     artwork = print
-      ? mountPrint(surface, name, motion.matches, fail)
+      ? mountGallery(surface, name, motion.matches, fail)
       : study(name).mount(surface, { reducedMotion: motion.matches })
     fresh = true
     resize()
@@ -203,7 +221,7 @@ host.onchange = () => {
 buttons.forEach((button, i) => {
   button.onclick = () => {
     const id = 'tap-' + manual++
-    if (!overtone())
+    if (!control())
       return draw([
         { kind: 'attack', part: i === 0 ? 'bass' : host.value, t: time, strength: 1, id },
       ])
@@ -212,9 +230,10 @@ buttons.forEach((button, i) => {
         ? ['bass', 'chord', 'melody', 'pluck', 'drum']
         : ['bass', 'melody', 'chord', 'pluck', 'drum']
     const name = names[i]
-    if (!playing && (time === 0 || ringUntil)) {
+    if (!playing && (time === 0 || ringUntil || sketching)) {
+      sketching = studies[index] === 'Substrate'
       if (!ringUntil) {
-        origin = performance.now()
+        origin = performance.now() - time * 1000
         request = requestAnimationFrame(audition)
       }
       ringUntil = time + 3.5
@@ -223,6 +242,7 @@ buttons.forEach((button, i) => {
   }
 })
 get('lens').oninput = () => {
+  levels.set(control().key, get('lens').valueAsNumber)
   get('lens-value').textContent = get('lens').value + '%'
   draw()
 }

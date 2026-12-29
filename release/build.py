@@ -1,4 +1,4 @@
-"""Build the Mode Collapse kit from local, reviewed files only."""
+"""Build the browser library from local, reviewed files only."""
 import hashlib
 import io
 import json
@@ -43,11 +43,10 @@ def bundle(files, notice):
 
 
 def collect(selection, version):
-    host = selection['host']
     code = set(selection['shared'])
-    sources = {'package.json', 'package-lock.json', 'release/build.py', 'release/test.js',
-               'release/selection.json', 'release/README.md', 'release/GPL-3.0.txt', host['patch']}
-    sources.update([host['upgrade'], 'overtone.test.js'])
+    sources = {'package.json', 'package-lock.json', 'release/build.py', *TESTS,
+               'release/selection.json', 'release/README.md', 'example.html',
+               'release/stray-signals.d.ts'}
     notices = {}
     checksums = {}
 
@@ -60,13 +59,15 @@ def collect(selection, version):
         return record['license']
 
     default = selection['projectLicense']
-    notes = [f'Stray Signals {version}', f'Original project code · {terms(default)}',
-             f"Host patch · Mode Collapse ({host['license']})", host['source'], host['changes']]
+    notes = [f'Stray Signals {version}', f'Original project code · {terms(default)}']
     for name, study in selection['studies'].items():
         code.update(study['files'])
         license_id = terms(study.get('newCodeLicense', default))
         notes.extend(['', f"{name} · {study['artist']}", f'Stray Signals code · {license_id}'])
         if study['kind'] == 'original':
+            continue
+        if study['kind'] == 'interpretation':
+            notes.extend([study['inspiration'], study['changes']])
             continue
         original = study['upstream']
         sums = original['checksums']
@@ -83,6 +84,10 @@ def collect(selection, version):
                       f"Adaptation · {study['adapter']}", study['changes']])
 
     source = {file: Path(file).read_bytes() for file in sources | code}
+    # Keep the source archive runnable on its own, without the gallery or preview servers.
+    package = json.loads(source['package.json'])
+    package['scripts'] = {'test': 'node release/test.js', 'release': 'python3 release/build.py'}
+    source['package.json'] = (json.dumps(package, indent=2) + '\n').encode()
     for file, lines in checksums.items():
         source[file] = ''.join(sorted(lines)).encode()
     for file, text in notices.items():
@@ -90,19 +95,20 @@ def collect(selection, version):
     return code, source, '\n'.join(notes) + '\n'
 
 
+TESTS = ['release/test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js']
+
+
 def main():
-    for test in ['release/test.js', 'overtone.test.js']:
-        subprocess.run(['node', test], check=True)
+    subprocess.run(['node', 'release/test.js'], check=True)
     version = json.loads(Path('package.json').read_text())['version']
     selection = json.loads(Path('release/selection.json').read_text())
     code, source, notice = collect(selection, version)
     files = bundle(code, notice)
     files['licences/stray-signals.txt'] = notice.encode()
     files['licences/stray-signals-source.zip'] = archive(source)
-    files['mode-collapse.patch'] = source[selection['host']['patch']]
-    files['upgrade-rc.1.patch'] = source[selection['host']['upgrade']]
+    files['web/stray-signals.d.ts'] = source['release/stray-signals.d.ts']
+    files['web/example.html'] = source['example.html']
     files['LICENSE'] = source['LICENSE']
-    files['GPL-3.0.txt'] = source['release/GPL-3.0.txt']
     files['README.md'] = source['release/README.md']
     manifest = dict(version=version, **selection)
     files['manifest.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()

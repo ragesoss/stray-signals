@@ -2,7 +2,7 @@
 
 [Starting brief](../BRIEF.md) · [What the players provide](hosts.md)
 
-This is a design sketch, version 0. There is no package to install. Local browser modules handle attacks and named pulses. A catalogue entry needs no module at all.
+For the shipped interface, start with the [v0.2.0 browser API](../release/README.md). Each host chooses how to turn events into timed pulses and values for `mountStudy`. The sections below document the original design sketch, development previews and the internal vocabulary of each drawing. The proposed cue and mapping types are exploratory.
 
 ## Three things that change independently
 
@@ -123,7 +123,7 @@ The host handles cue timing and deduplication before calling `map`. Here the pul
 
 ## Using the prototype
 
-Import `band`, `synth`, `timeline` and `twoLights` from [signals.js](../signals.js) and `study` from [art.js](../art.js). The demo in [player.js](../player.js) owns its clock. A live integration should call the same modules from the existing host loop.
+Import `band`, `synth`, `timeline` and `twoLights` from [signals.js](../signals.js) and `study` from [art.js](../art.js). The demo in [player.js](../player.js) owns its clock. This prototype shows how the gallery maps two different hosts onto the same internal signals.
 
 ```js
 const frame = timeline(runId)
@@ -164,3 +164,13 @@ Tidal and Epicycle mount synchronously. The Gȧrt studies use the same pulses an
 The chord event carries harmonic context even when the pad is off. Pitch class influences where a gesture begins. Unpitched attacks take successive positions within their part. Muting a visual voice blocks new attacks and lets earlier ones ring out. Audio and the clock continue.
 
 [The renderer](../overtone.js) samples both sides of each vibrating string. At rest string k has k leaves and receives a share of the paper proportional to 1/k. Refraction changes the spacing exponent and the strength of a radial displacement inside the sun. The displacement vanishes smoothly at the rim. At zero, both effects disappear while the sun and notes still move. Reduced motion holds the geometry and uses gentle changes in ink density.
+
+## Aestus Lagoon
+
+[The sea](../lagoon.js) uses the same [clock and five parts](../voices.js) as Overtone. Swell controls the underlying crests. Their movement continues through rests while the clock ticks. Bass sends a wave across the field with a 130 ms delay between ridges. Chords tilt and lift the water, melody throws a plume of foam, plucks skip along a crest and drum hits send smaller ripples apart. Reduced motion keeps the positions fixed and changes the tint.
+
+## Substrate
+
+[The drawing](../substrate.js) starts empty. A chord introduces a new pair of opposite cracks and sets the palette offset. Bass starts a long two-way seam. Melody takes a perpendicular from an older line. Plucks try three nearby branches, drums two. When there is no usable parent yet, an attack seeds a pair. Pitch class guides the starting angle or branch location. Strength affects speed and ink, and clock intervals set the overall growth speed.
+
+Each tip stops at the page edge or another crack. A bass tip can start up to three subsequent generations, a chord tip two and a melody tip one. Earlier gestures can therefore keep growing after a visual voice is muted. The field is sampled in 60 steps per second, ordered by onset. When the sheet fills, a thin wash leaves a faint impression under the next one. Reduced motion draws complete paths on each attack and omits follow-on growth. Stop or a clock discontinuity clears the sheet.

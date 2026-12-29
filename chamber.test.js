@@ -1,8 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chamber, positionAt, distanceAt } from './chamber.js'
-import { combinePictures } from './gart.js'
-import { chamberPulses } from './mode-stage.js'
+import { combinePictures } from './surface.js'
 
 const bass = (t) => ({ name: 'flare', amount: 0.95, t })
 const melody = (t) => ({ name: 'reply', amount: 0.95, t })
@@ -43,30 +42,6 @@ test('melody can split the previous outgoing branch and wind to a stop', () => {
   const lastTurn = Math.abs(points.at(-1).h - points.at(-2).h)
   assert.ok(lastTurn > firstTurn * 3)
   assert.ok(Math.abs(points.at(-1).h - points[0].h) > Math.PI * 2)
-})
-
-test('MC sends held bass and pitch classes, ignoring unrelated events and zero strength', () => {
-  const queue = [
-    { kind: 'bassheld', t: 0.1, at: 320 },
-    { kind: 'melody', t: 0.1, at: 740 },
-    { kind: 'arp', t: 0.2, at: 95 },
-    { kind: 'step', t: 0.3 },
-    { kind: 'drum', t: 0.3 },
-    { kind: 'bass', t: 0.3, v: 0 },
-  ]
-  const pulses = chamberPulses(queue)
-  assert.deepEqual(
-    pulses.map((p) => p.name),
-    ['flare', 'reply', 'knock', 'flare'],
-  )
-  assert.equal(pulses[1].pitch, 740)
-  const shot = chamber()(0.32, pulses)
-  assert.deepEqual(
-    shot.vertices.map((v) => v.t),
-    [0.1, 0.2],
-  )
-  assert.ok(shot.tracks.some((p) => p.start === 0.2 && p.kind === 'delta'))
-  assert.equal(shot.tracks.filter((p) => p.end === 0.2).length, 0)
 })
 
 test('coalescing frames preserves exact onset times and drops pre-reset attacks', () => {

@@ -63,19 +63,3 @@ export function twoLights(replyPart) {
     },
   }
 }
-
-export function envelope() {
-  let last = 0,
-    light = 0
-  return (picture, name) => {
-    const decay = (dt) => Math.exp(-dt / 0.4)
-    light = picture.reset ? 0 : light * decay(picture.t - last)
-    for (const pulse of picture.pulses) {
-      if (pulse.name === name) {
-        light = Math.max(light, pulse.amount * decay(picture.t - pulse.t))
-      }
-    }
-    last = picture.t
-    return light
-  }
-}

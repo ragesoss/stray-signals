@@ -1,10 +1,22 @@
 import { plate } from './sf12.js'
 import { overtone } from './overtone.js'
+import { lagoon } from './lagoon.js'
+import { substrate, paperWidth } from './substrate.js'
+
+const paintings = {
+  SF12: { paint: plate, width: 1024 },
+  Overtone: { paint: overtone, width: 1024 },
+  Substrate: { paint: substrate, width: paperWidth },
+  'Aestus Lagoon': { paint: lagoon, width: 1656 },
+}
+
+export function isDynamic(name) {
+  return Object.hasOwn(paintings, name)
+}
 
 export function renderDynamic(context, name, reducedMotion) {
-  if (name === 'Overtone') return overtone(context, reducedMotion)
-  if (name === 'SF12') return plate(context, reducedMotion)
-  throw Error('Unknown study ' + name)
+  if (!isDynamic(name)) throw Error('Unknown study ' + name)
+  return paintings[name].paint(context, reducedMotion)
 }
 
 export function mountDynamic(root, name, reducedMotion, fail) {
@@ -15,6 +27,7 @@ export function mountDynamic(root, name, reducedMotion, fail) {
     fail,
     renderDynamic,
     new URL('./stray-signals-worker.js', import.meta.url),
+    paintings[name].width,
   )
 }
 
@@ -82,6 +95,7 @@ export function mountSurface(
   }
   root.append(canvas)
   return {
+    canvas,
     resize() {},
     draw: render,
     dispose() {

@@ -1,5 +1,5 @@
 // The photographic plate. Adapted from SF12.kt by Igor Spasić (BSD-2-Clause).
-import { envelope } from './signals.js'
+import { envelope } from './timing.js'
 import { chamber, randomSource, distanceAt, positionAt } from './chamber.js'
 
 const { PI, min, max, floor, ceil, cos, sin } = Math

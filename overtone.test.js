@@ -1,65 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { beatClock, magnification, resonator } from './overtone.js'
-import { bandVoices, demoVoices } from './voices.js'
-import { modeFrames } from './stray-signals.js'
+import { magnification, resonator } from './overtone.js'
+import { beatClock } from './timing.js'
 import { combinePictures } from './surface.js'
 
 const sample = (t, pulses = [], lens = 1) => ({ t, pulses, values: { lens } })
 const tick = (t) => ({ name: 'clock', beats: 0.25, t })
 const hit = (name, pitch = 0) => ({ name, t: 0, source: name, pitch, amount: 1 })
-
-test('five voices and the unswung clock share a read-only Mode Collapse queue', () => {
-  const row = (seq, kind, data) => Object.freeze({ seq, kind, t: 2, ...data })
-  const queue = Object.freeze([
-    row(0, 'step', { k: 0 }),
-    row(1, 'chord', { root: 4, dur: 2 }),
-    row(2, 'bassheld', { at: 0, dur: 2 }),
-    row(3, 'melody', { at: 375.1 }),
-    row(4, 'arp', { at: 700 }),
-    row(5, 'drum', { part: 'kick', v: 0.4 }),
-    row(5, 'drum', { part: 'kick' }),
-    row(6, 'glint', { ghost: 1 }),
-    row(7, 'stab', { v: 0 }),
-    row(8, 'glint', { t: 2.1 }),
-  ])
-  const frame = modeFrames('Overtone')
-  const { pulses } = frame(2, queue)
-  assert.deepEqual(
-    pulses.map((p) => p.name),
-    ['clock', 'chord', 'bass', 'melody', 'pluck', 'drum'],
-  )
-  assert.equal(pulses[1].pitch, 400)
-  assert.equal(pulses[2].pitch, 0)
-  assert.equal(pulses[2].duration, 2)
-  assert.equal(pulses[3].pitch, 375.1)
-  assert.equal(pulses[5].source, 'kick')
-  assert.equal(pulses[5].amount, 0.4)
-  assert.deepEqual(frame(2.05, queue).pulses, [])
-  assert.equal(frame(2.1, queue).pulses[0].source, 'glint')
-  assert.deepEqual(frame(null, queue).pulses, [])
-  assert.deepEqual(frame(2, queue).pulses, pulses)
-})
-
-test('the band uses actual member attacks and its beat, without inferring pitch', () => {
-  const cues = ['beat', 'bass', 'guitar', 'fiddle', 'banjo', 'mandolin', 'dobro', 'other'].map(
-    (part) => ({ part, t: 1 }),
-  )
-  const pulses = bandVoices(cues)
-  assert.deepEqual(
-    pulses.map((p) => p.name),
-    ['clock', 'bass', 'chord', 'melody', 'pluck', 'drum', 'melody'],
-  )
-  assert.ok(pulses.every((p) => p.pitch === undefined))
-  assert.deepEqual(
-    demoVoices('guitar', 16, 10).map((p) => p.name),
-    ['clock'],
-  )
-  assert.deepEqual(
-    demoVoices('melody', 48, 10).map((p) => p.name),
-    ['clock'],
-  )
-})
 
 test('tempo changes preserve accumulated beats, and missing ticks stop extrapolation', () => {
   const clock = beatClock()

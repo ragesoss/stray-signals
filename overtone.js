@@ -1,38 +1,12 @@
 // A playable adaptation of Igor Spasić's Overtone.kt (upstream/gart/LICENSE).
 // The paper, the 1/k spacing and the k antinodes are the resting print.
+import { beatClock } from './timing.js'
+
 const { sin, cos, exp, PI, abs, tanh, min, max } = Math
 const count = 45
 const radius = 348.16
 const bell = (x) => exp(-x * x)
 const clamp = (x) => min(1, max(0, x))
-
-// Steps in MC are unswung sixteenths. In the band we receive whole beats.
-// Coast through brief gaps at the last tempo. A missed burst of steps
-// mustn't be interpreted as one very long beat.
-export function beatClock() {
-  let last,
-    beats = 0,
-    period
-  const coast = (seconds) => Math.min(seconds, 2) / period
-  return (now, ticks) => {
-    for (const tick of ticks) {
-      if (tick.t > now || tick.t <= last) continue
-      if (last != null) {
-        const dt = tick.t - last
-        const measured = dt / tick.beats
-        if (period && measured > 1.4) {
-          beats += coast(dt)
-        } else {
-          // A large tempo edit takes effect here, keeping the orbit continuous.
-          beats += period && abs(measured - period) > 0.02 ? coast(dt) : tick.beats
-          period = measured
-        }
-      }
-      last = tick.t
-    }
-    return beats + (period ? coast(max(0, now - last)) : 0)
-  }
-}
 
 function note(pulse, index) {
   const { name, t, source, pitch } = pulse

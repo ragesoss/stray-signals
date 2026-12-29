@@ -2,7 +2,7 @@
 
 [Starting brief](../BRIEF.md) · [Draft interface](interface.md)
 
-For the **four-study Mode Collapse release**, use the [source integration](../release/README.md) and [page patch](../release/mode-collapse.patch). It targets [acfe7bf](https://github.com/ragesoss/mode-collapse/tree/acfe7bf0f9795465ee7cb68f090021366aad0f55), ships the shared SF12 and Overtone worker beside its module in the versioned app directory and adds credits and source links to About. The normal landing tab is preserved unless a study link opens the stage.
+Use the [browser API](../release/README.md) for new integrations. The player chooses the studies, maps its events to pulses and owns its controls. The following notes describe the development previews. Hosts using `installModeCollapse()` can keep [v0.1.0](https://github.com/ragesoss/stray-signals/releases/tag/v0.1.0) until they implement their own adapter.
 
 ## Development previews
 

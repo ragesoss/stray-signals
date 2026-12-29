@@ -17,12 +17,12 @@ Igor Spasić, [Gȧrt revision b1d72bb12787bf58975272a1e7d43d32d7f31dc3](https://
 
 ## Comparison
 
-Compared the resting Canvas compositions with the artist’s thumbnail references at this revision. Use the credit link on each study to compare the full print. The studies keep the aspect ratio and the main marks. Canvas antialiasing, fixed browser random sequences and reduced detail change individual edges. Six drawings use cached ink and translucent highlights. Fractions redraws geometry around fixed centres. Those seven use a 400 ms decay. [Overtone](../../overtone.js) resamples a bank of vibrating strings on the audible clock. [SF12](../../docs/interface.md#sf12) develops its traces over time. Stop restores the opening frame.
+Compared the resting Canvas compositions with the artist’s thumbnail references at this revision. Use the credit link on each study to compare the full print. The studies keep the aspect ratio and the main marks. Canvas antialiasing, fixed browser random sequences and reduced detail change individual edges. Five drawings use cached ink and translucent highlights. Fractions redraws geometry around fixed centres. Those six use a 400 ms decay. [Aestus Lagoon](../../lagoon.js) carries a field of dots on independently moving waves. [Overtone](../../overtone.js) resamples a bank of vibrating strings on the audible clock. [SF12](../../docs/interface.md#sf12) develops its traces over time. Stop restores the opening frame.
 
 | Work | Correspondence and changes |
 | --- | --- |
 | TapesB | Seven and eight vertices, folded 120-unit strips and clipped scratch lines. Fixed traversal, simpler grain and different folds. |
-| Aestus Lagoon | Lagoon palette, 281.6-unit bands, depth-dependent dots. Sinusoidal crests and jittered dots replace spline fitting and cell relaxation. |
+| Aestus Lagoon | Lagoon palette, 281.6-unit bands, smoothed crests and depth-dependent dots. Seeded spacing replaces cell relaxation. A rolling current, travelling wakes and spray respond to five voices. |
 | Flight | Offset tiles and lines with the tiled log-polar transform. Approximate palette and nearest sampling. |
 | Butterfly | Clipped Voronoi scales, diagonal growth, pupil waves and ridges. Simplified sites, gradients and colour field, without the shadow pass. |
 | Rects Over | Shuffled 14 by 14 quadrilaterals. Canvas clipping and a bounds estimate replace Skia intersection tests. |

@@ -1,4 +1,4 @@
-import { envelope } from './signals.js'
+import { envelope } from './timing.js'
 
 const { sin, cos, PI } = Math
 const colors = ['110,236,211', '255,152,96']
@@ -69,6 +69,7 @@ export function study(id) {
       const levels = [envelope(), envelope()]
       let w, h
       return {
+        canvas,
         resize(width, height, ratio) {
           w = width
           h = height
