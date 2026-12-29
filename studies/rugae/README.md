@@ -12,10 +12,25 @@ Spasić [committed Rugae on 15 June 2026](https://github.com/igr/gart/commit/518
 
 ## Playing the drawing
 
+In the [study room](http://127.0.0.1:8000/studies/?gart&study=Rugae), select **Manual only**. Try a soft Bass at C5, then a strong one at C2. Switch to Chords and play C, F, G, C. Listen with a host by sending the following pulses on the host clock.
+
+```js
+view.frame(0, [
+  { name: 'chord', pitch: 0, amount: 0.8, duration: 2 },
+  { name: 'bass', pitch: -1600, amount: 1, duration: 0.35 },
+])
+view.frame(0.08)
+```
+
+Keep calling `frame` between notes. Send each note once. Zero cents is the host’s reference pitch.
+
+- Bass sends a pressure wave **across** the folds for 620 ms at normal speed. Depth increases as pitch falls from +1000 to −1400 cents. Strength and depth together determine the reach. A soft or high attack stays local. At the lowest, strongest end the entire sheet kicks out and springs back. A long note sustains the travelling ripples after the kick.
+- A chord root sets a colour by pitch class. Send its duration for a sustained colour. Strength governs the angle through which the ink turns around the neutral axis, preserving the white edge. The transition takes 320 ms. When several pitches arrive at the same instant their directions on the colour wheel combine, weighted by strength. If they cancel, the lowest pitch class sets the colour. A later chord takes over from the current hue. After release, the print returns to the original palette.
+
 - Zero cents starts above the centre. Each semitone turns clockwise by 30 degrees. Each octave moves 54 pixels out, up to four octaves in either direction. A note lands at the nearest point on the living edge. Unpitched hits step through the spokes by voice and accumulated clock beats. The clock alone leaves the print still.
 - Two waves travel in opposite directions along the ring, measured by arc length. The stronger front advances with the ring for bass and pluck, against it for melody, chord and drum. Bass travels 540 pixels per second at normal speed. Pluck travels twice as fast. Strength shapes both light and displacement. Duration delays the release by up to eight seconds.
 - The edge pushes along its local normal. Neighbouring folds yield within 60 pixels. The browser samples the cached pen strokes through this displacement field on each frame. Overlapping voices combine before sampling. Once the last ripple subsides, the original pixels return.
-- Drift ranges from half speed to 1.25 times speed. Reduced motion fixes the geometry and lets light rise and fade at the strike.
+- Drift ranges from half speed to 1.25 times speed. Reduced motion fixes the geometry and lets light rise and fade at the strike. The palette turns through a smaller angle.
 
 ## Checks
 

@@ -286,6 +286,10 @@ function tick(stamp) {
   const due = frame.pulses.filter(
     (p) => p.name === 'clock' || (!manual && voices.get(p.name).enabled),
   )
+  // Let the bass occupy its own octave in the six prints. Both panes
+  // hear the same register, and a key played by hand keeps its pitch.
+  if (panes.some((p) => p.info.credit.collection === 'Gȧrt'))
+    for (const p of due) if (p.name === 'bass') p.pitch -= 1200
   for (const p of panes) p.draw(due)
   if (due.length) indicate(frame.beat)
   for (const hit of due) {

@@ -159,9 +159,122 @@ function excite(path, field, note, now, reduced) {
   }
 }
 
+// A single pitched chord event is a root. Simultaneous tones share the
+// wheel. Take the short route to the next colour, even through the seam.
+const turn = (a) => Math.atan2(sin(a), cos(a))
+function hueAt(wash, now) {
+  if (!wash) return 0
+  const age = now - wash.start
+  const phase = wash.x ** 2 + wash.y ** 2 < 1e-12 ? wash.low : Math.atan2(wash.y, wash.x)
+  const target = turn(phase + (Math.PI * 5) / 12) * wash.gain
+  const to = ease(age / 0.32)
+  const release = ease((age - max(0.5, wash.hold)) / 0.95)
+  if (release === 1) return 0
+  return (target + turn(wash.from - target) * (1 - to)) * (1 - release)
+}
+
+function chord(wash, pitch, gain, start, hold) {
+  const phase = ((((round(pitch / 100) % 12) + 12) % 12) * Math.PI) / 6
+  if (wash?.start !== start) {
+    // A short accent on a sustained root can extend the chord, never cut it off.
+    if (wash?.single === phase && start < wash.start + wash.hold) {
+      hold = max(hold, wash.start + wash.hold - start)
+      gain = max(gain, wash.gain)
+    }
+    wash = {
+      start,
+      from: hueAt(wash, start),
+      single: phase,
+      low: phase,
+      x: 0,
+      y: 0,
+      gain: 0,
+      hold: 0,
+    }
+  }
+  if (phase !== wash.single) wash.single = null
+  wash.low = min(wash.low, phase)
+  wash.x += gain * cos(phase)
+  wash.y += gain * sin(phase)
+  wash.gain = max(gain, wash.gain)
+  wash.hold = max(hold, wash.hold)
+  return wash
+}
+
+// The contours reuse ink colours. Index the print once, then rotate
+// each distinct ink about the grey axis, preserving the white edge.
+export function palette(data) {
+  const pixels = new Uint32Array(data.buffer, data.byteOffset, data.length / 4)
+  const colours = new Map()
+  const index = new Uint32Array(pixels.length)
+  for (let i = 0; i < pixels.length; i++) {
+    let id = colours.get(pixels[i])
+    if (id === undefined) {
+      id = colours.size
+      colours.set(pixels[i], id)
+    }
+    index[i] = id
+  }
+  const base = new Uint8ClampedArray(Uint32Array.from(colours.keys()).buffer)
+  const rotated = new Uint8ClampedArray(base)
+  const lookup = new Uint32Array(rotated.buffer)
+  const image = new Uint8ClampedArray(data.length)
+  const frame = new Uint32Array(image.buffer)
+  let previous
+  return (angle) => {
+    if (!angle) return data
+    if (angle === previous) return image
+    previous = angle
+    const a = cos(angle),
+      b = sin(angle) / sqrt(3)
+    for (let i = 0; i < base.length; i += 4) {
+      const r = base[i],
+        g = base[i + 1],
+        v = base[i + 2]
+      const neutral = ((r + g + v) / 3) * (1 - a)
+      rotated[i] = neutral + r * a + (v - g) * b
+      rotated[i + 1] = neutral + g * a + (r - v) * b
+      rotated[i + 2] = neutral + v * a + (g - r) * b
+    }
+    for (let i = 0; i < pixels.length; i++) frame[i] = lookup[index[i]]
+    return image
+  }
+}
+
+// A pressure front travels out across the folds, independently of the
+// two ripples on the edge. At the bottom of the register the whole
+// sheet recoils. The attack has its own short life even for a held bass.
+function thump(field, point, { pitch, gain, start }, now) {
+  const age = now - start
+  if (age <= 0 || age >= 0.62) return 0
+  const depth = ease((1000 - pitch) / 2400)
+  const energy = gain * (0.32 + 0.68 * depth)
+  const attack = ease(age / 0.07) * (1 - ease((age - 0.07) / 0.55))
+  const radius = 12 + 20 * energy + 11 * ease(age / 0.4)
+  const x = point.x / step,
+    y = point.y / step
+  const head = 0.19 + 0.98 * ease(age / 0.58)
+  for (let j = max(0, floor(y - radius)); j <= min(side - 1, y + radius); j++) {
+    for (let i = max(0, floor(x - radius)); i <= min(side - 1, x + radius); i++) {
+      const dx = i - x,
+        dy = j - y
+      const d = sqrt(dx * dx + dy * dy) / radius
+      if (d >= 1) continue
+      const crest = max(0, 1 - 4 * (d - head) ** 2)
+      const pull = energy * attack * (1 - d * d) * crest * crest
+      const k = j * side + i
+      field.x[k] += dx * pull * 0.11
+      field.y[k] += dy * pull * 0.11
+      field.light[k] += 0.24 * pull
+      field.tint[k] += 0.12 * pull
+    }
+  }
+  return 0.074 * ease((energy - 0.38) / 0.62) * attack * (0.7 + 0.3 * cos((age - 0.07) * 24))
+}
+
 export function motion(path, reduced = false) {
   const field = { x: grid(), y: grid(), light: grid(), tint: grid() }
-  let last, anchor, position, speed, serial, beats, notes
+  let last, anchor, position, speed, serial, beats, notes, wash
   return ({ t, reset, resetAt, pulses = [], values }) => {
     const rate = 0.5 + 0.5 * max(0, min(1.5, values?.drift ?? 1))
     if (last == null || reset || t < last) {
@@ -170,6 +283,7 @@ export function motion(path, reduced = false) {
       speed = rate
       serial = {}
       notes = []
+      wash = undefined
     }
     const now = position + (t - anchor) * speed
     for (const p of pulses) {
@@ -188,8 +302,10 @@ export function motion(path, reduced = false) {
       }
       const start = position + ((p.t ?? t) - anchor) * speed
       const hold = min(8, max(0, p.duration ?? 0)) * speed
+      if (voice === voices.chord)
+        wash = chord(wash, pitch, p.amount * (reduced ? 0.4 : 1), start, hold)
       if (now < start + hold + voice.release)
-        notes.push({ voice, at: origin(path, pitch), gain: p.amount, start, hold })
+        notes.push({ voice, pitch, at: origin(path, pitch), gain: p.amount, start, hold })
     }
     if (rate !== speed) {
       anchor = t
@@ -200,7 +316,11 @@ export function motion(path, reduced = false) {
     notes = notes.filter((n) => now < n.start + n.hold + n.voice.release)
     if (!notes.length) return
     for (const a of Object.values(field)) a.fill(0)
-    for (const note of notes) excite(path, field, note, now, reduced)
+    let zoom = 0
+    for (const note of notes) {
+      excite(path, field, note, now, reduced)
+      if (!reduced && note.voice === voices.bass) zoom += thump(field, path[note.at], note, now)
+    }
     for (let i = 0; i < field.light.length; i++) {
       if (!field.light[i]) continue
       field.x[i] = 20 * tanh(field.x[i])
@@ -208,7 +328,7 @@ export function motion(path, reduced = false) {
       field.tint[i] = (reduced ? 14 : 50) * tanh(field.tint[i])
       field.light[i] = (reduced ? 24 : 66) * tanh(field.light[i])
     }
-    return field
+    return { ...field, zoom: min(0.1, zoom), hue: hueAt(wash, now) }
   }
 }
 
@@ -260,7 +380,7 @@ function warp(src, dst, { x, y, light, tint }) {
 
 let original
 function paint(c, reduced) {
-  let play, frame
+  let play, frame, dye
   let resting = false
   function draw(time) {
     if (!play) {
@@ -270,6 +390,7 @@ function paint(c, reduced) {
         }
       play = motion(original.path, reduced)
       frame = c.createImageData(1200, 1200)
+      dye = palette(original.image.data)
     }
     const { image } = original
     const field = play(time)
@@ -279,9 +400,14 @@ function paint(c, reduced) {
       return
     }
     resting = false
-    frame.data.set(image.data)
-    warp(image.data, frame.data, field)
+    const ink = dye(field.hue)
+    frame.data.set(ink)
+    warp(ink, frame.data, field)
     c.putImageData(frame, 0, 0)
+    if (field.zoom > 0.0001) {
+      const border = 600 * field.zoom
+      c.drawImage(c.canvas, -border, -border, 1200 + 2 * border, 1200 + 2 * border)
+    }
   }
   if (!original && !reduced) draw.opening = print(c)
   return draw
@@ -300,7 +426,7 @@ export const studies = [
     description:
       'A ring of fifty points grows crowded. Neighbours pull together, other points push apart and the ring folds back on itself. The older curves show through in teal and ember. One white line traces the newest fold.',
     response:
-      'Play a note to send two ripples along the white line. Follow them as they bend and light the folds beneath. Bass sends a broad, slow wave and plucks race ahead. Step up an octave to start farther from the centre.',
+      'Each note sends two ripples along the white line. Bass pushes across the folds. A low, loud note can move the whole drawing. Chords turn the palette, leaving the white line lit. Follow a pluck as it races ahead.',
     width: 1200,
     height: 1200,
     paint,

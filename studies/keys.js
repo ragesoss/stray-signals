@@ -7,6 +7,7 @@ const label = (note) => names[(note + 72) % 12] + (4 + Math.floor(note / 12))
 // This keyboard only sends pulses. A host can use a different reference pitch.
 export function playPrint(panel, canvas, name, strike) {
   const voice = panel.querySelector('select')
+  const register = panel.querySelector('.register')
   const level = panel.querySelector('input')
   const pitch = panel.querySelector('.pitch')
   const keys = panel.querySelector('.keys')
@@ -14,13 +15,17 @@ export function playPrint(panel, canvas, name, strike) {
   if (!voice.options.length) {
     for (const [value, label] of Object.entries(parts)) voice.add(new Option(label, value))
     voice.value = 'melody'
+    for (let octave = 1; octave <= 7; octave++) register.add(new Option('C' + octave, octave))
+    register.value = '4'
   }
   level.oninput = () => (panel.querySelector('output').value = level.value + '%')
   voice.onchange = () => panel.style.setProperty('--voice', circles ? voiceInks[voice.value] : '')
   voice.onchange()
   panel.querySelector('p').textContent = circles
     ? 'Tap or drag to play. Each column holds one pitch class. An octave moves one row up.'
-    : 'Choose Manual only to play the drawing one note at a time.'
+    : name === 'Rugae'
+      ? 'Choose Bass and C2 for a deep thump. Switch to Chords to turn the colours.'
+      : 'Choose Manual only to play the drawing one note at a time.'
   pitch.textContent = ''
   keys.replaceChildren()
   function hit(cents) {
@@ -37,15 +42,20 @@ export function playPrint(panel, canvas, name, strike) {
   names.forEach((label, i) => {
     const button = document.createElement('button')
     button.textContent = label
-    button.setAttribute('aria-label', label + '4')
     if (label.length === 1) white++
     else {
       button.className = 'sharp'
       button.style.left = (white * 100) / 7 + '%'
     }
-    button.onclick = () => hit(100 * i)
+    button.onclick = () => hit(100 * i + 1200 * (register.value - 4))
     keys.append(button)
   })
+  register.onchange = () => {
+    for (const key of keys.children)
+      key.setAttribute('aria-label', key.textContent + register.value)
+    pitch.textContent = ''
+  }
+  register.onchange()
 
   if (!circles) return
   canvas.style.cursor = 'crosshair'

@@ -464,7 +464,7 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Play a note to send two ripples along the white line. Follow them as they bend and light the folds beneath. Bass sends a broad, slow wave and plucks race ahead. Step up an octave to start farther from the centre.",
+      "changes": "The worker grows 640 steps of a seeded ring and draws 129 contours. Attacks travel by arc length along the final edge. Bass also pushes across the folds and chord pitches rotate the ink palette.",
       "files": [
         "studies/rugae/growth.js",
         "studies/rugae/index.js"

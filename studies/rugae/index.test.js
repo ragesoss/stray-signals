@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { contours } from './growth.js'
-import { colour, motion, pathOf } from './index.js'
+import { colour, motion, palette, pathOf } from './index.js'
 
 test('The seed folds and spreads with reproducible ages and two cool85 cycles', () => {
   const grow = (n) => Array.from(contours(n), ({ x, y }) => ({ x: x.slice(), y: y.slice() }))
@@ -91,4 +91,40 @@ test('Reduced motion holds the lit bend still. A drift change preserves phase.',
   play({ t: 0, pulses: [note()] })
   play({ t: 0.25, values: { drift: 0 } })
   assert.deepEqual(play({ t: 0.75, values: { drift: 0 } }), sample(0.5, [note()]))
+})
+
+test('Bass crosses the folds with a brief kick, full-sheet only at depth and strength', () => {
+  const low = note('bass', -2400)
+  const high = note('bass', 1000)
+  const strong = sample(0.09, [low])
+  assert.ok(strong.zoom > 0.065)
+  assert.equal(sample(0.09, [high]).zoom, 0)
+  assert.equal(sample(0.09, [{ ...low, amount: 0.2 }]).zoom, 0)
+  assert.equal(sample(0.09, [low], 1, true).zoom, 0)
+  assert.equal(sample(0.7, [{ ...low, duration: 4 }]).zoom, 0)
+  // A region away from the narrow travelling fronts also moves.
+  assert.ok(strong.y[40 * 121 + 60] > 1)
+})
+
+test('Chord roots shift all the inks, cross the seam smoothly and hold through an accent', () => {
+  const roots = Array.from({ length: 12 }, (_, i) => note('chord', 100 * i))
+  assert.equal(new Set(roots.map((r) => sample(0.4, [r]).hue)).size, 12)
+  const c = { ...roots[0], duration: 3 }
+  const start = sample(0.5, [c]).hue
+  assert.equal(start, sample(0.5, [note('chord', 1200)]).hue)
+  assert.equal(start, sample(2, [c, { ...note('chord', 0, 0.7), amount: 0.4 }]).hue)
+  const events = [c, note('chord', 500, 0.9)]
+  const play = motion(path)
+  for (const pulse of events) play({ t: pulse.t, pulses: [pulse] })
+  assert.deepEqual(play({ t: 1.05 }), sample(1.05, events))
+  assert.ok(Math.abs(Math.sin(sample(0.901, events).hue) - Math.sin(start)) < 0.001)
+  assert.equal(sample(2.5, events).hue, 0)
+  assert.equal(sample(0.5, [roots[0], roots[6]]).hue, sample(0.5, [roots[6], roots[0]]).hue)
+  const raw = Uint8ClampedArray.of(255, 255, 255, 255, 180, 40, 30, 255, 180, 40, 30, 255)
+  const ink = palette(raw)
+  const turned = ink(start)
+  assert.deepEqual(turned.slice(0, 4), raw.slice(0, 4))
+  assert.notDeepEqual(turned.slice(4), raw.slice(4))
+  assert.deepEqual(turned.slice(4, 8), turned.slice(8, 12))
+  assert.equal(ink(0), raw)
 })

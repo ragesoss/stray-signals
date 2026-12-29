@@ -204,6 +204,7 @@ button:disabled {opacity:.5; cursor:default}
 .keyboard p {font: .82rem/1.45 system-ui,sans-serif; color:var(--soft); margin:.4rem 0}
 .touch, .touch label {display:flex; align-items:center; gap:.6rem; flex-wrap:wrap}
 .touch select {border:1px solid var(--line); border-left:4px solid var(--voice,var(--line)); border-radius:.3rem; padding:.28rem}
+.touch .register {border-left:1px solid var(--line)}
 .touch input {width:clamp(3.5rem,8vw,7rem)}
 .touch output {width:4ch}
 .pitch {margin-left:auto; color:var(--red)}
@@ -212,6 +213,8 @@ button:disabled {opacity:.5; cursor:default}
 .keys .sharp {position:absolute; width:9%; height:60%; transform:translateX(-50%); background:var(--ink); color:var(--paper); font-size:.66rem; border:0}
 .keys .pressed, .keys button:active {background:var(--voice,var(--red)); color:white}
 @media(max-width:740px) {
+  .touch,.touch label {gap:.35rem}
+  .touch select {padding:.2rem .1rem}
   #works:not(.pair) .notes:has(.keyboard:not([hidden])) {display:flex; flex-direction:column}
   #works:not(.pair) .notes:has(.keyboard:not([hidden])) .settings {order:-2; margin-top:.6rem}
   #works:not(.pair) .keyboard {order:-1; margin-bottom:0}
