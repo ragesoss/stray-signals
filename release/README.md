@@ -1,6 +1,6 @@
 # Stray Signals · Browser API
 
-**Version 0.9.0-soundings.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.9.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
