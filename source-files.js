@@ -228,7 +228,7 @@ export default {
     ],
     adaptation: [
       ["studies/rugae/growth.js", "JavaScript", 165],
-      ["studies/rugae/index.js", "JavaScript", 434],
+      ["studies/rugae/index.js", "JavaScript", 441],
     ],
   },
   "Awaking": {

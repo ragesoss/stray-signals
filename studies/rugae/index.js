@@ -241,35 +241,46 @@ export function palette(data) {
   }
 }
 
-// A pressure front travels out across the folds, independently of the
-// two ripples on the edge. At the bottom of the register the whole
-// sheet recoils. The attack has its own short life even for a held bass.
+// The pressure wave crosses the sheet from the exact point where
+// the two travelling ripples start. A fold moves out as the crest
+// arrives and pulls back into the trough. Before and after, it stays put.
 function thump(field, point, { pitch, gain, start }, now) {
   const age = now - start
-  if (age <= 0 || age >= 0.62) return 0
+  if (age <= 0) return
   const depth = ease((1000 - pitch) / 2400)
   const energy = gain * (0.32 + 0.68 * depth)
-  const attack = ease(age / 0.07) * (1 - ease((age - 0.07) / 0.55))
-  const radius = 12 + 20 * energy + 11 * ease(age / 0.4)
-  const x = point.x / step,
-    y = point.y / step
-  const head = 0.19 + 0.98 * ease(age / 0.58)
-  for (let j = max(0, floor(y - radius)); j <= min(side - 1, y + radius); j++) {
-    for (let i = max(0, floor(x - radius)); i <= min(side - 1, x + radius); i++) {
-      const dx = i - x,
-        dy = j - y
-      const d = sqrt(dx * dx + dy * dy) / radius
-      if (d >= 1) continue
-      const crest = max(0, 1 - 4 * (d - head) ** 2)
-      const pull = energy * attack * (1 - d * d) * crest * crest
+  const reach = 200 + 1430 * energy ** 1.4
+  const width = 64 + 92 * energy
+  const front = age * (1040 + 310 * depth)
+  const end = min(reach, front + width)
+  const begin = max(0, front - 2.35 * width)
+  if (begin >= end) return
+  const kick = energy * ease(age / 0.065)
+  const xmin = max(0, Math.ceil((point.x - end) / step))
+  const xmax = min(side - 1, floor((point.x + end) / step))
+  const ymin = max(0, Math.ceil((point.y - end) / step))
+  const ymax = min(side - 1, floor((point.y + end) / step))
+  for (let j = ymin; j <= ymax; j++) {
+    const dy = j * step - point.y
+    for (let i = xmin; i <= xmax; i++) {
+      const dx = i * step - point.x
+      const d = sqrt(dx * dx + dy * dy)
+      if (d >= end || d <= begin) continue
+      const phase = (front - d) / width
+      const crest = max(0, 1 - phase * phase)
+      const trough = max(0, 1 - (phase - 1.35) ** 2)
+      const strength = kick * (1 - ease((d / reach - 0.36) / 0.64))
+      const pressure = strength * (crest * crest - 0.54 * trough * trough)
+      const pull = (0.36 * width * pressure) / max(d, width * 0.67)
       const k = j * side + i
-      field.x[k] += dx * pull * 0.11
-      field.y[k] += dy * pull * 0.11
-      field.light[k] += 0.24 * pull
-      field.tint[k] += 0.12 * pull
+      // Pin the normal at the paper's edge so the retreating wave
+      // never stretches one column of pixels into an exposed stripe.
+      field.x[k] += dx * pull * ease(min(i, side - 1 - i) / 12)
+      field.y[k] += dy * pull * ease(min(j, side - 1 - j) / 12)
+      field.light[k] += 32 * pressure
+      field.tint[k] += 18 * pressure
     }
   }
-  return 0.074 * ease((energy - 0.38) / 0.62) * attack * (0.7 + 0.3 * cos((age - 0.07) * 24))
 }
 
 export function motion(path, reduced = false) {
@@ -316,11 +327,7 @@ export function motion(path, reduced = false) {
     notes = notes.filter((n) => now < n.start + n.hold + n.voice.release)
     if (!notes.length) return
     for (const a of Object.values(field)) a.fill(0)
-    let zoom = 0
-    for (const note of notes) {
-      excite(path, field, note, now, reduced)
-      if (!reduced && note.voice === voices.bass) zoom += thump(field, path[note.at], note, now)
-    }
+    for (const note of notes) excite(path, field, note, now, reduced)
     for (let i = 0; i < field.light.length; i++) {
       if (!field.light[i]) continue
       field.x[i] = 20 * tanh(field.x[i])
@@ -328,7 +335,11 @@ export function motion(path, reduced = false) {
       field.tint[i] = (reduced ? 14 : 50) * tanh(field.tint[i])
       field.light[i] = (reduced ? 24 : 66) * tanh(field.light[i])
     }
-    return { ...field, zoom: min(0.1, zoom), hue: hueAt(wash, now) }
+    if (!reduced)
+      for (const note of notes) {
+        if (note.voice === voices.bass) thump(field, path[note.at], note, now)
+      }
+    return { ...field, hue: hueAt(wash, now) }
   }
 }
 
@@ -404,10 +415,6 @@ function paint(c, reduced) {
     frame.data.set(ink)
     warp(ink, frame.data, field)
     c.putImageData(frame, 0, 0)
-    if (field.zoom > 0.0001) {
-      const border = 600 * field.zoom
-      c.drawImage(c.canvas, -border, -border, 1200 + 2 * border, 1200 + 2 * border)
-    }
   }
   if (!original && !reduced) draw.opening = print(c)
   return draw
@@ -426,7 +433,7 @@ export const studies = [
     description:
       'A ring of fifty points grows crowded. Neighbours pull together, other points push apart and the ring folds back on itself. The older curves show through in teal and ember. One white line traces the newest fold.',
     response:
-      'Each note sends two ripples along the white line. Bass pushes across the folds. A low, loud note can move the whole drawing. Chords turn the palette, leaving the white line lit. Follow a pluck as it races ahead.',
+      'Each note sends two ripples along the white line. A bass note sends a crest across the folds from its pitch. Watch the trough follow. Low, loud notes can reach the far edge. Chords turn the palette, leaving the white line lit. Follow a pluck as it races ahead.',
     width: 1200,
     height: 1200,
     paint,

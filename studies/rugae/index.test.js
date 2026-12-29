@@ -36,15 +36,15 @@ const peak = (field) => {
 
 test('Both fronts bend a local fold and move by arc length across uneven vertices', () => {
   assert.equal(path.length, 324)
-  const first = sample(0.18, [note()])
-  const second = sample(0.74, [note()])
+  const first = sample(0.18, [note('bass', 1200)])
+  const second = sample(0.74, [note('bass', 1200)])
   assert.ok(first.light[29 * 121 + 60] > 40)
   assert.ok(peak(second)[0] > 950)
   assert.ok(second.y[29 * 121 + 100] < -5)
   assert.ok(second.y[29 * 121 + 20] < -3)
   assert.ok(second.light[29 * 121 + 60] < 4)
   assert.equal(second.light[91 * 121 + 60], 0)
-  assert.deepEqual(peak(sample(1.48, [note()], 0)), peak(second))
+  assert.deepEqual(peak(sample(1.48, [note('bass', 1200)], 0)), peak(second))
 })
 
 test('Voices choose different speeds and directions, with power, pitch and duration', () => {
@@ -93,17 +93,28 @@ test('Reduced motion holds the lit bend still. A drift change preserves phase.',
   assert.deepEqual(play({ t: 0.75, values: { drift: 0 } }), sample(0.5, [note()]))
 })
 
-test('Bass crosses the folds with a brief kick, full-sheet only at depth and strength', () => {
+test('A bass crest crosses successive folds from its pitch and leaves a trough behind', () => {
   const low = note('bass', -2400)
-  const high = note('bass', 1000)
-  const strong = sample(0.09, [low])
-  assert.ok(strong.zoom > 0.065)
-  assert.equal(sample(0.09, [high]).zoom, 0)
-  assert.equal(sample(0.09, [{ ...low, amount: 0.2 }]).zoom, 0)
-  assert.equal(sample(0.09, [low], 1, true).zoom, 0)
-  assert.equal(sample(0.7, [{ ...low, duration: 4 }]).zoom, 0)
-  // A region away from the narrow travelling fronts also moves.
-  assert.ok(strong.y[40 * 121 + 60] > 1)
+  const south = note('bass', -1800)
+  const mid = 60 * 121 + 60
+  const far = 106 * 121 + 60
+  // A low C strikes (600,290), so the far side has not moved at 90 ms.
+  const early = sample(0.09, [low])
+  assert.ok(early.y[41 * 121 + 60] > 40)
+  assert.equal(early.y[mid], 0)
+  assert.equal(early.y[far], 0)
+  // One location sees the crest and then the undertow, another is still ahead.
+  const middle = sample(0.23, [low])
+  assert.ok(middle.y[mid] > 50)
+  assert.equal(middle.y[far], 0)
+  assert.ok(sample(0.385, [low]).y[mid] < -20)
+  assert.ok(sample(0.23, [south]).y[mid] < -50)
+  const late = sample(0.57, [low])
+  assert.equal(late.y[mid], 0)
+  assert.ok(late.y[far] > 40)
+  assert.equal(sample(0.57, [{ ...low, amount: 0.3 }]).y[far], 0)
+  assert.equal(sample(0.57, [note('bass', 1200)]).y[far], 0)
+  assert.equal(sample(0.57, [low], 1, true).y[far], 0)
 })
 
 test('Chord roots shift all the inks, cross the seam smoothly and hold through an accent', () => {
