@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stray Signals</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <h1>
+      <svg
+        width="45"
+        height="34"
+        viewBox="0 0 45 34"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M2 15v4m6-9v14m6-21v28m6-23v18m6-13v8m6-16v24m6-19v14m5-9v4" /></svg
+      >Stray Signals
+    </h1>
+    <nav><a href="#collection">Collection ↓</a> <button id="about">About</button></nav>
+  </header>
+  <dialog>
+    <form method="dialog"><button>Close ×</button></form>
+    <h2>Stray Signals</h2>
+    <p>A collection of generative art to play with music. <a href="LICENSE">Stray Signals licence</a></p>
+    <p>
+      Tidal and Epicycle are original studies. Press Play to see a silent simulation of the Ugly
+      Duckling String Band or Mode Collapse. The green light follows the bass. The orange light
+      answers. Tap either part to add a pulse.
+    </p>
+    <p>
+      The nine Gȧrt studies are Canvas adaptations by Stray Signals of
+      <a href="upstream/gart/LICENSE">Igor Spasić’s BSD-licensed code</a>. The collection links to
+      the artists’ originals. The notes suggest ways musicians might play them.
+    </p>
+  </dialog>
+  <main>
+    <section id="player" aria-label="Silent visual player">
+      <div id="surface"></div>
+      <div class="top">
+        <div>
+          <small>Stray Signals &nbsp; / &nbsp; Study <span id="number">01</span></small>
+          <div class="title">
+            <select id="title" aria-label="Choose study"></select>
+            <button aria-label="Previous study" id="prev">←</button>
+            <button aria-label="Next study" id="next">→</button>
+          </div>
+          <a id="credit" target="_blank" rel="noopener noreferrer" hidden>Igor Spasić · Gȧrt ↗</a>
+        </div>
+        <button id="full" aria-label="Enter fullscreen">
+          <svg
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewBox="0 0 20 20"
+          >
+            <path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12" />
+          </svg>
+        </button>
+      </div>
+      <p role="alert"></p>
+      <div class="controls">
+        <button id="play">▶ &nbsp; Play</button><button id="stop">■ &nbsp; Stop</button>
+        <div class="source">
+          <small>Silent demo</small>
+          <select id="host" aria-label="Demo host">
+            <option value="guitar">Ugly Duckling String Band</option>
+            <option value="melody">Mode Collapse</option>
+          </select>
+        </div>
+        <div class="parts">
+          <button id="bass" title="Pulse bass">Bass</button
+          ><button id="reply" title="Pulse second voice">Guitar</button>
+        </div>
+      </div>
+    </section>
+    <section id="collection">
+      <div class="heading">
+        <h2>Collection</h2>
+        <div id="filters">
+          <button aria-pressed="true">All</button><button aria-pressed="false">Motion</button
+          ><button aria-pressed="false">Prints</button>
+        </div>
+      </div>
+      <div id="list">Loading programme notes…</div>
+    </section>
+  </main>
+  <script type="module" src="player.js"></script>
+  <script type="module" src="gallery.js"></script>
+</html>

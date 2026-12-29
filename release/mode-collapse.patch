@@ -1,0 +1,39 @@
+--- a/web/page.js
++++ b/web/page.js
+@@ -38,4 +38,10 @@
+ for (const p of document.querySelectorAll("#panels .panel")) panels[p.dataset.id] = p;
+ const activeTab = {};
++// Stray Signals stage added 2026-12-28. Keep the wheel available if art fails to load.
++const initialStudy = new URLSearchParams(location.search).get("study");
++let signals;
++import("./stray-signals.js").then(({ installModeCollapse }) => {
++  signals = installModeCollapse($("stagebody"), { initialStudy });
++}).catch(error => console.warn("Stray Signals unavailable", error));
+ let mode = null;
+
+@@ -51,5 +57,6 @@
+   if (bottom) $("tabbar").classList.add("show"); else col.append(head);
+   const wanted = location.hash.slice(1);  // a link like #evolve opens that tab (one like #dawn, a preset: follow())
+-  if (!ids.includes(activeTab[key])) activeTab[key] = ids.includes(wanted) ? wanted : ids[0];
++  const art = ids.includes("stage") && ["SF12", "Tidal", "Epicycle"].includes(initialStudy);
++  if (!ids.includes(activeTab[key])) activeTab[key] = ids.includes(wanted) ? wanted : art ? "stage" : ids[0];
+   const row = el("div", "tabrow");  // all but the tune and the genre, which have a row of their own
+   for (const id of ids) {
+@@ -1570,4 +1577,5 @@
+   lastFrame = tnow;
+   const now = heardNow();
++  signals?.frame(status?.playing && clockOffset != null ? now : null, queue);
+   if (status && options) {
+     while (queue.length && queue[0].t <= now) {
+--- a/web/about.html
++++ b/web/about.html
+@@ -61,4 +61,9 @@
+ <a href="licences/">Their parts, licences and sources</a> are listed on their own page.</p>
+
++<h2>Stray Signals</h2>
++<p>SF12 adapts Igor Spasić’s Gȧrt. Tidal and Epicycle are original Stray Signals studies.
++<a href="licences/stray-signals.txt">Credits and licences</a> ·
++<a href="licences/stray-signals-source.zip">Source code</a>.</p>
++
+ <h2>For other pages</h2>
+ <p>A web page can play the synth's voices itself, a note at a time:

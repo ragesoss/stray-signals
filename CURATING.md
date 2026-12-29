@@ -29,6 +29,12 @@ Describe the moment that earned this work a place.
 
 Keep the artist’s title, credit and original link visible in the picker and in the notes. Name the adapter or port author separately. Say exactly what changed. Offer a way back to the original.
 
-Before distributing anything, record the licence or permission for the code, images, fonts, shaders and any preview separately. Keep the required notices with the build. When in doubt, keep the link and omit the copy. A link in the collection never causes the player to run remote code.
+Follow the [licensing checklist](LICENSING.md#adding-a-work) for each host. Before distributing anything, record the licence or permission for the code, images, fonts, shaders and any preview separately. Keep the required notices with the build. When in doubt, keep the link and omit the copy. A link in the collection never causes the player to run remote code.
 
 Keep one small record beside the adaptation. Include the source URL and immutable revision or release digest, entry point, build command and tool versions, local changes, assets included, credits, permission evidence and a check against the original. See [keeping upstream work intact](BRIEF.md#keeping-upstream-work-intact).
+
+## Showing a selection in the browser
+
+For an existing programme, follow the Markdown template above with a blank line between each paragraph. Start the credit line with the artist in bold. The first HTTP or HTTPS link opens from the gallery. The observation is required and the performance idea can wait.
+
+For a new programme, add its filename and default type (`Motion` or `Prints`) to [collection/index.json](collection/index.json). Use `prints` for a list of print titles in a mixed selection and `artist` for a shared credit when each entry starts with a link. The browser reads headings at levels two and three, bold text and simple links. Refresh to check the result.

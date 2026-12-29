@@ -1,0 +1,20 @@
+[
+  {
+    "file": "after-the-note.md",
+    "type": "Motion",
+    "prints": [
+      "Ferrofluid",
+      "Overtone"
+    ]
+  },
+  {
+    "file": "gart.md",
+    "type": "Prints",
+    "artist": "Igor Spasić · Gȧrt"
+  },
+  {
+    "file": "studies.md",
+    "type": "Prints",
+    "artist": "Igor Spasić · Gȧrt"
+  }
+]

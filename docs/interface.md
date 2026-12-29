@@ -2,7 +2,7 @@
 
 [Starting brief](../BRIEF.md) · [What the players provide](hosts.md)
 
-This is a design sketch, version 0. There is no package to install. The first implementation should be a browser module that either host can bundle locally. A catalogue entry needs no module at all.
+This is a design sketch, version 0. There is no package to install. Local browser modules handle attacks and named pulses. A catalogue entry needs no module at all.
 
 ## Three things that change independently
 
@@ -119,3 +119,32 @@ const bassLight: Mapping = {
 ```
 
 The host handles cue timing and deduplication before calling `map`. Here the pulse is already 25 ms old. For an exponential glow with a 400 ms decay, the extra brightness is `0.8 × exp(−0.025 / 0.4)`, about 0.752. A frame at 2.100 must show no pulse. At 2.550 the glow has fallen to about 0.276, even if the display missed every intervening frame. Replaying the same cue ID must never fire the pulse twice.
+
+
+## Using the prototype
+
+Import `band`, `synth`, `timeline` and `twoLights` from [signals.js](../signals.js) and `study` from [art.js](../art.js). The demo in [player.js](../player.js) owns its clock. A live integration should call the same modules from the existing host loop.
+
+```js
+const frame = timeline(runId)
+const mapping = twoLights('guitar')
+const work = await study('Tidal').mount(root, {reducedMotion})
+work.resize(root.clientWidth, root.clientHeight, devicePixelRatio)
+
+// Each draw, with page times in seconds and a stable batch sequence
+const cues = band(sequence, notes, origin)
+work.draw(mapping.map(frame(now - origin, cues, state, reset)))
+```
+
+For Mode Collapse use `twoLights('melody')`, `synth(events)` and conductor time. Wait for the audible clock. Supply an empty array when there are no new events. Pause at a fixed time. Pass reset on discontinuities and resupply future events. Create a new timeline for each run. The prototype retains seen IDs until reset. Resize on surface changes and call `work.dispose()` on removal.
+
+Tidal and Epicycle mount synchronously. The Gȧrt studies use the same pulses and a fixed seed. A worker draws the latest requested levels where OffscreenCanvas is available. Switching terminates the worker. Capability negotiation and spectrum inputs remain design proposals.
+
+
+## SF12
+
+[Mode Collapse](../mode-stage.js) passes the wheel’s time and only the pulses due on this frame. A held bass onset or a struck bass gives `flare`, a melody gives `reply`, and an arpeggio or glint gives `knock`. The optional `pitch` on these pulses is the pitch class in cents relative to the key. The gallery and band use just the first two pulses and omit pitch.
+
+[The chamber](../chamber.js) advances along each path in arc length. It samples the moving tip at the cue time, ends the incoming path there and starts the outgoing paths from that point. A knock leaves the parent in flight. Coincident attacks share a vertex. If a worker misses a paint, the next picture retains all intervening pulses with their original times. A reset drops the old history and starts from the opening exposure.
+
+[The plate](../sf12.js) caches each path’s bubble footprints and composites the visible portion in order of birth. After each flight ends its marks fade over several seconds. A busy passage shortens the memory of the plate and tightens the spirals. With reduced motion the opening exposure stays in place and only the ink brightness changes.

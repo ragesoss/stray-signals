@@ -1,0 +1,39 @@
+{
+  "projectLicense": { "license": "BSD-2-Clause", "notice": "LICENSE" },
+  "host": {
+    "source": "https://github.com/ragesoss/mode-collapse/tree/acfe7bf0f9795465ee7cb68f090021366aad0f55",
+    "license": "GPL-3.0-or-later",
+    "patch": "release/mode-collapse.patch",
+    "changes": "2026-12-28 · Added optional study controls and a clock hook to web/page.js and credits and source links to web/about.html."
+  },
+  "shared": ["release/index.js", "stray-signals.js", "signals.js", "surface.js"],
+  "studies": {
+    "SF12": {
+      "kind": "adaptation",
+      "artist": "Igor Spasić · Gȧrt",
+      "upstream": {
+        "license": "BSD-2-Clause",
+        "notice": "upstream/gart/LICENSE",
+        "checksums": "upstream/gart/SHA256SUMS",
+        "source": "https://github.com/igr/gart/blob/b1d72bb12787bf58975272a1e7d43d32d7f31dc3/arts/sf/src/sf/SF12.kt",
+        "references": ["upstream/gart/SF12.kt", "upstream/gart/RetroColors.kt"]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Canvas port with a continuous beam, collisions timed to notes, red families and fading tracks. Neutral pair decays are omitted.",
+      "files": ["chamber.js", "sf12.js", "stray-signals-worker.js"],
+      "assets": []
+    },
+    "Tidal": {
+      "kind": "original",
+      "artist": "Stray Signals",
+      "files": ["art.js"],
+      "assets": []
+    },
+    "Epicycle": {
+      "kind": "original",
+      "artist": "Stray Signals",
+      "files": ["art.js"],
+      "assets": []
+    }
+  }
+}

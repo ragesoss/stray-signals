@@ -2,7 +2,17 @@
 
 [Starting brief](../BRIEF.md) · [Draft interface](interface.md)
 
-These are source observations and proposed integration points. Neither player implements this interface yet. The initial targets are the web band and the standalone synth. They can both drive an event-based work without any new audio analysis.
+For the **three-study Mode Collapse release**, use the [source integration](../release/README.md) and [page patch](../release/mode-collapse.patch). It targets [acfe7bf](https://github.com/ragesoss/mode-collapse/tree/acfe7bf0f9795465ee7cb68f090021366aad0f55), ships the SF12 worker beside its module in the versioned app directory and adds credits and source links to About. The normal landing tab is preserved unless a study link opens the stage.
+
+## Development previews
+
+[The build step](../README.md#connect-live-events) copies an unminified site into a fresh directory. Use a clean build without precompressed scripts or an integrity manifest that would need regeneration. The copy includes the BSD notice. No external player checkout or deployment is changed.
+
+Mode Collapse uses [mode-stage.js](../mode-stage.js) in the existing stage. The build step finds the versioned app folder from index.html and inserts a call with the wheel’s own time just before the queue drains. The stage reads due attacks, skipping visual echoes. SF12 also uses held bass onsets, arpeggios and glints. The hidden wheel continues updating so its state is current when you switch back. The art renderer is disposed on return. The adapter leaves preset links and audio scheduling alone.
+
+Checked the local generative edition in muted Chromium with Disco, Dawn and Night Drive. Confirmed nonzero Web Audio output, incoming bass and melody attacks, changing Overtone and SF12 frames and continued playback when switching back to the wheel. Checked desktop and phone viewport sizes. No physical speaker latency measurement.
+
+The string band uses a same-origin iframe and band-stream.js. Its bridge sends time, run status, reset flag and relevant attacks. The receiving timeline filters overlapping snapshots. Stop visuals closes the iframe. The band integration has been checked with silent fixtures only.
 
 ## Ugly Duckling String Band (UD)
 
