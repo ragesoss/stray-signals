@@ -1,0 +1,121 @@
+# A small interface for live art
+
+[Starting brief](../BRIEF.md) · [What the players provide](hosts.md)
+
+This is a design sketch, version 0. There is no package to install. The first implementation should be a browser module that either host can bundle locally. A catalogue entry needs no module at all.
+
+## Three things that change independently
+
+| Owner | Provides | Example |
+| --- | --- | --- |
+| Host adapter | Time, events and any continuous signals it can actually supply | A bass attack at 2.125 seconds |
+| Mapping | A named interpretation of those signals | A bass attack brightens the upper light |
+| Artwork adapter | A surface, a set of controls and a way to draw | A light that glows briefly when it receives a `flare` pulse |
+
+The artwork names one pulse per light, for example `flare` and `reply`. A work declares its controls in its own vocabulary. A mapping binds those controls to available inputs. Save the work revision, mapping revision, parameters and seed together. The drawing should work with a slider or a recorded stream of synthetic values just as well as with a band. [ISF’s named inputs](https://docs.isf.video/ref_json.html#inputs) are a useful precedent.
+
+## Host to mapping
+
+```ts
+type Cue =
+  | { kind: "attack", id: string, t: number, part: string, strength?: number }
+  | { kind: "beat", id: string, t: number, inBar?: number, bpm?: number }
+  | { kind: "harmony", id: string, t: number, label?: string }
+
+type Frame = {
+  version: 0
+  run: string
+  t: number
+  state: "running" | "paused" | "stopped"
+  reset: boolean
+  cues: readonly Cue[]
+  values: Readonly<Record<string, number>>
+  spectrum?: { t: number, profile: string, left: Float32Array, right: Float32Array }
+}
+```
+
+- Use seconds on one estimated audible timeline per run. The host translates its clock once. Draw at `t`, regardless of refresh rate. A pause holds time. A musical rest lets time run.
+- Buffer early cues. Deliver each once, ordered by time, on the first frame when due. Preserve simultaneous events. A late cue retains its time so a mapping can draw the remaining decay. Discard duplicates by run and cue ID.
+- Start, seek, a clock jump or resuming after a long hidden interval sets `reset`. Clear stale cues and animation history. Refresh current values without replaying the backlog. Stop clears pending triggers. A new performance gets a new run ID.
+- `part` identifies a source such as `bass`. `strength` is relative attack strength from 0 to 1. `inBar` counts from 1. Omit unknown fields. An absent value differs from zero. Do not promise pitch for every attack.
+- Advertise available inputs before choosing a mapping. Name scalar values and document their units and range. A spectrum profile defines channel order, band edges or centres, amplitude scale and update rate. Supply the sample time as well. Keep optional data out of the frame until requested.
+
+## Mapping to artwork
+
+```ts
+type Control =
+  | { name: string, type: "pulse" }
+  | { name: string, type: "number", min: number, max: number, initial: number }
+  | { name: string, type: "spectrum", profile: string }
+
+type Picture = {
+  t: number
+  reset: boolean
+  state: Frame["state"]
+  pulses: readonly { name: string, t: number, amount: number }[]
+  values: Readonly<Record<string, number>>
+  spectrum?: Frame["spectrum"]
+}
+type Mapping = {
+  id: string
+  required: readonly string[]
+  optional: readonly string[]
+  map(frame: Frame): Picture
+}
+type Work = {
+  api: 0
+  id: string
+  controls: readonly Control[]
+  mount(root: HTMLElement, options: {
+    seed: number, reducedMotion: boolean, signal: AbortSignal
+  }): Promise<{
+    resize(widthCSS: number, heightCSS: number, pixelRatio: number): void
+    draw(picture: Picture): void
+    dispose(): void
+  }>
+}
+```
+
+Use a fresh mapping instance for each mount. Match its required signals against host capabilities (for example `attack:bass` or `spectrum:pulsr-v1`). Check the API version and control names before starting. If an optional signal disappears, release its control back to its resting value.
+
+Mount into a dedicated element. The host schedules draws and owns playback. The mapping converts the frame to a picture, applying any smoothing in seconds. A work can use Canvas, a shader or its own local renderer. If a control lacks an input, use a documented fallback or explain why this mapping is unavailable.
+
+On a switch, abort pending loads and discard stale completions. Dispose of listeners, workers, GPU resources and any private animation loop. Keep the current player usable if loading or drawing fails. A new work receives a reset and current values.
+
+## One gesture in two players
+
+These invented inputs represent two different host clocks. Both translate to a bass attack at 2.125 seconds.
+
+| Source | Incoming example | Translation |
+| --- | --- | --- |
+| UD | `["bass", 42.125, 0.8]` on the page clock | Subtract the chosen run origin of 40 seconds |
+| MC | `{"seq":17,"kind":"bass","t":2.125,"v":0.8}` on the conductor clock | Use the event time directly with a zero origin |
+
+On the first draw at 2.150 seconds, either adapter can produce this frame with its own IDs.
+
+```json
+{
+  "version": 0, "run": "example", "t": 2.15, "state": "running", "reset": false,
+  "cues": [{"kind": "attack", "id": "17", "t": 2.125, "part": "bass", "strength": 0.8}],
+  "values": {}
+}
+```
+
+This fragment maps bass attacks to the upper light. A second binding can map UD’s guitar or MC’s melody to `reply`.
+
+```ts
+const bassLight: Mapping = {
+  id: "bass-light-v0",
+  required: ["attack:bass"],
+  optional: [],
+  map({ t, reset, state, cues }) {
+    const pulses = cues.flatMap(cue =>
+      cue.kind === "attack" && cue.part === "bass"
+        ? [{ name: "flare", t: cue.t, amount: cue.strength ?? 0.5 }]
+        : [])
+    return { t, reset, state, pulses, values: {} }
+  }
+}
+```
+
+The host handles cue timing and deduplication before calling `map`. Here the pulse is already 25 ms old. For an exponential glow with a 400 ms decay, the extra brightness is `0.8 × exp(−0.025 / 0.4)`, about 0.752. A frame at 2.100 must show no pulse. At 2.550 the glow has fallen to about 0.276, even if the display missed every intervening frame. Replaying the same cue ID must never fire the pulse twice.
