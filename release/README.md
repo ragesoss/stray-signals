@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.6.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.7.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 17 study names give you 63 playable selections. Open `entropy.html` at the top level of the extracted ZIP. Select **Bloom** and add B, then D. Watch the petals divide into rows and circles. This demo, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html` all run offline.
+
+**Upgrading from 0.6.0** — Update the module and worker together. [Entropy](#entropy) responds more strongly to the melody, even with a single print selected. Use `studyInfo('Entropy').controls` to offer Drift, Response and Melody bend. A [chord map](#chords-as-print-choices) lets the host blend any of the ten prints and return to one on a chosen chord. All seven pattern menus support [`view.blend`](#collections-and-blends). The existing `control` and `canvas.dataset.pattern` still give the primary control and the dominant pattern.
 
 **Upgrading from 0.5.0** — [Licium Waves](#licium) keeps its name and inputs. Its resting image is now 56 straight threads. Strength, duration, voice, tempo and repeated notes shape each travelling wave. **Licium** still plays the original comb sort.
 

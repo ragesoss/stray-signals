@@ -21,7 +21,7 @@ A pattern menu offers **Cycle** and individual works. Choose a starting pattern 
 
 ## Browser API
 
-For an app, import from `stray-signals.js` in the release’s `web/` directory. Use `studyInfo(name).patterns` for the available titles and `collectionInfo(name).pieces` for the pieces and their placards. The room’s eight individual Harmongraph shortcuts correspond to `Harmongraph` with `values.pattern` set to `HA` through `HH`. The [API guide](https://github.com/ragesoss/stray-signals/blob/v0.6.0/release/README.md) lists all controls.
+For an app, import from `stray-signals.js` in the release’s `web/` directory. Use `studyInfo(name).patterns` for the available titles and `collectionInfo(name).pieces` for the pieces and their placards. The room’s eight individual Harmongraph shortcuts correspond to `Harmongraph` with `values.pattern` set to `HA` through `HH`. The [API guide](https://github.com/ragesoss/stray-signals/blob/v0.7.0/release/README.md) lists all controls.
 
 ```js
 import { mountStudy, placardFor } from './stray-signals.js'
@@ -37,7 +37,7 @@ Supply seconds on the host clock, with just the new pulses due at that time. A p
 
 For **Licium Waves**, 56 semitones from −2400 to +3100 cents each own a thread. Bass and pluck move up by default. Melody, chord and drum move down. The optional `direction` on an attack overrides that choice. The review labels zero cents as middle C. The host chooses the tonic.
 
-The third argument to `frame` supplies values. `drift` ranges from 0 to 1.5 and defaults to 1. For a patterned study, `pattern` accepts an individual name, an ordered list or a pair such as `{ from: 'p2', to: 'p8', mix: 0.38 }`. Read the pattern currently in view from `view.canvas.dataset.pattern`.
+The third argument to `frame` supplies values. `drift` ranges from 0 to 1.5 and defaults to 1. For a patterned study, `pattern` accepts an individual name, an ordered list or a pair such as `{ from: 'p2', to: 'p8', mix: 0.38 }`. In the browser kit, read `view.blend` for the names and weights of the displayed patterns or `view.canvas.dataset.pattern` for the dominant name.
 
 ## Reproducing the review
 

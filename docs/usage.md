@@ -20,7 +20,7 @@ If you have npm, `npm start` runs the same command. The gallery needs no depende
 - Open **ⓘ** beside a title for the artist, the drawing rule and the musical changes. Follow the linked line count to read the code. **Collection** below the player includes originals you can visit on the artists’ sites.
 - The gallery follows the browser’s reduced motion preference. Some drawings hold still and respond with changes of ink. Some motion controls disappear.
 
-**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.6.0/stray-signals-0.6.0.zip) includes `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All four open directly from disk after extraction.
+**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.7.0/stray-signals-0.7.0.zip) includes `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All five open directly from disk after extraction.
 
 ### Things to try
 
@@ -66,7 +66,8 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
-| [v0.6.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.6.0) · [Browser API](../release/README.md) | 17 studies and 63 playable selections. [Licium Waves](../release/README.md#licium) starts with straight threads. Each note shapes a travelling wave. |
+| [v0.7.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.7.0) · [Browser API](../release/README.md) | 17 studies and 63 playable selections. In [Entropy](../release/README.md#entropy), shared notes blend ten prints. Each melody note sends a bend through the contours. |
+| [v0.6.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.6.0/release/README.md) | Licium Waves starts with straight threads. Each note shapes a travelling wave. |
 | [v0.5.0 guide](https://github.com/ragesoss/stray-signals/blob/v0.5.0/release/README.md) | Includes Harmonium and the earlier Licium Waves, where notes follow fixed curves. |
 | [v0.4.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.4.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.4.0/release/README.md) | 16 studies and 62 playable selections. The release credits the original artists and links to the code for each drawing. |
 | [Development gallery](../catalogue.js) | The library plus six Gȧrt previews. |
