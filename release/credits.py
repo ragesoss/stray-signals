@@ -9,7 +9,7 @@ import sys
 # SHA256 36c1f42036727384e4d1df8ecc62da4e0f0e25b1ab2e37e58a38ee8f20683d0d
 TARBELL = ['substrate_l.pde', 'Processing', 273,
            'https://www.complexification.net/gallery/machines/substrate/appletl/substrate_l.pde']
-LANGUAGE = {'.kt': 'Kotlin', '.js': 'JavaScript', '.fnl': 'Fennel', '.glsl': 'GLSL'}
+LANGUAGE = {'.kt': 'Kotlin', '.js': 'JavaScript', '.fnl': 'Fennel', '.glsl': 'GLSL', '.py': 'Python'}
 
 
 def measure(path, href=None):
@@ -42,8 +42,10 @@ def link(upstream, path):
 
 
 def adapters(study):
+    # Count the code that prepares history, excluding its generated table.
     # swirl.js joins Protonk's files mechanically. art.js is the musical adapter.
-    return [path for path in study['files'] if path != 'swirl.js']
+    generated = {'swirl.js', *study.get('generated', [])}
+    return [path for path in study['files'] if path not in generated] + study.get('generators', [])
 
 
 def catalogue(selection):

@@ -141,7 +141,7 @@ Continue calling `view.frame` on your clock. In a performance, feed the pulses o
 - **Awaking** lights 200 threads from the centre. Each attack starts new bends in the threads before the last ones die away. Melody opens two arms, chords six and plucks nine. Bass opens the whole field. Pitch turns the arms through a full circle per octave. The last release leaves a single point.
 - **Orb2** uses pitch to pick a place around the disc. Bass pushes a swell through the current. A red curl follows the melody. Teal plucks turn against it. Chords twist the nearby threads and drums make short ripples.
 - **Rects Over** maps each semitone to a group of sheets. Bass slides them. Melody and plucks tug at opposite corners, chords open them and drums squeeze. Changing the geometry makes new intersections appear.
-- **Autobiography** uses Gȧrt’s own history. The five voices play the five annual rings. Bass plays 2022, chords 2023, drums 2024, melody 2025 and plucks 2026. Pitch selects a place in the year. Zero starts January, and an octave travels once around the calendar.
+- **Autobiography** uses Gȧrt’s own history. The five voices play the five annual rings. Bass plays 2022, chords 2023, drums 2024, melody 2025 and plucks 2026. Pitch selects a place in the year. Zero lands in mid-January. Each semitone advances a month. Higher octaves travel faster. An unpitched note visits the next new project in its year.
 
 ## Placards
 
@@ -187,6 +187,7 @@ for (const { name, href, lines, language } of code.original.files) {
 - Counts include comments and blank lines. Each file contributes once per summary. A pattern gets its own sketch files. The collection covers the bundled selection, including shared sources such as Flow’s field modules and Gȧrt’s palette. Frameworks and unrelated works in the artist’s repository fall outside these counts.
 - When `code.original.files` is empty, link to `placard.href` in place of an original line count. Harmonium draws on Jeff Palmer’s essay. A zero total means there were no source files to count.
 - `code.shared` means the same Stray Signals module draws multiple works. Label its size as a shared module. The adaptation count excludes player infrastructure and generated `swirl.js`. The Swirl adapter is `art.js`. Protonk’s scripts have their own original credits.
+- Autobiography counts the two Kotlin files, the JavaScript renderer and the Python data preparation script. The original history table and the generated data module travel with the sources and contribute no lines to these counts.
 - The artist links point to pinned revisions where available. [Tarbell’s linked Processing sketch](https://www.complexification.net/gallery/machines/substrate/appletl/substrate_l.pde) is a later edition of the 2003 work. Its 273 lines are measured separately from the independent JavaScript interpretation. No Processing source ships in this kit.
 - `code.adaptation.files` links resolve relative to the installed module and expect the optional `source/` directory. Hosts that skip this folder can still show counts and original links. The silent example uses `code-links.js` for its file list. Only opening a link requests the code.
 

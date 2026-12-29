@@ -147,6 +147,7 @@ def collect(selection, version):
     notes = [f'Stray Signals {version}', f'Original project code · {terms(default)}']
     for name, study in selection['studies'].items():
         code.update(study['files'])
+        sources.update(study.get('generators', []))
         license_id = terms(study.get('newCodeLicense', default))
         byline = study['artist']
         if 'collection' in study:
@@ -202,7 +203,7 @@ def main():
     files = bundle(code, notice)
     adapters = runpy.run_path('release/credits.py')['adapters']
     for study in selection['studies'].values():
-        for module in adapters(study):
+        for module in [*adapters(study), *study.get('generated', [])]:
             files['web/source/' + module] = source[module]
     files['licences/stray-signals.txt'] = notice.encode()
     files['licences/stray-signals-source.zip'] = archive(source)
