@@ -1,5 +1,5 @@
 // After Akshay Nair's Systems (MIT, see LICENSE). Musical score by Stray Signals.
-import { collectionScore, patternChoice } from '../../patterns.js'
+import { collectionScore, pairLabel, patternChoice } from '../../patterns.js'
 import { mix } from '../../ink.js'
 import { plate } from './print.js'
 
@@ -226,7 +226,7 @@ function paint(ctx, reduced = false) {
     return cache.get(index)
   }
   let sheet
-  return (picture) => {
+  return (picture, details) => {
     const pattern = patternChoice(picture.values?.pattern, patterns)
     const state = score({ pulses: [], ...picture, values: { ...picture.values, pattern } })
     const { id, from, progress } = state
@@ -256,7 +256,7 @@ function paint(ctx, reduced = false) {
           out[j * cw + i] = mix(top, bottom, 128)
         }
     ctx.putImageData(image, 0, 0)
-    return patterns[(progress < 0.5 ? from : id) - 1]
+    return pairLabel(patterns[from - 1], patterns[id - 1], progress, details)
   }
 }
 

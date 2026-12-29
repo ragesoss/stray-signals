@@ -1,6 +1,6 @@
 // After Akshay Nair's Flow (MIT, upstream/flow/LICENSE). Coordinates and
 // accelerations below are in the original 3840 × 2160 plate's units.
-import { collectionScore, paintCollection } from './patterns.js'
+import { collectionScore, paintCollection, pairLabel } from './patterns.js'
 import { packed, mix } from './ink.js'
 
 export const patterns = Object.freeze([
@@ -605,7 +605,7 @@ export function renderFlow() {
       }
     }
   }
-  return (state, pixels, reduced = false) => {
+  return (state, pixels, reduced = false, details) => {
     target(pixels)
     const a = state.from || state.id,
       b = state.progress === 0 ? a : state.id,
@@ -624,6 +624,6 @@ export function renderFlow() {
         reduced,
       )
     draw(routes(get(a), get(b), f), map, state, a, b, f, 1, reduced)
-    return patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
+    return pairLabel(patterns[a - 1], patterns[b - 1], f, details)
   }
 }

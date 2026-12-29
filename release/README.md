@@ -79,6 +79,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 - `view.frame(seconds, pulses = [], values = {})` draws on the host’s audible timeline. `options.values` sets defaults when mounting. Values passed to `frame` override those defaults for one frame. Send each due pulse once. Keep calling through rests. Hold the clock and skip calls to pause. Passing an earlier time starts a new run.
 - `view.frame(null)` restores the opening image and clears pending activity. Use it before a forward seek to skip the intervening passage.
 - `view.canvas` is the mounted canvas. CSS controls the size of the parent. Glider and In Passing track resize automatically. The fixed-size studies keep their proportions.
+- [`view.blend`](#collections-and-blends) lists the patterns and weights in the most recently displayed frame.
 - `view.dispose()` removes the canvas, disconnects observers and terminates the worker. Cancel the host’s animation callback when leaving. To switch, dispose the old mount and mount the new study.
 - `options.reducedMotion` defaults to the browser preference at mount time. Pass a boolean to override it. Remount to apply a change. Setup errors throw. A rendering failure disposes the mount and calls `options.onError(error)`, which defaults to logging. When worker rendering is unavailable the studies can draw on the main thread.
 
@@ -131,7 +132,7 @@ for (const name of collections) {
 - Each placard has a `title`, `artist`, `href` to the work or its source, and a parent `collection` name when applicable. `description` explains the drawing rule. `response` describes how Stray Signals connects it to music. Keep using `studyInfo(name).credit` for attribution and licensing.
 - `date` is either null or an object with `value`, `kind` and an evidence link in `href`. An `artwork` date keeps the precision supplied by the artist, for example 2003-06 for June 2003. Label a `source` date “Revision” and keep its YYYY-MM-DD string intact. It dates a documented upstream revision. The artwork may be older.
 - `collectionInfo(name).pieces` lists only the bundled selections. Gȧrt, Swirl, Circles and Licium group separately mountable studies. The other seven collections each have a pattern menu. Their study placard is the collection placard and each pattern has its own. Substrate stands alone.
-- For a running view use `placardFor(name, view.canvas.dataset.pattern)`. During a morph the dominant pattern switches halfway through. Before a pattern is available, the result is the study placard. Use the study name to distinguish Flow’s Echoes from Entropy’s Echoes. Unknown names and invalid study and pattern pairs return `undefined`.
+- For one placard use `placardFor(name, view.canvas.dataset.pattern)`. This follows the dominant pattern, switching halfway through a two-print morph. Before a pattern is available, the result is the study placard. Use the study name to distinguish Flow’s Echoes from Entropy’s Echoes. Unknown names and invalid study and pattern pairs return `undefined`.
 
 ### Code credits
 
@@ -174,7 +175,19 @@ view.frame(0.2, [{ name: 'pluck', pitch: 700 }], {
 - **Fractals** projects the same quadratic orbit through three different views. Small details soften near the projection’s pole.
 - **Systems** replaces individual strokes as a curved boundary moves across the page. A pulse can reroute two parallel paths. The ten choices run from Geomorphology through Theology.
 
-Use `view.canvas.dataset.pattern` after a paint to get the dominant selection. Pass that value to `placardFor` with the study name.
+Read `view.blend` on your display loop to follow all the prints in the drawing. It is a read-only snapshot of the last frame shown. Worker rendering can finish after `frame()` returns. The weights can change while the dominant name in `view.canvas.dataset.pattern` stays the same.
+
+```js
+function describeBlend(name, view) {
+  return view.blend.map(({ pattern, weight }) => {
+    const { title } = placardFor(name, pattern)
+    const percent = weight < 0.01 ? '<1' : weight > 0.99 && weight < 1 ? '>99' : Math.round(weight * 100)
+    return title + ' ' + percent + '%'
+  }).join(' · ')
+}
+```
+
+Before the first paint and for studies without a pattern menu the list is empty. A single print has weight 1. A morph lists the source and destination with weights `1 - mix` and `mix`, omitting zeroes. These are the drawing parameters. A reveal from the centre, for example, can cover very little area at a mix of 0.25.
 
 ### Licium
 
@@ -307,7 +320,7 @@ view.frame(2, [{ name: 'melody', pitch: 700 }], { pattern, drift: 0.5 })
 - A name pins one piece. An array cycles in order, waiting for musical attacks between changes. Omit the setting to cycle through all ten starting with Bloom. Unknown names are ignored. An empty list uses the default order.
 - A pair with `mix` from 0 to 1 interpolates the contour fields before sampling the ink. The endpoints reproduce the two named pieces. The [silent example](http://127.0.0.1:8000/web/example.html?study=Entropy&blend) lets you move through the intermediate forms by hand.
 - `direction` is `'out'` or `'in'` for Bloom’s central source or sink. `drift` controls the continuous motion. Zero leaves the musical gestures active. Reduced motion holds the geometry and disables automatic rotation.
-- After painting, `view.canvas.dataset.pattern` gives the dominant pattern.
+- With a chord map, `view.blend` reports every contributing print in map order after easing and any pull toward a target. A target outside the map comes last. The weights sum to one before rounding. `view.canvas.dataset.pattern` gives the dominant pattern.
 
 #### Chords as print choices
 

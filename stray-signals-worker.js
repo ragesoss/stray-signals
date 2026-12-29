@@ -10,11 +10,13 @@ self.onmessage = ({ data }) => {
     paint = snapshotPainter(data.name)
   } else if (paint) {
     const pixels = data.buffer ? new Uint32Array(data.buffer) : new Uint32Array(width * height)
-    const pattern = paint(data.state, pixels)
+    const details = {}
+    const pattern = paint(data.state, pixels, false, details)
     const bitmap = new ImageData(new Uint8ClampedArray(pixels.buffer), width, height)
-    self.postMessage({ id: data.id, pattern, bitmap }, [pixels.buffer])
+    self.postMessage({ id: data.id, pattern, blend: details.blend, bitmap }, [pixels.buffer])
   } else {
-    const pattern = render(data)
-    self.postMessage(typeof pattern === 'string' ? pattern : null)
+    const details = {}
+    const pattern = render(data, details)
+    self.postMessage(typeof pattern === 'string' ? { pattern, blend: details.blend } : null)
   }
 }

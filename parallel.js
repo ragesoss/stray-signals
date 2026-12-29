@@ -1,4 +1,4 @@
-import { createCanvasWorker } from './canvas.js'
+import { createCanvasWorker, patternDisplay } from './canvas.js'
 
 // The musical clock advances once. Each snapshot contains everything needed to
 // draw that instant, including all earlier attacks that are still travelling.
@@ -14,6 +14,7 @@ export function parallel(root, { width, height, score }, name, url, fail) {
   const screen = canvas.getContext('2d')
   if (!screen) return
   const advance = score()
+  const display = patternDisplay(canvas)
   const pool = []
   let serial = 0,
     shown = 0,
@@ -27,7 +28,7 @@ export function parallel(root, { width, height, score }, name, url, fail) {
   function present() {
     request = undefined
     if (!ready.length) return
-    const { bitmap, id, pattern } = ready.shift()
+    const { bitmap, id, pattern, blend } = ready.shift()
     shown = id
     try {
       screen.putImageData(bitmap, 0, 0)
@@ -36,7 +37,7 @@ export function parallel(root, { width, height, score }, name, url, fail) {
       return
     }
     buffers.push(bitmap.data.buffer)
-    if (canvas.dataset.pattern !== pattern) canvas.dataset.pattern = pattern
+    display.show(pattern, blend)
     if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
     if (ready.length) request = requestAnimationFrame(present)
   }
@@ -45,10 +46,11 @@ export function parallel(root, { width, height, score }, name, url, fail) {
     const lane = { worker, busy: false }
     pool.push(lane)
     worker.onerror = worker.onmessageerror = fail
-    worker.onmessage = ({ data: { id, bitmap, pattern } }) => {
+    worker.onmessage = ({ data }) => {
+      const { id, bitmap } = data
       lane.busy = false
       if (id > shown) {
-        ready.push({ bitmap, id, pattern })
+        ready.push(data)
         ready.sort((a, b) => a.id - b.id)
         if (ready.length > 2) buffers.push(ready.shift().bitmap.data.buffer)
         request ??= requestAnimationFrame(present)
@@ -93,5 +95,5 @@ export function parallel(root, { width, height, score }, name, url, fail) {
     canvas.remove()
   }
   root.append(canvas)
-  return { canvas, draw, dispose }
+  return { canvas, display, draw, dispose }
 }

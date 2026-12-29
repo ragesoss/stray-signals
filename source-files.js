@@ -72,7 +72,7 @@ export default {
       ["p9.fnl", "Fennel", 51, "https://git.ediblemonad.dev/art-playground-love/tree/art/entropy/p9.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["entropy.js", "JavaScript", 728],
+      ["entropy.js", "JavaScript", 730],
       ["chords.js", "JavaScript", 141],
     ],
   },
@@ -154,7 +154,7 @@ export default {
       ["p8.fnl", "Fennel", 33, "https://git.ediblemonad.dev/art-playground-love/tree/art/constraints/p8.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["studies/constraints/index.js", "JavaScript", 505],
+      ["studies/constraints/index.js", "JavaScript", 507],
     ],
   },
   "Kaleidoblot": {

@@ -17,6 +17,32 @@ export function createCanvasWorker(url, Painter = Worker) {
   return new Painter(url, { type: bundled ? 'classic' : 'module' })
 }
 
+// Publish an immutable snapshot only when the corresponding pixels arrive.
+// A skipped paint (e.g. a reduced-motion hold) leaves the last label intact.
+export function patternDisplay(canvas) {
+  let blend = Object.freeze([])
+  return {
+    get blend() {
+      return blend
+    },
+    show(pattern, layers) {
+      if (typeof pattern !== 'string' || !pattern) return
+      if (canvas.dataset.pattern === pattern) {
+        if (!layers && blend.length === 1) return
+        if (
+          layers?.length === blend.length &&
+          layers.every(
+            ({ pattern, weight }, i) => pattern === blend[i].pattern && weight === blend[i].weight,
+          )
+        )
+          return
+      }
+      blend = Object.freeze((layers ?? [{ pattern, weight: 1 }]).map(Object.freeze))
+      if (canvas.dataset.pattern !== pattern) canvas.dataset.pattern = pattern
+    },
+  }
+}
+
 export function mountSurface(
   root,
   name,
@@ -30,10 +56,7 @@ export function mountSurface(
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  function showPattern(pattern) {
-    if (typeof pattern === 'string' && pattern && canvas.dataset.pattern !== pattern)
-      canvas.dataset.pattern = pattern
-  }
+  const display = patternDisplay(canvas)
   let worker,
     render,
     pending,
@@ -56,7 +79,7 @@ export function mountSurface(
       }
     }
     worker.onmessage = ({ data } = {}) => {
-      showPattern(data)
+      display.show(typeof data === 'string' ? data : data?.pattern, data?.blend)
       busy = false
       if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
       if (pending) {
@@ -71,12 +94,17 @@ export function mountSurface(
     }
   } else {
     const paint = renderPrint(canvas.getContext('2d'), name, reducedMotion)
-    render = (frame) => showPattern(paint(frame))
+    render = (frame) => {
+      const details = {}
+      const pattern = paint(frame, details)
+      display.show(pattern, details.blend)
+    }
     canvas.dataset.ready = 'true'
   }
   root.append(canvas)
   return {
     canvas,
+    display,
     resize() {},
     draw: render,
     dispose() {

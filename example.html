@@ -108,6 +108,7 @@
   <p id="credit"></p>
   <details>
     <summary>About this work</summary>
+    <p id="contributors" hidden></p>
     <p><strong id="piece"></strong> <a id="date"></a></p>
     <div id="original-code"></div>
     <p id="description"></p>
@@ -155,7 +156,23 @@
       pending = []
       view.frame(null)
     }
-    // Read the dominant pattern only when it changes, including during morphs.
+    // The weights can change even while the same placard is in front.
+    const contributors = document.querySelector('#contributors')
+    let shown
+    function showBlend() {
+      const parts = view.blend
+      if (parts === shown) return
+      shown = parts
+      contributors.hidden = parts.length < 2
+      if (contributors.hidden) return
+      const text = parts.map(({ pattern, weight }) => {
+        const share = weight < 0.01 ? '<1' : weight > 0.99 ? '>99' : Math.round(weight * 100)
+        return pattern + ' ' + share + '%'
+      }).join(' · ')
+      if (contributors.textContent !== text) contributors.textContent = text
+    }
+
+    // Only rebuild the longer description and source links on a name change.
     function showPlacard() {
       const card = placardFor(select.value, view.canvas.dataset.pattern)
       document.querySelector('#piece').textContent = card.title
@@ -241,6 +258,7 @@
             mix: mix.valueAsNumber / 100,
           }
       view.frame(t, pending, { pattern: choice })
+      showBlend()
       pending = []
       requestAnimationFrame(draw)
     }

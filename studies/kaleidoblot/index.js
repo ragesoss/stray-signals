@@ -1,5 +1,5 @@
 // Kaleidoblot p1–p6, after Akshay Nair (MIT, see LICENSE).
-import { collectionScore } from '../../patterns.js'
+import { collectionScore, pairLabel } from '../../patterns.js'
 import { mix, packed } from '../../ink.js'
 import { motifs, sample } from './motifs.js'
 
@@ -146,9 +146,9 @@ function paint(ctx, reduced = false) {
     cells.get(id)(state, reduced, buffer)
   }
   let last
-  return (picture) => {
+  return (picture, details) => {
     const state = score(picture)
-    const name = patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
+    const name = pairLabel(patterns[state.from - 1], patterns[state.id - 1], state.progress, details)
     if (
       !picture.reset &&
       reduced &&

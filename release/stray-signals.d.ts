@@ -194,41 +194,21 @@ export function placardFor(name: 'Fractals', pattern: FractalsPattern): Placard
 export function placardFor(name: 'Systems', pattern: SystemsPattern): Placard
 export function placardFor(name: string, pattern?: string): Placard | undefined
 
+export type PatternName =
+  | EntropyPattern
+  | FlowPattern
+  | HarmongraphPattern
+  | ConstraintsPattern
+  | KaleidoblotPattern
+  | FractalsPattern
+  | SystemsPattern
+
 export interface StudyInfo {
   readonly name: StudyName
   readonly placard: Placard
-  readonly patternPlacards?: Readonly<
-    Partial<
-      Record<
-        | EntropyPattern
-        | FlowPattern
-        | HarmongraphPattern
-        | ConstraintsPattern
-        | KaleidoblotPattern
-        | FractalsPattern
-        | SystemsPattern,
-        Placard
-      >
-    >
-  >
-  readonly patterns?: readonly (
-    | EntropyPattern
-    | FlowPattern
-    | HarmongraphPattern
-    | ConstraintsPattern
-    | KaleidoblotPattern
-    | FractalsPattern
-    | SystemsPattern
-  )[]
-  readonly rotation?: readonly (
-    | EntropyPattern
-    | FlowPattern
-    | HarmongraphPattern
-    | ConstraintsPattern
-    | KaleidoblotPattern
-    | FractalsPattern
-    | SystemsPattern
-  )[]
+  readonly patternPlacards?: Readonly<Partial<Record<PatternName, Placard>>>
+  readonly patterns?: readonly PatternName[]
+  readonly rotation?: readonly PatternName[]
   readonly directions?: readonly ('up' | 'down')[]
   readonly inputs: readonly Pulse['name'][]
   readonly credit: Readonly<{
@@ -267,6 +247,8 @@ export function studyInfo(name: string): StudyInfo | undefined
 
 export interface StudyView {
   readonly canvas: HTMLCanvasElement
+  /** Positive pattern weights of the last displayed frame, empty before paint or without patterns. */
+  readonly blend: readonly Readonly<{ pattern: PatternName; weight: number }>[]
   /** Send each due pulse once on the host timeline. Pass null to reset. */
   frame(seconds: number | null, pulses?: readonly Pulse[], values?: Values): void
   dispose(): void

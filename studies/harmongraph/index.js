@@ -1,6 +1,6 @@
 // Harmongraph HA–HH, after Igor Spasić's Gȧrt (BSD-2-Clause, see LICENSE).
 // Each pencil starts a little later in the same pair of oscillations.
-import { collectionScore, patternChoice } from '../../patterns.js'
+import { collectionScore, pairLabel, patternChoice } from '../../patterns.js'
 
 const { sin, cos, exp, PI, abs, floor, max, min, tanh } = Math
 const tau = 2 * PI
@@ -450,7 +450,7 @@ function renderer(print, ctx, reduced) {
   const image = ctx.createImageData(size, size)
   const pixels = new Uint32Array(image.data.buffer)
   let previous, draw, source, target, position, above, below
-  return (frame) => {
+  return (frame, details) => {
     const state = advance(frame)
     let a = print,
       b = print,
@@ -467,7 +467,7 @@ function renderer(print, ctx, reduced) {
       // Keep halfway labels and ink rounding stable under clock subtraction.
       if (a !== b) mix = Math.round(progress * 1e10) / 1e10
     }
-    const label = choose ? 'H' + (mix < 0.5 ? a : b).id : undefined
+    const label = choose ? pairLabel('H' + a.id, 'H' + b.id, mix, details) : undefined
     const changed = source !== a || target !== b
     const moved = changed || mix !== position
     if (changed) {

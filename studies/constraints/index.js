@@ -1,4 +1,6 @@
 // Canvas port of Akshay Nair's Constraints (MIT, see upstream/LICENSE).
+import { pairLabel } from '../../patterns.js'
+
 const { abs, cos, sin, floor, PI, min, max, sqrt } = Math
 const tau = 2 * PI
 const lerp = (a, b, t) => a + (b - a) * t
@@ -423,7 +425,7 @@ function paint(ctx, reduced = false) {
     last = until
   }
 
-  return ({ t, reset, resetAt, pulses = [], values = {} }) => {
+  return ({ t, reset, resetAt, pulses = [], values = {} }, details) => {
     const drift = max(0, min(1.5, values.drift ?? 1))
     const pattern = values.pattern
     const pair = index(pattern?.from) && index(pattern.to) && Number.isFinite(pattern.mix)
@@ -479,7 +481,7 @@ function paint(ctx, reduced = false) {
     advance(t)
     speed = drift
     draw(ctx, bed.strokes(), from, to, mix, fract(position), reduced ? 0.045 * energy : 0)
-    return patterns[(mix < 0.5 ? from : to) - 1]
+    return pairLabel(patterns[from - 1], patterns[to - 1], mix, details)
   }
 }
 

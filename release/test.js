@@ -307,9 +307,24 @@ test('a mount appends only its canvas and owns its worker until disposal', (t) =
   assert.equal(terminated, 1)
   assert.equal(removed, 1)
   assert.equal(worker.onmessage, null)
+
+  const animated = mountStudy(root, 'Entropy', options)
+  assert.deepEqual(animated.blend, [])
+  worker.onmessage({ data: 'Bloom' }) // Single-name workers still work.
+  assert.deepEqual(animated.blend, [{ pattern: 'Bloom', weight: 1 }])
+  const blend = [
+    { pattern: 'Bloom', weight: 0.75 },
+    { pattern: 'Mitosis', weight: 0.25 },
+  ]
+  worker.onmessage({ data: { pattern: 'Bloom', blend } })
+  assert.deepEqual(animated.blend, blend)
+  const held = animated.blend
+  worker.onmessage({ data: null }) // A hold without a repaint.
+  assert.equal(animated.blend, held)
+  animated.dispose()
 })
 
-test('existing playback hosts retain every pixel at the opening, during a morph and on reset', (t) => {
+function withCanvas(t) {
   const saved = Object.getOwnPropertyDescriptor(globalThis, 'document')
   t.after(() => {
     if (saved) Object.defineProperty(globalThis, 'document', saved)
@@ -320,6 +335,16 @@ test('existing playback hosts retain every pixel at the opening, during a morph 
       const canvas = { style: {}, dataset: {}, remove() {} }
       const context = {
         canvas,
+        // Constraints draws pen strokes directly onto the canvas.
+        fillRect() {},
+        save() {},
+        restore() {},
+        translate() {},
+        drawImage() {},
+        beginPath() {},
+        moveTo() {},
+        lineTo() {},
+        stroke() {},
         createImageData(w, h) {
           assert.deepEqual([w, h], [canvas.width, canvas.height])
           return { data: new Uint8ClampedArray(4 * w * h) }
@@ -332,7 +357,71 @@ test('existing playback hosts retain every pixel at the opening, during a morph 
       return canvas
     },
   }
-  const root = { append() {} }
+  return { append() {} }
+}
+
+test('a view reports every contributing print with its weight after easing and resolution', (t) => {
+  const root = withCanvas(t)
+  const chords = { Bloom: [0, 400, 700], Mitosis: [400, 700, 1100], Echoes: [700, 1100, 1400] }
+  const view = mountStudy(root, 'Entropy', {
+    values: { pattern: { chords } },
+    reducedMotion: false,
+    onError: assert.fail,
+  })
+  const bloom = [{ pattern: 'Bloom', weight: 1 }]
+  const notes = [0, 400, 700, 1100, 1400].map((pitch) => ({ name: 'chord', pitch }))
+  view.frame(0, notes)
+  assert.deepEqual(view.blend, bloom)
+  view.frame(0.9)
+  assert.ok(Math.abs(view.blend[0].weight - (1 + 11 / 30) / 2) < 1e-10)
+  view.frame(2)
+  const held = view.blend
+  assert.ok(Object.isFrozen(held) && held.every(Object.isFrozen))
+  assert.deepEqual(
+    held.map((part) => part.pattern),
+    Object.keys(chords),
+  )
+  assert.deepEqual(
+    held.map((part) => Math.round(30 * part.weight)),
+    [11, 8, 11],
+  )
+  view.frame(2.5)
+  assert.equal(view.blend, held)
+  view.frame(3, [], { pattern: { chords, to: 'Bloom', mix: 1 } })
+  assert.deepEqual(view.blend, bloom)
+  view.frame(4)
+  assert.deepEqual(view.blend, held)
+  view.frame(null)
+  assert.deepEqual(view.blend, bloom)
+  view.dispose()
+})
+
+test('every patterned study reports both ends of a morph and omits zero weights', (t) => {
+  const root = withCanvas(t)
+  for (const name of studies) {
+    const patterns = studyInfo(name).patterns
+    if (!patterns) continue
+    const [from, to] = patterns
+    const view = mountStudy(root, name, { reducedMotion: true, onError: assert.fail })
+    for (const mix of [0, 0.25, 0.5, 1]) {
+      view.frame(mix, [], { pattern: { from, to, mix } })
+      assert.equal(view.canvas.dataset.pattern, mix < 0.5 ? from : to, name)
+      const pair = [
+        { pattern: from, weight: 1 - mix },
+        { pattern: to, weight: mix },
+      ]
+      assert.deepEqual(
+        view.blend,
+        pair.filter((part) => part.weight > 0),
+        name,
+      )
+    }
+    view.dispose()
+  }
+})
+
+test('existing playback hosts retain every pixel at the opening, during a morph and on reset', (t) => {
+  const root = withCanvas(t)
   const opts = { reducedMotion: false, onError: assert.fail }
   for (const [name, full] of [
     ['Flow', [1152, 648]],
@@ -356,6 +445,7 @@ test('existing playback hosts retain every pixel at the opening, during a morph 
       view.frame(0)
       view.frame(0.4, notes, values)
       assert.equal(view.canvas.dataset.pattern, patterns && 'Echoes')
+      if (!patterns) assert.deepEqual(view.blend, [])
     }
     assert.ok(a.canvas.pixels.equals(b.canvas.pixels), name)
     assert.ok(!b.canvas.pixels.equals(opening))
@@ -406,7 +496,15 @@ test('parallel playback preserves the phrase, ignores old frames and recycles th
       finish() {
         const { id, state } = this.job
         this.onmessage({
-          data: { id, bitmap: { id, data: new Uint8Array(16) }, pattern: 'p' + state.id },
+          data: {
+            id,
+            bitmap: { id, data: new Uint8Array(16) },
+            pattern: 'p' + state.id,
+            blend: [
+              { pattern: 'p' + state.id, weight: 1 - id / 100 },
+              { pattern: 'other', weight: id / 100 },
+            ],
+          },
         })
       }
       terminate() {
@@ -434,6 +532,7 @@ test('parallel playback preserves the phrase, ignores old frames and recycles th
   assert.equal(workers.length, 2)
   const [a, b] = workers
   b.finish()
+  assert.deepEqual(view.blend, [])
   assert.equal(b.job.id, 5)
   assert.deepEqual(
     b.job.state.currents.map((h) => h.part),
@@ -441,25 +540,30 @@ test('parallel playback preserves the phrase, ignores old frames and recycles th
   )
   show()
   a.finish() // opening from before the reset
+  assert.equal(view.blend[1].weight, 0.02)
   assert.equal(refreshes.size, 0)
   view.frame(0.4)
   assert.ok(a.job.buffer instanceof ArrayBuffer)
   a.finish()
   b.finish()
   show()
+  assert.equal(view.blend[1].weight, 0.05)
   show()
+  assert.equal(view.blend[1].weight, 0.06)
   assert.deepEqual(displayed, [2, 5, 6])
   view.frame(0.5)
   view.frame(0.6)
   b.finish()
   show()
   a.finish() // 7 arrived after 8 was displayed
+  assert.equal(view.blend[1].weight, 0.08)
   assert.deepEqual(displayed, [2, 5, 6, 8])
   assert.equal(refreshes.size, 0)
   view.frame(0.7)
   a.finish()
   view.frame(null)
   show()
+  assert.equal(view.blend[1].weight, 0.08)
   assert.deepEqual(displayed, [2, 5, 6, 8])
   a.finish()
   view.dispose()

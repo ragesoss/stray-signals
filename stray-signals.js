@@ -155,6 +155,8 @@ export function placardFor(name, pattern) {
 
 export { pictureFor } from './frames.js'
 
+const noBlend = Object.freeze([])
+
 export function mountStudy(
   root,
   name,
@@ -226,7 +228,14 @@ export function mountStudy(
       observer.observe(root)
     }
     frame(null)
-    return { canvas, frame, dispose }
+    return {
+      canvas,
+      get blend() {
+        return work.display?.blend ?? noBlend
+      },
+      frame,
+      dispose,
+    }
   } catch (error) {
     dispose()
     throw error

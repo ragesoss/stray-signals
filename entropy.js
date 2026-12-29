@@ -698,7 +698,7 @@ export function renderEntropy() {
   const grain = new Uint8Array(size)
   const rand = random(90210)
   for (let i = 0; i < size; i++) grain[i] = rand() * 256
-  return (state, pixels) => {
+  return (state, pixels, reduced, details) => {
     const bow = bowField(bends, state.bows)
     const layers =
       state.layers ??
@@ -723,6 +723,8 @@ export function renderEntropy() {
         }
       })
     develop(pixels, active, row, blended, grain, state, bow)
+    if (details && active.length > 1)
+      details.blend = active.map(({ id, weight }) => ({ pattern: patterns[id - 1], weight }))
     return patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
   }
 }

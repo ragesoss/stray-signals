@@ -46,7 +46,7 @@ Read `studyInfo(name).inputs` before choosing a mapping. A simple host can send 
 
 1. [The release entry point](../release/index.js) lists the public exports. [The browser module](../stray-signals.js) registers the studies, checks inputs and translates the calls into drawing instructions. The API and [TypeScript declarations](../release/stray-signals.d.ts) describe the supported interface.
 2. [The surface](../surface.js) gives each fixed-size study a canvas. With worker support it can skip intermediate paints while retaining all pending attacks and their times. Otherwise it draws on the main thread. [The two Swirl views](../art.js) resize to the host element.
-3. [Placards](../placards.js) and [code credits](../code-credits.js) can be read without mounting a canvas. The current pattern is available after painting through `view.canvas.dataset.pattern`. Use `placardFor(name, view.canvas.dataset.pattern)` to follow it.
+3. [Placards](../placards.js) and [code credits](../code-credits.js) can be read without mounting a canvas. For a running view, [`view.blend`](../release/README.md#collections-and-blends) lists every `{ pattern, weight }` in the displayed frame. Use `placardFor(name, pattern)` for each entry or `view.canvas.dataset.pattern` for the dominant name.
 4. The [gallery player](../player.js) and [two host previews](hosts.md) also use internal adapters. [signals.js](../signals.js) handles overlapping cue batches and two-part mappings. [voices.js](../voices.js) maps five parts and a separate clock. Apps using the browser library can choose their own mappings.
 
 ## Inside the studies

@@ -1,5 +1,5 @@
 // Stray Signals adaptation of Akshay Nair's Fractals (MIT, see LICENSE).
-import { collectionScore, patternChoice } from '../../patterns.js'
+import { collectionScore, pairLabel, patternChoice } from '../../patterns.js'
 import { parameters, sample, palette } from './orbit.js'
 
 const { SQRT2, sin, cos, tanh, exp, round } = Math
@@ -93,10 +93,10 @@ function paint(ctx, reduced = false) {
   const ink = new Uint32Array(table.colors)
   const stretch = new Float32Array(4096)
   let last
-  return (picture) => {
+  return (picture, details) => {
     const pattern = patternChoice(picture.values?.pattern, patterns)
     const state = score({ ...picture, values: { ...picture.values, pattern } })
-    const title = patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
+    const title = pairLabel(patterns[state.from - 1], patterns[state.id - 1], state.progress, details)
     if (
       !picture.reset &&
       last?.id === state.id &&
