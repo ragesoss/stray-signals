@@ -54,19 +54,32 @@ export function pitchAt(x, y) {
 }
 
 const voices = {
-  bass: { start: 102, sweep: 0.39, turn: 5.4, decay: 1.7, ink: 0x1e1f15 },
-  melody: { start: 65, sweep: 0.26, turn: -8.8, decay: 1.25, ink: 0xffa194 },
-  chord: { start: 34, sweep: 0.34, turn: -5.9, decay: 1.65, ink: 0xfff6dc },
-  pluck: { start: 41, sweep: 0.16, turn: 14, decay: 0.84, ink: 0xffffff },
-  drum: { start: 84, sweep: 0.12, turn: -18, decay: 0.61, ink: 0x1e1f15 },
+  bass: { start: 102, sweep: 0.39, turn: 5.4, decay: 1.7, ink: 0x2446a2 },
+  melody: { start: 65, sweep: 0.26, turn: -8.8, decay: 1.25, ink: 0xf33413 },
+  chord: { start: 34, sweep: 0.34, turn: -5.9, decay: 1.65, ink: 0x8d49a7 },
+  pluck: { start: 41, sweep: 0.16, turn: 14, decay: 0.84, ink: 0x008b7f },
+  drum: { start: 84, sweep: 0.12, turn: -18, decay: 0.61, ink: 0xef9a06 },
 }
+export const voiceInks = Object.freeze(
+  Object.fromEntries(
+    Object.entries(voices).map(([name, v]) => [name, '#' + v.ink.toString(16).padStart(6, '0')]),
+  ),
+)
 
 function strike(notes, i, p, start) {
   const voice = voices[p.name]
   const hold = min(8, max(0, p.duration ?? 0)) * 0.76
   const end = start + hold + voice.sweep + voice.decay
   const add = (at, lag, gain) =>
-    notes.push({ i: at, voice, start: start + lag, end: end + lag, hold, gain: gain * p.amount })
+    notes.push({
+      i: at,
+      voice,
+      start: start + lag,
+      end: end + lag,
+      hold,
+      gain: gain * p.amount,
+      echo: at !== i,
+    })
   add(i, 0, 1)
   // Only the four sets sharing a side answer, each once. Do not wrap
   // across a seam or feed a neighbour's motion back into the source.
@@ -86,7 +99,9 @@ function drawSet(c, x, y, rings, notes, now, reduced) {
       light = 0
     let red = 0,
       green = 0,
-      blue = 0
+      blue = 0,
+      lead = 0,
+      pigment = 0
     if (notes) {
       // The small end unwinds first. Each successive circle catches up
       // a little later, leaving a curl that travels out through the set.
@@ -97,10 +112,17 @@ function drawSet(c, x, y, rings, notes, now, reduced) {
         const power =
           gain * ease(age / (reduced ? 0.18 : 0.065)) * (1 - ease((age - hold) / voice.decay))
         if (!power) continue
-        // Blend simultaneous voices continuously as their strengths cross.
-        red += power * (voice.ink >> 16)
-        green += power * ((voice.ink >> 8) & 255)
-        blue += power * (voice.ink & 255)
+        // Let the new note overtake the tail of an old one. Neighbours
+        // carry the motion, with just a hint of its colour.
+        const dye =
+          power * (note.echo ? 0.12 : 1) * (1 - ease((age - hold * 0.4) / (voice.decay * 0.78)))
+        if (voice === voices.melody) lead += dye
+        else {
+          pigment += dye
+          red += dye * (voice.ink >> 16)
+          green += dye * ((voice.ink >> 8) & 255)
+          blue += dye * (voice.ink & 255)
+        }
         light += power
         if (reduced) continue
         const phase = voice.turn * age + u * 1.9
@@ -115,9 +137,16 @@ function drawSet(c, x, y, rings, notes, now, reduced) {
     c.arc(x + ring.x + reach * tanh(dx), y + ring.y + reach * tanh(dy), r, 0, Math.PI * 2)
     c.fillStyle = ring.ink + '55'
     c.fill()
-    if (light) {
-      c.globalAlpha = (reduced ? 0.12 : 0.21) * tanh(light)
-      c.fillStyle = `rgb(${round(red / light)},${round(green / light)},${round(blue / light)})`
+    if (pigment) {
+      c.globalAlpha = (reduced ? 0.28 : 0.52) * tanh(1.5 * pigment)
+      c.fillStyle = `rgb(${round(red / pigment)},${round(green / pigment)},${round(blue / pigment)})`
+      c.fill()
+      c.globalAlpha = 1
+    }
+    // A separate top wash keeps the melody legible even in a unison.
+    if (lead) {
+      c.globalAlpha = (reduced ? 0.34 : 0.71) * tanh(1.75 * lead)
+      c.fillStyle = voiceInks.melody
       c.fill()
       c.globalAlpha = 1
     }
@@ -126,17 +155,23 @@ function drawSet(c, x, y, rings, notes, now, reduced) {
   }
 }
 
-// A resting set fits inside a 112-pixel transparent square. Cache each
-// separately so moving rings can still pass behind the next column.
+// Resolve the very fine outlines before the browser scales the page.
+// The high resolution sheet only lives for the initial render.
 const tile = 112
 const offset = 20
 function cache() {
   if (typeof OffscreenCanvas === 'undefined') return
-  const sheet = new OffscreenCanvas(tile * side, tile * side)
+  const scale = 2
+  const sheet = new OffscreenCanvas(tile * side * scale, tile * side * scale)
   const c = sheet.getContext('2d')
+  c.scale(scale, scale)
   for (const { x, y, rings } of sets)
     drawSet(c, (x / size) * tile + offset, (y / size) * tile + offset, rings)
-  return sheet
+  const atlas = new OffscreenCanvas(tile * side, tile * side)
+  const ink = atlas.getContext('2d')
+  ink.imageSmoothingQuality = 'high'
+  ink.drawImage(sheet, 0, 0, atlas.width, atlas.height)
+  return atlas
 }
 
 function paint(c, reduced = false) {
@@ -219,7 +254,7 @@ export const studies = [
     description:
       'Follow a stack of circles towards its small end. Each centre steps up and to the right, with a little random scatter. Seventeen translucent discs make each stack. Alternate columns cross in front of the others.',
     response:
-      'Each pitch sets one stack turning. The curl starts at the small end and travels outwards. Its four neighbours stir a moment later. Try a low held note beside a quick pluck, then go up an octave to move one place up the column.',
+      'Follow the vermilion melody from stack to stack. Bass is indigo, chords violet, plucks teal and drums amber. Each pitch turns one stack. The four nearest neighbours stir a moment later. An octave moves one row up the same column.',
     width: 800,
     height: 800,
     paint,

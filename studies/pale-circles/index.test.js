@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { pitchAt, studies } from './index.js'
+import { pitchAt, studies, voiceInks } from './index.js'
 
 const note = (pitch = 0, name = 'melody', t = 0) => ({ name, t, amount: 1, pitch })
 
@@ -107,6 +107,24 @@ test('Voices, strength, duration, drift and repeated attacks shape an independen
   assert.deepEqual(stack([note()], 0.64, 0), stack([note()]))
   assert.notDeepEqual(stack([note(), note(0, 'bass', 0.1)]), stack([note()]))
   assert.deepEqual(stack([note(), note(200, 'bass', 0.1)]), stack([note()]))
+})
+
+test('Five distinct dyes follow the played notes and preserve the melody in a unison', () => {
+  assert.equal(new Set(Object.values(voiceInks)).size, 5)
+  for (const [name, ink] of Object.entries(voiceInks)) {
+    const frame = sheet()(0.22, [note(0, name)])
+    const [colour, opacity] = frame[65][16].ink.at(-1)
+    const numbers = ink
+      .slice(1)
+      .match(/../g)
+      .map((pair) => parseInt(pair, 16))
+    assert.ok(colour === ink || colour === 'rgb(' + numbers.join(',') + ')')
+    assert.ok(opacity > 0.1)
+    assert.ok(frame[64][16].ink.at(-1)[1] < opacity * 0.1)
+  }
+  const unison = sheet()(0.2, [note(), note(0, 'chord'), note(0, 'bass')])[65][16].ink
+  assert.equal(unison.at(-1)[0], voiceInks.melody)
+  assert.ok(unison.at(-1)[1] > unison.at(-2)[1])
 })
 
 test('Rests, clock, seeks, batched pulses and unpitched strikes are deterministic', () => {

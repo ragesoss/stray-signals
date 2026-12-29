@@ -83,8 +83,8 @@ input {margin:0; height:1.35rem; width:7rem; cursor:ew-resize}
 #phrase i.played {background:var(--red); border:none}
 .line {justify-content:space-between; margin-top:.42rem}
 .parts button {padding:.42rem .7rem; font-size:.81rem}
-.parts button::before {content:""; width:.43rem; height:.43rem; border-radius:50%; background:var(--soft); transition:background-color .22s}
-.parts button.hit::before {background:#f04b15; box-shadow:0 0 0 3px #ed5e3626; transition:none}
+.parts button::before {content:""; width:.43rem; height:.43rem; border-radius:50%; background:var(--voice,var(--soft)); transition:background-color .22s}
+.parts button.hit::before {background:var(--voice,#f04b15); box-shadow:0 0 0 3px color-mix(in srgb,var(--voice,#ed5e36) 25%,transparent); transition:none}
 .parts button:not(#solo)[aria-pressed="false"] {text-decoration:line-through; color:var(--soft)}
 .parts button[aria-pressed="false"]::before {background:var(--line)}
 .tempo output {width:7ch; text-align:right}
@@ -203,14 +203,14 @@ button:disabled {opacity:.5; cursor:default}
 .settings #solo {flex-basis:auto; margin:0 0 0 auto}
 .keyboard p {font: .82rem/1.45 system-ui,sans-serif; color:var(--soft); margin:.4rem 0}
 .touch, .touch label {display:flex; align-items:center; gap:.6rem; flex-wrap:wrap}
-.touch select {border:1px solid var(--line); border-radius:.3rem; padding:.28rem}
+.touch select {border:1px solid var(--line); border-left:4px solid var(--voice,var(--line)); border-radius:.3rem; padding:.28rem}
 .touch input {width:clamp(3.5rem,8vw,7rem)}
 .touch output {width:4ch}
 .pitch {margin-left:auto; color:var(--red)}
 .keys {display:grid; grid-template-columns:repeat(7,1fr); gap:2px; position:relative; margin-top:.65rem}
 .keys button {height:4.3rem; background:#fffef8; border-radius:3px; align-items:end; padding:.3rem; font:var(--mono); touch-action:manipulation}
 .keys .sharp {position:absolute; width:9%; height:60%; transform:translateX(-50%); background:var(--ink); color:var(--paper); font-size:.66rem; border:0}
-.keys .pressed, .keys button:active {background:var(--red); color:white}
+.keys .pressed, .keys button:active {background:var(--voice,var(--red)); color:white}
 @media(max-width:740px) {
   #works:not(.pair) .notes:has(.keyboard:not([hidden])) {display:flex; flex-direction:column}
   #works:not(.pair) .notes:has(.keyboard:not([hidden])) .settings {order:-2; margin-top:.6rem}

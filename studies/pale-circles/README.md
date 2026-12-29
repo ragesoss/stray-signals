@@ -14,6 +14,10 @@ Spasić [committed the print on 15 August 2023](https://github.com/igr/gart/comm
 
 ## From the print to a performance
 
+Follow the melody in vermilion. Bass leaves indigo, chords violet, plucked notes teal and drums amber. When two voices share a pitch, their motions combine. The melody gets a final wash of its own so you can follow it through a chord. The colour fades ahead of the motion.
+
+In the [study room](http://127.0.0.1:8000/studies/?gart&study=Pale+Circles), hover to read a pitch, then tap or drag to play it. C4 sits in row six, column six. The next C up is directly above. At the boundary from B to C the change of octave takes one row off the usual five-row stagger.
+
 Kotlin integer division makes 66-pixel cells in an 800-pixel square. Each stack begins with a radius of six. Sixteen steps of two pixels left and two down take the centre to the large end, with independent offsets from −5 to +4 on both axes. The discs go down largest first, at one third opacity, each edged with half a pixel of black. The second pass lays alternate columns over the first. A 50-pixel stroke centred on the boundary leaves 25 pixels of charcoal on the page.
 
 The original randomises placement and colour, then lets each radius wander by up to four pixels. The browser uses a fixed draw seeded with 20230815 and holds it still between phrases. Compare the layering, scatter and colours with the print. Individual marks differ. On browsers with OffscreenCanvas each resting stack is cached separately so that a moving stack keeps its place in the drawing order.
@@ -21,7 +25,7 @@ The original randomises placement and colour, then lets each radius wander by up
 - Each of 144 semitones from −7200 to +7100 cents has its own stack. Zero sits in the sixth column and sixth row. Pitch class advances to the right with successive classes staggered by five rows. An octave climbs one row, wrapping at the top. Pitches round to the nearest semitone and registers outside the range fold to the nearest available octave. Unpitched attacks step 37 cells at a time within each voice.
 - `pitchAt(x, y)` returns cents at a fixed cell using fractions of the whole sheet. It returns `undefined` over the border or outside the sheet. Try playing adjacent cells in the same column.
 - Notes replace the random walk with a turning wave. A strong attack reaches farther. Held notes delay the release. Bass and pluck turn one way, melody, chord and drum the other. Bass takes 390 ms to reach the outside at default speed. A drum takes 120 ms. Simultaneous voices mix their inks and motions.
-- The four neighbours sharing a side respond 110 ms later at 11% of the strength. The response stops there. Drift scales the whole motion from half speed to 1.25 times speed. Clock pulses alone leave the page still. Reduced motion holds the outlines in place and tints the ink.
+- The four neighbours sharing a side respond 110 ms later at 11% of the strength, carrying just a hint of the colour. The response stops there. Drift scales the whole motion from half speed to 1.25 times speed. Clock pulses alone leave the page still. Reduced motion holds the outlines in place and tints the ink.
 
 ## Checks
 

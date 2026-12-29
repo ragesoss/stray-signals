@@ -443,7 +443,7 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Each pitch sets one stack turning. The curl starts at the small end and travels outwards. Its four neighbours stir a moment later. Try a low held note beside a quick pluck, then go up an octave to move one place up the column.",
+      "changes": "Follow the vermilion melody from stack to stack. Bass is indigo, chords violet, plucks teal and drums amber. Each pitch turns one stack. The four nearest neighbours stir a moment later. An octave moves one row up the same column.",
       "files": [
         "studies/pale-circles/index.js"
       ],

@@ -1,6 +1,7 @@
 import { atlas } from './atlas.js'
 import { playThreads } from './waves.js'
 import { playPrint } from './keys.js'
+import { voiceInks } from './pale-circles/index.js'
 import { sets } from './catalogue.js'
 import { mountStudy, studies as allStudies, studyInfo } from './index.js'
 import { score, length } from './score.js'
@@ -47,6 +48,9 @@ function updateAddress() {
     /* Some file viewers disallow this. */
   }
   const selected = programme ? panes[0].info.name : panes[0].info.credit.collection
+  const coloured = panes.some((p) => p.info.name === 'Pale Circles')
+  for (const [key, { button }] of voices)
+    button.style.setProperty('--voice', coloured ? voiceInks[key] : '')
   for (const [group, tab] of tabs) tab.setAttribute('aria-current', group === selected)
   $('#compare').setAttribute('aria-pressed', panes.length === 2)
   $('#compare').hidden = studies.length < 2

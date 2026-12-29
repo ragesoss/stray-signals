@@ -1,7 +1,8 @@
 import { parts } from '../voices.js'
-import { pitchAt } from './pale-circles/index.js'
+import { pitchAt, voiceInks } from './pale-circles/index.js'
 
 const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
+const label = (note) => names[(note + 72) % 12] + (4 + Math.floor(note / 12))
 
 // This keyboard only sends pulses. A host can use a different reference pitch.
 export function playPrint(panel, canvas, name, strike) {
@@ -15,15 +16,17 @@ export function playPrint(panel, canvas, name, strike) {
     voice.value = 'melody'
   }
   level.oninput = () => (panel.querySelector('output').value = level.value + '%')
+  voice.onchange = () => panel.style.setProperty('--voice', circles ? voiceInks[voice.value] : '')
+  voice.onchange()
   panel.querySelector('p').textContent = circles
-    ? 'Tap a stack or drag across the drawing to play its notes.'
+    ? 'Tap or drag to play. Each column holds one pitch class. An octave moves one row up.'
     : 'Choose Manual only to play the drawing one note at a time.'
   pitch.textContent = ''
   keys.replaceChildren()
   function hit(cents) {
     const note = cents / 100
     const key = (note + 72) % 12
-    pitch.textContent = names[key] + (4 + Math.floor(note / 12))
+    pitch.textContent = label(note)
     const button = keys.children[key]
     button.classList.add('pressed')
     clearTimeout(button.release)
@@ -48,12 +51,15 @@ export function playPrint(panel, canvas, name, strike) {
   canvas.style.cursor = 'crosshair'
   canvas.style.touchAction = 'none'
   const fingers = new Map()
-  function touch(event) {
+  function locate(event) {
     const { left, top, width, height } = canvas.getBoundingClientRect()
     const side = Math.min(width, height)
     const x = (event.clientX - left - (width - side) / 2) / side
     const y = (event.clientY - top - (height - side) / 2) / side
-    const cents = pitchAt(x, y)
+    return pitchAt(x, y)
+  }
+  function touch(event) {
+    const cents = locate(event)
     if (cents != null && cents !== fingers.get(event.pointerId)) hit(cents)
     fingers.set(event.pointerId, cents)
   }
@@ -64,6 +70,10 @@ export function playPrint(panel, canvas, name, strike) {
   }
   canvas.onpointermove = (event) => {
     if (fingers.has(event.pointerId)) touch(event)
+    else if (!fingers.size) {
+      const cents = locate(event)
+      if (cents != null) pitch.textContent = label(cents / 100)
+    }
   }
   canvas.onlostpointercapture = (event) => fingers.delete(event.pointerId)
 }
