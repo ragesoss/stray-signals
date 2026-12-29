@@ -486,7 +486,7 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "A bass note opens the whole drawing. A melody draws out two opposing arms, a chord six. Pitch aims them. Plucks send fine points racing towards the rim. As the last note dies away, the drawing folds into a single point.",
+      "changes": "A pitched attack sends an independent flash and travelling bends down each of 200 distance-sampled splines. Each thread rolls and turns at its own speed until the drawing folds back to one point.",
       "files": [
         "studies/awaking/index.js"
       ],

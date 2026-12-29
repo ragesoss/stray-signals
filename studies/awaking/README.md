@@ -19,7 +19,8 @@ Each knot wanders by up to 20 pixels on each axis. A cardinal spline joins the k
 
 The browser fixes the random offsets with seed 20251105. It draws the 99,800 segments directly into Canvas image data, blending fractional pixel coverage at the edges. The one-pixel brush also serves as the hairline. Individual curls and the edges of the broad wash differ from Skia’s rendering.
 
-- Bass opens the drawing broadly. A drum sends a faster, shorter wave. A melody lifts two opposing arms, a chord six and a pluck nine. The central tangle opens first, followed by the outer spray. Each note bends the same threads so that two gestures can combine.
+- Bass opens the drawing broadly. A drum sends a faster, shorter wave. A melody lifts two opposing arms, a chord six and a pluck nine. The central tangle opens first, followed by the outer spray.
+- Every attack sends a bright front down the splines. Each thread has its own travel time and sideways motion. A second note can ignite the middle while the first still dances along the rim. Every eighth distance sample carries a travelling bend and a finer kink. The pen interpolates between them, adding the bends where two gestures meet.
 - Pitch aims the arms continuously around the centre, one turn per 1200 cents. Higher notes turn faster. An unpitched attack starts at zero cents. Strength controls extension. Duration delays release by up to eight seconds at default speed.
 - Drift ranges from half speed to 1.25 times speed. After release, only a pale point remains. Clock pulses leave it alone. Reduced motion holds the geometry of the full print still and fades the ink.
 

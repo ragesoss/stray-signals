@@ -76,7 +76,12 @@ function engraving() {
         return { x: r * x + jitter(), y: r * y + jitter() }
       }),
     )
-    return { angle: Math.atan2(y, x), path }
+    return {
+      angle: Math.atan2(y, x),
+      path,
+      id: i,
+      speed: 1 + 0.11 * sin(8.213 * i) + 0.05 * cos(i * 27.4),
+    }
   })
 }
 
@@ -98,50 +103,107 @@ function note(pulse, start) {
   return { ...voice, start, hold, angle, turn, gain: voice.gain * amount }
 }
 
-// An attack travels first through the thick tangle and then through the
-// hairlines. Each note leaves a quieter, moving pattern during its hold.
+// Every strike sends a fresh bend through the knots of each strand.
+// The first flash is sharp. A sustained note keeps twisting the wire
+// behind it. Neighbouring rays share the broad gesture but not the timing.
 function field(notes, now, reduced) {
   const waves = []
-  let energy = 0,
-    peak = 0
   for (const note of notes) {
     const { arms, spread, rise, tail, start, hold, turn, gain, angle } = note
     const age = now - start
     if (age <= 0) continue
     const release = 1 - ease((age - rise - hold) / tail)
-    const strength = release * gain
-    const near = strength * ease(age / (rise * 0.53)) * (0.54 + 0.76 * exp(-age * 2.5))
-    const far = strength * ease(age / rise) * (0.61 + 0.84 * exp(-age * 1.5))
     const phase = age * turn
-    const pressure = strength * ease(age / (rise * 0.64))
-    energy += pressure
-    peak = max(peak, pressure)
-    waves.push({ near, far, spread, angle, arms, phase, strength: strength * ease(age / 0.3) })
+    const strength = release * gain
+    const arrive = ease(age / (rise * 0.48))
+    const charge = strength * (0.62 + 0.48 * exp(-age * 1.6))
+    const seed = start * 123.85 + angle * 7 + arms * 1.34
+    waves.push({ age, phase, strength, spread, angle, rise, arms, arrive, charge, seed })
   }
-  // Leave a solo at full strength. Give overlapping waves room to
-  // interfere instead of driving every ray to its maximum extension.
-  const gain = 1 / (1 + 0.89 * (energy - peak))
-  return (bearing) => {
-    let inner = 0,
+  return ({ angle, id, speed }) => {
+    let strength = 0,
+      light = 0,
       outer = 0,
       twist = 0,
-      light = 0
+      energy = 0
+    const sparks = []
     for (const w of waves) {
-      const u = bearing - w.angle
-      const pattern = u * w.arms - w.phase
+      const u = angle - w.angle
       const bias = 1 + 0.18 * cos(u)
-      inner += w.near * bias * (1 + w.spread * cos(pattern))
-      outer += w.far * bias * (1 + w.spread * cos(pattern + 0.7))
-      twist += w.near * w.spread * sin(pattern)
-      light += w.strength * bias * (1 + w.spread * cos(u * w.arms))
+      if (reduced) {
+        light += w.strength * ease(w.age / 0.3) * bias * (1 + w.spread * cos(u * w.arms))
+        continue
+      }
+      const pattern = u * w.arms - w.phase
+      const envelope = w.charge * bias
+      const amp = envelope * (1 + w.spread * cos(pattern))
+      const phase = w.seed + id * 15.195 + angle * w.arms
+      const head = (w.age * speed * (1 + 0.115 * sin(phase))) / w.rise
+      const bend = amp * w.arrive
+      strength += amp * (0.22 + 0.78 * w.arrive)
+      outer += envelope * (1 + w.spread * cos(pattern + 0.64)) * w.arrive
+      energy += w.strength * w.arrive
+      twist += bend * sin(pattern)
+      if (amp > 0.002) sparks.push({ head, amp, phase, turn: w.phase })
     }
     if (reduced) return { inner: 1, outer: 1, twist: 0, light: tanh(light) }
+    const gain = 1.18 / max(1, 0.8 + 0.38 * energy)
     return {
-      inner: 1.14 * tanh(inner * gain),
-      outer: 1.1 * tanh(outer * gain),
-      twist: 0.16 * tanh(twist),
-      light: ease((inner + outer) * 3),
+      inner: 1.08 * tanh(strength * gain),
+      outer: 1.04 * tanh(outer * gain),
+      twist: 0.11 * tanh(twist),
+      light: ease(2.7 * strength),
+      sparks,
+      gain,
+      time: now,
     }
+  }
+}
+
+// Draw in order of distance along the spline. A knot at the edge
+// can still be burning from one attack as a new one starts at the hub.
+// Only the sparse control points need trigonometry. The pen interpolates
+// their offsets while it walks the original 500 distance samples.
+const stride = 8
+function ignite(ray, wave, controls) {
+  const { id, angle, speed } = ray
+  const nx = cos(angle),
+    ny = sin(angle)
+  const force = wave.gain
+  for (let k = 0; k < controls.length; k += 4) {
+    const u = (k * stride) / (4 * 499)
+    let along = 0,
+      across = 0,
+      glow = 0,
+      bolt = 0
+    for (const s of wave.sparks) {
+      const lag = s.head - u
+      if (lag < -0.06) continue
+      const attack = s.amp * ease((lag + 0.06) / 0.08)
+      const front = attack * max(0, 1 - 10 * Math.abs(lag - 0.055))
+      const phase = s.phase + s.turn * 2 + u * 5
+      const wind = 0.72 * attack + 0.54 * front
+      const ripple = lag * (5 + 1.8 * speed)
+      across += wind * (sin(phase + ripple) + 0.48 * sin(phase * 1.7 + 2.1 * ripple))
+      along += wind * cos(phase - ripple * 1.3)
+      glow += attack
+      bolt += front
+    }
+    const reach = ease(u / 0.11)
+    const power = tanh(force * glow)
+    // A travelling kink over a slower sideways sweep. The rim folds
+    // and unfolds at the return of the cubic, even during a long hold.
+    const time = wave.time * speed
+    const fine = sin(id * 9.93 + k * 25.32 + 27 * time) * cos(id + k * 4.72 - 12 * time)
+    const curl = sin(id * 77.19 + k * 0.39 - time * 12)
+    const tip = tanh(bolt * force)
+    const flicker = sin(id * 51.11 + k * 0.23 - time * 16)
+    const a = reach * (26 * tanh(force * across) + power * (10 * curl + 11 * fine) + 8 * tip * fine)
+    const b = reach * (16 * tanh(force * along) + power * (11 * flicker - 7 * fine))
+    controls[k] = b * nx - a * ny
+    controls[k + 1] = b * ny + a * nx
+    controls[k + 2] = ease(glow * 4) * (0.73 + 0.26 * flicker + 0.35 * tip)
+    controls[k + 3] = tip * (0.7 + 0.3 * curl)
   }
 }
 
@@ -197,22 +259,36 @@ function stroke(pixels, x, y, px, py, rgb, width, alpha) {
   }
 }
 
-function thread(pixels, path, { inner, outer, twist, light }) {
+function thread(pixels, ray, wave, controls) {
+  const { inner, outer, twist, light, sparks } = wave
   if (light < 0.002) return
+  const path = ray.path
+  if (sparks) ignite(ray, wave, controls)
   let x = 0,
     y = 0
   for (let j = 0; j < 500; j++) {
     const u = mix[j]
     const a = inner + (outer - inner) * u
     const b = twist * (1 - 1.5 * u)
-    const px = 512 + a * path[2 * j] - b * path[2 * j + 1]
-    const py = 512 + a * path[2 * j + 1] + b * path[2 * j]
-    if (j) {
+    let px = 512 + a * path[2 * j] - b * path[2 * j + 1]
+    let py = 512 + a * path[2 * j + 1] + b * path[2 * j]
+    let power = light,
+      flash = 0
+    if (sparks) {
+      const at = floor(j / stride) * 4,
+        f = (j % stride) / stride
+      px += controls[at] * (1 - f) + controls[at + 4] * f
+      py += controls[at + 1] * (1 - f) + controls[at + 5] * f
+      power *= controls[at + 2] * (1 - f) + controls[at + 6] * f
+      flash = controls[at + 3] * (1 - f) + controls[at + 7] * f
+    }
+    if (j && power > 0.002) {
       const k = j - 1
       const rgb = palette[floor(k / 16) % palette.length]
       const alpha = k > 400 ? 256 - floor(k / 3) : 256
-      stroke(pixels, x, y, px, py, rgb, k < 200 ? 2 : 1, alpha * light)
-      if (k >= 100 && k <= 200) stroke(pixels, x, y, px, py, rgb, 10, 80 * light)
+      stroke(pixels, x, y, px, py, rgb, k < 200 ? 2 : 1, alpha * min(1, power))
+      if (k >= 100 && k <= 200) stroke(pixels, x, y, px, py, rgb, 10, 80 * power)
+      if (flash > 0.016) stroke(pixels, x, y, px, py, palette[0], 1, 246 * flash * light)
     }
     x = px
     y = py
@@ -224,6 +300,7 @@ function paint(c, reduced = false) {
   rays ??= engraving()
   const sheet = c.createImageData(1024, 1024)
   const pixels = new Uint32Array(sheet.data.buffer)
+  const controls = new Float32Array(4 * (Math.ceil(499 / stride) + 1))
   let last, anchor, position, speed, notes, resting
   return ({ t, reset, resetAt, pulses = [], values }) => {
     const rate = 0.5 + 0.5 * min(1.5, max(0, values?.drift ?? 1))
@@ -251,7 +328,7 @@ function paint(c, reduced = false) {
     pixels.fill(paper)
     if (!resting) {
       const wave = field(notes, now, reduced)
-      for (const ray of rays) thread(pixels, ray.path, wave(ray.angle))
+      for (const ray of rays) thread(pixels, ray, wave(ray), controls)
     }
     // A single antialiased dot is left when the last wave dies out.
     for (let y = 509; y <= 514; y++) {
@@ -277,7 +354,7 @@ export const studies = [
     description:
       'Follow a white thread out of the central tangle. A sudden jump in the spacing of its knots pulls it straight. It doubles back at the far end, where two hundred threads trace the sides of a hexagon.',
     response:
-      'A bass note opens the whole drawing. A melody draws out two opposing arms, a chord six. Pitch aims them. Plucks send fine points racing towards the rim. As the last note dies away, the drawing folds into a single point.',
+      'Each strike lights the threads at the centre. The flash bends each thread in a different place on its way to the rim. Bass opens the whole drawing, melody two arms and chords six. The outer knots keep turning until the last spark dies back to one point.',
     width: 1024,
     height: 1024,
     paint,

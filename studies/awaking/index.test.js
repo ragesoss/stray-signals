@@ -104,3 +104,18 @@ test('Reduced motion fades in the stationary print and holds it through a sustai
   assert.ok(full.equals(draw(2.1)))
   assert.ok(rest.equals(draw(6)))
 })
+
+test('A second strike sends a new flash through a sustain and the outer threads keep moving', () => {
+  const held = { ...hit(), duration: 4 }
+  const base = snapshot([held], 1.6)
+  const later = snapshot([held], 1.69)
+  const repeat = snapshot([held, hit('bass', 1.54)], 1.6)
+  let rim = 0,
+    hub = 0
+  for (let i = 0; i < base.length; i += 4) {
+    const r2 = (((i / 4) % 1024) - 512) ** 2 + (Math.floor(i / 4096) - 512) ** 2
+    if (r2 > 390 ** 2 && Math.abs(base[i] - later[i]) > 50) rim++
+    if (r2 < 110 ** 2 && Math.abs(base[i] - repeat[i]) > 50) hub++
+  }
+  assert.ok(rim > 5000 && hub > 2000, JSON.stringify({ rim, hub }))
+})
