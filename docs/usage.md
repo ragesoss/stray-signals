@@ -1,6 +1,8 @@
 # Using Stray Signals
 
-[About the project](../README.md) · [Try the gallery](#try-the-gallery) · [Use it in a music player](#use-it-in-a-music-player) · [Build from source](#build-from-source)
+[About the project](../README.md) · [Play your own audio](audio.md) · [Try the gallery](#try-the-gallery) · [Use it in a music player](#use-it-in-a-music-player) · [Build from source](#build-from-source)
+
+**[Open the audio player](https://ragesoss.github.io/stray-signals/)** to play a recording from your device. Choose a visualization and press Play. Open **Placard** to read about the work or **Signals** to adjust the drawing’s response. [How it listens and how to use it offline](audio.md).
 
 ## Try the gallery
 
@@ -11,8 +13,6 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 If you have npm, `npm start` runs the same command. The gallery needs no dependency install or build. The local links below work while the server is running.
-
-**[Play your own audio](http://127.0.0.1:8000/audio.html)** in the experimental file player. Drop a recording onto the page and press Play. Click a voice to mute its gestures or move its slider to change how strongly it affects the drawing. The file stays on your device. [How the player listens and how to build the offline version](audio.md).
 
 **Start with [One phrase, three drawings](http://127.0.0.1:8000/docs/phrase.html).** Press Play. SF12, Overtone and Reflections receive the same sixteen notes, then four seconds of rest. Drag to 3.65 seconds for the view in the README. During the rest, watch which marks linger. The [whole example](phrase.html) runs on the same browser API a music player uses.
 

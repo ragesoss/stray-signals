@@ -2,7 +2,9 @@
 
 **Generative art you can play with music.**
 
-Stray Signals is a collection of drawings that respond to music, note by note. A music player can share the rhythm and pitch of each part with a drawing. You can also explore the same works in a silent gallery.
+[Open the player](https://ragesoss.github.io/stray-signals/), choose an audio file and pick a drawing. The music stays on your device.
+
+Stray Signals is a collection of drawings that respond to music, note by note. Other music players can share the rhythm and pitch of each part with a drawing. You can also explore the same works in a silent gallery.
 
 ![Three drawings responding to the same phrase. Curling particle tracks, rows of vibrating strings crossing a red sun, and light bouncing inside a circular mirror.](docs/phrase.png)
 

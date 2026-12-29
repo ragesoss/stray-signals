@@ -1,14 +1,22 @@
 # Playing an audio file
 
-[Open the player](http://127.0.0.1:8000/audio.html) after starting the [local server](usage.md#try-the-gallery). Or run `npm ci` and `npm run build:audio` in a checkout to make `dist/audio-player.html`. That single file includes the drawings, photographs, worker and notices. Open it directly in a browser. The adjacent ZIP contains the same file.
+[Open Stray Signals](https://ragesoss.github.io/stray-signals/). Choose or drop a local recording, pick a visualization and press Play. Audio playback and analysis happen in your browser. No file is uploaded. File support depends on the browser’s decoders.
 
-Choose a local recording and press Play. Playback and analysis happen in your browser. File support depends on the browser’s decoders. No file is uploaded. Only links to artists and source code need a connection.
+For offline use, [download the player](https://github.com/ragesoss/stray-signals/archive/refs/heads/gh-pages.zip), unzip it and open `index.html` in a browser. The drawings, previews, photographs, worker and notices are all in that one file. External links to the artists and code need a connection.
 
-- Pick a drawing from the title menu, or step between studies with the arrows. The recording keeps playing. Open the credit for the artist, algorithm and code.
-- For a collection, choose a print or leave Cycle on. You can also open a [particular study and pattern](http://127.0.0.1:8000/audio.html?study=Flow&pattern=Echoes).
+- Return to **Gallery** to pick another drawing by sight, use the title menu or step through works with the arrows. The recording keeps playing.
+- **Placard** shows the artist, algorithm, musical response, date and code. For a collection, leave Cycle on to see which prints are blending or select a print for its own placard. You can [link directly to a print](https://ragesoss.github.io/stray-signals/#study=Flow&pattern=Echoes).
+- Use the panel button on larger screens to give the drawing more room. Fullscreen shows only the drawing. Move the pointer or tap to reveal the exit button.
+- Open **Signals** to see what the player hears and adjust the drawing’s response.
 - Each trace shows about 3½ seconds of attacks sent to the drawing. Taller marks mean stronger gestures. Toggle a voice with its name. Dimmed rows are inputs that the current drawing ignores.
 - Each slider sets both sensitivity and strength. Try muting everything except Melody in Substrate, then add Bass. Reset restores the signal controls. Sound volume and mute are independent.
 - Pause freezes the drawing. Seeking or repeating a track starts a fresh drawing at the new time. There is no attempt to reconstruct the picture that would have accumulated earlier in the recording.
+
+## Running from a checkout
+
+Keep the [local server](usage.md#try-the-gallery) running when using [audio.html](http://127.0.0.1:8000/audio.html). The development page loads a drawing worker when you switch works.
+
+Run `npm ci` and `npm run build:audio` to make `dist/audio-player.html` and a ZIP containing the same file. GitHub Pages serves that HTML as `index.html` from the root of the `gh-pages` branch. The gallery previews in [audio-prints](../audio-prints/) are still frames rendered by the studies. The build checks them against the release catalogue. The player is independent of the browser library release.
 
 ## How it listens
 

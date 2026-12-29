@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#151618">
-  <title>Stray Signals · Audio player</title>
+  <meta name="description" content="Choose a recording and see it move a collection of generative artworks. Your audio stays on your device.">
+  <title>Stray Signals · Generative art for your music</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="audio.css">
 </head>
@@ -18,73 +19,107 @@
     <symbol id="collapseIcon" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
     <symbol id="soundIcon" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
     <symbol id="muteIcon" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM17 10l4 4m0-4-4 4"/></symbol>
+    <symbol id="gridIcon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="stackIcon" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5-10-5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="panelIcon" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M15 4v16"/></symbol>
   </svg>
-  <main>
+  <main class="inGallery">
     <header>
       <div class="brand">
         <svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><path d="M2 16h5L11 6l6 21L23 3l5 20 4-7h6M2 21l7-4 4 4 4-10 6 13 5-9 4-4 6 3"/></svg>
         Stray Signals
       </div>
-      <span class="section">Audio player</span>
+      <a href="#gallery" id="back" aria-label="Gallery" title="Gallery"><svg><use href="#gridIcon"/></svg>Gallery</a>
+      <div class="toolbar">
+        <div class="select title">
+          <span id="studyName" aria-hidden="true">Flow</span>
+          <svg><use href="#chevron"/></svg>
+          <select id="study" aria-label="Study"></select>
+        </div>
+        <div class="browse">
+          <button id="prev" aria-label="Previous study" title="Previous study"><svg><use href="#chevron"/></svg></button>
+          <button id="next" aria-label="Next study" title="Next study"><svg><use href="#chevron"/></svg></button>
+        </div>
+        <div id="choice" class="select pattern">
+          <span id="patternName" aria-hidden="true">Cycle</span><svg><use href="#chevron"/></svg>
+          <select id="pattern" aria-label="Pattern"></select>
+        </div>
+      </div>
+      <span class="spacer"></span>
       <span class="private">
         <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
         Audio stays on this device
       </span>
-      <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 2.5M12 17h.01"/></svg> How it works</button>
+      <button id="help" aria-label="How it works"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 2.5M12 17h.01"/></svg><span>How it works</span></button>
+      <button id="panel" title="Toggle side panel" aria-label="Toggle side panel" aria-controls="info" aria-expanded="true"><svg><use href="#panelIcon"/></svg></button>
     </header>
-    <div class="layout">
-      <section class="player" aria-label="Player">
-        <div class="toolbar">
-          <div class="select title">
-            <span id="studyName" aria-hidden="true">Flow</span>
-            <svg><use href="#chevron"/></svg>
-            <select id="study" aria-label="Study"></select>
-          </div>
-          <div class="browse">
-            <button id="prev" aria-label="Previous study" title="Previous study"><svg><use href="#chevron"/></svg></button>
-            <button id="next" aria-label="Next study" title="Next study"><svg><use href="#chevron"/></svg></button>
-          </div>
-          <div id="choice" class="select pattern">
-            <span id="patternName" aria-hidden="true">Cycle</span><svg><use href="#chevron"/></svg>
-            <select id="pattern" aria-label="Pattern"></select>
-          </div>
+    <figure>
+      <div id="picture">
+        <div id="stage" role="img"></div>
+        <p id="artError" role="status" hidden></p>
+        <button id="expand" title="Full screen" aria-label="Full screen"><svg><use href="#expandIcon"/></svg></button>
+      </div>
+    </figure>
+    <section id="dock" aria-label="Audio">
+      <audio id="audio" preload="metadata"></audio>
+      <input id="file" type="file" accept="audio/*,.flac,.m4a,.opus,.ogg,.wav,.mp3,.aac,.aif,.aiff,.webm" hidden>
+      <button id="drop">
+        <canvas id="wave" aria-hidden="true" width="1760" height="320"></canvas>
+        <span class="choose"><svg><use href="#openIcon"/></svg>Choose audio</span>
+        <span class="prompt">or drop an audio file here</span>
+      </button>
+      <section id="transport" aria-label="Playback controls" hidden>
+        <button id="play" aria-label="Play" title="Play (Space)"><svg><use href="#playIcon"/></svg></button>
+        <div class="track">
+          <strong id="filename"></strong>
+          <div class="time"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1" value="0" step="any" aria-label="Seek"><span id="duration">0:00</span></div>
         </div>
-        <figure>
-          <div id="picture">
-            <div id="stage"></div>
-            <p id="artError" role="status" hidden></p>
-            <button id="expand" title="Full screen" aria-label="Full screen"><svg><use href="#expandIcon"/></svg></button>
-          </div>
-          <figcaption>
-            <span id="current"></span>
-            <button id="about" aria-label="About this work"><span id="byline"></span>
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-            </button>
-          </figcaption>
-        </figure>
-        <audio id="audio" preload="metadata"></audio>
-        <input id="file" type="file" accept="audio/*,.flac,.m4a,.opus,.ogg,.wav,.mp3,.aac,.aif,.aiff,.webm" hidden>
-        <button id="drop">
-          <svg viewBox="0 0 32 32"><path d="M11 23V8l16-4v15M11 13l16-4"/><ellipse cx="7" cy="24" rx="4" ry="3.4"/><ellipse cx="23" cy="20" rx="4" ry="3.4"/></svg>
-          <span class="prompt">Drop an audio file here<small>MP3, WAV, FLAC or other browser audio</small></span>
-          <span class="choose">Choose file</span>
-        </button>
-        <section id="transport" aria-label="Playback controls" hidden>
-          <button id="play" aria-label="Play" title="Play (Space)"><svg><use href="#playIcon"/></svg></button>
-          <div class="track">
-            <strong id="filename"></strong>
-            <div class="time"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1" value="0" step="any" aria-label="Seek"><span id="duration">0:00</span></div>
-          </div>
-          <div class="volume">
-            <button id="mute" title="Mute audio" aria-label="Mute audio"><svg><use href="#soundIcon"/></svg></button>
-            <input id="volume" type="range" min="0" max="100" value="75" aria-label="Volume">
-          </div>
-          <button id="loop" title="Repeat track" aria-label="Repeat track" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14l-3-3m3 3-3 3m4 4v2a3 3 0 0 1-3 3H4l3-3m-3 3 3 3"/></svg></button>
-          <button id="replace" title="Choose another file" aria-label="Choose another file"><svg><use href="#openIcon"/></svg></button>
-        </section>
-        <p id="message" role="status" hidden></p>
+        <div class="volume">
+          <button id="mute" title="Mute audio" aria-label="Mute audio"><svg><use href="#soundIcon"/></svg></button>
+          <input id="volume" type="range" min="0" max="100" value="75" aria-label="Volume">
+        </div>
+        <button id="loop" title="Repeat track" aria-label="Repeat track" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14l-3-3m3 3-3 3m4 4v2a3 3 0 0 1-3 3H4l3-3m-3 3 3 3"/></svg></button>
+        <button id="replace" title="Choose another file" aria-label="Choose another file"><svg><use href="#openIcon"/></svg></button>
       </section>
-      <aside aria-label="Signal controls">
+      <p id="message" role="status" hidden></p>
+    </section>
+    <section id="gallery" aria-labelledby="gallery-title">
+      <div class="filters">
+        <h1 id="gallery-title">Visualizations</h1>
+        <div role="group" aria-label="Filter visualizations">
+          <button aria-pressed="true" data-filter="all">All</button>
+          <button aria-pressed="false" data-filter="single">Single works</button>
+          <button aria-pressed="false" data-filter="collection">Collections</button>
+        </div>
+      </div>
+      <div id="prints"></div>
+    </section>
+    <template id="tile">
+      <a class="tile">
+        <div class="image"><img width="640" height="400" alt=""></div>
+        <div class="legend">
+          <div><strong></strong><small></small></div>
+          <span class="count"><svg aria-hidden="true"><use href="#stackIcon"/></svg></span>
+        </div>
+      </a>
+    </template>
+    <aside id="info" aria-label="About this visualization">
+      <div class="tabs">
+        <button id="about" aria-controls="placard" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h7"/></svg>Placard</button>
+        <button id="mix" aria-controls="signals" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg>Signals</button>
+      </div>
+      <div id="now"><span>On view</span><b id="current"></b></div>
+      <section id="placard">
+        <h2 id="work"></h2>
+        <a id="artist" target="_blank" rel="noopener noreferrer"></a>
+        <p id="description"></p>
+        <p id="response"></p>
+        <div class="sources">
+          <a id="date" target="_blank" rel="noopener noreferrer"></a>
+          <div id="original"></div><div id="adaptation"></div>
+        </div>
+      </section>
+      <section id="signals" hidden>
         <div class="mixHeader">
           <h2>Signals</h2>
           <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg>Reset</button>
@@ -99,16 +134,16 @@
           <span id="tick"></span><output id="tempo">— BPM</output>
         </div>
         <p id="status" role="status">Waiting for audio</p>
-      </aside>
-    </div>
+      </section>
+    </aside>
   </main>
   <div id="target" hidden>Drop your audio file</div>
   <dialog id="details">
     <form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form>
     <section id="instructions">
       <h2>How it works</h2>
-      <p>Choose an audio file, then press play. Your browser analyses the sound on this device. You can drop a file anywhere on the page, even while another track is playing.</p>
-      <p>Switch drawings with the title or arrows. For collections, choose a print or let Cycle follow the music. Click the artist credit to read about the work.</p>
+      <p>Choose a recording and a visualization, then press Play. Your browser analyses the sound on this device. You can drop a file anywhere on the page, even while another track is playing.</p>
+      <p>Switch drawings with the gallery, title or arrows. For collections, choose a print or let Cycle follow the music. Select Placard to read about the work or Signals to watch and adjust its inputs.</p>
       <h3>Reading the signals</h3>
       <p>Each trace shows the last few seconds of detected attacks. The voices describe musical gestures, so a single sound can trigger several of them.</p>
       <dl>
@@ -120,12 +155,7 @@
         <dt>Beat</dt><dd>A pulse when attacks repeat regularly</dd>
       </dl>
       <p>Click a voice to turn it off. The sliders change detection sensitivity and visual strength. They leave the audio untouched. Pitch and tempo are estimates. A dimmed row means the drawing doesn’t listen to that signal.</p>
-    </section>
-    <section id="placard" hidden>
-      <h2 id="work"></h2>
-      <a id="artist" target="_blank" rel="noopener noreferrer"></a>
-      <p id="description"></p><p id="response"></p>
-      <div id="original"></div><div id="adaptation"></div>
+      <p><a href="https://github.com/ragesoss/stray-signals" target="_blank" rel="noopener noreferrer">Stray Signals on GitHub ↗</a> · <a href="https://github.com/ragesoss/stray-signals/blob/main/LICENSING.md" target="_blank" rel="noopener noreferrer">Credits and licences ↗</a></p>
     </section>
   </dialog>
   <script type="module" src="audio-player.js"></script>

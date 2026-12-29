@@ -1,4 +1,4 @@
-"""Build the local file player as a single HTML document, independently of the kit."""
+"""Build the Pages and offline player as one HTML document, independently of the kit."""
 import base64
 import json
 from pathlib import Path
@@ -16,6 +16,11 @@ def main():
     worker = release['bundle'](code, notices)['web/stray-signals-worker.js'].decode()
     photos = {Path(name).name: base64.b64encode(sources[name]).decode('ascii')
               for name in selection['studies']['Autumn leaves composite']['assets']}
+    prints = {path.name: 'data:image/webp;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+              for path in sorted(Path('audio-prints').glob('*.webp'))}
+    expected = {name.lower().replace(' ', '-') + '.webp' for name in selection['studies']}
+    if expected != prints.keys():
+        raise ValueError(f'Gallery does not match the release: {sorted(expected ^ prints.keys())}')
     root = f'https://github.com/ragesoss/stray-signals/blob/v{version}/'
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp, 'player.js')
@@ -23,6 +28,7 @@ def main():
         subprocess.run([
             'node_modules/.bin/esbuild', 'audio-player.js', '--bundle', '--format=esm',
             '--target=es2022', '--charset=utf8', '--define:import.meta.autumnPhotos=embeddedPhotos',
+            '--define:import.meta.prints=embeddedPrints',
             '--define:import.meta.sourceRoot=' + json.dumps(root),
             f'--outfile={output}', f'--metafile={meta}', '--log-level=warning',
         ], check=True)
@@ -36,6 +42,7 @@ def main():
         raise ValueError('Missing drawing worker')
     js = ('/*!\n' + notices.rstrip() + '\n*/\n'
           'const embeddedPhotos = ' + json.dumps(photos) + '\n'
+          'const embeddedPrints = ' + json.dumps(prints) + '\n'
           'const drawingWorker = URL.createObjectURL(new Blob([' + json.dumps(worker) +
           '], { type: "text/javascript" }))\n' + module.replace(address, 'drawingWorker'))
     html = Path('audio.html').read_text()

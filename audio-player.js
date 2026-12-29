@@ -6,6 +6,8 @@ const $ = (id) => document.getElementById(id)
 const audio = $('audio'),
   study = $('study'),
   pattern = $('pattern')
+const main = document.querySelector('main')
+const figure = document.querySelector('figure')
 const gains = { clock: 1 }
 let view,
   analysis,
@@ -14,7 +16,6 @@ let view,
   tickAt,
   lastTime,
   lastVolume = 0.75
-const query = new URLSearchParams(location.search)
 
 function icon(button, symbol, label) {
   button.querySelector('use').setAttribute('href', '#' + symbol + 'Icon')
@@ -70,6 +71,7 @@ function channel(name, color) {
   button.onclick = () => enable(row.classList.contains('off'))
   function draw(t) {
     while (history.length && history[0].t < t - 3.5) history.shift()
+    if ($('signals').hidden || main.classList.contains('inGallery')) return
     const latest = history.at(-1)
     const value = latest && t - latest.t < 0.8 && latest.pitch != null ? note(latest.pitch) : ''
     if (pitch.textContent !== value) pitch.textContent = value
@@ -144,26 +146,32 @@ function caption() {
   if ($('current').textContent !== label) $('current').textContent = label
 }
 const labels = new MutationObserver(caption)
-function artError() {
-  $('artError').textContent =
-    'This drawing could not start. Try another study or check WebGL 2 support.'
+function artError(error) {
+  console.error(error)
+  $('artError').textContent = import.meta.prints
+    ? 'This drawing could not start. Choose another work in the gallery.'
+    : 'This drawing could not start. Check the local server or try the standalone player.'
   $('artError').hidden = false
 }
 function values() {
   return { pattern: pattern.value || undefined }
 }
-function choose(first = false) {
+function choose(print) {
   labels.disconnect()
   view?.dispose()
   view = undefined
   $('artError').hidden = true
   const info = studyInfo(study.value)
+  document.title = info.name + ' · Stray Signals'
   $('studyName').textContent = info.name
-  $('byline').textContent = info.credit.text
+  $('now').hidden = !info.patterns
+  $('stage').setAttribute('aria-label', info.name)
   $('choice').hidden = !info.patterns
   pattern.replaceChildren(new Option('Cycle', ''))
   for (const name of info.patterns ?? []) pattern.add(new Option(name, name))
-  if (first && info.patterns?.includes(query.get('pattern'))) pattern.value = query.get('pattern')
+  if (info.patterns?.includes(print)) pattern.value = print
+  placard()
+  $('info').scrollTop = 0
   $('patternName').textContent = pattern.value || 'Cycle'
   for (const v of voices) {
     v.listen(info.inputs.includes(v.name))
@@ -172,65 +180,210 @@ function choose(first = false) {
   $('clock').disabled = !info.inputs.includes('clock')
   $('clockRow').classList.toggle('unsupported', $('clock').disabled)
   try {
-    $('picture').style.removeProperty('--ratio')
+    figure.style.setProperty('--ratio', 1.5)
     view = mountStudy($('stage'), info.name, {
       quality: 'playback',
       values: values(),
       onError: artError,
     })
-    if (view.canvas.height)
-      $('picture').style.setProperty('--ratio', view.canvas.width / view.canvas.height)
+    figure.style.setProperty('--ratio', view.canvas.width / view.canvas.height || 1)
     labels.observe(view.canvas, { attributes: true, attributeFilter: ['data-pattern'] })
     if (url) view.frame(audio.currentTime, [], values())
-  } catch {
-    artError()
+  } catch (error) {
+    artError(error)
   }
   caption()
 }
-for (const name of studies) study.add(new Option(name, name))
-study.value = studyInfo(query.get('study'))?.name ?? 'Flow'
-study.onchange = () => choose()
-function step(delta) {
-  study.selectedIndex = (study.selectedIndex + delta + studies.length) % studies.length
+const tiles = new Map()
+let scrollPosition = 0
+
+// Keep the gallery still and cheap. These are frames of the actual studies,
+// so browsing the collection doesn't start 25 renderers.
+function gallery() {
+  const featured = [
+    'Flow',
+    'SF12',
+    'Overtone',
+    'Entropy',
+    'Pale Circles',
+    'Awaking',
+    'Aestus Lagoon',
+    'Substrate',
+    'Licium Waves',
+    'Kaleidoblot',
+    'Rugae',
+    'Soundings',
+    'Reflections',
+    'Harmonium',
+    'Autumn leaves composite',
+    'Orb2',
+  ]
+  for (const name of new Set([...featured, ...studies])) {
+    const { placard, patterns } = studyInfo(name)
+    const tile = $('tile').content.firstElementChild.cloneNode(true)
+    const file = name.toLowerCase().replaceAll(' ', '-') + '.webp'
+    tile.href = '#' + new URLSearchParams({ study: name })
+    tile.querySelector('img').src = import.meta.prints?.[file] ?? './audio-prints/' + file
+    tile.querySelector('strong').textContent = name
+    tile.querySelector('small').textContent = placard.artist
+    const count = tile.querySelector('.count')
+    if (patterns) {
+      count.append(patterns.length)
+      count.title = patterns.length + ' patterns'
+      count.setAttribute('aria-label', count.title)
+    } else count.remove()
+    tile.dataset.kind = patterns ? 'collection' : 'single'
+    tile.onclick = () => {
+      scrollPosition = window.scrollY
+    }
+    tiles.set(name, tile)
+    $('prints').append(tile)
+    study.add(new Option(name, name))
+  }
+  const filters = document.querySelectorAll('[data-filter]')
+  for (const button of filters)
+    button.onclick = () => {
+      for (const b of filters) b.setAttribute('aria-pressed', b === button)
+      const kind = button.dataset.filter
+      for (const tile of tiles.values()) tile.hidden = kind !== 'all' && kind !== tile.dataset.kind
+    }
+
+  // A small family of phase-shifted curves for the file chooser.
+  const wave = $('wave'),
+    c = wave.getContext('2d')
+  const gradient = c.createLinearGradient(0, 0, wave.width, 0)
+  for (const [at, color] of [
+    [0, '#ffae6a00'],
+    [0.28, '#ffc46985'],
+    [0.57, '#ff9565'],
+    [0.82, '#ef7c69'],
+    [1, '#dc708e'],
+  ])
+    gradient.addColorStop(at, color)
+  c.strokeStyle = gradient
+  c.lineWidth = 1.5
+  for (let i = 0; i < 36; i++) {
+    c.beginPath()
+    const k = i / 35
+    for (let x = 0; x <= wave.width; x += 2) {
+      const t = x / wave.width
+      const y =
+        Math.sin(t * 13 - k * 3.6) * (0.8 + 0.3 * Math.cos(15 * t + 2.4 * k)) +
+        0.62 * Math.sin(24 * t + 1.2 * k)
+      c.lineTo(x, wave.height / 2 + (34 + 78 * t) * y + (k - 0.5) * 46)
+    }
+    c.stroke()
+  }
+}
+
+function route() {
+  const query = new URLSearchParams(location.hash ? location.hash.slice(1) : location.search)
+  const info = studyInfo(query.get('study'))
+  main.classList.toggle('inGallery', !info)
+  if (info) {
+    study.value = info.name
+    choose(query.get('pattern'))
+    window.scrollTo(0, 0)
+    $('back').focus({ preventScroll: true })
+  } else {
+    labels.disconnect()
+    view?.dispose()
+    view = undefined
+    document.title = 'Stray Signals · Generative art for your music'
+    const previous = tiles.get(study.value)
+    if (previous?.hidden) document.querySelector('[data-filter="all"]').click()
+    window.scrollTo(0, scrollPosition)
+    if (location.hash) previous?.focus({ preventScroll: true })
+  }
+}
+function select(name, print) {
+  const params = new URLSearchParams({ study: name })
+  if (print) params.set('pattern', print)
+  history.replaceState(null, '', '#' + params)
+}
+study.onchange = () => {
+  select(study.value)
   choose()
+}
+function step(delta) {
+  study.selectedIndex = (study.selectedIndex + delta + study.length) % study.length
+  study.onchange()
 }
 $('prev').onclick = () => step(-1)
 $('next').onclick = () => step(1)
 pattern.onchange = () => {
+  select(study.value, pattern.value)
   $('patternName').textContent = pattern.value || 'Cycle'
   view?.frame(audio.currentTime, [], values())
   caption()
+  placard()
 }
 
-$('about').onclick = () => {
+function placard() {
   const info = studyInfo(study.value)
-  const card = placardFor(info.name, view?.canvas.dataset.pattern) ?? info.placard
+  // Cycle keeps the collection text steady while the live label shows the blend.
+  const card = placardFor(info.name, pattern.value || undefined)
   $('work').textContent = card.title
   $('artist').textContent = info.credit.text + ' ↗'
   $('artist').href = info.credit.href
   $('description').textContent = card.description
   $('response').textContent = card.response
+  $('date').hidden = !card.date
+  if (card.date) {
+    $('date').textContent =
+      (card.date.kind === 'source' ? 'Source' : 'Artwork') + ' · ' + card.date.value + ' ↗'
+    $('date').href = card.date.href
+  }
   showOriginal($('original'), card, info.credit, 'Original')
   showCode($('adaptation'), card.code.adaptation, 'Stray Signals')
-  $('instructions').hidden = true
-  $('placard').hidden = false
-  $('details').showModal()
 }
-$('help').onclick = () => {
-  $('instructions').hidden = false
-  $('placard').hidden = true
-  $('details').showModal()
+function tab(mix) {
+  $('about').setAttribute('aria-pressed', !mix)
+  $('mix').setAttribute('aria-pressed', mix)
+  $('placard').hidden = mix
+  $('signals').hidden = !mix
+  if (mix) for (const v of voices) v.draw(audio.currentTime)
+  $('info').scrollTop = 0
 }
+$('about').onclick = () => tab(false)
+$('mix').onclick = () => tab(true)
+$('panel').onclick = () => {
+  const hide = main.classList.toggle('wide')
+  $('panel').setAttribute('aria-expanded', !hide)
+}
+$('help').onclick = () => $('details').showModal()
 $('details').onclick = (e) => {
   if (e.target === $('details')) $('details').close()
 }
-$('expand').hidden = !document.fullscreenEnabled
-$('expand').onclick = () =>
-  document.fullscreenElement ? document.exitFullscreen() : $('picture').requestFullscreen()
-document.onfullscreenchange = () =>
-  document.fullscreenElement
-    ? icon($('expand'), 'collapse', 'Exit full screen')
-    : icon($('expand'), 'expand', 'Full screen')
+
+const picture = $('picture')
+let fade
+function showButton() {
+  picture.classList.remove('quiet')
+  clearTimeout(fade)
+  if (picture.classList.contains('full'))
+    fade = setTimeout(() => picture.classList.add('quiet'), 1500)
+}
+function full(active) {
+  picture.classList.toggle('full', active)
+  icon($('expand'), active ? 'collapse' : 'expand', active ? 'Exit full screen' : 'Full screen')
+  showButton()
+}
+picture.onpointermove = picture.onpointerdown = showButton
+$('expand').onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen()
+  if (picture.classList.contains('full')) return full(false)
+  if (document.fullscreenEnabled) {
+    try {
+      await picture.requestFullscreen()
+      return
+    } catch {
+      /* Embedded browsers may only allow the viewport view. */
+    }
+  }
+  full(true)
+}
+document.onfullscreenchange = () => full(!!document.fullscreenElement)
 
 function position(t) {
   $('elapsed').textContent = seconds(t)
@@ -252,8 +405,10 @@ function draw() {
     const { time, pulses, bpm } = analysis.read(gains)
     if (time !== lastTime) {
       view?.frame(time, pulses, values())
-      caption()
-      monitor(time, pulses, bpm)
+      if (view) {
+        caption()
+        monitor(time, pulses, bpm)
+      }
       position(time)
       lastTime = time
     }
@@ -301,6 +456,7 @@ function open(file) {
   $('status').textContent = 'Loading audio…'
   $('duration').textContent = '—'
   $('drop').hidden = true
+  $('gallery-title').textContent = 'Choose a visualization'
   $('transport').hidden = false
   message()
   position(0)
@@ -341,6 +497,7 @@ audio.onerror = () => {
   if (!audio.error) return
   audio.pause()
   $('drop').hidden = false
+  $('gallery-title').textContent = 'Visualizations'
   $('transport').hidden = true
   $('status').textContent = 'Waiting for audio'
   message('This file could not be played. Try a different recording or format.')
@@ -385,12 +542,14 @@ audio.onseeked = () => {
   if (audio.paused) view?.frame(audio.currentTime, [], values())
 }
 document.onkeydown = (e) => {
+  if (e.key === 'Escape' && !document.fullscreenElement) full(false)
+
   if (
     e.code === 'Space' &&
     !$('details').open &&
     url &&
     !e.repeat &&
-    !e.target.closest('button,input,select,a')
+    !e.target.closest('button,input,select,summary')
   ) {
     e.preventDefault()
     $('play').click()
@@ -403,4 +562,6 @@ window.addEventListener('pagehide', (e) => {
   if (url) URL.revokeObjectURL(url)
 })
 volume()
-choose(true)
+gallery()
+window.addEventListener('hashchange', route)
+route()
