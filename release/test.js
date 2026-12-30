@@ -1,3 +1,4 @@
+import '../audio.test.js'
 import '../chamber.test.js'
 import '../overtone.test.js'
 import '../studies.test.js'

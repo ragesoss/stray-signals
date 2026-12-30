@@ -26,7 +26,7 @@ export function analyseAudio(element) {
   const volume = context.createGain()
   source.connect(volume).connect(context.destination)
   const [short, long] = monitors(context, source)
-  let detect
+  let detect, closed
   function reset() {
     detect = detector(context.sampleRate)
   }
@@ -41,14 +41,15 @@ export function analyseAudio(element) {
     },
     read(levels = {}) {
       const time = element.currentTime
-      if (element.paused || element.seeking || element.readyState < 2) return { time, pulses: [] }
+      if (element.paused || element.seeking || element.readyState < 2)
+        return { time, pulses: [], bpm: null }
       return detect(time, short(), long(), levels)
     },
     dispose() {
       element.removeEventListener('seeking', reset)
       element.removeEventListener('emptied', reset)
       source.disconnect()
-      return context.close()
+      return (closed ??= context.close())
     },
   }
 }
@@ -63,6 +64,7 @@ export function analyseMicrophone(onEnded) {
     source,
     detect,
     since,
+    closed,
     elapsed = 0,
     request = 0
   const now = () => elapsed + (source ? context.currentTime - since : 0)
@@ -72,13 +74,13 @@ export function analyseMicrophone(onEnded) {
       track.stop()
     }
   }
-  function stop() {
+  async function stop() {
     request++
     elapsed = now()
     source?.disconnect()
     release(stream)
     source = stream = undefined
-    return context.suspend()
+    if (!closed) await context.suspend()
   }
   function reset() {
     elapsed = 0
@@ -96,6 +98,7 @@ export function analyseMicrophone(onEnded) {
     },
     // Resolves to the input's name, or undefined if stopped while waiting.
     async start(constraints) {
+      if (closed) throw new DOMException('This input has been disposed.', 'InvalidStateError')
       stop()
       const turn = request
       // Voice processing for calls removes much of the music.
@@ -109,7 +112,12 @@ export function analyseMicrophone(onEnded) {
       })
       if (turn === request) {
         stream = media
-        await context.resume()
+        try {
+          await context.resume()
+        } catch (error) {
+          release(media)
+          throw error
+        }
       }
       if (turn !== request) {
         release(media)
@@ -128,11 +136,11 @@ export function analyseMicrophone(onEnded) {
     },
     read(levels = {}) {
       const time = now()
-      return source ? detect(time, short(), long(), levels) : { time, pulses: [], level: 0 }
+      return source ? detect(time, short(), long(), levels) : { time, pulses: [], bpm: null, level: 0 }
     },
     dispose() {
       stop()
-      return context.close()
+      return (closed ??= context.close())
     },
   }
 }

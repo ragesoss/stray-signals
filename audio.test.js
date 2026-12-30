@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { detector, roomDetector } from './stray-signals-audio.js'
+import { analyseMicrophone, detector, roomDetector } from './stray-signals-audio.js'
 import { pictureFor, studyInfo } from './stray-signals.js'
 
 // Synthetic FFT bins only. 10 Hz per bin for tonal peaks, 40 Hz for attacks.
@@ -119,4 +119,98 @@ test('a live input ignores room tone and hears quiet notes above it', () => {
     )
     assert.ok(notes.every((p) => p.pitch === 900 && p.amount > 0.3))
   }
+})
+
+test('a microphone is released on every path and its clock holds while stopped', async (t) => {
+  const saved = ['AudioContext', 'navigator'].map((name) => [
+    name,
+    Object.getOwnPropertyDescriptor(globalThis, name),
+  ])
+  t.after(() => {
+    for (const [name, desc] of saved) {
+      if (desc) Object.defineProperty(globalThis, name, desc)
+      else delete globalThis[name]
+    }
+  })
+  let context,
+    deny,
+    blocked,
+    asked = []
+  const tracks = []
+  const node = (more) => ({ connect: (to) => to, disconnect() {}, ...more })
+  class AudioContext {
+    sampleRate = rate
+    currentTime = 5
+    constructor() {
+      context = this
+    }
+    createGain = () => node()
+    createMediaStreamSource = () => node()
+    createAnalyser = () =>
+      node({
+        get frequencyBinCount() {
+          return this.fftSize / 2
+        },
+        getFloatFrequencyData: (data) => data.fill(-Infinity),
+      })
+    async suspend() {}
+    async resume() {
+      if (blocked) throw new Error('blocked')
+    }
+    async close() {}
+  }
+  const getUserMedia = async ({ audio }) => {
+    asked.push(audio)
+    if (deny) throw new DOMException('', 'NotAllowedError')
+    const track = { label: 'Room', on: true, stop: () => (track.on = false) }
+    tracks.push(track)
+    return { getTracks: () => [track], getAudioTracks: () => [track] }
+  }
+  for (const [name, value] of Object.entries({
+    AudioContext,
+    navigator: { mediaDevices: { getUserMedia } },
+  }))
+    Object.defineProperty(globalThis, name, { configurable: true, value })
+
+  let ended = 0
+  const mic = analyseMicrophone(() => ended++)
+  const on = () => tracks.filter((track) => track.on).length
+  assert.equal(asked.length, 0)
+  assert.equal(await mic.start({ deviceId: 'desk' }), 'Room')
+  assert.deepEqual(asked[0], {
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+    deviceId: 'desk',
+  })
+  context.currentTime = 7
+  assert.deepEqual(mic.read(), { time: 2, pulses: [], bpm: null, level: 0 })
+  await mic.stop()
+  context.currentTime = 20
+  assert.deepEqual([mic.time, mic.active, on()], [2, false, 0])
+  await mic.start()
+  context.currentTime = 21
+  assert.deepEqual([mic.time, mic.active, on()], [3, true, 1])
+
+  // Only the latest of two overlapping requests keeps a device open.
+  const names = await Promise.all([mic.start(), mic.start()])
+  assert.deepEqual([names, on()], [[undefined, 'Room'], 1])
+  tracks.at(-1).onended()
+  assert.deepEqual([ended, mic.active, on()], [1, false, 0])
+
+  deny = true
+  await assert.rejects(mic.start(), { name: 'NotAllowedError' })
+  deny = false
+  blocked = true
+  await assert.rejects(mic.start(), /blocked/)
+  blocked = false
+  assert.deepEqual([mic.active, on()], [false, 0])
+
+  const waiting = mic.start()
+  await mic.dispose()
+  await mic.dispose()
+  assert.deepEqual([await waiting, on()], [undefined, 0])
+  const requests = asked.length
+  await assert.rejects(mic.start(), { name: 'InvalidStateError' })
+  assert.equal(asked.length, requests)
 })

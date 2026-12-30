@@ -46,6 +46,23 @@ def bundle(files, notice):
         return {'web/' + p.name: p.read_bytes() for p in Path(temp).glob('*.js')}
 
 
+def audio_adapter(source, version):
+    """Keep sound input separate, so hosts that send their own notes never load it."""
+    names = 'analyseAudio, analyseMicrophone'
+    notice = f'Stray Signals {version} · Sound input\n\n' + source['LICENSE'].decode().rstrip()
+    with tempfile.TemporaryDirectory() as temp:
+        meta = Path(temp, 'meta.json')
+        output = Path(temp, 'audio.js')
+        subprocess.run([
+            'node_modules/.bin/esbuild', '--bundle', '--charset=utf8', '--format=esm',
+            '--target=es2022', '--log-level=warning', '--banner:js=/*!\n' + notice + '\n*/',
+            f'--metafile={meta}', f'--outfile={output}',
+        ], input=f"export {{ {names} }} from './stray-signals-audio.js'".encode(), check=True)
+        if set(json.loads(meta.read_text())['inputs']) != {'<stdin>', 'stray-signals-audio.js'}:
+            raise ValueError('Unexpected module in the audio adapter')
+        return output.read_bytes()
+
+
 def licium_demo(source):
     """Keep the study room's pitch and strum controls in the one-page demo."""
     template = source['licium.html'].decode()
@@ -167,7 +184,7 @@ def collect(selection, version):
                'release/selection.json', 'release/README.md', 'release/credits.py', 'example.html', 'code-links.js',
                'docs/flow-check.html', 'docs/renderer-check.js', 'docs/renderer-check.css',
                'docs/phrase.html', 'docs/entropy-check.html', 'voices.js', 'harmonium.html', 'licium.html', 'entropy.html',
-               'release/stray-signals.d.ts', 'release/swirl.py', 'upstream/swirl/README.md',
+               'release/stray-signals.d.ts', 'release/stray-signals-audio.d.ts', 'stray-signals-audio.js', 'release/swirl.py', 'upstream/swirl/README.md',
                'upstream/entropy/README.md', 'upstream/flow/README.md',
                'upstream/reflections/README.md', 'release/swirl-preview.html'}
     if Path('swirl.js').read_text() != runpy.run_path('release/swirl.py')['module']():
@@ -245,7 +262,7 @@ def collect(selection, version):
     return code, source, '\n'.join(notes) + '\n'
 
 
-TESTS = ['release/test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js', 'harmonium.test.js', 'entropy.test.js', 'flow.test.js', 'reflections.test.js', 'swirl.test.js', 'placards.test.js']
+TESTS = ['release/test.js', 'audio.test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js', 'harmonium.test.js', 'entropy.test.js', 'flow.test.js', 'reflections.test.js', 'swirl.test.js', 'placards.test.js']
 
 
 def main():
@@ -264,6 +281,8 @@ def main():
     files['licences/stray-signals.txt'] = notice.encode()
     files['licences/stray-signals-source.zip'] = archive(source)
     files['web/stray-signals.d.ts'] = source['release/stray-signals.d.ts']
+    files['web/stray-signals-audio.js'] = audio_adapter(source, version)
+    files['web/stray-signals-audio.d.ts'] = source['release/stray-signals-audio.d.ts']
     files['web/harmonium.html'] = source['harmonium.html']
     files['web/soundings.html'] = source['soundings.html'].replace(
         b'./soundings/print.js', b'./source/soundings/print.js')
