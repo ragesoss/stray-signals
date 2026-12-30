@@ -2,7 +2,7 @@
 
 **Generative art you can play with music.**
 
-[Open the player](https://ragesoss.github.io/stray-signals/), choose an audio file and pick a drawing. The music stays on your device.
+[Open the player](https://ragesoss.github.io/stray-signals/), choose an audio file or use your microphone, and pick a drawing. The sound stays on your device.
 
 Stray Signals is a collection of drawings that respond to music, note by note. Other music players can share the rhythm and pitch of each part with a drawing. You can also explore the same works in a silent gallery.
 

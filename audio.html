@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#151618">
-  <meta name="description" content="Choose a recording and see it move a collection of generative artworks. Your audio stays on your device.">
+  <meta name="description" content="Choose a recording or use your microphone and see it move a collection of generative artworks. Your audio stays on your device.">
   <title>Stray Signals · Generative art for your music</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="audio.css">
@@ -15,6 +15,7 @@
     <symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></symbol>
     <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></symbol>
     <symbol id="openIcon" viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8H3Z"/></symbol>
+    <symbol id="micIcon" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3m-3.5 0h7"/></symbol>
     <symbol id="expandIcon" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
     <symbol id="collapseIcon" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
     <symbol id="soundIcon" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
@@ -63,22 +64,24 @@
     <section id="dock" aria-label="Audio">
       <audio id="audio" preload="metadata"></audio>
       <input id="file" type="file" accept="audio/*,.flac,.m4a,.opus,.ogg,.wav,.mp3,.aac,.aif,.aiff,.webm" hidden>
-      <button id="drop">
+      <div id="drop">
         <canvas id="wave" aria-hidden="true" width="1760" height="320"></canvas>
-        <span class="choose"><svg><use href="#openIcon"/></svg>Choose audio</span>
+        <button id="choose" class="choose"><svg><use href="#openIcon"/></svg>Choose audio</button>
+        <button id="microphone" class="choose"><svg><use href="#micIcon"/></svg>Use microphone</button>
         <span class="prompt">or drop an audio file here</span>
-      </button>
+      </div>
       <section id="transport" aria-label="Playback controls" hidden>
         <button id="play" aria-label="Play" title="Play (Space)"><svg><use href="#playIcon"/></svg></button>
         <div class="track">
           <strong id="filename"></strong>
-          <div class="time"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1" value="0" step="any" aria-label="Seek"><span id="duration">0:00</span></div>
+          <div class="time"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1" value="0" step="any" aria-label="Seek"><span id="level" aria-hidden="true"></span><span id="duration">0:00</span></div>
         </div>
         <div class="volume">
           <button id="mute" title="Mute audio" aria-label="Mute audio"><svg><use href="#soundIcon"/></svg></button>
           <input id="volume" type="range" min="0" max="100" value="75" aria-label="Volume">
         </div>
         <button id="loop" title="Repeat track" aria-label="Repeat track" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14l-3-3m3 3-3 3m4 4v2a3 3 0 0 1-3 3H4l3-3m-3 3 3 3"/></svg></button>
+        <button id="live" title="Use microphone" aria-label="Use microphone"><svg><use href="#micIcon"/></svg></button>
         <button id="replace" title="Choose another file" aria-label="Choose another file"><svg><use href="#openIcon"/></svg></button>
       </section>
       <p id="message" role="status" hidden></p>
@@ -143,6 +146,7 @@
     <section id="instructions">
       <h2>How it works</h2>
       <p>Choose a recording and a visualization, then press Play. Your browser analyses the sound on this device. You can drop a file anywhere on the page, even while another track is playing.</p>
+      <p>To play along or follow music in the room, choose Use microphone. The browser asks for permission first. The sound is analysed as it arrives. It is never recorded, uploaded or played back. Pause turns the microphone off.</p>
       <p>Switch drawings with the gallery, title or arrows. For collections, choose a print or let Cycle follow the music. Select Placard to read about the work or Signals to watch and adjust its inputs.</p>
       <h3>Reading the signals</h3>
       <p>Each trace shows the last few seconds of detected attacks. The voices describe musical gestures, so a single sound can trigger several of them.</p>

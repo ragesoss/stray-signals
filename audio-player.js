@@ -1,4 +1,4 @@
-import { analyseAudio } from './stray-signals-audio.js'
+import { analyseAudio, analyseMicrophone } from './stray-signals-audio.js'
 import { mountStudy, studies, studyInfo, placardFor } from './stray-signals.js'
 import { showCode, showOriginal } from './code-links.js'
 
@@ -11,12 +11,16 @@ const figure = document.querySelector('figure')
 const gains = { clock: 1 }
 let view,
   analysis,
+  mic,
+  live = false, // The microphone has replaced the file.
+  silentSince,
   url,
   pictureFrame,
   tickAt,
   lastTime,
   lastVolume = 0.75
 
+const now = () => (live ? mic.time : audio.currentTime)
 function icon(button, symbol, label) {
   button.querySelector('use').setAttribute('href', '#' + symbol + 'Icon')
   button.title = label
@@ -175,7 +179,7 @@ function choose(print) {
   $('patternName').textContent = pattern.value || 'Cycle'
   for (const v of voices) {
     v.listen(info.inputs.includes(v.name))
-    v.draw(audio.currentTime)
+    v.draw(now())
   }
   $('clock').disabled = !info.inputs.includes('clock')
   $('clockRow').classList.toggle('unsupported', $('clock').disabled)
@@ -188,7 +192,7 @@ function choose(print) {
     })
     figure.style.setProperty('--ratio', view.canvas.width / view.canvas.height || 1)
     labels.observe(view.canvas, { attributes: true, attributeFilter: ['data-pattern'] })
-    if (url) view.frame(audio.currentTime, [], values())
+    if (url || live) view.frame(now(), [], values())
   } catch (error) {
     artError(error)
   }
@@ -314,7 +318,7 @@ $('next').onclick = () => step(1)
 pattern.onchange = () => {
   select(study.value, pattern.value)
   $('patternName').textContent = pattern.value || 'Cycle'
-  view?.frame(audio.currentTime, [], values())
+  view?.frame(now(), [], values())
   caption()
   placard()
 }
@@ -342,7 +346,7 @@ function tab(mix) {
   $('mix').setAttribute('aria-pressed', mix)
   $('placard').hidden = mix
   $('signals').hidden = !mix
-  if (mix) for (const v of voices) v.draw(audio.currentTime)
+  if (mix) for (const v of voices) v.draw(now())
   $('info').scrollTop = 0
 }
 $('about').onclick = () => tab(false)
@@ -394,15 +398,16 @@ function position(t) {
 function rewind() {
   lastTime = tickAt = undefined
   analysis?.reset()
+  mic?.reset()
   view?.frame(null)
   for (const voice of voices) voice.history.length = 0
   monitor(0, [])
 }
 function draw() {
-  if (audio.paused || !analysis) return
-  if (!audio.seeking && audio.readyState >= 2) {
-    if (audio.currentTime < lastTime) rewind()
-    const { time, pulses, bpm } = analysis.read(gains)
+  if (live ? !mic.active : audio.paused || !analysis) return
+  if (live || (!audio.seeking && audio.readyState >= 2)) {
+    if (now() < lastTime) rewind()
+    const { time, pulses, bpm, level } = (live ? mic : analysis).read(gains)
     if (time !== lastTime) {
       view?.frame(time, pulses, values())
       if (view) {
@@ -410,6 +415,7 @@ function draw() {
         monitor(time, pulses, bpm)
       }
       position(time)
+      if (live) meter(time, level)
       lastTime = time
     }
   }
@@ -435,6 +441,84 @@ function message(text = '') {
   $('message').hidden = !text
   $('message').textContent = text
 }
+function chosen(name) {
+  $('filename').textContent = $('filename').title = name
+  $('drop').hidden = true
+  $('gallery-title').textContent = 'Choose a visualization'
+  $('transport').hidden = false
+  $('transport').classList.toggle('live', live)
+}
+
+// The level confirms that sound is arriving even when nothing is detected.
+function meter(time, level) {
+  $('level').style.setProperty('--fill', 100 * level + '%')
+  if (level) {
+    if (silentSince === null) message()
+    silentSince = undefined
+  } else if (silentSince !== null) {
+    silentSince ??= time
+    if (time - silentSince > 3) {
+      message('No sound is arriving. Check that the microphone is on and selected in your browser.')
+      silentSince = null // Already reported.
+    }
+  }
+}
+function micPaused(text = '') {
+  cancelAnimationFrame(pictureFrame)
+  $('play').disabled = false
+  icon($('play'), 'play', 'Start listening')
+  $('status').textContent = 'Microphone off'
+  $('level').style.setProperty('--fill', '0%')
+  $('tick').classList.remove('on')
+  silentSince = undefined
+  message(text)
+}
+const micErrors = {
+  NotAllowedError: 'The microphone is blocked. Allow it for this page in your browser, then try again.',
+  NotFoundError: 'No microphone was found. Connect one and try again.',
+  NotReadableError: 'The microphone could not be opened. Another app may be using it.',
+}
+async function listen() {
+  message()
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      message('This page cannot use a microphone. Open it over HTTPS or from localhost.')
+      return
+    }
+    mic ??= analyseMicrophone(() => micPaused('The microphone was disconnected.'))
+    // A file keeps playing until permission is granted.
+    const name = await mic.start()
+    if (!name) return
+    if (!live) {
+      live = true
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+      if (url) URL.revokeObjectURL(url)
+      url = undefined
+      rewind()
+    }
+    chosen(name)
+    $('duration').textContent = 'Live'
+    $('play').disabled = false
+    icon($('play'), 'pause', 'Stop listening')
+    $('status').textContent = 'Listening to the microphone'
+    cancelAnimationFrame(pictureFrame)
+    draw()
+  } catch (error) {
+    console.error(error)
+    mic?.stop()
+    const text = micErrors[error.name] ?? 'The microphone could not start. Try another input.'
+    if (live) micPaused(text)
+    else message(text)
+  }
+}
+$('microphone').onclick = (e) => {
+  e.stopPropagation()
+  listen()
+}
+$('live').onclick = listen
+
 function open(file) {
   if (!file) return
   if (
@@ -446,18 +530,18 @@ function open(file) {
     return
   }
   audio.pause()
+  mic?.stop()
+  live = false
+  silentSince = undefined
   cancelAnimationFrame(pictureFrame)
   icon($('play'), 'play', 'Play')
   rewind()
   if (url) URL.revokeObjectURL(url)
   url = URL.createObjectURL(file)
-  $('filename').textContent = $('filename').title = file.name
+  chosen(file.name)
   $('play').disabled = $('seek').disabled = true
   $('status').textContent = 'Loading audio…'
   $('duration').textContent = '—'
-  $('drop').hidden = true
-  $('gallery-title').textContent = 'Choose a visualization'
-  $('transport').hidden = false
   message()
   position(0)
   audio.src = url
@@ -505,6 +589,11 @@ audio.onerror = () => {
   url = undefined
 }
 $('play').onclick = async () => {
+  if (live) {
+    if (!mic.active) return listen()
+    mic.stop()
+    return micPaused()
+  }
   if (!audio.paused) return audio.pause()
   if (audio.ended) audio.currentTime = 0
   message()
@@ -526,6 +615,7 @@ audio.onplaying = () => {
   draw()
 }
 audio.onpause = () => {
+  if (live) return
   cancelAnimationFrame(pictureFrame)
   icon($('play'), 'play', 'Play')
   $('status').textContent = audio.ended ? 'Track ended' : 'Paused'
@@ -547,7 +637,7 @@ document.onkeydown = (e) => {
   if (
     e.code === 'Space' &&
     !$('details').open &&
-    url &&
+    (url || live) &&
     !e.repeat &&
     !e.target.closest('button,input,select,summary')
   ) {
@@ -556,9 +646,14 @@ document.onkeydown = (e) => {
   }
 }
 window.addEventListener('pagehide', (e) => {
-  if (e.persisted) return
+  if (e.persisted) {
+    mic?.stop()
+    if (live) micPaused()
+    return
+  }
   view?.dispose()
   analysis?.dispose()
+  mic?.dispose()
   if (url) URL.revokeObjectURL(url)
 })
 volume()

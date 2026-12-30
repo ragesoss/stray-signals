@@ -12,6 +12,16 @@ For offline use, [download the player](https://github.com/ragesoss/stray-signals
 - Each slider sets both sensitivity and strength. Try muting everything except Melody in Substrate, then add Bass. Reset restores the signal controls. Sound volume and mute are independent.
 - Pause freezes the drawing. Seeking or repeating a track starts a fresh drawing at the new time. There is no attempt to reconstruct the picture that would have accumulated earlier in the recording.
 
+## Using a microphone
+
+Choose **Use microphone** and allow access when the browser asks. The drawing follows an instrument, a voice or music playing in the room. The sound is analysed as it arrives. It is never recorded, uploaded or sent to the speakers.
+
+- The line in the player shows the input level. If it stays empty, check which microphone the browser is using.
+- Pause turns the microphone off and holds the drawing. Press it again to continue. Choosing a file also turns the microphone off.
+- The player asks the browser to leave out echo cancellation, noise suppression and automatic gain. These are designed for calls and remove much of the music. Some headsets and phones apply their own processing anyway.
+- Music from nearby speakers works best when it is clearly louder than the room. Raise a voice’s slider if it responds too little.
+- Browsers offer the microphone only to pages served over HTTPS, from localhost or opened from disk. An embedded player also needs `allow="microphone"` on its frame.
+
 ## Running from a checkout
 
 Keep the [local server](usage.md#try-the-gallery) running when using [audio.html](http://127.0.0.1:8000/audio.html). The development page loads a drawing worker when you switch works.
@@ -30,6 +40,8 @@ The [audio adapter](../stray-signals-audio.js) reads two Web Audio spectra. It m
 | Pluck | A bright, concentrated attack |
 | Drum | A short, broad burst with high-frequency content |
 | Clock | Four attacks that suggest a regular beat, followed while the timing remains consistent |
+
+A microphone has room noise and no mastered level, so live input passes through a noise floor first. Each frequency bin follows its own quietest moments. Sound at least 26 dB above that floor reaches the detector. It takes just under a second to learn the room. A steady drone eventually becomes part of the floor, while new attacks continue to register.
 
 These are overlapping estimates. A guitar attack might strike both Melody and Pluck. Pitch uses cents relative to C4. A chord gesture carries one prominent pitch class, which may differ from the root. Dense mixes, irregular rhythms and missed browser frames can produce extra or missing attacks. The adapter doesn't identify instruments or recover a score.
 
@@ -62,4 +74,6 @@ audio.onplaying = () => {
 audio.onseeking = () => view.frame(null)
 ```
 
-Poll once per animation frame and share the result across any active drawings. The optional sensitivity values range from 0 to 2, defaulting to 1. Set `clock: 0` to withhold beat ticks. The returned `bpm` is an estimate when a beat is established. Call `signals.setVolume(0.5)` to adjust the output level, `signals.reset()` to discard recent analysis and `signals.dispose()` when retiring the element. The [player source](../audio-player.js) handles file replacement, transport and cleanup.
+Poll once per animation frame and share the result across any active drawings. The optional sensitivity values range from 0 to 2, defaulting to 1. Set `clock: 0` to withhold beat ticks. The returned `bpm` is an estimate when a beat is established. Call `signals.setVolume(0.5)` to adjust the output level, `signals.reset()` to discard recent analysis and `signals.dispose()` when retiring the element. For live input, create `analyseMicrophone(onEnded)` in a user gesture. `await signals.start()` asks for permission and resolves to the input’s name, or `undefined` if `stop()` was called while waiting. It rejects with the browser’s `getUserMedia` error. Pass audio constraints such as `{ deviceId }` to choose an input. `read(levels)` works as above and adds a `level` from 0 to 1. `stop()` releases the device and holds `signals.time`, so a later `start()` continues the same drawing. `onEnded` runs if the device is disconnected.
+
+The [player source](../audio-player.js) handles file replacement, transport and cleanup.

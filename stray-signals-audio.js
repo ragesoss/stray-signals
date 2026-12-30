@@ -6,12 +6,8 @@ const sensitivity = (levels, name) => clamp(levels[name] ?? 1, 2)
 
 // A short window keeps the leading edge of an attack. A longer window
 // separates neighbouring notes and gives us a better view of the bass.
-export function analyseAudio(element) {
-  const context = new AudioContext()
-  const source = context.createMediaElementSource(element)
-  const volume = context.createGain()
-  source.connect(volume).connect(context.destination)
-  function monitor(size) {
+function monitors(context, source) {
+  return [1024, 4096].map((size) => {
     const node = context.createAnalyser()
     node.fftSize = size * (context.sampleRate > 64000 ? 2 : 1)
     node.smoothingTimeConstant = 0
@@ -21,9 +17,15 @@ export function analyseAudio(element) {
       node.getFloatFrequencyData(data)
       return data
     }
-  }
-  const short = monitor(1024),
-    long = monitor(4096)
+  })
+}
+
+export function analyseAudio(element) {
+  const context = new AudioContext()
+  const source = context.createMediaElementSource(element)
+  const volume = context.createGain()
+  source.connect(volume).connect(context.destination)
+  const [short, long] = monitors(context, source)
   let detect
   function reset() {
     detect = detector(context.sampleRate)
@@ -48,6 +50,136 @@ export function analyseAudio(element) {
       source.disconnect()
       return context.close()
     },
+  }
+}
+
+// The microphone is never connected to the speakers. Stopping releases the
+// device, and its clock resumes from the same moment on the next start.
+export function analyseMicrophone(onEnded) {
+  const context = new AudioContext()
+  const input = context.createGain()
+  const [short, long] = monitors(context, input)
+  let stream,
+    source,
+    detect,
+    since,
+    elapsed = 0,
+    request = 0
+  const now = () => elapsed + (source ? context.currentTime - since : 0)
+  function release(media) {
+    for (const track of media?.getTracks() ?? []) {
+      track.onended = null
+      track.stop()
+    }
+  }
+  function stop() {
+    request++
+    elapsed = now()
+    source?.disconnect()
+    release(stream)
+    source = stream = undefined
+    return context.suspend()
+  }
+  function reset() {
+    elapsed = 0
+    since = context.currentTime
+    detect = roomDetector(context.sampleRate)
+  }
+  return {
+    reset,
+    stop,
+    get time() {
+      return now()
+    },
+    get active() {
+      return !!source
+    },
+    // Resolves to the input's name, or undefined if stopped while waiting.
+    async start(constraints) {
+      stop()
+      const turn = request
+      // Voice processing for calls removes much of the music.
+      const media = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          ...constraints,
+        },
+      })
+      if (turn === request) {
+        stream = media
+        await context.resume()
+      }
+      if (turn !== request) {
+        release(media)
+        return
+      }
+      const [track] = media.getAudioTracks()
+      track.onended = () => {
+        stop()
+        onEnded?.()
+      }
+      source = context.createMediaStreamSource(media)
+      source.connect(input)
+      since = context.currentTime
+      detect = roomDetector(context.sampleRate)
+      return track.label || 'Microphone'
+    },
+    read(levels = {}) {
+      const time = now()
+      return source ? detect(time, short(), long(), levels) : { time, pulses: [], level: 0 }
+    },
+    dispose() {
+      stop()
+      return context.close()
+    },
+  }
+}
+
+// Follow the quiet moments in every bin. The floor falls quickly and rises
+// slowly, so a held note stays above it for several seconds. Only sound well
+// clear of the floor passes, raised to the level of a typical recording.
+function noiseGate() {
+  let floor,
+    out,
+    frames = 0
+  return (db, dt, settling) => {
+    floor ??= new Float32Array(db.length)
+    out ??= new Float32Array(db.length)
+    if (settling) frames++
+    for (let i = 0; i < db.length; i++) {
+      const v = Math.max(-140, db[i])
+      // Start from an average, set down to where these rates will hold it.
+      if (settling) floor[i] += (v - 8 - floor[i]) / frames
+      else floor[i] += Math.max(-30 * dt, Math.min(3 * dt, v - floor[i]))
+      out[i] = !settling && v > floor[i] + 26 ? v + 24 : -Infinity
+    }
+    return out
+  }
+}
+
+// The detector for live input, which has room tone and no mastered level.
+// It listens to the room for a moment before sending any pulses.
+export function roomDetector(rate) {
+  const detect = detector(rate),
+    quick = noiseGate(),
+    tonal = noiseGate()
+  let last, opened
+  return (time, fast, slow, gains) => {
+    let top = -Infinity
+    for (const v of slow) if (v > top) top = v
+    // Zero means digital silence. Even the quietest live input shows a trace.
+    const level = top > -Infinity ? Math.max(0.01, clamp((top + 95) / 70)) : 0
+    if (level) opened ??= time
+    // Some devices open with digital silence. A window that is still filling
+    // would also teach us a floor well below the real one.
+    if (opened == null || time - opened < 0.2) return { time, pulses: [], bpm: null, level }
+    const dt = Math.min(0.1, time - (last ?? time))
+    last = time
+    const settling = time - opened < 0.7
+    const heard = detect(time, quick(fast, dt, settling), tonal(slow, dt, settling), gains)
+    return { ...heard, level }
   }
 }
 

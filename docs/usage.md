@@ -2,7 +2,7 @@
 
 [About the project](../README.md) · [Play your own audio](audio.md) · [Try the gallery](#try-the-gallery) · [Use it in a music player](#use-it-in-a-music-player) · [Build from source](#build-from-source)
 
-**[Open the audio player](https://ragesoss.github.io/stray-signals/)** to play a recording from your device. Choose a visualization and press Play. Open **Placard** to read about the work or **Signals** to adjust the drawing’s response. [How it listens and how to use it offline](audio.md).
+**[Open the audio player](https://ragesoss.github.io/stray-signals/)** to play a recording from your device or follow live music through your microphone. Choose a visualization and press Play. Open **Placard** to read about the work or **Signals** to adjust the drawing’s response. [How it listens and how to use it offline](audio.md).
 
 ## Try the gallery
 
