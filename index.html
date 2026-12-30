@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#151618">
-  <meta name="description" content="Choose a recording and see it move a collection of generative artworks. Your audio stays on your device.">
+  <meta name="description" content="Choose a recording or use your microphone and see it move a collection of generative artworks. Your audio stays on your device.">
   <title>Stray Signals · Generative art for your music</title>
   <link rel="icon" href="data:,">
   <style>
@@ -113,6 +113,7 @@ svg {
 #expand,
 #loop,
 #mute,
+#live,
 #replace,
 form button {
   width: 36px;
@@ -123,6 +124,7 @@ form button {
 .browse button:hover,
 #loop:hover,
 #mute:hover,
+#live:hover,
 #replace:hover,
 form button:hover {
   background: #ffffff0a;
@@ -166,6 +168,15 @@ form button:hover {
   background: #ffca8f;
   color: #241910;
 }
+#drop #microphone {
+  color: var(--ink);
+  background: #2c2d31;
+  box-shadow: inset 0 0 0 1px #55565b;
+}
+#drop #microphone:hover {
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
 #message {
   margin-top: 12px;
   color: #ffac8c;
@@ -197,6 +208,20 @@ form button:hover {
 }
 .volume input {
   width: 73px;
+}
+#level {
+  flex: 1;
+  height: 4px;
+  margin: 10px 0;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), #444548 var(--fill, 0%));
+}
+#transport:not(.live) #level,
+.live #seek,
+.live .volume,
+.live #loop,
+.live #live {
+  display: none;
 }
 #loop[aria-pressed='true'] {
   color: var(--accent);
@@ -542,6 +567,8 @@ main:not(.inGallery) .private {
   isolation: isolate;
   overflow: hidden;
   display: flex;
+  align-items: center;
+  cursor: pointer;
   gap: 17px;
   padding: 12px 20px;
   width: 100%;
@@ -563,7 +590,7 @@ main:not(.inGallery) .private {
 #wave {
   position: absolute;
   inset: 0 0 0 auto;
-  width: max(31%, 100% - 525px);
+  width: calc(100% - 660px);
   height: 100%;
   pointer-events: none;
   z-index: -1;
@@ -832,6 +859,11 @@ aside {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+@media (max-width: 1300px) {
+  main:not(.inGallery) #wave {
+    display: none;
+  }
+}
 @media (max-width: 1120px) {
   #prints {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -842,9 +874,6 @@ aside {
   }
   .volume input {
     width: 52px;
-  }
-  main:not(.inGallery) #wave {
-    display: none;
   }
 }
 @media (max-width: 940px), (orientation: portrait) {
@@ -898,7 +927,10 @@ aside {
     display: none;
   }
   .inGallery #wave {
-    width: calc(100% - 398px);
+    width: calc(100% - 430px);
+  }
+  .prompt {
+    display: none;
   }
 }
 @media (max-width: 760px) {
@@ -1012,14 +1044,11 @@ aside {
   .inGallery #wave {
     width: calc(100% - 165px);
   }
-  .prompt {
-    display: none;
-  }
   #transport {
     padding: 10px 12px;
     min-height: 78px;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+    grid-template-columns: auto minmax(0, 1fr) repeat(4, auto);
   }
   #play {
     width: 38px;
@@ -1085,11 +1114,20 @@ aside {
   #next,
   #loop,
   #mute,
+  #live,
   #replace {
     width: 32px;
   }
 }
+@media (max-width: 385px) {
+  .choose svg {
+    display: none;
+  }
+}
 @media (max-width: 355px) {
+  #drop {
+    flex-wrap: wrap;
+  }
   .filters button {
     padding: 0 9px;
   }
@@ -1112,6 +1150,7 @@ aside {
     <symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></symbol>
     <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></symbol>
     <symbol id="openIcon" viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8H3Z"/></symbol>
+    <symbol id="micIcon" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3m-3.5 0h7"/></symbol>
     <symbol id="expandIcon" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
     <symbol id="collapseIcon" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
     <symbol id="soundIcon" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
@@ -1160,22 +1199,24 @@ aside {
     <section id="dock" aria-label="Audio">
       <audio id="audio" preload="metadata"></audio>
       <input id="file" type="file" accept="audio/*,.flac,.m4a,.opus,.ogg,.wav,.mp3,.aac,.aif,.aiff,.webm" hidden>
-      <button id="drop">
+      <div id="drop">
         <canvas id="wave" aria-hidden="true" width="1760" height="320"></canvas>
-        <span class="choose"><svg><use href="#openIcon"/></svg>Choose audio</span>
+        <button id="choose" class="choose"><svg><use href="#openIcon"/></svg>Choose audio</button>
+        <button id="microphone" class="choose"><svg><use href="#micIcon"/></svg>Use microphone</button>
         <span class="prompt">or drop an audio file here</span>
-      </button>
+      </div>
       <section id="transport" aria-label="Playback controls" hidden>
         <button id="play" aria-label="Play" title="Play (Space)"><svg><use href="#playIcon"/></svg></button>
         <div class="track">
           <strong id="filename"></strong>
-          <div class="time"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1" value="0" step="any" aria-label="Seek"><span id="duration">0:00</span></div>
+          <div class="time"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1" value="0" step="any" aria-label="Seek"><span id="level" aria-hidden="true"></span><span id="duration">0:00</span></div>
         </div>
         <div class="volume">
           <button id="mute" title="Mute audio" aria-label="Mute audio"><svg><use href="#soundIcon"/></svg></button>
           <input id="volume" type="range" min="0" max="100" value="75" aria-label="Volume">
         </div>
         <button id="loop" title="Repeat track" aria-label="Repeat track" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14l-3-3m3 3-3 3m4 4v2a3 3 0 0 1-3 3H4l3-3m-3 3 3 3"/></svg></button>
+        <button id="live" title="Use microphone" aria-label="Use microphone"><svg><use href="#micIcon"/></svg></button>
         <button id="replace" title="Choose another file" aria-label="Choose another file"><svg><use href="#openIcon"/></svg></button>
       </section>
       <p id="message" role="status" hidden></p>
@@ -1240,6 +1281,7 @@ aside {
     <section id="instructions">
       <h2>How it works</h2>
       <p>Choose a recording and a visualization, then press Play. Your browser analyses the sound on this device. You can drop a file anywhere on the page, even while another track is playing.</p>
+      <p>To play along or follow music in the room, choose Use microphone. The browser asks for permission first. The sound is analysed as it arrives. It is never recorded, uploaded or played back. Pause turns the microphone off.</p>
       <p>Switch drawings with the gallery, title or arrows. For collections, choose a print or let Cycle follow the music. Select Placard to read about the work or Signals to watch and adjust its inputs.</p>
       <h3>Reading the signals</h3>
       <p>Each trace shows the last few seconds of detected attacks. The voices describe musical gestures, so a single sound can trigger several of them.</p>
@@ -1887,12 +1929,8 @@ const drawingWorker = URL.createObjectURL(new Blob(["/*!\nStray Signals 0.12.1\n
 var clamp = (x, hi = 1) => Math.min(hi, Math.max(0, x));
 var cents = (hz) => 900 + 1200 * Math.log2(hz / 440);
 var sensitivity = (levels2, name) => clamp(levels2[name] ?? 1, 2);
-function analyseAudio(element) {
-  const context = new AudioContext();
-  const source3 = context.createMediaElementSource(element);
-  const volume2 = context.createGain();
-  source3.connect(volume2).connect(context.destination);
-  function monitor2(size7) {
+function monitors(context, source3) {
+  return [1024, 4096].map((size7) => {
     const node = context.createAnalyser();
     node.fftSize = size7 * (context.sampleRate > 64e3 ? 2 : 1);
     node.smoothingTimeConstant = 0;
@@ -1902,8 +1940,14 @@ function analyseAudio(element) {
       node.getFloatFrequencyData(data);
       return data;
     };
-  }
-  const short = monitor2(1024), long = monitor2(4096);
+  });
+}
+function analyseAudio(element) {
+  const context = new AudioContext();
+  const source3 = context.createMediaElementSource(element);
+  const volume2 = context.createGain();
+  source3.connect(volume2).connect(context.destination);
+  const [short, long] = monitors(context, source3);
   let detect;
   function reset() {
     detect = detector(context.sampleRate);
@@ -1928,6 +1972,112 @@ function analyseAudio(element) {
       source3.disconnect();
       return context.close();
     }
+  };
+}
+function analyseMicrophone(onEnded) {
+  const context = new AudioContext();
+  const input = context.createGain();
+  const [short, long] = monitors(context, input);
+  let stream, source3, detect, since, elapsed = 0, request = 0;
+  const now2 = () => elapsed + (source3 ? context.currentTime - since : 0);
+  function release(media) {
+    for (const track of media?.getTracks() ?? []) {
+      track.onended = null;
+      track.stop();
+    }
+  }
+  function stop() {
+    request++;
+    elapsed = now2();
+    source3?.disconnect();
+    release(stream);
+    source3 = stream = void 0;
+    return context.suspend();
+  }
+  function reset() {
+    elapsed = 0;
+    since = context.currentTime;
+    detect = roomDetector(context.sampleRate);
+  }
+  return {
+    reset,
+    stop,
+    get time() {
+      return now2();
+    },
+    get active() {
+      return !!source3;
+    },
+    // Resolves to the input's name, or undefined if stopped while waiting.
+    async start(constraints) {
+      stop();
+      const turn3 = request;
+      const media = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          ...constraints
+        }
+      });
+      if (turn3 === request) {
+        stream = media;
+        await context.resume();
+      }
+      if (turn3 !== request) {
+        release(media);
+        return;
+      }
+      const [track] = media.getAudioTracks();
+      track.onended = () => {
+        stop();
+        onEnded?.();
+      };
+      source3 = context.createMediaStreamSource(media);
+      source3.connect(input);
+      since = context.currentTime;
+      detect = roomDetector(context.sampleRate);
+      return track.label || "Microphone";
+    },
+    read(levels2 = {}) {
+      const time = now2();
+      return source3 ? detect(time, short(), long(), levels2) : { time, pulses: [], level: 0 };
+    },
+    dispose() {
+      stop();
+      return context.close();
+    }
+  };
+}
+function noiseGate() {
+  let floor31, out, frames = 0;
+  return (db, dt, settling) => {
+    floor31 ??= new Float32Array(db.length);
+    out ??= new Float32Array(db.length);
+    if (settling) frames++;
+    for (let i = 0; i < db.length; i++) {
+      const v = Math.max(-140, db[i]);
+      if (settling) floor31[i] += (v - 8 - floor31[i]) / frames;
+      else floor31[i] += Math.max(-30 * dt, Math.min(3 * dt, v - floor31[i]));
+      out[i] = !settling && v > floor31[i] + 26 ? v + 24 : -Infinity;
+    }
+    return out;
+  };
+}
+function roomDetector(rate) {
+  const detect = detector(rate), quick = noiseGate(), tonal = noiseGate();
+  let last, opened;
+  return (time, fast, slow, gains2) => {
+    let top2 = -Infinity;
+    for (const v of slow) if (v > top2) top2 = v;
+    const level = top2 > -Infinity ? Math.max(0.01, clamp((top2 + 95) / 70)) : 0;
+    if (level) opened ??= time;
+    if (opened == null || time - opened < 0.2) return { time, pulses: [], bpm: null, level };
+    const dt = Math.min(0.1, time - (last ?? time));
+    last = time;
+    const settling = time - opened < 0.7;
+    const heard = detect(time, quick(fast, dt, settling), tonal(slow, dt, settling), gains2);
+    return { ...heard, level };
   };
 }
 function band(lo, hi) {
@@ -1981,10 +2131,10 @@ function pitchAt(bins2, i, hz) {
   return cents(hz * (i + (Number.isFinite(offset2) ? offset2 : 0)));
 }
 function harmony() {
-  const now = new Float32Array(12), smooth7 = new Float32Array(12), held = new Float32Array(12);
+  const now2 = new Float32Array(12), smooth7 = new Float32Array(12), held = new Float32Array(12);
   let last = -Infinity, since, quiet = 0;
   return (t, dt, bins2, amplitudes, hz, peak2, gain2) => {
-    now.fill(0);
+    now2.fill(0);
     let total = 0;
     for (let i = Math.ceil(90 / hz); i * hz < 1550 && i < bins2.length - 2; i++) {
       const a = amplitudes[i];
@@ -1993,7 +2143,7 @@ function harmony() {
       const pitch = pitchAt(bins2, i, hz);
       if (pitch == null) continue;
       const pc = (Math.round(pitch / 100) + 120) % 12;
-      now[pc] += a;
+      now2[pc] += a;
       total += a;
     }
     quiet = total ? 0 : quiet + dt;
@@ -2001,7 +2151,7 @@ function harmony() {
     let top2 = 0, count6 = 0, change = 0;
     const weight = 1 - Math.exp(-dt / 0.115);
     for (let i = 0; i < 12; i++) {
-      smooth7[i] += ((total ? now[i] / total : 0) - smooth7[i]) * weight;
+      smooth7[i] += ((total ? now2[i] / total : 0) - smooth7[i]) * weight;
       if (smooth7[i] > smooth7[top2]) top2 = i;
       if (smooth7[i] > 0.1) count6++;
       change += Math.abs(smooth7[i] - held[i]);
@@ -2155,9 +2305,9 @@ function envelope() {
 function beatClock() {
   let last, beats = 0, period3;
   const coast = (seconds2) => Math.min(seconds2, 2) / period3;
-  return (now, ticks) => {
+  return (now2, ticks) => {
     for (const tick of ticks) {
-      if (tick.t > now || tick.t <= last) continue;
+      if (tick.t > now2 || tick.t <= last) continue;
       if (last != null) {
         const dt = tick.t - last;
         const measured = dt / tick.beats;
@@ -2170,7 +2320,7 @@ function beatClock() {
       }
       last = tick.t;
     }
-    return beats + (period3 ? coast(Math.max(0, now - last)) : 0);
+    return beats + (period3 ? coast(Math.max(0, now2 - last)) : 0);
   };
 }
 
@@ -4705,7 +4855,7 @@ function paintWaves(c, reduced = false) {
       packets = [];
       serial = {};
     }
-    const now = position2 + (t - anchor) * speed;
+    const now2 = position2 + (t - anchor) * speed;
     for (const p2 of pulses) {
       if (p2.t > t) continue;
       if (p2.name === "clock") {
@@ -4739,14 +4889,14 @@ function paintWaves(c, reduced = false) {
       });
     }
     if (speed !== rate) {
-      position2 = now;
+      position2 = now2;
       anchor = t;
       speed = rate;
     }
     last = t;
     const ringing = /* @__PURE__ */ new Map();
     packets = packets.filter((p2) => {
-      p2.travel = round((now - p2.start) * 1e6) / 1e6;
+      p2.travel = round((now2 - p2.start) * 1e6) / 1e6;
       if (reduced ? t - p2.t > 1.5 : p2.travel >= span + p2.length) return false;
       if (!reduced) evolve(p2);
       if (!ringing.has(p2.i)) ringing.set(p2.i, []);
@@ -5280,7 +5430,7 @@ function garden(mode) {
   }
   for (let i = 0; i < liveLimit; i++) seed2(mode);
   function tick(from, to, mix4) {
-    let live = tips.reduce((n3, b) => n3 + (!b.weight && b.n < b.steps), 0);
+    let live2 = tips.reduce((n3, b) => n3 + (!b.weight && b.n < b.steps), 0);
     const n2 = tips.length;
     for (let i = 0; i < n2; i++) {
       const b = tips[i];
@@ -5294,15 +5444,15 @@ function garden(mode) {
         b.n++;
         b.path[b.n * 2] = b.x * size3;
         b.path[b.n * 2 + 1] = b.y * size3;
-        if (rand() >= 0.96 && live < liveLimit) {
+        if (rand() >= 0.96 && live2 < liveLimit) {
           start(b.x, b.y, b.fork + tilt);
-          live++;
+          live2++;
         }
       }
     }
     tips = tips.filter((b) => b.age < b.steps / b.speed + period);
     const target = rand() < mix4 ? to : from;
-    if (live < liveLimit || rand() < 0.6) seed2(target);
+    if (live2 < liveLimit || rand() < 0.6) seed2(target);
     tilt *= 0.98;
   }
   for (let i = 0; i < 76; i++) tick(mode, mode, 0);
@@ -7156,7 +7306,7 @@ function strike(notes, i, p2, start) {
   if (i >= side) add(i - side, 0.11, 0.11);
   if (i + side < sets.length) add(i + side, 0.11, 0.11);
 }
-function drawSet(c, x, y, rings, notes, now, reduced) {
+function drawSet(c, x, y, rings, notes, now2, reduced) {
   c.strokeStyle = "#000";
   for (const ring2 of rings) {
     const { u: u2 } = ring2;
@@ -7165,7 +7315,7 @@ function drawSet(c, x, y, rings, notes, now, reduced) {
     if (notes) {
       for (const note5 of notes) {
         const { voice, start, gain: gain2, hold } = note5;
-        const age = now - start - (reduced ? 0 : voice.sweep * u2);
+        const age = now2 - start - (reduced ? 0 : voice.sweep * u2);
         if (age <= 0) continue;
         const power = gain2 * ease5(age / (reduced ? 0.18 : 0.065)) * (1 - ease5((age - hold) / voice.decay));
         if (!power) continue;
@@ -7236,7 +7386,7 @@ function paint6(c, reduced = false) {
       notes = [];
       resting = false;
     }
-    const now = position2 + (t - anchor) * speed;
+    const now2 = position2 + (t - anchor) * speed;
     for (const p2 of pulses) {
       if (p2.t > t || !(p2.amount > 0) || !Object.hasOwn(voices4, p2.name)) continue;
       let i;
@@ -7248,17 +7398,17 @@ function paint6(c, reduced = false) {
       strike(notes, i, p2, position2 + (p2.t - anchor) * speed);
     }
     if (rate !== speed) {
-      position2 = now;
+      position2 = now2;
       anchor = t;
       speed = rate;
     }
     last = t;
-    notes = notes.filter((note5) => now < note5.end);
+    notes = notes.filter((note5) => now2 < note5.end);
     if (resting && !notes.length) return;
     resting = !notes.length;
     const ringing = /* @__PURE__ */ new Map();
     for (const note5 of notes) {
-      if (now <= note5.start) continue;
+      if (now2 <= note5.start) continue;
       if (!ringing.has(note5.i)) ringing.set(note5.i, []);
       ringing.get(note5.i).push(note5);
     }
@@ -7280,7 +7430,7 @@ function paint6(c, reduced = false) {
             tile,
             tile
           );
-        else drawSet(c, x, y, rings, active, now, reduced);
+        else drawSet(c, x, y, rings, active, now2, reduced);
       }
     }
     c.strokeStyle = "#1a1a1a";
@@ -7917,9 +8067,9 @@ function spread(field7, point, motion2, energy, warmth) {
     }
   }
 }
-function excite(path2, field7, note5, now, reduced) {
+function excite(path2, field7, note5, now2, reduced) {
   const { voice, at: at2, start, hold, gain: gain2 } = note5;
-  const age = now - start;
+  const age = now2 - start;
   const power = gain2 * ease6(age / (reduced ? 0.22 : 0.055)) * (1 - ease6((age - hold) / voice.release));
   if (!power) return;
   const centre = reduced ? 0 : age * voice.speed / step3;
@@ -7937,9 +8087,9 @@ function excite(path2, field7, note5, now, reduced) {
   }
 }
 var turn2 = (a) => Math.atan2(sin14(a), cos11(a));
-function hueAt(wash2, now) {
+function hueAt(wash2, now2) {
   if (!wash2) return 0;
-  const age = now - wash2.start;
+  const age = now2 - wash2.start;
   const phase = wash2.x ** 2 + wash2.y ** 2 < 1e-12 ? wash2.low : Math.atan2(wash2.y, wash2.x);
   const target = turn2(phase + Math.PI * 5 / 12) * wash2.gain;
   const to = ease6(age / 0.32);
@@ -8020,7 +8170,7 @@ function motion(path2, reduced = false, bed2) {
       notes = [];
       wash2 = void 0;
     }
-    const now = position2 + (t - anchor) * speed;
+    const now2 = position2 + (t - anchor) * speed;
     for (const p2 of pulses) {
       if (p2.t > t) continue;
       if (p2.name === "clock") {
@@ -8041,7 +8191,7 @@ function motion(path2, reduced = false, bed2) {
         wash2 = chord(wash2, pitch, p2.amount * (reduced ? 0.4 : 1), start, hold);
       const deep = bed2 && !reduced && voice === voices5.bass;
       const end = start + hold + voice.release + (deep ? 0.157 : 0);
-      if (now < end) {
+      if (now2 < end) {
         const at2 = origin(path2, pitch);
         const wake2 = deep ? strike2(bed2, path2[at2], pitch, p2.amount) : null;
         notes.push({ voice, at: at2, gain: p2.amount, start, hold, wake: wake2, end });
@@ -8049,19 +8199,19 @@ function motion(path2, reduced = false, bed2) {
     }
     if (rate !== speed) {
       anchor = t;
-      position2 = now;
+      position2 = now2;
       speed = rate;
     }
     last = t;
-    notes = notes.filter((n2) => now < n2.end);
+    notes = notes.filter((n2) => now2 < n2.end);
     if (!notes.length) return;
     for (const a of Object.values(field7)) a.fill(0);
     const bass = [];
     for (const note5 of notes) {
-      const age = now - note5.start;
+      const age = now2 - note5.start;
       if (note5.wake && age < 1.63) bass.push({ wake: note5.wake, age });
       if (!note5.wake || age > 0.157)
-        excite(path2, field7, note5, note5.wake ? now - 0.157 : now, reduced);
+        excite(path2, field7, note5, note5.wake ? now2 - 0.157 : now2, reduced);
     }
     for (let i = 0; i < field7.light.length; i++) {
       if (!field7.light[i]) continue;
@@ -8070,7 +8220,7 @@ function motion(path2, reduced = false, bed2) {
       field7.tint[i] = (reduced ? 14 : 50) * tanh6(field7.tint[i]);
       field7.light[i] = (reduced ? 24 : 66) * tanh6(field7.light[i]);
     }
-    return { ...field7, bass, hue: hueAt(wash2, now) };
+    return { ...field7, bass, hue: hueAt(wash2, now2) };
   };
 }
 function blend2(dst, i, rgb4, a) {
@@ -8283,11 +8433,11 @@ function note(pulse2, start) {
   const turn3 = voice.turn * (1 + 0.26 * tanh7(cents2 / 2400));
   return { ...voice, start, hold, angle, turn: turn3, gain: voice.gain * amount };
 }
-function field3(notes, now, reduced) {
+function field3(notes, now2, reduced) {
   const waves2 = [];
   for (const note5 of notes) {
     const { arms, spread: spread4, rise: rise2, tail: tail2, start, hold, turn: turn3, gain: gain2, angle } = note5;
-    const age = now - start;
+    const age = now2 - start;
     if (age <= 0) continue;
     const release = 1 - ease7((age - rise2 - hold) / tail2);
     const phase = age * turn3;
@@ -8328,7 +8478,7 @@ function field3(notes, now, reduced) {
       light: ease7(2.7 * strength),
       sparks,
       gain: gain2,
-      time: now
+      time: now2
     };
   };
 }
@@ -8456,23 +8606,23 @@ function paint8(c, reduced = false) {
       notes = [];
       resting = false;
     }
-    const now = position2 + (t - anchor) * speed;
+    const now2 = position2 + (t - anchor) * speed;
     for (const p2 of pulses) {
       if (p2.t > t || !(p2.amount > 0) || !Object.hasOwn(voices6, p2.name)) continue;
       notes.push(note(p2, position2 + (p2.t - anchor) * speed));
     }
     if (rate !== speed) {
-      position2 = now;
+      position2 = now2;
       anchor = t;
       speed = rate;
     }
     last = t;
-    notes = notes.filter((p2) => now < p2.start + p2.rise + p2.hold + p2.tail);
+    notes = notes.filter((p2) => now2 < p2.start + p2.rise + p2.hold + p2.tail);
     if (resting && !notes.length) return;
     resting = !notes.length;
     pixels.fill(paper5);
     if (!resting) {
-      const wave = field3(notes, now, reduced);
+      const wave = field3(notes, now2, reduced);
       for (const ray of rays) thread(pixels, ray, wave(ray), controls);
     }
     for (let y = 509; y <= 514; y++) {
@@ -8652,9 +8802,9 @@ function strike3(p2, start, pitch) {
 }
 var side3 = 65;
 var stride4 = 7;
-function spread2(mesh4, note5, now, reduced) {
+function spread2(mesh4, note5, now2, reduced) {
   const { voice: v, amount, hold } = note5;
-  const age = now - note5.start;
+  const age = now2 - note5.start;
   if (age <= 0) return;
   const reach = reduced ? 205 : min15(v.reach, age * v.speed);
   const row0 = max16(0, Math.ceil((note5.y - reach) / 16));
@@ -8715,7 +8865,7 @@ function waves(reduced = false) {
       notes = [];
       serial = {};
     }
-    const now = position2 + (t - anchor) * speed;
+    const now2 = position2 + (t - anchor) * speed;
     for (const p2 of pulses) {
       if (p2.t > t || !(p2.amount > 0) || !Object.hasOwn(voices7, p2.name)) continue;
       let pitch = p2.pitch;
@@ -8727,14 +8877,14 @@ function waves(reduced = false) {
     }
     if (rate !== speed) {
       anchor = t;
-      position2 = now;
+      position2 = now2;
       speed = rate;
     }
     last = t;
-    notes = notes.filter((n2) => now < n2.end);
+    notes = notes.filter((n2) => now2 < n2.end);
     mesh4.fill(0);
     if (!notes.length) return { mesh: mesh4, resting: true };
-    for (const note5 of notes) spread2(mesh4, note5, now, reduced);
+    for (const note5 of notes) spread2(mesh4, note5, now2, reduced);
     for (let i = 0; i < mesh4.length; i += stride4) {
       mesh4[i] = 23 * tanh8(mesh4[i] / 23);
       mesh4[i + 1] = 23 * tanh8(mesh4[i + 1] / 23);
@@ -8963,11 +9113,11 @@ function strike4(p2, pitch, start) {
     y: 512 + (1 - floor17(key2 / 4)) * 288 - 48 * octave2
   };
 }
-function move2(sheet2, i, notes, now, reduced) {
+function move2(sheet2, i, notes, now2, reduced) {
   let slide = 0, lift2 = 0, spread4 = 0, tug = 0, squeeze = 0, light2 = 0;
   for (const { voice, start, hold, amount, x, y } of notes) {
     const d = hypot3(x - sheet2.x, y - sheet2.y) / voice.reach;
-    const t = now - start - voice.sweep * d;
+    const t = now2 - start - voice.sweep * d;
     if (d >= 1 || t <= 0) continue;
     const gain2 = amount * ease9(1 - d) * ease9(t / voice.rise) * (1 - ease9((t - voice.rise - hold) / voice.tail));
     if (reduced) light2 += gain2;
@@ -9032,8 +9182,8 @@ function visible(rows4, p2) {
   for (let y = p2.from; y < p2.to; y++) if (rows4[y] & p2.outer) return true;
   return false;
 }
-function draw2(c, sheets2, now, notes, reduced) {
-  const paths2 = sheets2.map((s, i) => move2(s, i, notes, now, reduced));
+function draw2(c, sheets2, now2, notes, reduced) {
+  const paths2 = sheets2.map((s, i) => move2(s, i, notes, now2, reduced));
   const grid3 = paths2.map(tiles);
   const paper11 = new Int32Array(64).fill(-1);
   const open2 = new Int32Array(64);
@@ -9107,7 +9257,7 @@ function paint10(c, reduced = false) {
       notes = [];
       resting = false;
     }
-    const now = position2 + (t - anchor) * speed;
+    const now2 = position2 + (t - anchor) * speed;
     for (const p2 of pulses) {
       if (p2.t > t || !(p2.amount > 0) || !Object.hasOwn(voices8, p2.name)) continue;
       let pitch = p2.pitch;
@@ -9119,15 +9269,15 @@ function paint10(c, reduced = false) {
       notes.push(strike4(p2, pitch, position2 + ((p2.t ?? t) - anchor) * speed));
     }
     if (rate !== speed) {
-      position2 = now;
+      position2 = now2;
       anchor = t;
       speed = rate;
     }
     last = t;
-    notes = notes.filter((n2) => now < n2.end);
+    notes = notes.filter((n2) => now2 < n2.end);
     if (resting && !notes.length) return;
     resting = !notes.length;
-    draw2(c, sheets, now, notes, reduced);
+    draw2(c, sheets, now2, notes, reduced);
   };
 }
 var studies11 = [
@@ -13478,7 +13628,7 @@ function movement({ years, marks }, reduced = false) {
       notes = [];
       count6 = years.map(() => 0);
     }
-    const now = position2 + (t - anchor) * speed;
+    const now2 = position2 + (t - anchor) * speed;
     for (const p2 of pulses) {
       if (!(p2.t <= t && p2.amount > 0) || !Object.hasOwn(voices9, p2.name)) continue;
       const v = voices9[p2.name], k = v.k;
@@ -13492,14 +13642,14 @@ function movement({ years, marks }, reduced = false) {
     last = t;
     if (rate !== speed) {
       anchor = t;
-      position2 = now;
+      position2 = now2;
       speed = rate;
     }
-    notes = notes.filter((n2) => now < n2.start + n2.hold + n2.v.decay);
+    notes = notes.filter((n2) => now2 < n2.start + n2.hold + n2.v.decay);
     if (!notes.length) return;
     for (const row of light2) row.fill(0);
     for (const { v, start, turn: turn3, pace, gain: gain2, hold } of notes) {
-      const age = now - start;
+      const age = now2 - start;
       const height7 = gain2 * smooth5(0, reduced ? 0.2 : v.rise, age) * smooth5(v.decay, 0, age - hold);
       if (!height7) continue;
       const centre = bins * (turn3 + (reduced ? 0 : age * pace));
@@ -13818,8 +13968,8 @@ function photoOf(name, cents2) {
   const i = (pitchClass(n2) + floor24(n2 / 12)) % list.length;
   return list[(i + list.length) % list.length];
 }
-function glide({ t, takes, from, speed, to }, now) {
-  const u2 = max23(0, (now - t) / takes), v = speed * takes;
+function glide({ t, takes, from, speed, to }, now2) {
+  const u2 = max23(0, (now2 - t) / takes), v = speed * takes;
   if (u2 >= 1) return [to, 0];
   return [
     from + v * u2 + (3 * (to - from) - 2 * v) * u2 ** 2 + (v - 2 * (to - from)) * u2 ** 3,
@@ -13871,7 +14021,7 @@ function bending(cents2, amount) {
   };
 }
 function performance2(reduced = false) {
-  let recent, pushed, spots2, glances, hung, hangs, going, silent, bends, turns2, now, norm, lastStrike, leader, led, since;
+  let recent, pushed, spots2, glances, hung, hangs, going, silent, bends, turns2, now2, norm, lastStrike, leader, led, since;
   function reset() {
     recent = [];
     spots2 = [];
@@ -13884,7 +14034,7 @@ function performance2(reduced = false) {
     going = still(0);
     silent = lastStrike = -Infinity;
     bends = Object.fromEntries(Object.entries(straight).map(([k, v]) => [k, still(v)]));
-    now = average(4, 0);
+    now2 = average(4, 0);
     norm = average(30, usual);
     leader = 14;
     led = false;
@@ -13898,7 +14048,7 @@ function performance2(reduced = false) {
   }
   function intensity(t) {
     const dt = Number.isFinite(lastStrike) ? t - lastStrike : 0;
-    return ease10(now.read(dt) / max23(0.5, norm.read(min21(dt, restAfter))) / 1.75);
+    return ease10(now2.read(dt) / max23(0.5, norm.read(min21(dt, restAfter))) / 1.75);
   }
   const reach = (p2, i) => p2.all + (p2.photo === i ? p2.one : 0);
   function strike5({ name, t, amount = 1, pitch, duration: duration3, source: source3 }) {
@@ -13912,7 +14062,7 @@ function performance2(reduced = false) {
     if (level > 0.6) led = true;
     else if (level < 0.45 && led) leader = (leader + 7) % count3, led = false;
     const dt = Number.isFinite(lastStrike) ? t - lastStrike : 0;
-    now.hear(dt, amount * loudness[name]);
+    now2.hear(dt, amount * loudness[name]);
     norm.hear(min21(dt, restAfter), amount * loudness[name]);
     lastStrike = max23(lastStrike, t);
     silent = max23(silent, t + hold);
@@ -15712,11 +15862,11 @@ var Impression = (() => {
     c.globalAlpha = 1;
   }
   function crumbs(c, trail, samples2, distance3, pen) {
-    const now = distance3 * samples2;
+    const now2 = distance3 * samples2;
     c.fillStyle = "#b13d24";
-    for (let i = Math.max(1, Math.ceil(now - 44)); i <= now; i++) {
+    for (let i = Math.max(1, Math.ceil(now2 - 44)); i <= now2; i++) {
       const [x, y, , front2] = trail[i];
-      const age = (now - i) / 44, a = 2.4 * i;
+      const age = (now2 - i) / 44, a = 2.4 * i;
       const drift = pen * (2 + age * 12) * (1 + 0.5 * sin30(5.6 * i));
       const size7 = (0.85 + 0.6 * cos26(i * 1.36)) * pen;
       c.globalAlpha = (front2 ? 0.78 : 0.45) * (1 - age);
@@ -16005,15 +16155,15 @@ function gliderClock(turned = false) {
       }
     }
   }
-  return (seconds2, notes = [], now = seconds2) => {
-    let cursor = now - seconds2;
+  return (seconds2, notes = [], now2 = seconds2) => {
+    let cursor = now2 - seconds2;
     for (const note5 of notes) {
-      const at2 = clamp10(note5.t, cursor, now);
+      const at2 = clamp10(note5.t, cursor, now2);
       advance(at2 - cursor);
       cursor = at2;
       pending = true;
     }
-    advance(now - cursor);
+    advance(now2 - cursor);
     return {
       frame,
       ruler,
@@ -16062,7 +16212,7 @@ var Glider = class extends Drawing {
     this.table(fork, open2);
     g2.restore();
   }
-  paint(dt, levels2, values2, reset, notes, now) {
+  paint(dt, levels2, values2, reset, notes, now2) {
     const turned = values2.turned === true;
     if (reset || turned !== this.turned) {
       this.clock = gliderClock(turned);
@@ -16072,7 +16222,7 @@ var Glider = class extends Drawing {
     const { frame, ruler, camera, paths: paths2, t, open: open2, words, opening: opening5, step: step7, pending } = this.clock(
       dt,
       notes,
-      now
+      now2
     );
     this.pending = pending;
     const solo = frame.meeting && open2 ? !frame.next : !frame.table && !frame.fork;
@@ -16119,14 +16269,14 @@ function quartetMove(seconds2, offset2 = 0) {
 function pencilClock() {
   const settled = new Float64Array(7);
   let changes = [];
-  return (elapsed, notes = [], now = elapsed) => {
+  return (elapsed, notes = [], now2 = elapsed) => {
     for (const { pitch, t, amount, name } of notes) {
       const index2 = Math.round(pitchClass2(pitch) / 100) % 12 % 7;
       changes.push({ index: index2, t, delta: (name === "flare" ? -1 : 1) * 1.5 * amount });
     }
     const offsets = settled.slice();
     changes = changes.filter(({ index: index2, t, delta }) => {
-      const progress2 = ease11((now - t) / 1.2);
+      const progress2 = ease11((now2 - t) / 1.2);
       offsets[index2] += progress2 * delta;
       if (progress2 === 1) settled[index2] += delta;
       return progress2 < 1;
@@ -16180,10 +16330,10 @@ var Quartet = class {
     this.canvas.height = Math.round(h * d);
     this.ink.setTransform(d, 0, 0, d, 0, 0);
   }
-  paint(dt, levels2, { focus, pencil }, reset, notes, now) {
+  paint(dt, levels2, { focus, pencil }, reset, notes, now2) {
     if (reset) this.clock = pencilClock();
     this.elapsed = reset ? 0 : this.elapsed + dt;
-    const moves = this.clock(this.elapsed, notes, now);
+    const moves = this.clock(this.elapsed, notes, now2);
     const { ink: g2, w, h } = this;
     const columns2 = w > 1.24 * h ? 4 : 2, rows4 = 4 / columns2;
     const gap2 = Math.min(h * 0.056, 50);
@@ -17965,8 +18115,8 @@ function leadingEdge(c, track, t, count6) {
   dot(c, x, y, hot ? 3.1 : 2.35);
   c.fill();
 }
-function collision(c, { x, y, h, t, energy, red: red2 }, now) {
-  const age = now - t;
+function collision(c, { x, y, h, t, energy, red: red2 }, now2) {
+  const age = now2 - t;
   if (age < 0 || age >= 0.62) return;
   const flash2 = Math.exp(-age * 8);
   const heat = energy * (1 - age / 0.62) ** 2;
@@ -18005,15 +18155,15 @@ function plate3(c, reducedMotion = false) {
       if (!reset && levels2.every((v, i) => v === previousLevels?.[i])) return;
       previousLevels = levels2;
     }
-    const now = reducedMotion ? 0 : t - origin3;
+    const now2 = reducedMotion ? 0 : t - origin3;
     const hits = reducedMotion ? [] : pulses.map((p2) => ({ ...p2, t: p2.t - origin3 }));
-    const { tracks, vertices } = advance(now, hits);
+    const { tracks, vertices } = advance(now2, hits);
     image.data.set(glass.data);
-    const counts2 = tracks.map((track) => expose(cache3, image.data, track, now, levels2));
+    const counts2 = tracks.map((track) => expose(cache3, image.data, track, now2, levels2));
     c.putImageData(image, 0, 0);
     if (!reducedMotion) {
-      tracks.forEach((track, i) => leadingEdge(c, track, now, counts2[i]));
-      for (const v of vertices) collision(c, v, now);
+      tracks.forEach((track, i) => leadingEdge(c, track, now2, counts2[i]));
+      for (const v of vertices) collision(c, v, now2);
     }
     c.globalAlpha = 1;
     c.fillStyle = "#cac4a2";
@@ -18928,7 +19078,7 @@ function insert(lines3, line) {
   lines3.splice(at2, 0, line);
 }
 function city2(onStrike) {
-  let lines3, rnd, serial, hue2, count6, now;
+  let lines3, rnd, serial, hue2, count6, now2;
   function forget(t) {
     while (lines3.length && t - lines3[0].born >= memory - 1e-9) lines3.shift();
   }
@@ -18998,22 +19148,22 @@ function city2(onStrike) {
     insert(lines3, line);
   }
   return ({ t, reset, pulses, values: values2 }) => {
-    if (!lines3 || reset || t < now) {
+    if (!lines3 || reset || t < now2) {
       lines3 = [];
       rnd = random7(1723);
       serial = {};
       hue2 = count6 = 0;
-      now = void 0;
+      now2 = void 0;
     }
     const pigment3 = max30(0, min28(1.5, values2?.pigment ?? 1));
     for (const p2 of pulses) {
       if (!Object.hasOwn(parts, p2.name) || !(p2.amount > 0) || !(p2.t <= t)) continue;
-      if (now != null && p2.t <= now - memory) continue;
+      if (now2 != null && p2.t <= now2 - memory) continue;
       forget(p2.t);
       strike5(p2, pigment3);
     }
     forget(t);
-    now = t;
+    now2 = t;
     return lines3;
   };
 }
@@ -19251,10 +19401,10 @@ function seedAt(first, cycle6) {
   return name(cycle6) === first ? name(0) : name(cycle6);
 }
 function score2(reduced, initial = nameFor(crypto.getRandomValues(new Uint32Array(1))[0])) {
-  let now, drift, travel, clock, pace, waterline, heightChange, surge, tide, swell, uplift, accents, trails;
+  let now2, drift, travel, clock, pace, waterline, heightChange, surge, tide, swell, uplift, accents, trails;
   function reset() {
     clock = void 0;
-    now = drift = travel = waterline = heightChange = surge = tide = swell = uplift = 0;
+    now2 = drift = travel = waterline = heightChange = surge = tide = swell = uplift = 0;
     pace = 1;
     accents = [];
     trails = [];
@@ -19262,13 +19412,13 @@ function score2(reduced, initial = nameFor(crypto.getRandomValues(new Uint32Arra
   reset();
   function strike5({ name, amount = 1, pitch = 0, beats = 1 }) {
     if (name === "clock") {
-      const gap2 = now - clock;
+      const gap2 = now2 - clock;
       if (gap2 > 0 && gap2 < 3) pace = clamp15(0.5 * beats / gap2, 0.4, 2.4);
-      clock = now;
+      clock = now2;
       return;
     }
     pitch = (pitch % 1200 + 1200) % 1200 / 1200;
-    const hit = { name, t: now, amount, pitch };
+    const hit = { name, t: now2, amount, pitch };
     accents.push(hit);
     if (name === "bass") tide = Math.min(5.2, tide + amount * 2.35);
     else if (name === "drum") {
@@ -19279,8 +19429,8 @@ function score2(reduced, initial = nameFor(crypto.getRandomValues(new Uint32Arra
     else trails.push(hit);
   }
   function advance(t, rate, moving) {
-    const dt = t - now;
-    now = t;
+    const dt = t - now2;
+    now2 = t;
     const distance3 = dt * pace * rate;
     drift += distance3;
     if (moving) {
@@ -19300,7 +19450,7 @@ function score2(reduced, initial = nameFor(crypto.getRandomValues(new Uint32Arra
     swell *= Math.exp(-dt / 1.2);
   }
   return ({ t, pulses, values: values2, reset: restart }) => {
-    if (restart || t < now) reset();
+    if (restart || t < now2) reset();
     const first = values2.seed ?? initial;
     const fixed = reduced || values2.hold ? duration2 : values2.position;
     if (fixed !== void 0) {
@@ -19310,13 +19460,13 @@ function score2(reduced, initial = nameFor(crypto.getRandomValues(new Uint32Arra
     if (!reduced) {
       const rate = values2.drift ?? 1;
       for (const event2 of pulses) {
-        advance(clamp15(event2.t ?? t, now, t), rate, fixed === void 0);
+        advance(clamp15(event2.t ?? t, now2, t), rate, fixed === void 0);
         strike5(event2);
       }
       advance(Math.max(0, t), rate, fixed === void 0);
     }
-    accents = accents.filter((e) => now - e.t < 1.8).slice(-32);
-    trails = trails.filter((e) => now - e.t < (e.name === "melody" ? 20 : 2.7)).slice(-48);
+    accents = accents.filter((e) => now2 - e.t < 1.8).slice(-32);
+    trails = trails.filter((e) => now2 - e.t < (e.name === "melody" ? 20 : 2.7)).slice(-48);
     const cycle6 = Math.floor(travel / period2);
     const phase = travel % period2;
     const backwards = phase > period2 / 2;
@@ -19327,7 +19477,7 @@ function score2(reduced, initial = nameFor(crypto.getRandomValues(new Uint32Arra
       backwards,
       accents,
       trails,
-      now,
+      now: now2,
       drift,
       waterline,
       heightChange,
@@ -21192,7 +21342,7 @@ function print3(ctx) {
   const { canvas } = ctx;
   const colours4 = new Uint32Array(65536);
   let sheet2, image, pixels, terrain, offset2, riverSheet, scale4, formation, width9;
-  let position2, now, drift, waterline, heightChange, surge, accents, trails;
+  let position2, now2, drift, waterline, heightChange, surge, accents, trails;
   const ocean = new Uint32Array(43 * 256), mountain = new Uint32Array(48 * 256);
   for (let band2 = 0; band2 < 48; band2++) {
     const sea2 = water2(band2 / 42), landInk = land(band2 / 19);
@@ -21321,11 +21471,11 @@ function print3(ctx) {
     const accentsByOrder = new Float32Array(256);
     const xIndex = Uint8Array.from(r.xs, (x) => clamp17(x / map.extent) * 255);
     let pressure3, driftOfRain;
-    function listen() {
+    function listen2() {
       accentsByOrder.fill(0);
       let bass = 0, drums = 0, harmony2 = 0;
       for (const hit of accents) {
-        const age = now - hit.t;
+        const age = now2 - hit.t;
         if (age < 0) continue;
         const power = hit.amount * clamp17(age / 0.085) * clamp17(1 - age / 1.8) ** 2;
         const { name, pitch } = hit;
@@ -21421,7 +21571,7 @@ function print3(ctx) {
       ctx.putImageData(image, 0, 0);
     }
     return (t) => {
-      listen();
+      listen2();
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (t >= 4.2) surface(t);
@@ -21534,7 +21684,7 @@ function print3(ctx) {
     ctx.setTransform(scale4, 0, 0, scale4, offset2, 0);
     ctx.lineJoin = ctx.lineCap = "round";
     for (const e of trails) {
-      const age = now - e.t;
+      const age = now2 - e.t;
       if (age < 0) continue;
       const path2 = e.name === "melody" ? sheet2.streams[Math.floor(e.pitch * sheet2.streams.length)] : sheet2.coasts[0];
       if (!path2 || !path2.length) continue;
@@ -21568,7 +21718,7 @@ function print3(ctx) {
       fitTerrain();
     }
     ;
-    ({ position: position2, now, drift, waterline, heightChange, surge, accents, trails } = state);
+    ({ position: position2, now: now2, drift, waterline, heightChange, surge, accents, trails } = state);
     paint14();
     details.dataset = describe(sheet2, position2, state.backwards);
   }
@@ -21988,11 +22138,15 @@ var figure = document.querySelector("figure");
 var gains = { clock: 1 };
 var view;
 var analysis;
+var mic;
+var live = false;
+var silentSince;
 var url;
 var pictureFrame;
 var tickAt;
 var lastTime;
 var lastVolume = 0.75;
+var now = () => live ? mic.time : audio.currentTime;
 function icon(button, symbol, label) {
   button.querySelector("use").setAttribute("href", "#" + symbol + "Icon");
   button.title = label;
@@ -22135,7 +22289,7 @@ function choose(print5) {
   $("patternName").textContent = pattern.value || "Cycle";
   for (const v of voices11) {
     v.listen(info.inputs.includes(v.name));
-    v.draw(audio.currentTime);
+    v.draw(now());
   }
   $("clock").disabled = !info.inputs.includes("clock");
   $("clockRow").classList.toggle("unsupported", $("clock").disabled);
@@ -22148,7 +22302,7 @@ function choose(print5) {
     });
     figure.style.setProperty("--ratio", view.canvas.width / view.canvas.height || 1);
     labels.observe(view.canvas, { attributes: true, attributeFilter: ["data-pattern"] });
-    if (url) view.frame(audio.currentTime, [], values());
+    if (url || live) view.frame(now(), [], values());
   } catch (error) {
     artError(error);
   }
@@ -22265,7 +22419,7 @@ $("next").onclick = () => step6(1);
 pattern.onchange = () => {
   select(study2.value, pattern.value);
   $("patternName").textContent = pattern.value || "Cycle";
-  view?.frame(audio.currentTime, [], values());
+  view?.frame(now(), [], values());
   caption();
   placard2();
 };
@@ -22290,7 +22444,7 @@ function tab(mix4) {
   $("mix").setAttribute("aria-pressed", mix4);
   $("placard").hidden = mix4;
   $("signals").hidden = !mix4;
-  if (mix4) for (const v of voices11) v.draw(audio.currentTime);
+  if (mix4) for (const v of voices11) v.draw(now());
   $("info").scrollTop = 0;
 }
 $("about").onclick = () => tab(false);
@@ -22339,15 +22493,16 @@ function position(t) {
 function rewind() {
   lastTime = tickAt = void 0;
   analysis?.reset();
+  mic?.reset();
   view?.frame(null);
   for (const voice of voices11) voice.history.length = 0;
   monitor(0, []);
 }
 function draw3() {
-  if (audio.paused || !analysis) return;
-  if (!audio.seeking && audio.readyState >= 2) {
-    if (audio.currentTime < lastTime) rewind();
-    const { time, pulses, bpm } = analysis.read(gains);
+  if (live ? !mic.active : audio.paused || !analysis) return;
+  if (live || !audio.seeking && audio.readyState >= 2) {
+    if (now() < lastTime) rewind();
+    const { time, pulses, bpm, level } = (live ? mic : analysis).read(gains);
     if (time !== lastTime) {
       view?.frame(time, pulses, values());
       if (view) {
@@ -22355,6 +22510,7 @@ function draw3() {
         monitor(time, pulses, bpm);
       }
       position(time);
+      if (live) meter(time, level);
       lastTime = time;
     }
   }
@@ -22380,6 +22536,80 @@ function message(text = "") {
   $("message").hidden = !text;
   $("message").textContent = text;
 }
+function chosen(name) {
+  $("filename").textContent = $("filename").title = name;
+  $("drop").hidden = true;
+  $("gallery-title").textContent = "Choose a visualization";
+  $("transport").hidden = false;
+  $("transport").classList.toggle("live", live);
+}
+function meter(time, level) {
+  $("level").style.setProperty("--fill", 100 * level + "%");
+  if (level) {
+    if (silentSince === null) message();
+    silentSince = void 0;
+  } else if (silentSince !== null) {
+    silentSince ??= time;
+    if (time - silentSince > 3) {
+      message("No sound is arriving. Check that the microphone is on and selected in your browser.");
+      silentSince = null;
+    }
+  }
+}
+function micPaused(text = "") {
+  cancelAnimationFrame(pictureFrame);
+  $("play").disabled = false;
+  icon($("play"), "play", "Start listening");
+  $("status").textContent = "Microphone off";
+  $("level").style.setProperty("--fill", "0%");
+  $("tick").classList.remove("on");
+  silentSince = void 0;
+  message(text);
+}
+var micErrors = {
+  NotAllowedError: "The microphone is blocked. Allow it for this page in your browser, then try again.",
+  NotFoundError: "No microphone was found. Connect one and try again.",
+  NotReadableError: "The microphone could not be opened. Another app may be using it."
+};
+async function listen() {
+  message();
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      message("This page cannot use a microphone. Open it over HTTPS or from localhost.");
+      return;
+    }
+    mic ??= analyseMicrophone(() => micPaused("The microphone was disconnected."));
+    const name = await mic.start();
+    if (!name) return;
+    if (!live) {
+      live = true;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      if (url) URL.revokeObjectURL(url);
+      url = void 0;
+      rewind();
+    }
+    chosen(name);
+    $("duration").textContent = "Live";
+    $("play").disabled = false;
+    icon($("play"), "pause", "Stop listening");
+    $("status").textContent = "Listening to the microphone";
+    cancelAnimationFrame(pictureFrame);
+    draw3();
+  } catch (error) {
+    console.error(error);
+    mic?.stop();
+    const text = micErrors[error.name] ?? "The microphone could not start. Try another input.";
+    if (live) micPaused(text);
+    else message(text);
+  }
+}
+$("microphone").onclick = (e) => {
+  e.stopPropagation();
+  listen();
+};
+$("live").onclick = listen;
 function open(file) {
   if (!file) return;
   if (file.type && !/^(audio\/|video\/|application\/ogg)/.test(file.type) && !/\.(mp3|flac|aac|wav|oga|ogg|m4a|opus|webm|aiff?)$/i.test(file.name)) {
@@ -22387,18 +22617,18 @@ function open(file) {
     return;
   }
   audio.pause();
+  mic?.stop();
+  live = false;
+  silentSince = void 0;
   cancelAnimationFrame(pictureFrame);
   icon($("play"), "play", "Play");
   rewind();
   if (url) URL.revokeObjectURL(url);
   url = URL.createObjectURL(file);
-  $("filename").textContent = $("filename").title = file.name;
+  chosen(file.name);
   $("play").disabled = $("seek").disabled = true;
   $("status").textContent = "Loading audio…";
   $("duration").textContent = "—";
-  $("drop").hidden = true;
-  $("gallery-title").textContent = "Choose a visualization";
-  $("transport").hidden = false;
   message();
   position(0);
   audio.src = url;
@@ -22446,6 +22676,11 @@ audio.onerror = () => {
   url = void 0;
 };
 $("play").onclick = async () => {
+  if (live) {
+    if (!mic.active) return listen();
+    mic.stop();
+    return micPaused();
+  }
   if (!audio.paused) return audio.pause();
   if (audio.ended) audio.currentTime = 0;
   message();
@@ -22467,6 +22702,7 @@ audio.onplaying = () => {
   draw3();
 };
 audio.onpause = () => {
+  if (live) return;
   cancelAnimationFrame(pictureFrame);
   icon($("play"), "play", "Play");
   $("status").textContent = audio.ended ? "Track ended" : "Paused";
@@ -22484,15 +22720,20 @@ audio.onseeked = () => {
 };
 document.onkeydown = (e) => {
   if (e.key === "Escape" && !document.fullscreenElement) full2(false);
-  if (e.code === "Space" && !$("details").open && url && !e.repeat && !e.target.closest("button,input,select,summary")) {
+  if (e.code === "Space" && !$("details").open && (url || live) && !e.repeat && !e.target.closest("button,input,select,summary")) {
     e.preventDefault();
     $("play").click();
   }
 };
 window.addEventListener("pagehide", (e) => {
-  if (e.persisted) return;
+  if (e.persisted) {
+    mic?.stop();
+    if (live) micPaused();
+    return;
+  }
   view?.dispose();
   analysis?.dispose();
+  mic?.dispose();
   if (url) URL.revokeObjectURL(url);
 });
 volume();
