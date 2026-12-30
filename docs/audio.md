@@ -47,7 +47,9 @@ These are overlapping estimates. A guitar attack might strike both Melody and Pl
 
 ## Using the adapter in a host
 
-This experimental companion lives in the checkout, separate from the published study API. Create it once per media element, in a user gesture. It connects the element to a new audio context with a volume control after analysis. Reuse the element and adapter for subsequent files.
+The [browser kit](https://github.com/ragesoss/stray-signals/releases/latest) includes the adapter as `web/stray-signals-audio.js` from version 0.13.0. It is optional and separate from the drawings. The [browser API](../release/README.md#sound-input) has a complete microphone page and describes each method.
+
+For a recording, create the adapter once per media element, in a user gesture. It connects the element to a new audio context with a volume control after analysis. Reuse the element and adapter for subsequent files.
 
 ```js
 import { analyseAudio } from './stray-signals-audio.js'
@@ -74,6 +76,6 @@ audio.onplaying = () => {
 audio.onseeking = () => view.frame(null)
 ```
 
-Poll once per animation frame and share the result across any active drawings. The optional sensitivity values range from 0 to 2, defaulting to 1. Set `clock: 0` to withhold beat ticks. The returned `bpm` is an estimate when a beat is established. Call `signals.setVolume(0.5)` to adjust the output level, `signals.reset()` to discard recent analysis and `signals.dispose()` when retiring the element. For live input, create `analyseMicrophone(onEnded)` in a user gesture. `await signals.start()` asks for permission and resolves to the input’s name, or `undefined` if `stop()` was called while waiting. It rejects with the browser’s `getUserMedia` error. Pass audio constraints such as `{ deviceId }` to choose an input. `read(levels)` works as above and adds a `level` from 0 to 1. `stop()` releases the device and holds `signals.time`, so a later `start()` continues the same drawing. `onEnded` runs if the device is disconnected.
+Poll once per animation frame and share the result across any active drawings. The optional sensitivity values range from 0 to 2, defaulting to 1. Set `clock: 0` to withhold beat ticks. The returned `bpm` is an estimate when a beat is established. Call `signals.setVolume(0.5)` to adjust the output level, `signals.reset()` to discard recent analysis and `signals.dispose()` when retiring the element.
 
 The [player source](../audio-player.js) handles file replacement, transport and cleanup.

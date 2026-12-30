@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.12.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.13.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the nine other demos all run offline.
+
+**Upgrading from 0.12.1** — The kit can now [listen to a recording or a microphone](#sound-input). To use this, add `web/stray-signals-audio.js` beside the module. Hosts that send their own notes can leave it out. The drawings, inputs and pattern names are unchanged.
 
 **Upgrading from 0.12.0** — [Autumn leaves composite](#autumn-leaves-composite) skips unused colour and focus calculations at the original 1280 × 1024 resolution. Update the module, worker and `web/source/` together. The photographs, inputs and pattern names are unchanged.
 
@@ -143,6 +145,61 @@ Use `mountStudy(element, 'Flow', { quality: 'playback' })` to prefer WebGL 2. Th
 Both paths use 48 segments per strand at 1152 × 648. WebGL 2 integrates the trajectories on the GPU, including during a morph. It prepares upcoming fields and ribbon collisions in small batches over the first few seconds. A jump to an unprepared print can take longer. Floating-point integration and blending can shift individual edges and the colour of overlapping strokes slightly.
 
 Open `flow-check.html` to slide between the two renderings, or check all eight prints and the 28 pairwise midpoints.
+
+## Sound input
+
+`stray-signals-audio.js` turns sound into pulses for hosts that have no notes to send. It is a separate, optional module. The drawings never load it, and nothing is captured until your page calls `start()`. Audio is analysed in the browser. It is never recorded or uploaded.
+
+Put this page beside the scripts and open it over HTTPS or from localhost.
+
+```html
+<button id="listen">Use microphone</button>
+<div id="art" style="height: 60vh"></div>
+<script type="module">
+  import { mountStudy } from './stray-signals.js'
+  import { analyseMicrophone } from './stray-signals-audio.js'
+
+  const button = document.querySelector('#listen')
+  const view = mountStudy(document.querySelector('#art'), 'Flow', { quality: 'playback' })
+  const label = () => (button.textContent = mic?.active ? 'Stop' : 'Use microphone')
+  let mic, frame
+
+  button.onclick = async () => {
+    mic ??= analyseMicrophone(label)
+    try {
+      await (mic.active ? mic.stop() : mic.start())
+    } catch (error) {
+      console.error(error) // For example, permission was denied.
+    }
+    label()
+    cancelAnimationFrame(frame)
+    draw()
+  }
+  function draw() {
+    if (!mic.active) return
+    const { time, pulses } = mic.read()
+    view.frame(time, pulses)
+    frame = requestAnimationFrame(draw)
+  }
+</script>
+```
+
+Call `analyseMicrophone(onEnded?)` in a user gesture. `onEnded` runs if the device is disconnected.
+
+- `await mic.start(constraints?)` asks for permission and resolves to the input’s name. It resolves to `undefined` if `stop()` or another `start()` came first, and rejects with the browser’s `getUserMedia` error. Pass `{ deviceId }` to choose an input. Echo cancellation, noise suppression and automatic gain are off by default because they remove much of the music.
+- `mic.stop()` releases the device and holds `mic.time`, so the next `start()` continues the same drawing. `mic.active` tells you whether it is listening.
+- `mic.reset()` returns the timeline to zero. Call `view.frame(null)` at the same time.
+- A page inside a frame also needs `allow="microphone"` on that frame.
+
+For a recording, call `analyseAudio(element)` once per media element in a user gesture. The element’s sound then plays through the adapter. Call `signals.resume()` with `element.play()`, read while it plays, and pass `null` to `view.frame` when it seeks. `signals.setVolume(0.5)` sets the output level. A file from another origin must be served with CORS headers and a `crossorigin` attribute, or the browser supplies silence.
+
+Both inputs share these methods.
+
+- `read(levels?)` returns `{ time, pulses, bpm }`, plus `level` from 0 to 1 for a microphone. Call it once per animation frame and share the result between drawings. Each pulse is returned once. `bpm` is an estimate, or `null` when no beat is established.
+- `levels` sets the sensitivity and strength of each voice from 0 to 2, for example `{ bass: 0.6, drum: 0 }`. The default is 1. Use `clock: 0` to withhold beats.
+- `dispose()` releases everything. Create a new adapter to listen again.
+
+The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.13.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
 
 ## Six prints from Gȧrt
 
