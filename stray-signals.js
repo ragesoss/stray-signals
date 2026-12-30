@@ -1,6 +1,8 @@
 // Browser API. Each mount owns a single canvas, its drawing state and any worker.
 // The caller owns time, event selection, controls and layout.
 import { patterns, rotation } from './entropy.js'
+import { bindMelody } from './melody.js'
+import { entropyMelody } from './entropy-melody.js'
 import { patterns as flowPatterns, rotation as flowRotation } from './flow.js'
 import { gartPrints, series } from './studies/series.js'
 import { pictureFor } from './frames.js'
@@ -26,6 +28,7 @@ const swirl = (work, path = '') => ({
 })
 const pair = ['bass', 'melody']
 const full = [...pair, 'chord', 'pluck', 'drum', 'clock']
+const melodyInputs = new Map([['Entropy', entropyMelody]])
 const catalogue = new Map()
 const slider = (key, label) => Object.freeze({ key, label, min: 0, max: 1.5, initial: 1 })
 function register(name, inputs, credit, key, label, choices, extra = []) {
@@ -37,6 +40,7 @@ function register(name, inputs, credit, key, label, choices, extra = []) {
       ...choices,
       ...labelsFor(name, credit, choices?.patterns),
       inputs: Object.freeze(inputs),
+      supportsMelody: melodyInputs.has(name),
       credit: Object.freeze({
         work: name,
         relation: 'adaptation',
@@ -191,6 +195,7 @@ export function mountStudy(
     reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches,
     onError = (error) => console.error(error),
     values: defaults = {},
+    melody,
     quality = 'full',
     renderer = quality === 'playback' ? 'webgl2' : 'canvas',
   } = {},
@@ -202,6 +207,25 @@ export function mountStudy(
     observer,
     last,
     disposed = false
+  const interpret = melodyInputs.get(name)
+  const bind = (input) => (input && interpret ? bindMelody(input, interpret, reducedMotion) : null)
+  let line = bind(melody)
+  function setMelody(input) {
+    if (disposed || !interpret) return
+    line = bind(input)
+    // Repaint a paused view without striking its last notes twice.
+    if (last) {
+      const picture = { ...last }
+      delete picture.variation
+      line?.apply(picture)
+      last = picture
+      try {
+        work.draw(picture)
+      } catch (error) {
+        failed(error)
+      }
+    }
+  }
   function dispose() {
     if (disposed) return
     disposed = true
@@ -226,6 +250,7 @@ export function mountStudy(
       stopped && last ? last.values : { ...defaults, ...values },
       reset,
     )
+    line?.apply(picture)
     if (name === 'Soundings' && stopped) picture.stopped = true
     last = { ...picture, stopped, pulses: [], reset: false }
     try {
@@ -259,6 +284,10 @@ export function mountStudy(
     frame(null)
     return {
       canvas,
+      get melody() {
+        return line?.read() ?? null
+      },
+      setMelody,
       get blend() {
         return work.display?.blend ?? noBlend
       },

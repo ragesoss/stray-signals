@@ -30,6 +30,12 @@ Learn the original rule well enough to say what would have happened without the 
 
 That intervention belongs to Stray Signals. The [artist’s original](https://protonk.github.io/swirl/) and the [account of our changes](upstream/swirl/README.md) should both be easy to find.
 
+## Listen across repeats
+
+In [Far afield](walk/README.md), play the written tune twice. A chord change should still bring two of Akshay Nair’s *Entropy* prints together. With the line unchanged, the same chord should find the same prints waiting for it.
+
+Now change one note. Let the drawing remember it until the musician reaches that place again. As the variations accumulate, look for a print that could stand on its own beside the originals. Bring the written tune back and watch the old shapes return, note by note.
+
 ## Celebrate the code
 
 A few lines can describe a whole family of drawings. Every bundled piece and collection has a [placard](release/README.md#placards) that explains the artist’s method and our musical interpretation separately. It links to the source, names the languages and counts the lines. When we know only the date of a code revision, we say so.

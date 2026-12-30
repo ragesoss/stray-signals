@@ -304,15 +304,17 @@ const segments = 48
 // Interpolate forces, launches, drag limits, trail lengths and pigments.
 // A particle has one trajectory, even at a half-way setting.
 function paths(cpu) {
-  let previous
+  let previous, lastField
   const strands = []
   const grid = new Float32Array(cols * rows * 2)
   const bundle = { grid, strands }
-  return (a, b, f) => {
+  return (a, b, f, field) => {
     const key = [a.id, b.id, f].join('/')
-    if (key === previous) return bundle
+    if (key === previous && field === lastField) return bundle
+    lastField = field
     previous = key
     for (let i = 0; i < grid.length; i++) grid[i] = lerp(a.grid[i], b.grid[i], f)
+    if (field) field.steer(grid, cols, rows)
     const weight = (id) => (a.id === id ? 1 - f : 0) + (b.id === id ? f : 0)
     const thick = weight(2) + weight(6)
     const thin = 1.9 + weight(3) * 5.6 + weight(4) * 0.6 + weight(8) * 1.7 + weight(9) * 3.4
@@ -347,9 +349,10 @@ function paths(cpu) {
       s.length = length
       s.vx = weight(9) * phase
       s.vy = (weight(8) + weight(9)) * fract(phase * 71)
+      if (field) field.launch(s, i, W, H)
       if (cpu && s.strength > 0) {
         s.path ??= new Float32Array(2 * segments + 2)
-        trace(grid, s.path, x, y, length, speed, force, s.vx, s.vy)
+        trace(grid, s.path, s.x, s.y, s.length, speed, force, s.vx, s.vy)
       }
     }
     return bundle
@@ -580,7 +583,7 @@ export function flowMaterials(cpu = true) {
           reduced,
         ),
       )
-    layers.push(layer(routes(get(a), get(b), f), map, state, a, b, f, 1, reduced))
+    layers.push(layer(routes(get(a), get(b), f, state.field), map, state, a, b, f, 1, reduced))
     const title = pairLabel(patterns[a - 1], patterns[b - 1], f, details)
     if (!cpu && !reduced) prepareAhead()
     return { title, paperColour, layers }

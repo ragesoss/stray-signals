@@ -190,7 +190,7 @@ function beside(line, fraction, distance) {
     p = pts[round(fraction * (pts.length - 1))]
   return [p.x - p.dy * distance, p.y + p.dx * distance]
 }
-export function plate() {
+export function plate(rewrite) {
   const space = spacing(),
     groups = [],
     fields = []
@@ -202,8 +202,8 @@ export function plate() {
     beat = 0.53,
     tick
   let unpitched = 0
-  function retire() {
-    const old = groups.shift()
+  function retire(index = 0) {
+    const [old] = groups.splice(index, 1)
     if (lastBass === old) lastBass = null
     for (const line of old.lines) space.remove(line.points)
     return old
@@ -225,7 +225,9 @@ export function plate() {
       return
     }
     if (!Object.hasOwn(inks, name)) return
-    const f = (fields[root] ??= field(root))
+    const original = (fields[root] ??= field(root))
+    const revision = rewrite?.(original, pulse, root)
+    const f = revision?.field ?? original
     const turn = turned
     turned = false
     const fraction = Number.isFinite(pitch) ? octave(pitch) / 1200 : fract(++unpitched * golden)
@@ -233,7 +235,12 @@ export function plate() {
       melody = name === 'melody'
     const index = serial++
     const retired = []
-    const group = { index, root, turn, name, t, lines: [], beat }
+    const group = { index, root, turn, name, t, lines: [], beat, fraction }
+    // A returning voice can lift its earlier marks before planting new ones.
+    if (revision?.forget) {
+      for (let i = groups.length - 1; i >= 0; --i)
+        if (revision.forget(groups[i], fraction)) retired.push(retire(i))
+    }
     const { lines } = group
     while (groups.length && (space.coverage > 0.695 || groups.length >= 240)) retired.push(retire())
     const strength = clamp(amount, 0, 1)
@@ -373,23 +380,37 @@ function lift(ctx, group) {
   }
   ctx.stroke()
 }
-export function harmonium(ctx, reduced = false) {
-  let sheet, active
+export function harmonium(ctx, reduced = false, rewrite) {
+  let sheet, active, retained
   return ({ t, pulses = [], reset, values = {} }) => {
     if (reset || !sheet) {
-      sheet = plate()
+      sheet = plate(rewrite)
       active = new Set()
+      if (rewrite) retained = new Set()
       ctx.fillStyle = paper
       ctx.fillRect(0, 0, side, side)
     }
+    let rebuild = false
     for (const event of pulses) {
       const added = sheet.strike(event, values.breadth)
       if (!added) continue
       for (const old of added.retired) {
         active.delete(old)
-        lift(ctx, old)
+        if (retained) {
+          retained.delete(old)
+          if (old.spine.drawn) rebuild = true
+        } else lift(ctx, old)
       }
       active.add(added.group)
+      retained?.add(added.group)
+    }
+    // Selective erasure can touch the antialiased fringe of a neighbour.
+    // Restore surviving strokes in their original order on those frames.
+    if (rebuild) {
+      ctx.fillStyle = paper
+      ctx.fillRect(0, 0, side, side)
+      active = new Set(retained)
+      for (const group of active) for (const line of group.lines) line.drawn = 0
     }
     for (const group of active) {
       let complete = true

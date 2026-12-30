@@ -1,17 +1,19 @@
-"""Build the Pages and offline player as one HTML document, independently of the kit."""
+"""Build the standalone player or the linked Pages site, independently of the kit."""
 import base64
+from html.parser import HTMLParser
 import json
 from pathlib import Path
+import posixpath
 import runpy
 import subprocess
+import sys
 import tempfile
-import zipfile
+from urllib.parse import urlsplit
 
 
-def main():
+def player(release, site):
     version = json.loads(Path('package.json').read_text())['version']
     selection = json.loads(Path('release/selection.json').read_text())
-    release = runpy.run_path('release/build.py')
     code, sources, notices = release['collect'](selection, version)
     worker = release['bundle'](code, notices)['web/stray-signals-worker.js'].decode()
     photos = {Path(name).name: base64.b64encode(sources[name]).decode('ascii')
@@ -46,20 +48,61 @@ def main():
           'const drawingWorker = URL.createObjectURL(new Blob([' + json.dumps(worker) +
           '], { type: "text/javascript" }))\n' + module.replace(address, 'drawingWorker'))
     html = Path('audio.html').read_text()
+    if not site:
+        start = html.index('<nav id="melodies"')
+        html = html[:start] + html[html.index('</nav>', start) + len('</nav>'):]
     css = Path('audio.css').read_text()
     script = '<script type="module" src="audio-player.js"></script>'
     link = '<link rel="stylesheet" href="audio.css">'
     if script not in html or link not in html or '</script' in js.lower():
         raise ValueError('Cannot inline the audio player')
     html = html.replace(link, '<style>\n' + css + '\n</style>')
-    html = html.replace(script, '<script type="module">\n' + js + '\n</script>')
-    dest = Path('dist/audio-player.html')
-    dest.parent.mkdir(exist_ok=True)
-    dest.write_text(html)
-    with zipfile.ZipFile(dest.with_suffix('.zip'), 'w') as archive:
-        archive.writestr(zipfile.ZipInfo(dest.name), dest.read_bytes(), zipfile.ZIP_DEFLATED)
-    print(f'{dest} · {dest.stat().st_size:,} bytes')
+    return html.replace(script, '<script type="module">\n' + js + '\n</script>')
+
+
+class LocalLinks(HTMLParser):
+    """Keep links usable from both a Pages subdirectory and an unpacked ZIP."""
+    def __init__(self, name, files):
+        super().__init__()
+        self.name = name
+        self.files = files
+
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key not in ('href', 'src') or not value:
+                continue
+            url = urlsplit(value)
+            if url.scheme or not url.path:
+                continue
+            path = posixpath.normpath(posixpath.join(posixpath.dirname(self.name), url.path))
+            if path not in self.files:
+                raise ValueError(f'{self.name} links to missing file {value}')
+
+
+def main(site):
+    release = runpy.run_path('release/build.py')
+    if site:
+        walk = runpy.run_path('walk/build.py')
+        files = {
+            '.nojekyll': '',
+            'index.html': player(release, True),
+            'walk/index.html': walk['build'](),
+            'walk/gallery/index.html': walk['build_gallery'](site=True),
+        }
+        root = Path('dist/site')
+        archive = Path('dist/site.zip')
+    else:
+        files = {'audio-player.html': player(release, False)}
+        root = Path('dist')
+        archive = root / 'audio-player.zip'
+    for name, contents in files.items():
+        LocalLinks(name, files).feed(contents)
+        dest = root / name
+        dest.parent.mkdir(exist_ok=True, parents=True)
+        dest.write_text(contents)
+        print(f'{dest} · {dest.stat().st_size:,} bytes')
+    archive.write_bytes(release['archive'](files))
 
 
 if __name__ == '__main__':
-    main()
+    main('--site' in sys.argv)

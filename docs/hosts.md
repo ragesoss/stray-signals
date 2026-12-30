@@ -19,6 +19,19 @@ The two development previews make different choices for the same five visual par
 
 Check `studyInfo(name).inputs` for each work. For example, SF12 uses bass, melody and pluck. It ignores clock ticks. For concrete timing examples, see [one gesture in two players](interface.md#one-gesture-in-two-players).
 
+## Following a written melody
+
+The [melody input](../release/README.md#melody-input) lets a host give a drawing the tune before the first note sounds. Check `studyInfo(name).supportsMelody`. Entropy uses it to reshape the prints while the [chord map](../release/README.md#chords-as-print-choices) continues to blend them. The [other Far afield experiments](../walk/README.md#how-the-other-drawings-change) follow groups of attacks in that player.
+
+For a host such as Mode Collapse, keep the opening line even when the editor changes the score.
+
+1. At the start of the tune, pass `melody: { written }` to `mountStudy`. The line has a beat count and one `[beat, lengthInBeats, cents]` triple per lead onset. Use the same pitch reference for notes and pulses. With middle C as zero, convert MIDI pitches with `(midi - 60) * 100`. Leave out echoes and doubled voices.
+2. To see a tune against a different starting point, use `melody: { written, binding }`. For example, make Slipway the written line and Mode Collapse the binding. The binding is the line that would give the original prints. Leave it out for any tune to begin on those prints.
+3. As each attack becomes audible, send the performed pitch, its `length` in beats and its `position` in beats from the beginning of playback. Keep position increasing across repeats. Send positions on clock ticks through rests, too. A skipped onset is erased as playback crosses it. An improvised note and a score edit enter the picture in exactly the same way.
+4. Keep the same mount through repeats. Save `view.melody` to carry the remembered line into a new mount. To replay the movement too, reset and feed the original timed pulses from the start, including clock ticks. A host loading a different tune can call `view.setMelody` with the new starting line.
+
+An ordinary `melody` attack still works on its own. A microphone or recording can supply these gestures through the [audio adapter](audio.md#how-it-listens). It cannot supply the written line or identify which pass is playing.
+
 ## Development previews
 
 Use [`mountStudy`](../release/README.md#try-it) for a new integration. The optional [preview tool](../integrate.js) demonstrates how two specific builds exposed their events before the library was packaged. It depends on details of those players’ scripts. It may reject newer builds or a site that already includes Stray Signals.

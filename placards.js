@@ -58,7 +58,7 @@ const groups = [
     gallery + 'entropy',
     entropyDate,
     'Each point on the sheet gets a number. Following equal values reveals contours, like the lines of elevation on a map. Noise at several scales breaks the lines into fibres and flecks of ink.',
-    'Each melody note bends the contours out towards both edges. Higher notes start higher on the sheet. The player can give each print a chord. Shared notes then draw several patterns into one calculation before the ink goes down.',
+    'Each melody note bends the contours towards both edges. Higher notes start higher on the sheet. The player can give each print a chord. Shared notes then blend the prints. When the player also supplies the written tune, each variation reshapes the prints themselves.',
   ),
   card(
     'Flow',

@@ -3,12 +3,12 @@ import { sampler, tileSize, studyInfo } from './catalogue.js'
 import { workerAddress } from './index.js'
 
 // A single cell is the result of running the formula halfway between a pair.
-// Harmongraph and Fractals have symmetric midpoints. A centre-out transition like
-// Kaleidoblot gives a different picture when you swap the two prints.
+// Symmetric midpoints can share one paint. A transition that retains earlier
+// strokes can give a different picture when you swap the two prints.
 const cache = new Map()
 export function atlas(name, choose) {
   const info = studyInfo(name)
-  const symmetric = name === 'Harmongraph' || name === 'Fractals'
+  const symmetric = ['Harmongraph', 'Fractals', 'Kaleidoblot'].includes(name)
   const dialog = document.querySelector('#atlas')
   const grid = dialog.querySelector('.grid')
   const title = dialog.querySelector('output')

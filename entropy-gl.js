@@ -56,6 +56,34 @@ function printer(gl, materials) {
     gl.useProgram(trace.handle)
     gl.viewport(0, 0, cols, rows * active.length)
     gl.uniform1iv(trace.ids, ids)
+    const cut = active[0].cut
+    gl.uniform1f(trace.change, cut?.amount ?? 0)
+    if (cut) {
+      gl.uniform4fv(
+        trace.axes,
+        active.flatMap(({ cut: { ca, sa, a, b } }) => [ca, sa, a.x, b.y]),
+      )
+      gl.uniform4fv(
+        trace.bends,
+        active.flatMap(({ cut: { b, c, d } }) => [b.curl, c.reach, d.tilt, c.pitch]),
+      )
+      gl.uniform4fv(
+        trace.folds,
+        active.flatMap(({ cut: { a, c, d } }) => [d.reach, a.tilt, a.curl, c.tilt]),
+      )
+      const split = active.find((l) => l.id === 3)?.cut
+      if (split) gl.uniform3f(trace.split, split.b.x, split.d.y, split.b.tilt)
+      if (ids.includes(7)) {
+        gl.uniform4fv(
+          trace.fronts,
+          cut.fronts.flatMap((p) => [p.x, p.y, p.ca, p.sa]),
+        )
+        gl.uniform3fv(
+          trace.shapes,
+          cut.fronts.flatMap((p) => [p.shear, p.bias, p.frequency]),
+        )
+      }
+    }
     gl.uniform1f(trace.u, state.travel)
     gl.uniform1f(trace.flow, state.flow)
     gl.uniform1f(trace.h, state.harmony)
@@ -68,7 +96,9 @@ function printer(gl, materials) {
     gl.uniform3fv(trace.shape, shape)
     if (ids.includes(7)) upload(1, pressure(state.waves), 768, 1, gl.RED, gl.FLOAT)
     if (ids.includes(9)) {
-      const circles = movingDiscs(state.shape, state.travel)
+      let circles = movingDiscs(state.shape, state.travel)
+      const echo = active[ids.indexOf(9)].cut
+      if (echo) circles = echo.discs(circles)
       gl.uniform1i(trace.discCount, circles.length)
       gl.uniform3fv(
         trace.discs,
@@ -94,16 +124,17 @@ function printer(gl, materials) {
     gl.uniform1f(page.baseLight, baseLight)
     gl.uniform1i(page.hasBow, Boolean(bow))
     if (bow) upload(5, bow, cols, rows, gl.RED, gl.FLOAT)
-    // Only blends change their palette over time.
+    // Both blends and a rewritten melody can change the palette.
     if (active.length > 1 || lastInk !== palette) {
       inkRow(0, palette.table)
       inkRow(1, palette.soft)
       inkRow(2, palette.haze)
       lastInk = palette
     }
-    if (!weft && ids.includes(2)) {
-      inkRow(3, active[ids.indexOf(2)].ink.soft)
-      weft = true
+    const stains = active[ids.indexOf(2)]?.ink
+    if (stains && stains !== weft) {
+      inkRow(3, stains.soft)
+      weft = stains
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     return pattern

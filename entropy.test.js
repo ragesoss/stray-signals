@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   entropyScore,
+  combineEntropy,
   patterns,
   entropy,
   renderEntropy,
@@ -400,4 +401,26 @@ test('melody attacks bend the combined drawing before a short note has ended', (
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) changed++
   assert.ok(changed > a.length * 0.035 && changed < a.length * 0.55)
   assert.ok(draw(quiet).every((v, i) => v === a[i]))
+})
+
+test('an Entropy worker keeps control changes and chord maps across skipped paints', () => {
+  const start = frame(0, [], { pattern: 'Bloom' }, true)
+  const shifted = {
+    pattern: { chords: { Echoes: [200, 500, 900], Bloom: [0, 400, 700] } },
+    drift: 0.2,
+    direction: 'in',
+  }
+  const frames = [
+    start,
+    frame(1, chord(1, 0, 400, 700), mapped),
+    frame(2, [note('melody', 2, 1100)], mapped),
+    frame(3, chord(3, 200, 500, 900), shifted),
+    frame(4, [], shifted),
+    frame(5, [note('bass', 5, 900)], { ...shifted, drift: 0 }),
+    frame(6, [], { ...shifted, drift: 0 }),
+  ]
+  const live = frames.map(entropyScore()).at(-1)
+  const batch = frames.reduce(combineEntropy)
+  assert.deepEqual(entropyScore()(structuredClone(batch)), live)
+  assert.equal(combineEntropy(batch, start), start)
 })

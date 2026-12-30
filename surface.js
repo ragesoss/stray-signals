@@ -5,7 +5,14 @@ import { mountSurface } from './canvas.js'
 import { parallel } from './parallel.js'
 import { reflections, size as reflectionSize } from './reflections.js'
 import { flow, renderFlow, flowScore, flowWidth, flowHeight } from './flow.js'
-import { entropy, renderEntropy, entropyScore, sheetWidth, sheetHeight } from './entropy.js'
+import {
+  entropy,
+  renderEntropy,
+  entropyScore,
+  combineEntropy,
+  sheetWidth,
+  sheetHeight,
+} from './entropy.js'
 import { plate } from './sf12.js'
 import { overtone } from './overtone.js'
 import { lagoon } from './lagoon.js'
@@ -27,6 +34,7 @@ const paintings = {
   },
   Entropy: {
     paint: entropy,
+    combine: combineEntropy,
     score: entropyScore,
     snapshot: renderEntropy,
     width: sheetWidth,
@@ -81,6 +89,7 @@ export function mountDynamic(root, name, reducedMotion, fail, quality, renderer)
     url,
     paintings[name].width,
     paintings[name].height,
+    paintings[name].combine,
   )
   if (paintings[name].photos) return withPhotos(surface, paintings[name].photos, fail)
   return name === 'Soundings' ? soundings(surface, root, url, reducedMotion, fail) : surface

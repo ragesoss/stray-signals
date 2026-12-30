@@ -1,3 +1,5 @@
 /.mode-collapse/
 /node_modules/
 /dist/
+
+/walk/mode.js

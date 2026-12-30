@@ -734,3 +734,144 @@ test('only a mounted photo study loads images and a seek discards the pending ph
   assert.match(errors[0], /Missing photograph .*00-444.webp/)
   assert.equal(closed.length, 4)
 })
+
+test('a mounted melody remembers the last pass and resets on rewind, stop or replacement', (t) => {
+  const root = withCanvas(t)
+  const written = {
+    beats: 4,
+    notes: [
+      [0, 1, 0],
+      [1, 0.5, 200],
+      [2, 1, 300],
+      [3, 1, 500],
+    ],
+  }
+  const options = {
+    reducedMotion: false,
+    onError: assert.fail,
+    values: { pattern: 'Bloom', drift: 0, response: 0, melodyDepth: 0 },
+  }
+  assert.equal(studyInfo('Entropy').supportsMelody, true)
+  assert.equal(studyInfo('Flow').supportsMelody, false)
+  const view = mountStudy(root, 'Entropy', { ...options, melody: { written, secondsPerBeat: 1 } })
+  const original = view.canvas.pixels
+  const line = view.melody
+  assert.deepEqual(line.played, written)
+  assert.ok(Object.isFrozen(line.played.notes[0]))
+  const straight = written.notes.map(([t, duration, pitch]) => ({
+    name: 'melody',
+    t,
+    duration,
+    pitch,
+  }))
+  written.notes[0][2] = 900
+  assert.equal(line.written.notes[0][2], 0)
+  const take = [
+    straight[0],
+    { ...straight[1], pitch: 400 },
+    { name: 'melody', t: 1.5, duration: 0.25, pitch: 200 },
+    straight[3],
+  ]
+  view.frame(4, [...take, { name: 'clock', t: 4 }, { name: 'melody', t: 5, pitch: 900 }])
+  const after = view.melody
+  assert.deepEqual(after.played.notes, [
+    [0, 1, 0],
+    [1, 0.5, 400],
+    [1.5, 0.25, 200],
+    [3, 1, 500],
+  ])
+  view.frame(
+    8,
+    take.map((p) => ({ ...p, t: p.t + 4 })),
+  )
+  assert.equal(view.melody, after)
+  const changed = view.canvas.pixels
+  assert.ok(!changed.equals(original))
+  view.frame(
+    15,
+    straight.map((p) => ({ ...p, t: p.t + 8 })),
+  )
+  assert.deepEqual(view.melody, line)
+  assert.ok(view.canvas.pixels.equals(original))
+  view.frame(8, take)
+  assert.ok(view.canvas.pixels.equals(changed))
+  view.frame(null)
+  assert.deepEqual(view.melody, line)
+  view.setMelody(after)
+  assert.ok(view.canvas.pixels.equals(changed))
+  assert.throws(() => view.setMelody({ written: { beats: 0, notes: [] } }))
+  assert.throws(() => view.setMelody({ written, played: { beats: 3, notes: [] } }))
+  assert.deepEqual(view.melody, after)
+  view.setMelody(null)
+  assert.equal(view.melody, null)
+  assert.ok(view.canvas.pixels.equals(original))
+  view.dispose()
+})
+
+test('clock position and musical length drive a bound view independently of tempo, voicing and paint rate', (t) => {
+  const root = withCanvas(t)
+  const written = {
+    beats: 4,
+    notes: [
+      [0, 1, 100],
+      [1, 1, 200],
+      [2, 2, 300],
+    ],
+  }
+  const binding = {
+    beats: 8,
+    notes: [
+      [0, 2, 1100],
+      [2, 2, 200],
+      [4, 4, 500],
+    ],
+  }
+  const chords = { Bloom: [0, 400, 700], Mitosis: [400, 700, 1100] }
+  const options = { values: { pattern: { chords } }, reducedMotion: false, onError: assert.fail }
+  const live = mountStudy(root, 'Entropy', { ...options, melody: { written, binding } })
+  const direct = mountStudy(root, 'Entropy', options)
+  const normal = mountStudy(root, 'Entropy', options)
+  const opening = normal.canvas.pixels
+  direct.setMelody({ written, binding })
+  direct.frame(0)
+  normal.frame(0)
+  assert.ok(!opening.equals(direct.canvas.pixels))
+  const batches = [
+    [
+      0,
+      [
+        ...[0, 400, 700].map((pitch) => ({ name: 'chord', t: 0, pitch })),
+        { name: 'melody', pitch: 100, t: 0, length: 1, position: 0 },
+      ],
+    ],
+    [0.65, [{ name: 'melody', t: 0.65, position: 1, pitch: 200, duration: 0.2, length: 1 }]],
+    [
+      1.5,
+      [
+        { name: 'clock', t: 1.4, position: 2 },
+        { name: 'melody', t: 1.5, position: 2, length: 2, pitch: 300 },
+      ],
+    ],
+    [
+      2.6,
+      [
+        { name: 'clock', t: 2.6, position: 4 },
+        { name: 'melody', pitch: 1100, t: 2.6, length: 1, position: 4 },
+      ],
+    ],
+    [3.7, []],
+  ]
+  for (const [time, pulses] of batches) {
+    live.frame(time, pulses)
+    if (time <= 1.5) assert.deepEqual(live.melody.played, written)
+  }
+  const pulses = batches.flatMap(([, notes]) => notes)
+  direct.frame(3.7, pulses)
+  normal.frame(3.7, pulses)
+  assert.deepEqual(live.melody, direct.melody)
+  assert.equal(live.melody.played.notes[0][2], 1100)
+  assert.ok(live.canvas.pixels.equals(direct.canvas.pixels))
+  assert.ok(!normal.canvas.pixels.equals(direct.canvas.pixels))
+  assert.deepEqual(normal.blend, live.blend)
+  for (const v of [live, direct, normal]) v.dispose()
+})

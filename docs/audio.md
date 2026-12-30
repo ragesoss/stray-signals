@@ -2,7 +2,7 @@
 
 [Open Stray Signals](https://ragesoss.github.io/stray-signals/). Choose or drop a local recording, pick a visualization and press Play. Audio playback and analysis happen in your browser. No file is uploaded. File support depends on the browser’s decoders.
 
-For offline use, [download the player](https://github.com/ragesoss/stray-signals/archive/refs/heads/gh-pages.zip), unzip it and open `index.html` in a browser. The drawings, previews, photographs, worker and notices are all in that one file. External links to the artists and code need a connection.
+For offline use, [download the site](https://github.com/ragesoss/stray-signals/archive/refs/heads/gh-pages.zip), unzip it and open the top-level `index.html` in a browser. Keep the folder together to follow links to other pages. The audio player itself contains its drawings, previews, photographs, worker and notices. External links to the artists and code need a connection.
 
 - Return to **Gallery** to pick another drawing by sight, use the title menu or step through works with the arrows. The recording keeps playing.
 - **Placard** shows the artist, algorithm, musical response, date and code. For a collection, leave Cycle on to see which prints are blending or select a print for its own placard. You can [link directly to a print](https://ragesoss.github.io/stray-signals/#study=Flow&pattern=Echoes).
@@ -22,11 +22,28 @@ Choose **Use microphone** and allow access when the browser asks. The drawing fo
 - Music from nearby speakers works best when it is clearly louder than the room. Raise a voice’s slider if it responds too little.
 - Browsers offer the microphone only to pages served over HTTPS, from localhost or opened from disk. An embedded player also needs `allow="microphone"` on its frame.
 
-## Running from a checkout
+## Playing a written melody
 
-Keep the [local server](usage.md#try-the-gallery) running when using [audio.html](http://127.0.0.1:8000/audio.html). The development page loads a drawing worker when you switch works.
+Two links below the audio controls let you try written melodies without opening a recording or sharing your microphone.
 
-Run `npm ci` and `npm run build:audio` to make `dist/audio-player.html` and a ZIP containing the same file. GitHub Pages serves that HTML as `index.html` from the root of the `gh-pages` branch. The gallery previews in [audio-prints](../audio-prints/) are still frames rendered by the studies. The build checks them against the release catalogue. The player is independent of the browser library release.
+- **[Play an evolving tune](https://ragesoss.github.io/stray-signals/walk/?study=Entropy)** opens Far afield in Entropy. Press Play to hear the tune. Choose **Print set** to watch it rewrite the prints, then **Live blend** to see how the chords move between them. You can also load a Mode Collapse tune with **Open JSON**.
+- **[Compare 81 prints](https://ragesoss.github.io/stray-signals/walk/gallery/)** opens the silent gallery. Each column takes a different melody as the starting point for the original prints. Select a cell to see the prints for that tune’s chords.
+
+These pages use written notes. In the audio player the **Melody** control follows individual pitches detected in sound. It has no score to compare them against.
+
+## Building the site
+
+For development, run the [local server](usage.md#try-the-gallery) and open [audio.html](http://127.0.0.1:8000/audio.html). To build the standalone files, run `npm ci` once. The [gallery previews](../audio-prints/) are still frames rendered by the studies. The build checks them against the release catalogue.
+
+| Command | Output |
+| --- | --- |
+| `npm run build:site` | `dist/site/` and `dist/site.zip` with the audio player, Far afield and the melody gallery linked together |
+| `npm run build:audio` | `dist/audio-player.html` and a ZIP of that one file, without the links to the other pages |
+| `npm run build:walk` | `dist/far-afield.html` with the gallery embedded, plus `dist/entropy-gallery.html` on its own |
+
+The melody player includes Slipway. To include Sage Ross’s extended *Mode Collapse*, [prepare the performance](../walk/README.md#run-from-a-checkout) **before** building. Check the build reports both titles. The gallery always includes all nine tunes as visual parameters.
+
+Preview [the built site](http://127.0.0.1:8000/dist/site/) with `npm start` or open `dist/site/index.html` from disk. Check both links, the **Stray Signals** return links and a link to an existing study such as `#study=Entropy`. GitHub Pages serves the contents of `dist/site/` from the root of the `gh-pages` branch, including `.nojekyll`. Building locally leaves that branch and the published site untouched.
 
 ## How it listens
 

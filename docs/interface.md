@@ -99,7 +99,13 @@ The [island generator](../upstream/ruby-trader/README.md) tries several islands 
 
 The [score](../soundings/score.js) advances on the host timeline. Only the construction clock reverses. A second worker prepares the next map during the return trip. [Seed, pace and stage controls](../release/README.md#soundings) let a player revisit an island or stay with a particular process.
 
+### Melody input
+
+The [melody API](../release/README.md#melody-input) lets a host send a written line, an optional reference melody and a previous take. [Shared melody memory](../melody.js) replaces notes on the audible clock before a drawing can skip a frame. A study opts in through `melodyInputs` in [the browser API](../stray-signals.js). Its interpreter receives the copied lines and can read the current take with `line.read()`. Its optional `changed(t, played)` callback gets the current onset map in ticks during each replacement. Read it immediately. The map changes in place. `apply(frame)` adds the study's own cloneable state before dispatch to a painter. A reset builds a new interpreter. Reduced motion skips the change callbacks.
+
 ### Entropy
+
+[Entropy's melody interpreter](../entropy-melody.js) measures differences of pitch, timing and length in four sections. Its [print variations](../entropy-prints.js) alter individual contours and inks before blending. [Far afield](../walk/README.md) uses the same calculations for the extended Mode Collapse trial and for comparing melody pairs.
 
 With [WebGL 2 enabled](../release/README.md#entropy-renderer), the [GPU painter](../entropy-gl.js) shares Entropy’s musical state and ink with Canvas. Its [two shaders](../entropy-shaders.js) preserve the order of each wash and the contour interpolation. [Compare a frozen phrase](entropy-check.html) in both renderers and run the pixel checks.
 
@@ -137,7 +143,7 @@ In [Glider](https://protonk.github.io/swirl/glider/) each slip replaces its smal
 
 [Harmongraph](../studies/harmongraph/README.md) pairs pencils by phase. [Licium](../studies/licium/README.md) uses a comb sort to give every thread a route. In Licium Waves, each semitone owns a straight thread. The moves of the sort guide an evolving wave. The voice, `amount`, `duration`, tempo and time since the last attack on that pitch shape its folds. The host can put `direction: 'up'` or `direction: 'down'` on individual attacks.
 
-Four other series follow different rules for a change of pattern. [Constraints](../studies/constraints/README.md) changes how branches turn. [Kaleidoblot](../studies/kaleidoblot/README.md) replaces a mirrored field from the centre. [Fractals](../studies/fractals/README.md) changes a projection. [Systems](../studies/systems/README.md) moves the change along paths. All six use the [same browser API](../release/README.md#collections-and-blends).
+Four other series follow different rules for a change of pattern. [Constraints](../studies/constraints/README.md) changes how branches turn. [Kaleidoblot](../studies/kaleidoblot/README.md) moves the mirrors and draws both inks in a single wedge. [Fractals](../studies/fractals/README.md) changes a projection. [Systems](../studies/systems/README.md) moves the change along paths. All six use the [same browser API](../release/README.md#collections-and-blends).
 
 ### Six prints from Gȧrt
 

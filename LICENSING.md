@@ -27,6 +27,14 @@ Keep each upstream notice in full. When the upstream terms require a different l
 
 The [v0.1.0 Mode Collapse patches](https://github.com/ragesoss/stray-signals/tree/v0.1.0/release) use [GPL-3.0-or-later](legacy/v0.1.0/GPL-3.0.txt). The browser library has excluded those patches since v0.2.0. Hosts handle the terms and distribution of their own integrations.
 
+## Far afield and the melody gallery
+
+The [site build](docs/audio.md#building-the-site) includes two pages outside the browser library. Far afield carries the notices for Akshay Nair’s [Kaleidoblot](studies/kaleidoblot/LICENSE), [Entropy](upstream/entropy/LICENSE) and [Flow](upstream/flow/LICENSE). Harmonium follows [Jeff Palmer’s description](https://jpalmer.dev/2022/07/harmonium/).
+
+The short performance uses [Slipway](walk/slipway.json) by Stray Signals. The optional extended performance arranges and varies [Mode Collapse](https://github.com/ragesoss/mode-collapse/blob/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes/mode-collapse.json) by Sage Ross, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the composer, licence and variation credit with that performance.
+
+The silent [melody gallery](walk/README.md#melody-against-melody) includes visual parameters and tune credits. It contains no scores or audio. [Cedar Point Reel](https://lessonswithmarcel.com/product/cedar-point-reel-marcel-ardans-intermediate/) uses an AI-generated melody chosen, arranged, harmonized, named and tabbed by Marcel Ardans. No licence was given.
+
 ## Adding a work
 
 1. **Catalogue by link first.** If permission to adapt or redistribute is unclear, keep the artist’s link and seek permission before copying. [Public source can lack a licence](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).

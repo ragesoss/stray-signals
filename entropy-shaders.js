@@ -30,6 +30,9 @@ uniform vec2 modes[5];
 uniform vec3 shape[5];
 uniform vec3 discs[25];
 uniform int discCount;
+uniform float change;
+uniform vec4 axes[capacity], bends[capacity], folds[capacity], fronts[4];
+uniform vec3 split, shapes[4];
 out uvec2 field;
 
 float grain(int k) {
@@ -76,6 +79,14 @@ void main() {
     .022*(pluck*sin(Y*24.) + flick*cos(Y*24.)) + .017*beat*sin(Y*39.);
   float x = delta.x*cos(turn) - delta.y*sin(turn) + strand;
   float y = delta.y*cos(turn) + delta.x*sin(turn);
+  int layer = at.y / rows;
+  float extent = change*change;
+  if (change > 0. && id != 7) {
+    vec4 a = axes[layer], b = bends[layer], f = folds[layer];
+    float px = x*a.x-y*a.y, py = y*a.x+x*a.y;
+    x = px + change*(.14*a.z+.34*b.x*py) + extent*.058*sin(py*(6.+12.*b.y)+b.z+5.*px);
+    y = py + change*(.09*a.w+.32*b.w*px) + extent*.052*cos(px*(9.+9.*f.x)+f.y-4.*py);
+  }
   float r = (id == 7 ? radius : length(vec2(x,y))) + 1e-6;
   float knot = 3.*theta + 9.*(radius+1e-6), comb = X*59.+Y*20.;
   float motion = (id == 7 ? 0. : .58*dot(modes[0], vec2(cos(19.*radius),sin(19.*radius)))) +
@@ -106,6 +117,11 @@ void main() {
       float py = y+.31+.009*sway;
       float f = py*(20.+.34*h) + .1*w + 2.9*stretch*y + .34*roll +
         .82*(lead*cos(x*9.)+lift*sin(x*9.)) + .31*pluck*cos(x*24.) + .19*beat*sin(x*16.);
+      if (change > 0.) {
+        vec2 offset = vec2(x,y)-vec2(.24,.2)*split.xy;
+        f = mix(f, 5.+(16.+9.*bends[layer].y)*length(offset) +
+          2.7*folds[layer].z*sin(10.*x+6.*y+split.z),.9*extent);
+      }
       float den = cos(f);
       s = 70.*length(vec2(x+slant*y, py-.085*depth-.047*chord)) - 4.*fibre(abs(x)*8.) -
         2.4*sin(f)*den/(den*den+.004);
@@ -131,7 +147,14 @@ void main() {
     }
     case 6: { // Butterfly
       float wing = .04+.055*span+.038*bass+.023*lift;
-      float px = abs(x+.18*weave)-wing, py = y+.1+.054*roll-.025*beat+.03*chord;
+      float fx = x+.18*weave, px = abs(fx);
+      if (change > 0.) {
+        vec4 f = folds[layer];
+        float crease = abs(fx+.25*f.z*y)-.14-.075*cos(y*(9.+7.*f.x)+f.w);
+        px = mix(px,abs(crease)*1.5,extent);
+      }
+      px -= wing;
+      float py = y+.1+.054*roll-.025*beat+.03*chord;
       float a = angle(py,px) + 1./cos(px*(3.+bend+.27*lead+.2*tilt));
       float den = cos(a);
       s = 56.*(px+.4)*den/(den*den+.0008) - .9*jitter(py*13.) - .44*sin(py*65.);
@@ -147,6 +170,18 @@ void main() {
         max(-lobes,0.)*sin(5.*theta+u);
       float d = r-open*((.067+.029*bass+.018*song+.012*beat)*petals +
         .019*pluck*sin(16.*theta+u) + .028*roll*cos(3.*theta-r*12.));
+      if (change > 0.) {
+        float earliest = 2.;
+        for (int j=0; j<4; j++) {
+          vec4 p = fronts[j];
+          vec3 s = shapes[j];
+          vec2 v = vec2(x,y)-p.xy;
+          float dx = v.x*p.z-v.y*p.w, dy = v.x*p.w+v.y*p.z;
+          float q = dx + s.x*dy + .045*sin(s.z*dy);
+          earliest = min(earliest,sqrt(q*q+.48*dy*dy)+s.y);
+        }
+        d = mix(d,earliest,.91*extent);
+      }
       float push = wave(d);
       s = (d-flow*.155)*96. + open*((jitter(Y*170.)-.5)*.51*.48-.22*cos(y*107.)-1.55*push);
       shade = -.69*radius + .21*abs(push);

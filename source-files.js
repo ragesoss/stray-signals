@@ -72,9 +72,11 @@ export default {
       ["p9.fnl", "Fennel", 51, "https://git.ediblemonad.dev/art-playground-love/tree/art/entropy/p9.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["entropy.js", "JavaScript", 743],
-      ["entropy-gl.js", "JavaScript", 124],
-      ["entropy-shaders.js", "JavaScript", 279],
+      ["entropy.js", "JavaScript", 771],
+      ["entropy-melody.js", "JavaScript", 150],
+      ["entropy-prints.js", "JavaScript", 133],
+      ["entropy-gl.js", "JavaScript", 155],
+      ["entropy-shaders.js", "JavaScript", 314],
       ["chords.js", "JavaScript", 141],
     ],
   },
@@ -82,7 +84,7 @@ export default {
     original: [
     ],
     adaptation: [
-      ["harmonium.js", "JavaScript", 408],
+      ["harmonium.js", "JavaScript", 429],
     ],
   },
   "Flow": {
@@ -100,7 +102,7 @@ export default {
       ["flora.fnl", "Fennel", 116, "https://git.ediblemonad.dev/art-playground-love/tree/art/flow/flora.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["flow.js", "JavaScript", 700],
+      ["flow.js", "JavaScript", 703],
       ["flow-gl.js", "JavaScript", 159],
       ["flow-shaders.js", "JavaScript", 208],
     ],
@@ -178,8 +180,8 @@ export default {
       ["p6.glsl", "GLSL", 54, "https://git.ediblemonad.dev/art-playground-love/tree/art/kaleidoscope/p6.glsl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["studies/kaleidoblot/index.js", "JavaScript", 229],
-      ["studies/kaleidoblot/motifs.js", "JavaScript", 285],
+      ["studies/kaleidoblot/index.js", "JavaScript", 266],
+      ["studies/kaleidoblot/motifs.js", "JavaScript", 315],
     ],
   },
   "Fractals": {

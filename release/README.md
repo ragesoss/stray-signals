@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.13.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.14.0-melody.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the nine other demos all run offline.
+
+**Upgrading from 0.13.0** — Update the module, worker, type declarations and `web/source/` together. [Melody input](#melody-input) lets Entropy remember a performance note by note. Keep sending the same pulses for the existing behaviour. Kaleidoblot now carries its mirrored patterns through a continuous transition. The audio adapter is unchanged.
 
 **Upgrading from 0.12.1** — The kit can now [listen to a recording or a microphone](#sound-input). To use this, add `web/stray-signals-audio.js` beside the module. Hosts that send their own notes can leave it out. The drawings, inputs and pattern names are unchanged.
 
@@ -66,7 +68,7 @@ Here is a minimal page to put beside the two scripts. It sends one bass attack, 
 
 ## Choose a study
 
-Use `studies` for mountable names, `studyInfo(name)` for metadata and `mountStudy(root, name, options?)` to draw. The module also exports `version`, `collections`, `collectionInfo` and `placardFor`. Names are case sensitive. `studyInfo` returns read-only metadata or `undefined` for an unknown name. Each entry has `name`, `inputs`, `placard`, `credit` (see below), and `control` (key, label, min, max, initial, or null).
+Use `studies` for mountable names, `studyInfo(name)` for metadata and `mountStudy(root, name, options?)` to draw. The module also exports `version`, `collections`, `collectionInfo` and `placardFor`. Names are case sensitive. `studyInfo` returns read-only metadata or `undefined` for an unknown name. Each entry has `name`, `inputs`, `supportsMelody`, `placard`, `credit` (see below), and `control` (key, label, min, max, initial, or null).
 
 For a byline, display `credit.text` linked to `credit.href`. The structured fields `artist`, `work`, `relation` and `implementation` distinguish the source and the browser implementation. An `interpretation` implements the published rule independently. An `adaptation` draws on the artist’s source code or photographs. A published source licence appears in `credit.sourceLicense.spdx`. The value is null when there is no upstream licence to report. Keep the bundled notices with the code.
 
@@ -123,6 +125,36 @@ view.frame(2.15, [
 - `amount` is strength from 0 to 1, default 1. Zero is silent. Optional `pitch` is in cents, with 1200 per octave. The pitch reference belongs to the host. Licium Waves also uses the octave. Optional `duration` is in seconds. A `source` string can distinguish gestures such as kick and hat.
 - The `clock` pulse is independent of note attacks. Send a tick at each beat, or set `beats` to the fraction since the previous tick, e.g. 0.25 for sixteenths. The default is 1. Keep sending ticks through rests for continuous tempo-driven movement.
 - Build sliders from `studyInfo(name).controls`. Each entry supplies `key`, `label`, `min`, `max` and `initial`. The range is 0 to 1.5 and the default is 1. The original `.control` property still gives the primary slider or `null`. Substrate keeps existing pigment on the sheet.
+
+### Melody input
+
+A `melody` pulse is one sounding note. The optional `melody` **mount option** gives the study a repeating line to remember. Check `studyInfo(name).supportsMelody` before offering this control. Entropy is the first study to use it. Other studies ignore the option. Leaving it out preserves the original picture and pulse handling.
+
+```js
+// One lead note at each onset. Times and lengths here are in beats.
+// The last number is pitch in cents, on the same reference as the pulses.
+const written = { beats: 4, notes: [[0, 1, 0], [1, 1, 200], [2, 2, 700]] }
+const view = mountStudy(root, 'Entropy', {
+  melody: { written, secondsPerBeat: 0.5 },
+  values: { pattern: { chords: { Bloom: [0, 400, 700], Mitosis: [400, 700, 1100] } } },
+})
+view.frame(0, [
+  ...[0, 400, 700].map(pitch => ({ name: 'chord', pitch })),
+  { name: 'melody', pitch: 0, position: 0, length: 1 },
+])
+// An improvised note replaces the second written note.
+view.frame(0.5, [{ name: 'melody', pitch: 400, position: 1, length: 1 }])
+const take = view.melody.played
+```
+
+- **Written line**. `written` supplies a positive `beats` and a list of `[onset, length, pitch]` triples. Start each note inside the cycle, with positive length. One note occupies each onset at 960 ticks per beat. The last pitch wins for simultaneous attacks. Send only the lead you want remembered.
+- **Binding**. `binding` is the line that produces the original work. It defaults to `written`. A different binding stretches to the span of the written line. `played` can seed a previous take of the same beat count as `written`. Otherwise memory starts with the whole written line.
+- **Performance**. Send `position` on clock and melody pulses in beats since the performance began, including preceding passes. Beat 1 of the second four-beat pass is position 5 when counting from zero. A melody pulse's `length` is in beats. You can use these fields with any tempo or swing. If you give `secondsPerBeat`, time from zero and duration in seconds serve as fallbacks. With no length information, a note keeps the previous length at that onset or gets one beat. Pulses without a position or usable tempo still make their immediate gesture.
+- **Rests**. The next positioned lead or clock crossing an unplayed onset removes it. Send clock ticks through silence and at the end of the last bar. A tick exactly on an onset leaves time for its note. A fill adds a place. An identical performance leaves the remembered line unchanged.
+- **Switching**. `view.melody` gives a read-only snapshot of `written`, `binding` and `played`, or `null` when disconnected. `view.setMelody({ written, binding: take, secondsPerBeat: 0.5 })` replaces the input, even while paused. `view.setMelody(null)` disconnects it. Pass the snapshot to another mount to start from the remembered notes. Supply tempo separately when using the timestamp fallback.
+- **Replay**. A stop or rewind restores the configured starting line. For the same performance, call `view.frame(null)`, send the same initial frame and replay the due events with their original times. The memory updates before rendering, so a missed paint loses no note. A snapshot alone does not contain the short-lived motion of earlier pulses.
+
+Entropy changes the geometry and inks of each print as the remembered melody departs from its binding. Each change settles over 2.8 seconds. The pattern or chord map still chooses and mixes the prints. Reduced motion draws the initial binding and keeps tracking the notes without animating those changes.
 
 ### Playback quality
 
@@ -290,7 +322,7 @@ view.frame(0.2, [{ name: 'pluck', pitch: 700 }], {
 
 - [Harmongraph](http://127.0.0.1:8000/web/example.html?study=Harmongraph&blend) interpolates the equations of the pencils before drawing. All 28 pairs respond throughout the change.
 - **Constraints** changes the angle and length of the pens’ next steps. Earlier branches keep their bends.
-- **Kaleidoblot** opens the second mirrored pattern from the centre. Reversing the order changes the drawing.
+- **Kaleidoblot** turns the mirrors, moves the inversion circle and folds both inks through the same wedge. Swapping the two patterns gives the same midpoint.
 - **Fractals** projects the same quadratic orbit through three different views. Small details soften near the projection’s pole.
 - **Systems** replaces individual strokes as a curved boundary moves across the page. A pulse can reroute two parallel paths. The ten choices run from Geomorphology through Theology.
 
@@ -456,7 +488,7 @@ view.frame(2, [{ name: 'pluck' }], { pattern, drift: 0.8 })
 
 Try the [silent keyboard](http://127.0.0.1:8000/web/entropy.html). Choose **Single print** and turn Drift down to zero. Response sets how far notes move the forms within a print. Try 0.05 for small movements and 1.5 for large ones. You can change it while a gesture is in flight.
 
-Each note has its own `amount` from 0 to 1. The study applies `response` to the combined motion and highlights. At zero, only drift and print selection remain active. To hold the drawing still, also set `drift: 0` and pin one name. The `patterns` and `rotation` lists are available from `studyInfo('Entropy')`.
+Each note has its own `amount` from 0 to 1. The study applies `response` to the combined motion and highlights. To watch only the changes from [melody memory](#melody-input), set `response: 0` and `drift: 0` and pin one name. Without a melody input these settings hold the drawing still. The `patterns` and `rotation` lists are available from `studyInfo('Entropy')`.
 
 Each `melody` attack sends two bends out towards the edges. The first pitched note sets the middle register. Higher pitches land higher, including across octaves. The bends rise in about a tenth of a second and last longer for sustained notes. Adjust `melodyDepth` from 0 to 1.5 to bring them forward or set it to zero to keep only the slower melodic motion. This slider leaves chord matching unchanged.
 

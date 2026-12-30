@@ -4,6 +4,8 @@
 
 **[Open the audio player](https://ragesoss.github.io/stray-signals/)** to play a recording from your device or follow live music through your microphone. Choose a visualization and press Play. Open **Placard** to read about the work or **Signals** to adjust the drawing’s response. [How it listens and how to use it offline](audio.md).
 
+Try [Far afield](https://ragesoss.github.io/stray-signals/walk/?study=Entropy) to hear a melody rewrite the prints in Entropy. The [silent gallery](https://ragesoss.github.io/stray-signals/walk/gallery/) compares eight Mode Collapse tunes and Slipway in all 81 pairings.
+
 ## Try the gallery
 
 From the root of this checkout, start a local web server with Python 3.
@@ -15,6 +17,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 If you have npm, `npm start` runs the same command. The gallery needs no dependency install or build. The local links below work while the server is running.
 
 **Start with [One phrase, three drawings](http://127.0.0.1:8000/docs/phrase.html).** Press Play. SF12, Overtone and Reflections receive the same sixteen notes, then four seconds of rest. Drag to 3.65 seconds for the view in the README. During the rest, watch which marks linger. The [whole example](phrase.html) runs on the same browser API a music player uses.
+
+**Try [Far afield](http://127.0.0.1:8000/walk/?study=Entropy).** Start with **Repeat tune** in Entropy. The chords move between the same prints each time. Switch to **Path A**, jump ahead and select **Print set** to see what the new melody has changed. Compare **Original** and **Evolve** at the same instant. Try Kaleidoblot, Flow and Harmonium on the same performance. The [listening notes](../walk/README.md) include the extended Mode Collapse performance and instructions for loading a tune of your own.
+
+**Visit [Melody against melody](http://127.0.0.1:8000/walk/gallery/).** In this silent gallery each row supplies a melody, each column the tune that gives the original Entropy prints. Follow a row, then try **Reverse pairing**. The nine diagonal cells all show the original. Choose **Quartet** to see four prints at once.
 
 **Open the [gallery](http://127.0.0.1:8000/?demo=mc#study=SF12).** Tap Bass, then Melody. Press Play to follow a silent simulation of Mode Collapse. Switch to the String Band for a slower waltz. These are two sets of timed events. The gallery produces no audio and needs no microphone.
 
@@ -47,7 +53,7 @@ Gallery links select the silent Mode Collapse demo. Other links open a study’s
 | [Harmongraph](http://127.0.0.1:8000/studies/?study=Harmongraph&grid=1) | Pick any pair of prints. Move the blend slowly through the middle of a phrase. |
 | [Licium Waves](http://127.0.0.1:8000/licium.html) | Choose **Catch the print** and press Play to watch it unravel. Drag across the threads or [compare both versions](http://127.0.0.1:8000/studies/?study=Licium+Waves&compare=Licium). |
 | [Constraints](http://127.0.0.1:8000/studies/?study=Constraints&grid=1) | Watch the next fork as you change the turning rule. |
-| [Kaleidoblot](http://127.0.0.1:8000/studies/?study=Kaleidoblot&grid=1) | Swap the two patterns to see the other one open from the centre. |
+| [Kaleidoblot](http://127.0.0.1:8000/studies/?study=Kaleidoblot&grid=1) | Move from p3 to p2 slowly. Watch the hinges open as the two inks meet inside each wedge. |
 | [Fractals](http://127.0.0.1:8000/studies/?study=Fractals&grid=1) | Follow the small bud between Candle flame and Ornaments. |
 | [Systems](http://127.0.0.1:8000/studies/?study=Systems&grid=1) | Turn a landscape into a circuit by moving from Geomorphology to Electronics. |
 
@@ -74,7 +80,8 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
-| [v0.13.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.13.0) · [Browser API](../release/README.md) | [Sound input](../release/README.md#sound-input) lets a page follow a microphone or a recording. It is a separate, optional module. [Try it in the player](https://ragesoss.github.io/stray-signals/). |
+| [v0.14.0-melody.1 prerelease](https://github.com/ragesoss/stray-signals/releases/tag/v0.14.0-melody.1) · [Melody input](../release/README.md#melody-input) | [Send a written melody](hosts.md#following-a-written-melody) and let a performance revise it during playback. Entropy uses this input alongside the existing chord map. |
+| [v0.13.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.13.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.13.0/release/README.md) | [Sound input](../release/README.md#sound-input) lets a page follow a microphone or a recording. It is a separate, optional module. [Try it in the player](https://ragesoss.github.io/stray-signals/). |
 | [v0.12.1 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.12.1) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.12.1/release/README.md) | [Autumn leaves composite](https://ragesoss.github.io/stray-signals/#study=Autumn+leaves+composite&pattern=Surfacing) uses less GPU time for colour and focus effects at full resolution. |
 | [v0.12.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.12.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.12.0/release/README.md) | [Flow playback](../release/README.md#flow-renderer) prefers WebGL 2 for all eight prints and their morphs. [Compare the renderers](https://github.com/ragesoss/stray-signals/releases/download/v0.12.0/flow-check.html) or [steer a pair](../release/README.md#flow). |
 | [v0.11.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.11.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.11.0/release/README.md) | [Entropy playback](../release/README.md#entropy-renderer) prefers WebGL 2 and falls back to Canvas. Try the [keyboard](https://github.com/ragesoss/stray-signals/releases/download/v0.11.0/entropy.html) or the [comparison](https://github.com/ragesoss/stray-signals/releases/download/v0.11.0/entropy-check.html). |
@@ -120,4 +127,4 @@ npm test
 npm run release
 ```
 
-The build writes a versioned ZIP and checksum to `dist/`. It checks source revisions, code credits and bundle inputs against the [release selection](../release/selection.json). Review the [individual licences and notices](../LICENSING.md) before distributing a build.
+The build writes a versioned ZIP and checksum to `dist/`. It checks source revisions, code credits and bundle inputs against the [release selection](../release/selection.json). Review the [individual licences and notices](../LICENSING.md) before distributing a build. [Building the site](audio.md#building-the-site) packages the player, Far afield and the melody gallery separately from the browser kit.

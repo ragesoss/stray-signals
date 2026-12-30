@@ -104,6 +104,11 @@ def offline_preview(files, version, name, link_text, source):
         payload = base64.b64encode(files['licences/stray-signals-source.zip']).decode()
         link = (f'<a href="data:application/zip;base64,{payload}" '
                 'download="stray-signals-source.zip">Download source</a>')
+    elif '-' in version:
+        # A prerelease can circulate as a single HTML file before there is a tag.
+        payload = base64.b64encode(files['web/source/' + source]).decode()
+        link = (f'<a href="data:text/plain;base64,{payload}" '
+                f'download="{Path(source).name}">Download the code</a>')
     else:
         address = f'https://github.com/ragesoss/stray-signals/blob/v{version}/{source}'
         link = f'<a href="{address}">Read the code ↗</a>'

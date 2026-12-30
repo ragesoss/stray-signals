@@ -71,18 +71,22 @@ function crease(x, y, scale) {
   return fbm(x * warp, y * warp)
 }
 
-function stains({ id, xs, ys }) {
+function stains({ id, size, stride, density }) {
   const dark = id === 1
-  const a = Float32Array.from(xs, (x, i) =>
-    dark ? crease(x * 60 + 100, ys[i] * 60 + 100, 5) : crease(x * 68, ys[i] * 68, 202),
-  )
-  const b = Float32Array.from(xs, (x, i) =>
-    dark
-      ? crease(x * 40 + 11, ys[i] * 40 + 11, 5)
-      : fbm((x * 40 + PI) / 100, (ys[i] * 40 + PI) / 100),
-  )
+  const a = new Float32Array(size),
+    b = new Float32Array(size)
+  const c = dark && new Float32Array(size)
+  function prepare(i) {
+    if (a[i]) return
+    const x = fround((i % stride) / density),
+      y = fround(floor(i / stride) / density)
+    a[i] = dark ? crease(x * 60 + 100, y * 60 + 100, 5) : crease(x * 68, y * 68, 202)
+    b[i] = dark
+      ? crease(x * 40 + 11, y * 40 + 11, 5)
+      : fbm((x * 40 + PI) / 100, (y * 40 + PI) / 100)
+    if (dark) c[i] = crease(x * 20, y * 20, 5)
+  }
   if (dark) {
-    const c = Float32Array.from(xs, (x, i) => crease(x * 20, ys[i] * 20, 5))
     const [ground, darkTeal, teal, deepTeal, wine, deepWine] = colors(
       '21262b 1c2e33 0f4747 0e4040 4d263b 462336',
     )
@@ -90,6 +94,7 @@ function stains({ id, xs, ys }) {
       const t = time / 2.2,
         spread = 2.5 - abs((time % 20) - 10) / 4
       return (x, y, i) => {
+        prepare(i)
         const r = cloud(x * 20 + c[i], y * 20 + c[i], t, true)
         if (r < 0.3) return r < 0.25 ? deepWine : wine
         const g = cloud(x * 40 + 11 + b[i], y * 40 + 11 + b[i], t + 1.1, true)
@@ -103,6 +108,7 @@ function stains({ id, xs, ys }) {
   }
   const [sand, ochre, orange, blue, green] = colors('dbad66 c99633 c97038 145c94 148f61')
   return (time) => (x, y, i) => {
+    prepare(i)
     const cool = cloud(x * 40 + PI + b[i], y * 40 + PI + b[i], time / 2)
     const warm = cloud(x * 68 + a[i], y * 68 + a[i], time / 2)
     const ochres = dye(dye(orange, ochre, smooth(0.29, 0.35, warm)), sand, smooth(0.59, 0.65, warm))
@@ -111,20 +117,42 @@ function stains({ id, xs, ys }) {
   }
 }
 
-function tracery({ xs, ys }) {
-  const [ground, gold, copper, mauve, mint] = colors('000000 c99633 c97038 875991 61c9ab')
-  const rough = Float32Array.from(xs, (x, i) => 1 / max(0.05, fbm(16 * x, 16 * ys[i])))
-  return (time) => (x, y, i) => {
-    const t = time / 2,
-      u = x * 16,
-      v = y * 16
-    const r = 1 - smooth(0, 0.76, sqrt(x * x + y * y))
-    const lace = abs(sin(u * u) - sin(v * v) - sin(t - 10 + u * v * rough[i]))
-    const rays = abs(sin(u - 1.57) - cos(v - t) - sin(3 * (u - 1.57)) + cos(3 * v * rough[i]))
-    let color = dye(ground, mauve, r * (1 - smooth(-0.3, 1, lace)))
-    color = dye(color, mint, r * (1 - smooth(-0.2, 0.4, lace)))
-    color = dye(color, copper, 1 - smooth(-1.6, 2.4, rays))
-    return dye(color, gold, 1 - smooth(-0.2, 0.4, rays))
+function tracery({ size, stride, density }) {
+  const source = colors('000000 c99633 c97038 875991 61c9ab')
+  const night = colors('050919 95f2ce 2454ad b02366 ffc972')
+  const day = colors('200d26 ffafa3 f4464d 6644ba 6ee6f2')
+  const rough = new Float32Array(size)
+  return (time, rule) => {
+    const crossed = rule?.colour ?? 0
+    const [ground, gold, copper, mauve, mint] = !rule
+      ? source
+      : source.map((c, i) => dye(c, dye(night[i], day[i], rule.balance), crossed))
+    return (x, y, i) => {
+      if (!rough[i]) {
+        const a = fround((i % stride) / density),
+          b = fround(floor(i / stride) / density)
+        rough[i] = 1 / max(0.05, fbm(16 * a, 16 * b))
+      }
+      const t = time / 2
+      let u = x * 16,
+        v = y * 16
+      if (rule) {
+        u += rule.curl * sin(v + t * 0.35)
+        v += rule.weft * sin(0.5 * u - t * 0.27)
+      }
+      const harmonic = rule?.harmonic ?? 3
+      const r = 1 - smooth(0, 0.76, sqrt(x * x + y * y))
+      const lace = abs(sin(u * u) - sin(v * v) - sin(t - 10 + u * v * rough[i]))
+      let rays = abs(
+        sin(u - 1.57) - cos(v - t) - sin(harmonic * (u - 1.57)) + cos(harmonic * v * rough[i]),
+      )
+      // Later the fine net cuts holes in the broad one at its crossings.
+      rays += crossed * 1.6 * (1 - smooth(0, 0.46, lace))
+      let color = dye(ground, mauve, r * (1 - smooth(-0.3, 1, lace)))
+      color = dye(color, mint, r * (1 - smooth(-0.2, 0.4, lace)))
+      color = dye(color, copper, 1 - smooth(-1.6, 2.4, rays))
+      return dye(color, gold, 1 - smooth(-0.2, 0.4, rays))
+    }
   }
 }
 
@@ -200,8 +228,8 @@ function lanterns() {
       for (let i = 0; i < data.length; i++) data[i] = mix(data[i], layer[i], weight)
     }
     return (x, y) => {
-      const u = (x + 0.1) * scale,
-        v = (y + 0.1) * scale
+      const u = min(size - 2, abs(x + 0.1) * scale),
+        v = min(size - 2, abs(y + 0.1) * scale)
       return sample(
         data,
         size,
@@ -260,6 +288,8 @@ function fractal() {
     stride = 2 * scale,
     cache = new Uint32Array(stride * scale)
   function point(i, j) {
+    i = max(0, min(stride - 1, i))
+    j = min(scale - 1, j)
     const k = i + stride * j
     return cache[k] || (cache[k] = escape(i / scale - 1.8, j / scale))
   }

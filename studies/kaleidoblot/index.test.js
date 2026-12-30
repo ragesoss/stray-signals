@@ -72,3 +72,20 @@ assert.notDeepEqual(frame(2, 'p3', ticks, 1, true), frame(2, 'p3', [], 1, true))
 console.log(
   'Kaleidoblot · six patterns, five voices, cycle, rest, timing and reduced motion passed',
 )
+
+// A halfway mirror is shared across the whole sheet, including the
+// corners. Swapping the two inks cannot change its shape or its colour.
+for (const [i, from] of study.patterns.entries()) {
+  for (const to of study.patterns.slice(i + 1)) {
+    const draw = (a, b, mix) => frame(0, { from: a, to: b, mix }, [], 0, true).pixels
+    const middle = draw(from, to, 0.5)
+    assert.ok(middle.equals(draw(to, from, 0.5)), from + ' and ' + to)
+    assert.ok(middle.every((v, k) => k % 4 !== 3 || v === 255))
+    assert.ok(!middle.equals(draw(from, to, 0.495)))
+    const a = draw(from, to, 0),
+      b = draw(from, to, 1)
+    // Folding mixed ink changes where it lands, even between p2 and p6
+    // which have identical orders. A plain dissolve cannot do that.
+    assert.ok(middle.some((v, k) => Math.abs(v - (a[k] + b[k]) / 2) > 15))
+  }
+}

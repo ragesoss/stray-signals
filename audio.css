@@ -598,6 +598,27 @@ main:not(.inGallery) .private {
 .prompt {
   color: #ceced0;
 }
+#melodies {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(16px, 2.2vw, 36px);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--dim);
+  font-size: 14px;
+}
+#melodies a {
+  text-decoration: none;
+  padding: 9px 0;
+  white-space: nowrap;
+}
+#melodies a span {
+  margin-left: 3px;
+}
+#melodies a:hover {
+  text-decoration: underline;
+}
 .filters {
   justify-content: space-between;
   gap: 20px;
@@ -1034,6 +1055,13 @@ aside {
   .inGallery #wave {
     width: calc(100% - 165px);
   }
+  #melodies {
+    font-size: 13px;
+    padding: 6px 0;
+  }
+  #melodies > span {
+    display: none;
+  }
   #transport {
     padding: 10px 12px;
     min-height: 78px;
@@ -1110,6 +1138,9 @@ aside {
   }
 }
 @media (max-width: 385px) {
+  #melodies a span {
+    display: none;
+  }
   .choose svg {
     display: none;
   }

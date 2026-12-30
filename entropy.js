@@ -1,6 +1,7 @@
 // After Akshay Nair's Entropy, p1–p10 (MIT, see upstream/entropy/LICENSE).
 // The score is in seconds and beats. It has no dependency on the paint rate.
 import { collectionScore, paintCollection } from './patterns.js'
+import { recut } from './entropy-prints.js'
 import { chordScore } from './chords.js'
 import { packed, mix } from './ink.js'
 
@@ -27,11 +28,21 @@ export const patterns = Object.freeze([
 const cycle = [7, 3, 9, 6, 4, 8, 10, 2, 5, 1]
 export const rotation = Object.freeze(cycle.map((id) => patterns[id - 1]))
 
+// Score the exact instants of host changes even when the worker can only
+// paint the last one. Earlier frames need notes and controls, not the
+// melody variation, which has already been accumulated on the host.
+export function combineEntropy(pending, frame) {
+  if (!pending || frame.reset) return frame
+  const { before = [], variation, ...boundary } = pending
+  return { ...frame, before: [...before, boundary] }
+}
+
 export function entropyScore(reduced = false) {
   const advance = collectionScore(patterns, cycle, reduced)
   const follow = chordScore(patterns)
   const melody = melodyScore()
-  return (frame) => {
+  return function score(frame) {
+    if (frame.before) for (const boundary of frame.before) score(boundary)
     const layers = follow(frame, reduced)
     // Pin the ordinary playlist while the chord map owns the selection.
     const state = advance(
@@ -56,6 +67,7 @@ export function entropyScore(reduced = false) {
     const { currents, ...snapshot } = state
     snapshot.shape = gestures(currents, gain)
     snapshot.bows = reduced ? [] : melody(frame, gain * (frame.values?.melodyDepth ?? 1))
+    if (frame.variation) snapshot.variation = frame.variation
     return snapshot
   }
 }
@@ -147,11 +159,10 @@ const colors = [
   ['901b3d', 'be3659', 'e994a1', 'ffd6d7'],
 ].map((row) => row?.map((c) => packed('#' + c)))
 
-const inks = new Map()
-function ink(id) {
-  if (inks.has(id)) return inks.get(id)
-  const palette = colors[id],
-    table = new Uint32Array(2048)
+const inks = new WeakMap()
+function ink(id, palette = colors[id]) {
+  if (inks.has(palette)) return inks.get(palette)
+  const table = new Uint32Array(2048)
   for (let i = 0; i < table.length; i++) {
     const x = i / 64
     const grain = texture(x * 1.7 + id * 69)
@@ -180,7 +191,7 @@ function ink(id) {
     haze[i] = mix(soft[i], mix(left, right, 128), 184)
   }
   const result = { table, soft, haze }
-  inks.set(id, result)
+  inks.set(palette, result)
   return result
 }
 
@@ -311,6 +322,7 @@ function trace(
   { line, tint },
   id,
   { travel: u, flow, waves, harmony: h, force: a, phase: b, shape },
+  cut,
 ) {
   const [bass, roll, depth, lead, lift, song, chord, tilt, span, pluck, flick, tug, , , beat] =
     shape
@@ -331,7 +343,8 @@ function trace(
   const rotation = axis * (0.035 * sin(u * 0.53) + 0.026 * h)
   const ca = cos(rotation),
     sa = sin(rotation)
-  const bubbles = id === 9 ? movingDiscs(shape, u) : null
+  let bubbles = id === 9 ? movingDiscs(shape, u) : null
+  if (bubbles && cut) bubbles = cut.discs(bubbles)
   for (let j = 0, k = 0; j < rows; j++) {
     const Y = (j * step - sheetHeight / 2) / sheetWidth
     const fiber = (noise(Y * 170) - 0.5) * 0.51
@@ -346,8 +359,13 @@ function trace(
       const radius = fixed[base]
       const dx = X - cx,
         dy = Y - cy
-      const x = dx * ca - dy * sa + cross,
+      let x = dx * ca - dy * sa + cross,
         y = dy * ca + dx * sa
+      if (cut?.axes) {
+        const point = cut.axes(x, y)
+        x = point.x
+        y = point.y
+      }
       const r = (id === 7 ? radius : length(x, y)) + 1e-6
       const motion =
         (id === 7 ? 0 : 0.58 * (a[0] * fixed[base + 8] + b[0] * fixed[base + 9])) +
@@ -383,7 +401,7 @@ function trace(
         }
         case 3: {
           const py = y + 0.31 + 0.009 * sway - 0.085 * depth - 0.047 * chord
-          const f =
+          let f =
             (y + 0.31 + 0.009 * sway) * (20 + 0.34 * h) +
             0.1 * w +
             2.9 * stretch * y +
@@ -391,6 +409,7 @@ function trace(
             0.82 * (lead * cos(x * 9) + lift * sin(x * 9)) +
             0.31 * pluck * cos(x * 24) +
             0.19 * beat * sin(x * 16)
+          if (cut) f = cut.split(x, y, f)
           const den = cos(f)
           s =
             70 * length(x + slant * y, py) -
@@ -429,7 +448,7 @@ function trace(
           break
         }
         case 6: {
-          const px = abs(x + 0.18 * weave) - wing,
+          const px = (cut ? cut.fold(x + 0.18 * weave, y) : abs(x + 0.18 * weave)) - wing,
             py = y + 0.1 + 0.054 * roll - 0.025 * beat + 0.03 * chord
           const turns = atan2(py, px) + 1 / cos(px * (3 + bend + 0.27 * lead + 0.2 * tilt))
           const den = cos(turns)
@@ -457,12 +476,13 @@ function trace(
             sin(theta) * (1 - abs(lobes)) +
             max(lobes, 0) * sin(11 * th - u) +
             max(-lobes, 0) * sin(5 * th + u)
-          const d =
+          let d =
             r -
             open *
               ((0.067 + 0.029 * bass + 0.018 * song + 0.012 * beat) * petals +
                 0.019 * pluck * sin(16 * th + u) +
                 0.028 * roll * cos(3 * th - r * 12))
+          if (cut) d = cut.bloom(x, y, d)
           const at = d * 1024,
             n = floor(at)
           const push =
@@ -701,7 +721,12 @@ export function entropyMaterials() {
   const grain = new Uint8Array(size)
   const rand = random(90210)
   for (let i = 0; i < size; i++) grain[i] = rand() * 256
+  let previous, cutPrint
   function prepare(state, details) {
+    if (state.variation !== previous) {
+      previous = state.variation
+      cutPrint = previous && recut(previous, cycle)
+    }
     const bow = bowField(bends, state.bows)
     const layers =
       state.layers ??
@@ -713,7 +738,10 @@ export function entropyMaterials() {
         : [{ id: state.id, weight: 1 }])
     const active = layers
       .filter((l) => l.weight > 0)
-      .map(({ id, weight }) => ({ id, weight, alpha: Math.round(weight * 256), ink: ink(id) }))
+      .map(({ id, weight }) => {
+        const cut = cutPrint?.(id, colors[id])
+        return { id, weight, alpha: Math.round(weight * 256), ink: ink(id, cut?.palette), cut }
+      })
     if (details && active.length > 1)
       details.blend = active.map(({ id, weight }) => ({ pattern: patterns[id - 1], weight }))
     const pattern = patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
@@ -733,7 +761,7 @@ export function renderEntropy() {
     const frame = prepare(state, details)
     frame.active.forEach((layer, i) => {
       const slot = (pool[i] ??= { grid: field(), tint: new Float32Array(sheetWidth) })
-      trace(slot.grid, layer.id, state)
+      trace(slot.grid, layer.id, state, layer.cut)
       layer.grid = slot.grid
       layer.wash = [2, 4, 5, 9].includes(layer.id) ? slot.tint : null
     })

@@ -83,6 +83,7 @@ export function mountSurface(
   workerURL,
   width = 1024,
   height = 1024,
+  combine = combinePictures,
 ) {
   const canvas = document.createElement('canvas')
   canvas.width = width
@@ -106,7 +107,7 @@ export function mountSurface(
     worker.onmessageerror = worker.onerror = fail
     prepare = (data, transfer) => worker.postMessage({ prepare: data }, transfer)
     render = (frame) => {
-      if (busy) pending = Array.isArray(frame.pulses) ? combinePictures(pending, frame) : frame
+      if (busy) pending = Array.isArray(frame.pulses) ? combine(pending, frame) : frame
       else {
         busy = true
         worker.postMessage(frame)

@@ -43,8 +43,30 @@ export const collections: readonly [
 ]
 export type CollectionName = (typeof collections)[number]
 
+/** One repeating lead line. At a shared onset the last pitch wins. */
+export interface Melody {
+  readonly beats: number
+  readonly notes: readonly (readonly [beat: number, length: number, cents: number])[]
+}
+
+export interface MelodyInput {
+  readonly written: Melody
+  /** Line corresponding to the original work. Defaults to written. */
+  readonly binding?: Melody
+  /** Initial remembered take, with the same beat count as written. */
+  readonly played?: Melody
+  /** For a constant tempo starting at time zero. Otherwise supply position and length. */
+  readonly secondsPerBeat?: number
+}
+
+export interface MelodyState {
+  readonly written: Melody
+  readonly binding: Melody
+  readonly played: Melody
+}
+
 export type Pulse =
-  | { name: 'clock'; t?: number; beats?: number }
+  | { name: 'clock'; t?: number; beats?: number; position?: number }
   | {
       name: 'bass' | 'melody' | 'chord' | 'pluck' | 'drum'
       t?: number
@@ -55,6 +77,10 @@ export type Pulse =
       direction?: 'up' | 'down'
       /** Seconds. */
       duration?: number
+      /** Melody and clock. Beats since playback began, including previous passes. */
+      position?: number
+      /** Melody. Musical length in beats, independent of ringing time. */
+      length?: number
       source?: string
     }
 
@@ -240,6 +266,7 @@ export type PatternName =
   | AutumnPattern
 
 export interface StudyInfo {
+  readonly supportsMelody: boolean
   readonly tuning?: AutumnTuning
   readonly name: StudyName
   readonly placard: Placard
@@ -288,6 +315,10 @@ export function studyInfo(name: string): StudyInfo | undefined
 
 export interface StudyView {
   readonly canvas: HTMLCanvasElement
+  /** Current score and remembered take. Null without a supported melody input. */
+  readonly melody: MelodyState | null
+  /** Replace the score and reset the memory, or pass null to disconnect it. */
+  setMelody(input: MelodyInput | null): void
   /** Positive pattern weights of the last displayed frame, empty before paint or without patterns. */
   readonly blend: readonly Readonly<{ pattern: PatternName; weight: number }>[]
   /** Send each due pulse once on the host timeline. Pass null to reset. */
@@ -300,6 +331,7 @@ export function mountStudy(
   name: StudySelection,
   options?: {
     values?: Values
+    melody?: MelodyInput
     reducedMotion?: boolean
     /** Playback prefers WebGL 2 for Entropy and Flow, with parallel Canvas workers as a fallback. */
     quality?: 'full' | 'playback'

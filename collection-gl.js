@@ -93,6 +93,7 @@ export function mountCollectionGL(root, reduced, fail, width, height, score, pri
         state.id === last.id &&
         state.from === last.from &&
         state.progress === last.progress &&
+        state.variation === last.variation &&
         state.accent === last.accent
       )
         return

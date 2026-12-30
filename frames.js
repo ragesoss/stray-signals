@@ -11,8 +11,10 @@ export function pictureFor(info, t, pulses, values, reset) {
     if (!info.inputs.includes(pulse?.name)) continue
     const { name, t: at = t, amount = 1, beats = 1, pitch, duration, source } = pulse
     if (!Number.isFinite(at) || at > t) continue
+    const position = info.supportsMelody && Number.isFinite(pulse.position) && pulse.position >= 0
     if (name === 'clock') {
-      if (Number.isFinite(beats) && beats > 0) due.push({ name, t: at, beats })
+      if (Number.isFinite(beats) && beats > 0)
+        due.push({ name, t: at, beats, ...(position && { position: pulse.position }) })
       continue
     }
     if (!Number.isFinite(amount) || amount <= 0) continue
@@ -25,6 +27,10 @@ export function pictureFor(info, t, pulses, values, reset) {
     if (info.directions?.includes(pulse.direction)) hit.direction = pulse.direction
     if (Number.isFinite(pitch)) hit.pitch = pitch
     if (Number.isFinite(duration) && duration >= 0) hit.duration = duration
+    if (info.supportsMelody && name === 'melody') {
+      if (position) hit.position = pulse.position
+      if (Number.isFinite(pulse.length) && pulse.length > 0) hit.length = pulse.length
+    }
     due.push(hit)
   }
   due.sort((a, b) => a.t - b.t)

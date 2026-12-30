@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Melody against melody · Entropy · Stray Signals</title>
+<style>
+:root { color-scheme:dark; background:#131412; color:#f4f0e5; font:15px/1.4 system-ui,sans-serif; --gold:#f6c484; --grey:#b4b6aa; --line:#393a36 }
+* { box-sizing:border-box }
+body { max-width:1660px; width:95%; margin:0 auto 24px }
+button,select { color:inherit; font:inherit; padding:0; border:0; background:none; cursor:pointer }
+a { color:inherit; text-underline-offset:3px }
+button:hover,a:hover,select:hover { color:var(--gold) }
+button:focus-visible,select:focus-visible,a:focus-visible { outline:2px solid var(--gold); outline-offset:3px }
+header,.title,.actions,.brand,.switch,.pair,.bar,footer { display:flex; align-items:center; gap:16px }
+header,footer,.title,.bar { justify-content:space-between }
+header { height:56px; border-bottom:1px solid var(--line); font-size:14px }
+.brand { text-decoration:none; font-size:17px; gap:9px; font-weight:550; letter-spacing:-.4px }
+.brand svg,.gold,.actions button:last-child { color:var(--gold) }
+.brand small { color:var(--grey); margin-left:4px; border-left:1px solid #575853; padding-left:13px; font-size:14px; font-weight:400 }
+.title { margin:15px 0 10px }
+h1,h2,h3 { font:normal 42px/1.05 Georgia,serif; letter-spacing:-.04em; margin:0 }
+h2 { font-size:32px }
+h3 { font-size:24px; margin:1em 0 .45em }
+.switch { gap:2px; font-size:14px; background:#21221f; border-radius:5px; padding:3px }
+.switch button,select,.border { padding:7px 14px; border-radius:4px }
+.switch [aria-pressed=true], .switch .picked { background:#494941; color:#fff5e5 }
+select { width:120px; background:#21221f; padding-right:4px }
+option { background:#21221f }
+main { display:grid; align-items:start; grid-template-columns:minmax(0,1fr) min(29vw,460px); gap:clamp(20px,3vw,56px) }
+#matrix { display:grid; grid-template-columns:clamp(86px,8vw,135px) repeat(9,minmax(0,1fr)); gap:5px }
+.head,.corner { font-size:clamp(11px,.96vw,15px); line-height:1.2; display:flex; align-items:center; justify-content:flex-end; text-align:right; color:var(--grey); padding-right:8px; text-wrap:balance }
+.top,.corner { min-height:54px; background:#131412; position:sticky; top:0; z-index:2 }
+.top { padding:0; text-align:center; justify-content:center }
+.corner { color:var(--gold); font-weight:550 }
+.active { color:#ffdbac }
+.cell { background:#22241f; position:relative; display:block; aspect-ratio:4/3; width:100% }
+.cell:hover { outline:1px solid white; outline-offset:1px }
+.cell[aria-pressed=true] { outline:2px solid var(--gold); outline-offset:1px }
+canvas { display:block; width:100%; height:auto }
+aside { margin-top:59px; position:sticky; top:16px }
+#large { display:block; width:100%; cursor:zoom-in }
+.kicker { color:var(--gold); letter-spacing:.12em; font-size:12px; margin:18px 0 8px }
+.pair { justify-content:space-between; gap:10px; margin:14px 0 16px; border-top:1px solid var(--line); padding-top:16px }
+.line { display:grid; grid-template-columns:66px 1fr; align-items:baseline; color:var(--grey); font-size:13px; margin:4px 0 }
+.line b { color:#f3f0e7; font-size:clamp(15px,1.25vw,21px); font-weight:500; letter-spacing:-.03em }
+.border { border:1px solid #52534c; font-size:14px }
+#swap { padding:6px 10px; font-size:20px; aspect-ratio:1 }
+#open { background:var(--gold); color:#191714; padding:10px 15px; border-radius:4px; font-weight:550 }
+p,footer { color:var(--grey); font-size:14px; line-height:1.55 }
+footer { border-top:1px solid var(--line); margin-top:22px; padding-top:13px; font-size:12px; align-items:baseline; flex-wrap:wrap; gap:6px }
+#message { font:13px ui-monospace,monospace; color:var(--gold) }
+#mobile { display:none }
+dialog { background:#1b1c19; color:inherit; width:min(96%,1140px); border:1px solid #44453e; padding:22px; max-height:95vh; border-radius:6px }
+dialog::backdrop { background:#060705df }
+dialog .bar { gap:10px; flex-wrap:wrap }
+dialog .bar h2 { font-size:28px; margin-right:auto }
+#notes { width:min(96%,610px); padding:28px }
+.close { font-size:24px; width:32px; line-height:32px }
+#proof { max-width:100%; max-height:68vh; width:auto; margin:18px auto; object-fit:contain }
+#choices { display:flex; flex-wrap:wrap; justify-content:center; gap:6px }
+#choices button { border:1px solid var(--line); font-size:13px; padding:6px 9px; border-radius:3px }
+#choices button[aria-pressed=true] { color:var(--gold); border-color:#aa865b }
+#choices span { color:var(--grey); margin-right:6px }
+#dialogCredit { margin-bottom:0; font-size:12px; text-align:center }
+@media(max-width:1080px) {
+  main { display:block }
+  aside { display:none }
+  .title { align-items:flex-start; flex-wrap:wrap }
+  #mobile { display:block; margin:0 0 8px }
+  #matrix { grid-template-columns:86px repeat(9,minmax(0,1fr)) }
+  h1 { font-size:34px }
+}
+@media(max-width:700px) {
+  body { width:96% }
+  header { font-size:12px; height:48px }
+  .brand { font-size:14px; gap:5px }
+  .brand small { display:none }
+  header,.actions { gap:12px }
+  .switch { overflow:auto; max-width:100%; flex:1 0 100%; font-size:12px }
+  .switch button, select { padding:7px 8px; flex:auto }
+  select { width:67px; min-width:58px }
+  .title { gap:10px }
+  #matrix { grid-template-columns:72px repeat(9,minmax(0,1fr)); gap:3px }
+  .head,.corner { font-size:10px; padding-right:2px; overflow-wrap:anywhere }
+  .top { writing-mode:vertical-rl; transform:rotate(180deg); position:static; min-height:82px; padding:0; justify-content:flex-start; align-items:center }
+  .corner { position:static; min-height:0; align-items:end }
+  #mobile { font-size:12px }
+  dialog { padding:12px }
+  dialog .bar h2 { font-size:21px; flex-basis:100% }
+  dialog .bar .close { margin-left:auto }
+  #choices { gap:4px }
+  #choices button { font-size:12px; padding:6px }
+  #proof { margin:12px auto }
+  .cell { align-self:center }
+}
+</style>
+<header>
+  <a class="brand" href="../../audio.html"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
+    <ellipse id="leaf" cx="18" cy="18" rx="6" ry="16"/>
+    <use href="#leaf" transform="rotate(36 18 18)"/><use href="#leaf" transform="rotate(72 18 18)"/>
+    <use href="#leaf" transform="rotate(108 18 18)"/><use href="#leaf" transform="rotate(144 18 18)"/>
+  </svg>Stray Signals <small>Entropy</small></a>
+  <div class="actions"><button id="about">Notes &amp; credits</button><button id="save" disabled>Save grid ↓</button></div>
+</header>
+<div class="title">
+  <h1>Melody against melody</h1>
+  <div class="switch" id="switch" role="group" aria-label="Print to compare"></div>
+</div>
+<p id="mobile">Rows play the melody. Columns set the binding. Tap a print for the full set.</p>
+<main>
+  <div id="matrix" role="group" aria-label="Nine melodies by nine bindings"></div>
+  <aside>
+    <button id="large" aria-label="Enlarge selected print"><canvas width="960" height="720" id="preview"></canvas></button>
+    <div id="label" class="kicker"></div>
+    <h2 id="print"></h2>
+    <div class="pair">
+      <div><div class="line">Melody <b id="played"></b></div><div class="line">Binding <b id="bound"></b></div></div>
+      <button id="swap" class="border" title="Reverse pairing" aria-label="Reverse pairing">⇅</button>
+    </div>
+    <div class="actions"><button id="open">See the set ↗</button><button id="single">Save print ↓</button></div>
+    <p>Read across for one melody in nine bindings. Read down for nine melodies measured against one tune. On the diagonal, every tune finds its original print.</p>
+    <span id="message" role="status"></span>
+  </aside>
+</main>
+<footer>
+  <span>Entropy after <a href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair</a> · Eight Mode Collapse melodies and Slipway</span>
+  <span><a href="https://lessonswithmarcel.com/product/cedar-point-reel-marcel-ardans-intermediate/">Cedar Point Reel</a> uses an AI-generated melody chosen, arranged, harmonized, named and tabbed by Marcel Ardans. No licence was given.</span>
+</footer>
+<dialog id="detail">
+  <div class="bar">
+    <h2 id="names"></h2>
+    <button class="border" id="reverse">Reverse ⇄</button>
+    <button class="border gold" id="download">Save set ↓</button>
+    <button class="close" aria-label="Close">×</button>
+  </div>
+  <canvas id="proof" width="960" height="720"></canvas>
+  <div id="choices" role="group" aria-label="Choose one print or the set"></div>
+  <p id="dialogCredit"></p>
+</dialog>
+<dialog id="notes">
+  <div class="bar"><h2>How to read the sheet</h2><button class="close" aria-label="Close">×</button></div>
+  <p>The row supplies the written melody. The column supplies the melody that would produce the original Entropy prints. The two tunes stretch to the same span. Pitch, placement and length leave different marks in each quarter of the tune. Switching the two reverses the comparison.</p>
+  <p>These are the prints at the start of a performance, before the first variation. Choose a cell and open its set to see each chord’s print. The comparison above the grid can also show prints that the selected tune’s chords never reach. Use the arrow keys to move between pairs.</p>
+  <p><a href="../index.html?study=Entropy">Play an evolving tune in Far afield</a> to see how each new note changes the prints while the chords blend them together.</p>
+  <h3>Credits</h3>
+  <p>Stray Signals adapted <a href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair’s Entropy</a> and made the melody bindings. The gallery contains visual parameters only. The repeating lines come from the eight tunes in <a href="https://github.com/ragesoss/mode-collapse/tree/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes">Mode Collapse</a> and the short Stray Signals study Slipway.</p>
+  <p>Sage Ross composed Mode Collapse, Cognitive Surrender, Solventless Hop and Perplexity Waltz, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p>Big Sciota is traditional. L. Wolfe Gilbert wrote Down Yonder in 1921 and Kerry Mills wrote Red Wing in 1907. All three transcriptions come from Sage Ross’s dobro playing, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
+  <p><a href="https://lessonswithmarcel.com/product/cedar-point-reel-marcel-ardans-intermediate/">Cedar Point Reel</a> uses an AI-generated melody chosen, arranged, harmonized, named and tabbed by Marcel Ardans. No licence was given.</p>
+</dialog>
+<script type="module" src="gallery.js"></script>
+</html>
