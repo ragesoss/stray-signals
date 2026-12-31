@@ -231,3 +231,50 @@ assert.equal(live({ ...next, t: 5 }).turn, undefined)
 const held = strike([...G, ...D], 0)
 assert.equal(snapshot(map, held, 2).turn, undefined)
 console.log('Kaleidoblot · chord direction, voicings, interrupted turns and replay passed')
+
+// A closed ring of folds can still lack a repeat. All active orders
+// must have a common divisor, including when a third note intervenes.
+const gcd = (a, b) => (b ? gcd(b, a % b) : a)
+function repeats(state) {
+  const { folds } = mirrorsFor(state, width, height)
+  let order = 0,
+    sum = 0
+  assert.ok(folds.length <= 2 * 12) // WebGL uniform capacity
+  for (let i = 0; i < folds.length; i += 2) {
+    assert.ok(Number.isInteger(folds[i]) && folds[i] > 1 && folds[i + 1] > 0)
+    order = gcd(order, folds[i])
+    sum += folds[i + 1]
+  }
+  assert.ok(order >= 2 && Math.abs(sum - 1) < 1e-12, String(folds))
+  return order
+}
+const native = [3, 8, 16, 6, 7, 8]
+for (const [i, from] of study.patterns.entries()) {
+  assert.equal(repeats(snapshot(from)), native[i])
+  for (const to of study.patterns.slice(i + 1)) {
+    for (const mix of [
+      0, 0.1, 0.24999, 0.25, 0.25001, 0.49, 0.5, 0.51, 0.74999, 0.75, 0.75001, 0.9, 1,
+    ]) {
+      const state = snapshot({ from, to, mix })
+      repeats(state)
+      repeats({ ...state, variation })
+    }
+  }
+}
+// Check opposite pixels through a seven-to-eight handoff, even with
+// a winding rim, a displaced inversion circle or all six inks present.
+const seven = { chords: { p5: G, p2: D }, to: 'p2' }
+for (const state of [
+  ...[0.25, 0.31, 0.5, 0.88].map((mix) => snapshot({ ...seven, mix })),
+  interrupted,
+  { ...gToD, layers },
+]) {
+  for (const rules of [undefined, variation]) {
+    const frame = { ...state, variation: rules }
+    assert.equal(repeats(frame) % 2, 0)
+    draw(frame, pixels, false)
+    for (let i = 0; i < pixels.length / 2; ++i)
+      assert.equal(pixels[i], pixels[pixels.length - 1 - i])
+  }
+}
+console.log('Kaleidoblot · radial repeats through all pairs and interrupted blends passed')

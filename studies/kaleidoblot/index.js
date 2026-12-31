@@ -14,108 +14,46 @@ const cycle = [3, 2, 6, 1, 4, 5]
 export const densities = [0, 410, 820, 820, 510, 960, 670]
 
 // Trace one address per pixel, shared by all inks.
-function fold(
-  xy,
-  w,
-  h,
-  across,
-  {
-    angle,
-    centre,
-    tilt,
-    scale,
-    offset,
-    dx,
-    dy,
-    twist,
-    solo = 0,
-    soloAngle = 0,
-    soloCentre,
-    soloOffset,
-  },
-  folds,
-) {
+function fold(xy, w, h, across, { angle, centre: c, tilt, scale, offset, dx, dy, twist }, folds) {
   const nx = -sin(angle),
     ny = cos(angle)
-  const ca = cos(tilt),
-    sa = sin(tilt)
-  const soloX = -sin(soloAngle),
-    soloY = cos(soloAngle)
+  const radius2 = c * c - 1
   const down = tilt || dy || twist ? h : Math.ceil(h / 2)
   for (let j = 0, k = 0; j < down; ++j) {
     const v = (j + 0.5 - h / 2) * scale - dy
     for (let i = 0; i < across; i++) {
       const u = (i + 0.5 - w / 2) * scale - dx
-      let x = u * ca - v * sa,
-        y = v * ca + u * sa
-      const incidentX = x,
-        incidentY = y
-      if (folds) {
-        const r2 = x * x + y * y
-        const theta = (Math.atan2(y, x) + twist * r2) / (2 * PI)
-        let mean = 0,
-          square = 0
-        for (let i = 0; i < folds.length; i += 3) {
-          const sector = theta * folds[i]
-          const distance = 2 * abs(sector - Math.round(sector))
-          mean += distance * folds[i + 1]
-          square += distance * distance * folds[i + 1]
-          if (folds[i + 2]) {
-            const next = sector + theta
-            const d = 2 * abs(next - Math.round(next))
-            mean += d * folds[i + 2]
-            square += d * d * folds[i + 2]
-          }
-        }
-        // Opposite slopes can cancel across a whole sector. Bow the
-        // fold where the spokes disagree to keep its interior moving.
-        const phi = angle * (mean + 0.85 * (square - mean * mean))
-        const radius = sqrt(r2)
-        x = radius * cos(phi)
+      const r2 = u * u + v * v
+      const theta = (Math.atan2(v, u) + tilt + twist * r2) / (2 * PI)
+      let mean = 0,
+        square = 0
+      for (let f = 0; f < folds.length; f += 2) {
+        const sector = theta * folds[f]
+        const distance = 2 * abs(sector - Math.round(sector))
+        mean += distance * folds[f + 1]
+        square += distance * distance * folds[f + 1]
+      }
+      // Opposite slopes can cancel across a whole sector. Bow the
+      // fold where the spokes disagree to keep its interior moving.
+      const phi = angle * (mean + 0.85 * (square - mean * mean))
+      const radius = sqrt(r2)
+      let x = radius * cos(phi),
         y = radius * sin(phi)
+      for (let pass = 0; pass < 16; ++pass) {
+        y = abs(y)
+        const d = x * nx + y * ny
+        if (d > 0) {
+          x -= 2 * d * nx
+          y -= 2 * d * ny
+        }
+        const r2 = (x - c) * (x - c) + (y - offset) * (y - offset)
+        if (r2 < radius2 && r2 > 1e-12) {
+          x = c + ((x - c) * radius2) / r2
+          y = offset + ((y - offset) * radius2) / r2
+        } else if (d <= 0) break
       }
-      const fx = x,
-        fy = y
-      // Near a solo, trace its own mirrors as well and ease the
-      // addresses together before sampling any ink.
-      let sx = 0,
-        sy = 0
-      for (let path = solo ? 1 : 0; path >= 0; path--) {
-        x = path ? incidentX : fx
-        y = path ? incidentY : fy
-        const normalX = path ? soloX : nx,
-          normalY = path ? soloY : ny,
-          c = path ? soloCentre : centre,
-          cy = path ? soloOffset : offset,
-          radius2 = c * c - 1
-        if ((!folds || path) && twist) {
-          // Rotate the incident direction as a function of radius. Each
-          // straight mirror now winds round the pole as it travels outwards.
-          const a = twist * (x * x + y * y)
-          const X = x * cos(a) - y * sin(a)
-          y = x * sin(a) + y * cos(a)
-          x = X
-        }
-        for (let pass = 0; pass < 16; ++pass) {
-          y = abs(y)
-          const d = x * normalX + y * normalY
-          if (d > 0) {
-            x -= 2 * d * normalX
-            y -= 2 * d * normalY
-          }
-          const r2 = (x - c) * (x - c) + (y - cy) * (y - cy)
-          if (r2 < radius2 && r2 > 1e-12) {
-            x = c + ((x - c) * radius2) / r2
-            y = cy + ((y - cy) * radius2) / r2
-          } else if (d <= 0) break
-        }
-        if (path) {
-          sx = min(1, abs(x))
-          sy = min(1, abs(y))
-        }
-      }
-      xy[k++] = (1 - solo) * min(1, abs(x)) + solo * sx
-      xy[k++] = (1 - solo) * min(1, abs(y)) + solo * sy
+      xy[k++] = min(1, abs(x))
+      xy[k++] = min(1, abs(y))
     }
   }
   return down
@@ -256,10 +194,9 @@ export function renderKaleidoblot(w = width, h = height) {
     const columns = !state.variation && inks.length === 1 && inks[0].id !== 5 ? Math.ceil(w / 2) : w
     if (
       across !== columns ||
-      previous.solo !== shape.solo ||
       Object.keys(shape).some((key) => shape[key] !== previous[key]) ||
-      folds?.length !== lastFolds?.length ||
-      folds?.some((f, i) => f !== lastFolds[i])
+      folds.length !== lastFolds.length ||
+      folds.some((f, i) => f !== lastFolds[i])
     ) {
       across = columns
       down = fold(xy, w, h, across, shape, folds)

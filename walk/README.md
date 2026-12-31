@@ -30,6 +30,8 @@ Try **Live blend**. The first chord in *Mode Collapse* gives the amber nets of p
 
 Watch the sixteen amber spokes open in eight pairs at 0:03.6, halfway from Am to E. At 0:08.4 on the way back the pitches leaving and joining the chord wind the rim in the other direction. At 0:13.2 the same two chords meet again with a different melody under the turn. Passing notes can bring in a third set of folds.
 
+At 0:35.4, follow E into E7. Eight spokes meet six, then the six close in pairs to make three. The picture always repeats around the point where the mirrors meet. Even when the music winds the outer folds into spirals, a mark on one side has a partner somewhere around the circle.
+
 By default the mirrors meet at the centre of the picture and **Zoom** follows the music. Switch on **Moving center** to let that point wander as well. Switch off **Zoom** to keep p3’s opening scale across the entire set. Try either switch while paused in the player or gallery. **Save rules** remembers both choices. Older saved drawings open with both switches on, as they did when saved.
 
 [The chart](prints.js) assigns a print to each new chord in rotation order, starting again at p3 after six. Spare prints share the notes outside all the chords, taking turns in ascending order from the first root. Each group needs at least two pitch classes. In *Mode Collapse*, B♭, E♭ and G call up p4, while D♭ and F♯ bring in p5. **Cycle all** lets every print lead a whole phrase.
@@ -124,7 +126,7 @@ Once there is enough music and the previous change has finished, the next attack
 
 | Starting point | What changes across phrases | What a single attack still does |
 | --- | --- | --- |
-| [Kaleidoblot p3](../studies/kaleidoblot/README.md) | The wedge opens through fractional orders, the circle moves off axis and the mirrors wind around the shared pole. Moving center lets the pole travel. The fine net begins cutting holes in the broad one. | Melody curls ink in the cell. Every copy inherits the curl. |
+| [Kaleidoblot p3](../studies/kaleidoblot/README.md) | The wedge opens while the folds keep at least a quarter-turn repeat in p3 alone. The circle moves off axis and the mirrors wind around the shared pole. Moving center lets the pole travel. The fine net begins cutting holes in the broad one. | Melody curls ink in the cell. Every copy inherits the curl. |
 | [Entropy](../upstream/entropy/README.md) | Bloom grows competing centres, the splits of Mitosis curve around a pole, Echoes draws its discs into a chain and Butterfly grows new creases. | A passing tone can pull in another print. Bass presses the bands of Bloom. |
 | [Flow, Eddies in Prominence](../upstream/flow/README.md) | Four vortices steer the vector field before integration and draw the launch sites onto broken ellipses. | Bass jets encounter those same vortices. Drum hits split trails. |
 | [Harmonium](../collection/harmonium.md) | The opening circle and grid give way to pairs of poles, terraces, fans and tiled spirals. The colour bands change with the phrase. A returning pitch can lift one earlier group of that voice over the same chord. | A drum turns the next stroke. Existing ink stops its two tips. |

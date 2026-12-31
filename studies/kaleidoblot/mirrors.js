@@ -4,21 +4,47 @@ const { sin, cos, PI, sqrt, min } = Math
 const orders = [null, [3, 3], [8, 3], [16, 3], [6, 4], [7, 3], [8, 3]]
 const lerp = (a, b, t) => a + (b - a) * t
 
-// Fold the incident ray independently for each ink before sharing
-// the circular mirror. Each print can then open on all its spokes
-// at once, even when its neighbour has a different number of them.
+// The whole set needs one common rotation. A three- or seven-spoke
+// print splits each spoke in two before any even neighbours join in.
+// Drive both stages by ink share so an interruption can retrace any
+// part of the split without keeping a second clock.
+const smooth = (x) => x * x * (3 - 2 * x)
 export function spokes(inks) {
-  if (inks.length === 1) return
-  const folds = []
-  for (const { shape, weight } of inks) {
-    // An evolved print can fall between whole orders. Give both
-    // neighbours a share so the angular pattern always closes.
-    const order = PI / shape.angle
-    const n = Math.floor(order)
-    const fraction = order - n
-    folds.push(n, (1 - fraction) * weight, fraction * weight)
+  const odd = inks.find(({ id, weight }) => weight > 0.5 && orders[id][0] % 2)
+  const folds = new Map()
+  function add(n, weight) {
+    if (weight > 0) folds.set(n, (folds.get(n) ?? 0) + weight)
   }
-  return folds
+  let share = 1
+  if (odd) {
+    const n = orders[odd.id][0]
+    // At three quarters both stages meet on 2n alone, with zero slope.
+    if (odd.weight >= 0.75) {
+      const split = min(1, Math.abs(PI / odd.shape.angle - n) / n)
+      const native = (1 - split) * smooth(4 * odd.weight - 3)
+      add(n, native)
+      add(2 * n, 1 - native)
+      return Array.from(folds).flat()
+    }
+    share = smooth(3 - 4 * odd.weight)
+    add(2 * n, 1 - share)
+  }
+  for (const { id, shape, weight } of inks) {
+    const n = orders[id][0]
+    if (n % 2) {
+      add(2 * n, share * weight)
+      continue
+    }
+    // Keep a quarter-turn among p2, p3 and p6 even as the music
+    // opens a fractional wedge. p4 shares a half-turn with them.
+    const step = n % 4 === 0 ? 4 : 2
+    const order = Math.max(step, PI / shape.angle)
+    const lower = step * Math.floor(order / step)
+    const fraction = (order - lower) / step
+    add(lower, share * weight * (1 - fraction))
+    add(lower + step, share * weight * fraction)
+  }
+  return Array.from(folds).flat()
 }
 
 function geometry(id, w, h, zoom) {
@@ -103,17 +129,6 @@ export function sharedMirror(layers, { turn, force, phase }) {
     for (const key in shape) shape[key] = lerp(shape[key], next[key], weight / total)
   }
   shape.offset += 0.24 * arc
-  // A solo print with an off-axis circle can invert before reaching
-  // the first wedge. Ease its own folded address back in on approach,
-  // keeping the entire middle of the change on the distributed folds.
-  const solo = layers.find((l) => l.weight > 0.6)
-  if (solo) {
-    const t = (solo.weight - 0.6) / 0.4
-    shape.solo = t * t * (3 - 2 * t)
-    shape.soloAngle = solo.shape.angle
-    shape.soloCentre = solo.shape.centre
-    shape.soloOffset = solo.shape.offset
-  }
   if (turn) {
     // Sweep the whole sheet along one axis, wind the rim along the
     // other. A melody can tip the balance on another visit to this pair.

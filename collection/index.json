@@ -41,5 +41,9 @@
   {
     "file": "ediblemonad.md",
     "type": "Prints"
+  },
+  {
+    "file": "digital-kaleidoscopes.md",
+    "type": "Motion"
   }
 ]

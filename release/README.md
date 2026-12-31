@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.16.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.16.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
+
+**Upgrading from 0.16.0** — [Kaleidoblot](#kaleidoblot) keeps radial symmetry through every chord change. Existing rules still work, though evolved prints can look different. Update the module, worker and `web/source/` together. The host API and framing defaults are unchanged.
 
 **Upgrading from 0.15.0** — [Kaleidoblot](#kaleidoblot) now opens several folds together. Your existing chord maps, pairs and playlists pick up the change automatically. For a return trip with a manual pair, swap `from` and `to` and increase `mix` on each leg. Update the module, worker and `web/source/` together. The host API is unchanged.
 
@@ -245,7 +247,7 @@ Both inputs share these methods.
 - `levels` sets the sensitivity and strength of each voice from 0 to 2, for example `{ bass: 0.6, drum: 0 }`. The default is 1. Use `clock: 0` to withhold beats.
 - `dispose()` releases everything. Create a new adapter to listen again.
 
-The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.16.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
+The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.16.1/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
 
 ## Six prints from Gȧrt
 
@@ -576,7 +578,9 @@ At 0 the entire live blend is visible. At 1 the named print receives all the wei
 
 Pass one of `p1` through `p6`, a playlist, a pair or a [chord map](#chords-as-print-choices). The default rotation visits p3, p2, p6, p1, p4 and p5. Each ink keeps its own musical gestures. All contributing prints share one changing wedge and inversion circle. `view.blend` reports their weights.
 
-Each print contributes its own set of evenly spaced folds to the blend. For a chord map the intervals between departing and arriving notes steer the mirrors. G → D and D → G can have identical ink weights and different folds. To conduct a pair yourself, send the current print as `from`, the destination as `to` and increase `mix` from 0 to 1 on each leg. The sounding voices steer the bend. A silent pair keeps the same midpoint in both directions. The bend leaves the endpoint prints, zoom and centre unchanged.
+The folds always repeat around the meeting point of the mirrors. The number of repeats can change during a blend. For example, p5’s seven spokes split into fourteen to share a half-turn with p2’s eight. This also applies to interrupted blends and evolved prints, so saved melody rules can look different from v0.16.0.
+
+For a chord map the intervals between departing and arriving notes steer the mirrors. G → D and D → G can have identical ink weights and different folds. To conduct a pair yourself, send the current print as `from`, the destination as `to` and increase `mix` from 0 to 1 on each leg. The sounding voices steer the bend. A silent pair keeps the same midpoint in both directions. The bend leaves the endpoint prints, zoom and centre unchanged.
 
 With [melody input](#melody-input), the performed line changes the angle of the mirrors and rewrites the ink inside each wedge. These changes happen before the chord blend. Two independent booleans control the framing.
 
