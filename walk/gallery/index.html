@@ -2332,16 +2332,40 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   var { sin: sin6, cos: cos6, PI: PI6, sqrt: sqrt6, min: min6 } = Math;
   var orders = [null, [3, 3], [8, 3], [16, 3], [6, 4], [7, 3], [8, 3]];
   var lerp4 = (a, b, t) => a + (b - a) * t;
+  var smooth2 = (x) => x * x * (3 - 2 * x);
   function spokes(inks2) {
-    if (inks2.length === 1) return;
-    const folds = [];
-    for (const { shape, weight } of inks2) {
-      const order = PI6 / shape.angle;
-      const n2 = Math.floor(order);
-      const fraction = order - n2;
-      folds.push(n2, (1 - fraction) * weight, fraction * weight);
+    const odd = inks2.find(({ id, weight }) => weight > 0.5 && orders[id][0] % 2);
+    const folds = /* @__PURE__ */ new Map();
+    function add(n2, weight) {
+      if (weight > 0) folds.set(n2, (folds.get(n2) ?? 0) + weight);
     }
-    return folds;
+    let share = 1;
+    if (odd) {
+      const n2 = orders[odd.id][0];
+      if (odd.weight >= 0.75) {
+        const split = min6(1, Math.abs(PI6 / odd.shape.angle - n2) / n2);
+        const native = (1 - split) * smooth2(4 * odd.weight - 3);
+        add(n2, native);
+        add(2 * n2, 1 - native);
+        return Array.from(folds).flat();
+      }
+      share = smooth2(3 - 4 * odd.weight);
+      add(2 * n2, 1 - share);
+    }
+    for (const { id, shape, weight } of inks2) {
+      const n2 = orders[id][0];
+      if (n2 % 2) {
+        add(2 * n2, share * weight);
+        continue;
+      }
+      const step2 = n2 % 4 === 0 ? 4 : 2;
+      const order = Math.max(step2, PI6 / shape.angle);
+      const lower = step2 * Math.floor(order / step2);
+      const fraction = (order - lower) / step2;
+      add(lower, share * weight * (1 - fraction));
+      add(lower + step2, share * weight * fraction);
+    }
+    return Array.from(folds).flat();
   }
   function geometry2(id, w2, h3, zoom) {
     const [n2, m] = orders[id];
@@ -2416,14 +2440,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       for (const key in shape) shape[key] = lerp4(shape[key], next[key], weight / total);
     }
     shape.offset += 0.24 * arc;
-    const solo = layers.find((l) => l.weight > 0.6);
-    if (solo) {
-      const t = (solo.weight - 0.6) / 0.4;
-      shape.solo = t * t * (3 - 2 * t);
-      shape.soloAngle = solo.shape.angle;
-      shape.soloCentre = solo.shape.centre;
-      shape.soloOffset = solo.shape.offset;
-    }
     if (turn2) {
       const a = 0.35 * Math.tanh(force[1] + 0.5 * phase[0]);
       const sweep = turn2.x * cos6(a) - turn2.y * sin6(a);
@@ -2496,7 +2512,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   var fract5 = (x) => x - floor5(x);
   var ease3 = (x) => x * x * (3 - 2 * x);
   var clamp4 = (x) => min7(1, max6(0, x));
-  var smooth2 = (a, b, x) => ease3(clamp4((x - a) / (b - a)));
+  var smooth3 = (a, b, x) => ease3(clamp4((x - a) / (b - a)));
   var dye2 = (a, b, value) => mix(a, b, Math.round(value * 256));
   var colors2 = (s) => s.split(" ").map((hex) => packed("#" + hex));
   function sample2(data, stride2, i, u, v) {
@@ -2618,13 +2634,13 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         const cool = cloud(x * scale2 + PI7 + b[i], y * scale2 + PI7 + b[i], time / 2);
         const warm = cloud(x * 68 + a[i], y * 68 + a[i], time / 2);
         const ochres = dye2(
-          dye2(orange, ochre, smooth2(0.29, 0.35, warm)),
+          dye2(orange, ochre, smooth3(0.29, 0.35, warm)),
           sand,
-          smooth2(0.59, 0.65, warm)
+          smooth3(0.59, 0.65, warm)
         );
-        const blues = dye2(green, blue, smooth2(0.23, 0.27, cool));
+        const blues = dye2(green, blue, smooth3(0.23, 0.27, cool));
         const band = rule ? 0.26 * rule.spread * sin7(38 * cool + rule.phase + 12 * (x * rule.curl + y * rule.weft)) : 0;
-        return dye2(blues, ochres, smooth2(0.38, 0.42, cool + band));
+        return dye2(blues, ochres, smooth3(0.38, 0.42, cool + band));
       };
     };
   }
@@ -2646,16 +2662,16 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           v += rule.weft * sin7(0.5 * u - t * 0.27);
         }
         const harmonic = rule?.harmonic ?? 3;
-        const r = 1 - smooth2(0, 0.76, sqrt7(x * x + y * y));
+        const r = 1 - smooth3(0, 0.76, sqrt7(x * x + y * y));
         const lace = abs4(sin7(u * u) - sin7(v * v) - sin7(t - 10 + u * v * rough[i]));
         let rays = abs4(
           sin7(u - 1.57) - cos7(v - t) - sin7(harmonic * (u - 1.57)) + cos7(harmonic * v * rough[i])
         );
-        rays += crossed * 1.6 * (1 - smooth2(0, 0.46, lace));
-        let color = dye2(ground, mauve, r * (1 - smooth2(-0.3, 1, lace)));
-        color = dye2(color, mint, r * (1 - smooth2(-0.2, 0.4, lace)));
-        color = dye2(color, copper, 1 - smooth2(-1.6, 2.4, rays));
-        return dye2(color, gold, 1 - smooth2(-0.2, 0.4, rays));
+        rays += crossed * 1.6 * (1 - smooth3(0, 0.46, lace));
+        let color = dye2(ground, mauve, r * (1 - smooth3(-0.3, 1, lace)));
+        color = dye2(color, mint, r * (1 - smooth3(-0.2, 0.4, lace)));
+        color = dye2(color, copper, 1 - smooth3(-1.6, 2.4, rays));
+        return dye2(color, gold, 1 - smooth3(-0.2, 0.4, rays));
       };
     };
   }
@@ -2692,7 +2708,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       const [black2, violet, indigo, blue, gold, orange, red] = inks2(rule);
       const edges = [gold, violet, orange, indigo], cores = [orange, indigo, red, blue];
       const rims = cores.map(
-        (core, i) => Uint32Array.from({ length: 32 }, (_, j) => dye2(core, edges[i], smooth2(-6, 3, -j / 10)))
+        (core, i) => Uint32Array.from({ length: 32 }, (_, j) => dye2(core, edges[i], smooth3(-6, 3, -j / 10)))
       );
       for (let pass = 0; pass < exposures; ++pass) {
         layer.fill(black2);
@@ -2751,11 +2767,11 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           const first = abs4(line2 - bow - 2 * Math.round((line2 - bow) / 2));
           const second = abs4(line2 + bow - 1 - 2 * Math.round((line2 + bow - 1) / 2));
           const edge = min7(first, second);
-          const amount = (1 - smooth2(0.05, 0.15 + 0.16 * rule.spread, edge)) * (1 - smooth2(9.2, 9.5, line2));
+          const amount = (1 - smooth3(0.05, 0.15 + 0.16 * rule.spread, edge)) * (1 - smooth3(9.2, 9.5, line2));
           return dye2(paper2, first < second ? clay : grey, amount);
         }
         const line = (abs4(y - 0.1) - offset) * 50, i = Math.round(line);
-        return i > 9 ? paper2 : dye2(i % 2 ? grey : clay, paper2, smooth2(0.05, 0.15, abs4(line - i)));
+        return i > 9 ? paper2 : dye2(i % 2 ? grey : clay, paper2, smooth3(0.05, 0.15, abs4(line - i)));
       };
     };
   }
@@ -2815,83 +2831,41 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   var patterns3 = ["p1", "p2", "p3", "p4", "p5", "p6"];
   var cycle3 = [3, 2, 6, 1, 4, 5];
   var densities = [0, 410, 820, 820, 510, 960, 670];
-  function fold(xy, w2, h3, across, {
-    angle,
-    centre,
-    tilt,
-    scale: scale2,
-    offset,
-    dx,
-    dy,
-    twist,
-    solo = 0,
-    soloAngle = 0,
-    soloCentre,
-    soloOffset
-  }, folds) {
+  function fold(xy, w2, h3, across, { angle, centre: c, tilt, scale: scale2, offset, dx, dy, twist }, folds) {
     const nx = -sin8(angle), ny = cos8(angle);
-    const ca = cos8(tilt), sa = sin8(tilt);
-    const soloX = -sin8(soloAngle), soloY = cos8(soloAngle);
+    const radius2 = c * c - 1;
     const down = tilt || dy || twist ? h3 : Math.ceil(h3 / 2);
     for (let j = 0, k = 0; j < down; ++j) {
       const v = (j + 0.5 - h3 / 2) * scale2 - dy;
       for (let i = 0; i < across; i++) {
         const u = (i + 0.5 - w2 / 2) * scale2 - dx;
-        let x = u * ca - v * sa, y = v * ca + u * sa;
-        const incidentX = x, incidentY = y;
-        if (folds) {
-          const r2 = x * x + y * y;
-          const theta = (Math.atan2(y, x) + twist * r2) / (2 * PI8);
-          let mean = 0, square = 0;
-          for (let i2 = 0; i2 < folds.length; i2 += 3) {
-            const sector = theta * folds[i2];
-            const distance = 2 * abs5(sector - Math.round(sector));
-            mean += distance * folds[i2 + 1];
-            square += distance * distance * folds[i2 + 1];
-            if (folds[i2 + 2]) {
-              const next = sector + theta;
-              const d = 2 * abs5(next - Math.round(next));
-              mean += d * folds[i2 + 2];
-              square += d * d * folds[i2 + 2];
-            }
-          }
-          const phi = angle * (mean + 0.85 * (square - mean * mean));
-          const radius = sqrt8(r2);
-          x = radius * cos8(phi);
-          y = radius * sin8(phi);
+        const r2 = u * u + v * v;
+        const theta = (Math.atan2(v, u) + tilt + twist * r2) / (2 * PI8);
+        let mean = 0, square = 0;
+        for (let f = 0; f < folds.length; f += 2) {
+          const sector = theta * folds[f];
+          const distance = 2 * abs5(sector - Math.round(sector));
+          mean += distance * folds[f + 1];
+          square += distance * distance * folds[f + 1];
         }
-        const fx = x, fy = y;
-        let sx = 0, sy = 0;
-        for (let path = solo ? 1 : 0; path >= 0; path--) {
-          x = path ? incidentX : fx;
-          y = path ? incidentY : fy;
-          const normalX = path ? soloX : nx, normalY = path ? soloY : ny, c = path ? soloCentre : centre, cy = path ? soloOffset : offset, radius2 = c * c - 1;
-          if ((!folds || path) && twist) {
-            const a = twist * (x * x + y * y);
-            const X = x * cos8(a) - y * sin8(a);
-            y = x * sin8(a) + y * cos8(a);
-            x = X;
+        const phi = angle * (mean + 0.85 * (square - mean * mean));
+        const radius = sqrt8(r2);
+        let x = radius * cos8(phi), y = radius * sin8(phi);
+        for (let pass = 0; pass < 16; ++pass) {
+          y = abs5(y);
+          const d = x * nx + y * ny;
+          if (d > 0) {
+            x -= 2 * d * nx;
+            y -= 2 * d * ny;
           }
-          for (let pass = 0; pass < 16; ++pass) {
-            y = abs5(y);
-            const d = x * normalX + y * normalY;
-            if (d > 0) {
-              x -= 2 * d * normalX;
-              y -= 2 * d * normalY;
-            }
-            const r2 = (x - c) * (x - c) + (y - cy) * (y - cy);
-            if (r2 < radius2 && r2 > 1e-12) {
-              x = c + (x - c) * radius2 / r2;
-              y = cy + (y - cy) * radius2 / r2;
-            } else if (d <= 0) break;
-          }
-          if (path) {
-            sx = min8(1, abs5(x));
-            sy = min8(1, abs5(y));
-          }
+          const r22 = (x - c) * (x - c) + (y - offset) * (y - offset);
+          if (r22 < radius2 && r22 > 1e-12) {
+            x = c + (x - c) * radius2 / r22;
+            y = offset + (y - offset) * radius2 / r22;
+          } else if (d <= 0) break;
         }
-        xy[k++] = (1 - solo) * min8(1, abs5(x)) + solo * sx;
-        xy[k++] = (1 - solo) * min8(1, abs5(y)) + solo * sy;
+        xy[k++] = min8(1, abs5(x));
+        xy[k++] = min8(1, abs5(y));
       }
     }
     return down;
@@ -3007,7 +2981,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         ink2.colour = draw(state, reduced, ink2.ink);
       }
       const columns = !state.variation && inks2.length === 1 && inks2[0].id !== 5 ? Math.ceil(w2 / 2) : w2;
-      if (across !== columns || previous.solo !== shape.solo || Object.keys(shape).some((key) => shape[key] !== previous[key]) || folds?.length !== lastFolds?.length || folds?.some((f, i) => f !== lastFolds[i])) {
+      if (across !== columns || Object.keys(shape).some((key) => shape[key] !== previous[key]) || folds.length !== lastFolds.length || folds.some((f, i) => f !== lastFolds[i])) {
         across = columns;
         down = fold(xy, w2, h3, across, shape, folds);
         previous = shape;
