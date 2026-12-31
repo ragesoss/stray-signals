@@ -62,7 +62,7 @@ function resolve(anchors, held, passing) {
 // actual attacks and releases, even if the host skipped the frames between.
 export function chordScore(patterns) {
   let key, anchors, held, passing, lastChord, turns, last
-  return ({ t, pulses, reset, values }, reduced) => {
+  return ({ t, pulses, reset, values }, reduced, moves) => {
     const chords = values?.pattern?.chords
     if (!chords) {
       key = undefined
@@ -125,12 +125,32 @@ export function chordScore(patterns) {
       const target = turns[i]
       const x = Math.min(1, (t - target.at) / span)
       const amount = x * x * (3 - 2 * x)
+      // The running weights include only newer targets. Keep the signed transfer
+      // between each pair, so simultaneous votes for both prints cancel.
+      // A single A → B change traces 4*mix*(1-mix), zero at both ends.
+      if (moves && previous > 0) {
+        for (let a = 0; a < weights.length; a++) {
+          for (let b = a + 1; b < weights.length; b++) {
+            const net = target.weights[a] * weights[b] - target.weights[b] * weights[a]
+            if (net)
+              moves.push({
+                from: anchors[a].id,
+                to: anchors[b].id,
+                strength: 4 * net * (amount - previous) * (1 - mix) ** 2,
+              })
+          }
+        }
+      }
       for (let j = 0; j < weights.length; j++) weights[j] += (amount - previous) * target.weights[j]
       previous = amount
     }
     // Skip vanishing contributions below the ink table's precision.
     const blend = anchors.map(({ id }, i) => ({ id, weight: weights[i] * (1 - mix) }))
     if (mix) {
+      if (moves)
+        for (const { id, weight } of blend)
+          if (weight && id !== targetId)
+            moves.push({ from: id, to: targetId, strength: 4 * weight * mix })
       const target = blend.find((layer) => layer.id === targetId)
       if (target) target.weight += mix
       else blend.push({ id: targetId, weight: mix })
@@ -147,8 +167,8 @@ export function chordScore(patterns) {
 export function chordCollection(patterns, cycle, reduced) {
   const advance = collectionScore(patterns, cycle, reduced)
   const follow = chordScore(patterns)
-  return (frame) => {
-    const layers = follow(frame, reduced)
+  return (frame, moves) => {
+    const layers = follow(frame, reduced, moves)
     const state = advance(
       layers ? { ...frame, values: { ...frame.values, pattern: patterns[0] } } : frame,
     )

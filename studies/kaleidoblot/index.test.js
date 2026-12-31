@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { studies, kaleidoblotScore, mirrorsFor } from './index.js'
+import { studies, kaleidoblotScore, mirrorsFor, renderKaleidoblot } from './index.js'
 
 const [study] = studies
 const width = 192,
@@ -119,8 +119,7 @@ console.log(
   'Kaleidoblot · six patterns, five voices, cycle, rest, timing and reduced motion passed',
 )
 
-// A halfway mirror is shared across the whole sheet, including the
-// corners. Swapping the two inks cannot change its shape or its colour.
+// Without music, swapping the two inks at halfway preserves the whole sheet.
 for (const [i, from] of study.patterns.entries()) {
   for (const to of study.patterns.slice(i + 1)) {
     const draw = (a, b, mix) => frame(0, { from: a, to: b, mix }, [], 0, true).pixels
@@ -135,3 +134,100 @@ for (const [i, from] of study.patterns.entries()) {
     assert.ok(middle.some((v, k) => Math.abs(v - (a[k] + b[k]) / 2) > 15))
   }
 }
+
+// Freeze the ink. A different route must be visible even when the
+// pitches themselves aren't bending the ink and both votes are equal.
+const G = [700, 1100, 200],
+  D = [200, 600, 900]
+const out = { chords: { p3: G, p2: D }, to: 'p2', mix: 0.5 }
+const back = { chords: { p2: D, p3: G }, to: 'p3', mix: 0.5 }
+const still = (pattern, mix) => frame(0, { ...pattern, mix }, [], 0, true).pixels
+assert.ok(!still(out, 0.5).equals(still(back, 0.5)))
+for (const mix of [0, 1]) assert.ok(still(out, mix).equals(still(back, 1 - mix)))
+const snapshot = (pattern, pulses = [], t = 0, reduced = false) =>
+  kaleidoblotScore(reduced)({ t, reset: true, resetAt: 0, values: { pattern }, pulses })
+const geometry = (state) => mirrorsFor(state, width, height).shape
+const gToD = snapshot(out)
+const dToG = snapshot(back)
+// p3 and p2 have eight spokes in common. The centre square must
+// agree with its quarter-turn even as the rim winds around the pole.
+const draw = renderKaleidoblot(width, height)
+const pixels = new Uint32Array(width * height)
+const margin = (width - height) / 2
+for (const pattern of [out, back]) {
+  for (const mix of [0.15, 0.36, 0.5, 0.84]) {
+    draw(snapshot({ ...pattern, mix }), pixels, false)
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < height; x++)
+        assert.equal(pixels[y * width + margin + x], pixels[x * width + margin + height - 1 - y])
+  }
+}
+// A fractional mirror order and an off-axis circle can give a solo
+// print a very different address. Check the limit as the other ink leaves.
+for (const [i, from] of study.patterns.entries()) {
+  const to = study.patterns[(i + 1) % study.patterns.length]
+  draw({ ...snapshot(from), variation }, pixels, false)
+  const solo = new Uint8Array(pixels.buffer).slice()
+  draw({ ...snapshot({ from, to, mix: 1e-8 }), variation }, pixels, false)
+  const difference = new Uint8Array(pixels.buffer).reduce((s, v, k) => s + Math.abs(v - solo[k]), 0)
+  assert.ok(difference / solo.length < 0.01, from)
+}
+assert.ok(geometry(gToD).tilt * geometry(dToG).tilt < 0)
+assert.ok(geometry(gToD).twist * geometry(dToG).twist < 0)
+assert.deepEqual(
+  geometry(gToD),
+  geometry(
+    snapshot({
+      ...out,
+      chords: { p3: [200, -500, 1100, 1900], p2: [900, 600, 200] },
+    }),
+  ),
+)
+assert.notDeepEqual(
+  geometry(gToD),
+  geometry(snapshot({ ...out, chords: { p3: G, p2: [700, 1000, 200] } })),
+)
+assert.notDeepEqual(geometry(gToD), geometry(snapshot(out, [pulse('melody')], 0.5)))
+assert.equal(snapshot(out, [], 0, true).turn, undefined)
+
+// The same turn also works in a host that only sends a pair and pulses.
+const pairBack = { from: 'p2', to: 'p3', mix: 0.5 }
+const attack = [pulse('chord', 0, 700)]
+assert.notDeepEqual(
+  geometry(snapshot(pair(0.5), attack, 2)),
+  geometry(snapshot(pairBack, attack, 2)),
+)
+assert.deepEqual(
+  geometry(snapshot(pair(0.5), attack, 2, true)),
+  geometry(snapshot(pairBack, attack, 2, true)),
+)
+
+// A live chord map can change again before the previous fold has landed.
+const strike = (pitches, t) => pitches.map((pitch) => pulse('chord', t, pitch))
+const map = { chords: { p3: G, p2: D, p1: [0, 400, 700] } }
+const first = strike(G, 0),
+  second = strike(D, 2),
+  third = strike(map.chords.p1, 2.9)
+const half = snapshot(map, [...first, ...second], 2.9)
+assert.deepEqual(geometry(half), geometry(gToD))
+assert.deepEqual(geometry(snapshot(map, [...first, ...second, ...third], 2.9)), geometry(half))
+const returning = geometry(snapshot(map, [...first, ...second, ...strike(G, 4)], 4.9))
+for (const [key, value] of Object.entries(geometry(dToG)))
+  assert.ok(Math.abs(returning[key] - value) < 1e-12, key)
+const live = kaleidoblotScore()
+const frames = [first, second, third].map((pulses, i) => ({
+  t: pulses[0].t,
+  reset: i === 0,
+  pulses,
+  values: { pattern: map },
+}))
+for (const f of frames) live(f)
+const next = { t: 3.4, pulses: [], values: { pattern: map } }
+const interrupted = live(next)
+assert.equal(interrupted.layers.length, 3)
+assert.deepEqual(interrupted, snapshot(map, [...first, ...second, ...third], 3.4))
+assert.deepEqual(interrupted, kaleidoblotScore()({ ...next, before: frames }))
+assert.equal(live({ ...next, t: 5 }).turn, undefined)
+const held = strike([...G, ...D], 0)
+assert.equal(snapshot(map, held, 2).turn, undefined)
+console.log('Kaleidoblot · chord direction, voicings, interrupted turns and replay passed')

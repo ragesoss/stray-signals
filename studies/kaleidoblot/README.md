@@ -25,7 +25,7 @@ The count excludes the general [shader library](https://git.ediblemonad.dev/art-
 
 [The brush](gl.js) and [shaders](shaders.js) draw the active cells separately, then trace one reflected address per display pixel for the entire chord. The two renderers share the music, mirrors, palettes and seeds. The GPU draws all sixteen p4 exposures into a grid before combining them. It computes the escape classes in p6 once, so a turn or a change in colour can reuse them.
 
-[Compare Canvas and WebGL 2](../../docs/kaleidoblot-check.html) with the same note held. The check covers six single prints, all fifteen pairs and all six inks together. It compares titles, blend weights and pixels. It allows greater pixel differences in mixtures containing p6 because single-precision iterations can change the escape class close to a fractal boundary.
+[Compare Canvas and WebGL 2](../../docs/kaleidoblot-check.html) with the same note held. The check covers six single prints, all fifteen pairs, both directions between G and D and all six inks together. It compares titles, blend weights and pixels. It allows greater pixel differences in mixtures containing p6 because single-precision iterations can change the escape class close to a fractal boundary.
 
 ## The Canvas port
 
@@ -48,7 +48,15 @@ During a rest the short bends subside and the current pattern continues. At a ph
 
 The straight mirrors meet at the centre of the canvas by default. The circular mirror can still move off axis, changing the outer folds. Set `values.movingCenter` to `true` to let the remembered melody move the meeting point too. Zoom is independent and on by default. With `values.zoom` set to `false`, every print uses p3’s opening magnification, even through chord changes.
 
-With a [chord map](../../release/README.md#kaleidoblot), several inks can meet in one wedge. The [mirrors](mirrors.js) combine the angles, centres, offsets, tilts and twists in proportion to the chord weights. Each pair contributes to the arc of the inversion circle. With two prints the arc is the original pair transition. Every active ink samples the same folded address.
+With a [chord map](../../release/README.md#kaleidoblot), several inks can meet in one wedge. The [mirrors](mirrors.js) combine the angles, centres, offsets, tilts and twists in proportion to the chord weights. Each pair contributes to the arc of the inversion circle. Every active ink samples the same folded address.
+
+Watch the sixteen spokes of p3 open in eight pairs as p2 comes in. Each print folds the angle around the pole along its own evenly spaced lines. The chord weights blend those positions inside the shared wedge. Where the two sets of folds pull in opposite directions, their disagreement bows the intervening surface so a whole sector can’t flatten into a ring. Prints with unlike orders, such as seven and eight, produce interlocking folds with less regular symmetry.
+
+During a blend an evolved print with a fractional order contributes to the two neighbouring whole orders. As one ink comes to dominate, the drawing eases back to that print’s own reflections, including its off-axis circle. A single print keeps the same geometry in the player and the gallery.
+
+On G → D, the note D stays put. G and B give way to F♯ and A. The [turn](turns.js) adds the intervals from each departing pitch to each arriving pitch on a small Tonnetz. A fifth points right and the two thirds point along the diagonals. The horizontal component sweeps the sheet, while the vertical component opens the wedge and winds the rim. On D → G both components change sign. The melody and bass can tip that balance on the next visit.
+
+The [chord score](../../chords.js) measures how much weight passed between each pair of prints in the last 1.8 seconds. The bend peaks halfway through an isolated change and fades to zero on arrival. A passing note can bend a turn already in progress. A held mixture settles. A host that supplies just print names and a mix gets a turn from the sounding voices and the order of the pair. Silent manual comparisons keep the same midpoint in either direction.
 
 A [remembered melody](../../print-melody.js) changes the mirrors and each original motif before the chord blend. The pools in p1 acquire borders and veins. In p2 the cool layer opens into bands. The fine net in p3 cuts through the amber loops. The lights in p4 gather into chains. The box edges in p5 braid together. In p6 the sampling path through the escape plane bends. All six can return to their original rules as the written melody comes back. [Compare the six prints in Far afield](../../walk/README.md#kaleidoblot).
 

@@ -382,6 +382,7 @@
         "studies/kaleidoblot/index.js",
         "studies/kaleidoblot/motifs.js",
         "studies/kaleidoblot/mirrors.js",
+        "studies/kaleidoblot/turns.js",
         "chords.js",
         "print-melody.js"
       ],

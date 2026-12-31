@@ -28,6 +28,8 @@ The gallery’s **Notes & credits** lists the tunes and their sources. [Cedar Po
 
 Try **Live blend**. The first chord in *Mode Collapse* gives the amber nets of p3. As Am gives way to E, the mirrors turn and both nets fold together with the islands of p2. Dm brings in p6 and E7 calls up p1. Passing notes can add other inks to the very same wedge. Choose **Original** during a late chord change to see what the same music would play on the opening mirrors.
 
+Watch the sixteen amber spokes open in eight pairs at 0:03.6, halfway from Am to E. At 0:08.4 on the way back the pitches leaving and joining the chord wind the rim in the other direction. At 0:13.2 the same two chords meet again with a different melody under the turn. Passing notes can bring in a third set of folds.
+
 By default the mirrors meet at the centre of the picture and **Zoom** follows the music. Switch on **Moving center** to let that point wander as well. Switch off **Zoom** to keep p3’s opening scale across the entire set. Try either switch while paused in the player or gallery. **Save rules** remembers both choices. Older saved drawings open with both switches on, as they did when saved.
 
 [The chart](prints.js) assigns a print to each new chord in rotation order, starting again at p3 after six. Spare prints share the notes outside all the chords, taking turns in ascending order from the first root. Each group needs at least two pitch classes. In *Mode Collapse*, B♭, E♭ and G call up p4, while D♭ and F♯ bring in p5. **Cycle all** lets every print lead a whole phrase.

@@ -169,30 +169,57 @@ export const reflect =
   `
 uniform highp sampler2DArray cells;
 uniform vec2 size, shift, centre, normal, rotation;
-uniform float scale, twist;
+uniform float scale, twist, angle;
+uniform vec3 solo;
+uniform vec2 soloCentre;
 uniform int count;
 uniform vec2 layers[6];
+uniform vec3 spokes[6];
+vec2 trace(vec2 p, vec2 line, vec2 circle){
+  float radius2=circle.x*circle.x-1.;
+  for(int i=0;i<16;i++){
+    p.y=abs(p.y);
+    float d=dot(p,line);
+    if(d>0.) p-=2.*d*line;
+    vec2 v=p-circle;
+    float r2=dot(v,v);
+    if(r2<radius2 && r2>1.e-12) p=circle+v*(radius2/r2);
+    else if(d<=0.) break;
+  }
+  return min(vec2(1.),abs(p));
+}
 void main(){
   vec2 p=(vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-size*.5)*scale-shift;
   p=mat2(rotation,vec2(-rotation.y,rotation.x))*p;
   float a=twist*dot(p,p);
-  p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
-  float radius2=centre.x*centre.x-1.;
-  for(int i=0;i<16;i++){
-    p.y=abs(p.y);
-    float d=dot(p,normal);
-    if(d>0.) p-=2.*d*normal;
-    vec2 v=p-centre;
-    float r2=dot(v,v);
-    if(r2<radius2 && r2>1.e-12) p=centre+v*(radius2/r2);
-    else if(d<=0.) break;
+  vec2 incoming=p;
+  if(angle>0.) {
+    float radius=length(p);
+    float theta=radius==0. ? 0. : (atan(p.y,p.x)+a)/6.28318530718;
+    float mean=0., square=0.;
+    for(int i=0;i<6;i++){
+      if(i>=count) break;
+      vec2 sector=theta*(spokes[i].x+vec2(0.,1.));
+      vec2 d=2.*abs(sector-round(sector));
+      mean+=dot(d,spokes[i].yz);
+      square+=dot(d*d,spokes[i].yz);
+    }
+    float phi=angle*(mean+.85*(square-mean*mean));
+    p=radius*vec2(cos(phi),sin(phi));
+  } else p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
+  p=trace(p, normal, centre);
+  if(solo.z>0.){
+    vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*incoming;
+    p=mix(p,trace(q,solo.xy,soloCentre),solo.z);
   }
-  p=min(vec2(1.),abs(p));
   vec3 c=vec3(0.);
   for(int k=0;k<6;k++){
     if(k>=count) break;
     vec2 uv=(p*layers[k].x+.5)/vec2(textureSize(cells,0).xy);
     c=mix(c,texture(cells,vec3(uv,float(k))).rgb,layers[k].y);
+    // The packed Canvas blend drops the fractional channel after
+    // adding each new ink. Keep the original single-print sampling.
+    if(k>0) c=floor(c*255.)/255.;
   }
   colour=vec4(c,1.);
 }`

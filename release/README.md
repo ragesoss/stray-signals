@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.15.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.16.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
+
+**Upgrading from 0.15.0** — [Kaleidoblot](#kaleidoblot) now opens several folds together. Your existing chord maps, pairs and playlists pick up the change automatically. For a return trip with a manual pair, swap `from` and `to` and increase `mix` on each leg. Update the module, worker and `web/source/` together. The host API is unchanged.
 
 **Upgrading from 0.14.0** — [Harmonium](#harmonium) now evolves from the pulses you already send. Keep the mount through repeats so it remembers the opening. [Kaleidoblot](#kaleidoblot) keeps its centre fixed by default. Set `values.movingCenter` to `true` to restore the previous motion. Zoom is still on by default. Update the module, worker, type declarations and `web/source/` together.
 
@@ -176,7 +178,7 @@ The musical clock advances once per input frame. Each worker gets a complete sna
 
 ### Kaleidoblot renderer
 
-WebGL 2 draws the active inks into separate layers and folds them together at each display pixel. Canvas and WebGL share the mirror shapes, chord weights, palette changes and melody memory. Open `kaleidoblot-check.html` to compare the six prints, fifteen pairs and a six-way blend. Expect fine differences in p6 where the orbit’s escape time is sensitive to floating-point precision.
+WebGL 2 draws the active inks into separate layers and folds them together at each display pixel. Canvas and WebGL share the mirror shapes, chord weights, palette changes and melody memory. Open `kaleidoblot-check.html` to compare the six prints, fifteen pairs, both directions between G and D and a six-way blend. Expect fine differences in p6 where the orbit’s escape time is sensitive to floating-point precision.
 
 ### Entropy renderer
 
@@ -243,7 +245,7 @@ Both inputs share these methods.
 - `levels` sets the sensitivity and strength of each voice from 0 to 2, for example `{ bass: 0.6, drum: 0 }`. The default is 1. Use `clock: 0` to withhold beats.
 - `dispose()` releases everything. Create a new adapter to listen again.
 
-The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.15.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
+The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.16.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
 
 ## Six prints from Gȧrt
 
@@ -334,7 +336,7 @@ view.frame(0.2, [{ name: 'pluck', pitch: 700 }], {
 
 - [Harmongraph](http://127.0.0.1:8000/web/example.html?study=Harmongraph&blend) interpolates the equations of the pencils before drawing. All 28 pairs respond throughout the change.
 - **Constraints** changes the angle and length of the pens’ next steps. Earlier branches keep their bends.
-- **Kaleidoblot** turns the mirrors, moves the inversion circle and folds both inks through the same wedge. Swapping the two patterns gives the same midpoint.
+- **Kaleidoblot** turns the mirrors, moves the inversion circle and folds both inks through the same wedge. With music playing, reversing the pair changes the route through the midpoint.
 - **Fractals** projects the same quadratic orbit through three different views. Small details soften near the projection’s pole.
 - **Systems** replaces individual strokes as a curved boundary moves across the page. A pulse can reroute two parallel paths. The ten choices run from Geomorphology through Theology.
 
@@ -573,6 +575,8 @@ At 0 the entire live blend is visible. At 1 the named print receives all the wei
 ### Kaleidoblot
 
 Pass one of `p1` through `p6`, a playlist, a pair or a [chord map](#chords-as-print-choices). The default rotation visits p3, p2, p6, p1, p4 and p5. Each ink keeps its own musical gestures. All contributing prints share one changing wedge and inversion circle. `view.blend` reports their weights.
+
+Each print contributes its own set of evenly spaced folds to the blend. For a chord map the intervals between departing and arriving notes steer the mirrors. G → D and D → G can have identical ink weights and different folds. To conduct a pair yourself, send the current print as `from`, the destination as `to` and increase `mix` from 0 to 1 on each leg. The sounding voices steer the bend. A silent pair keeps the same midpoint in both directions. The bend leaves the endpoint prints, zoom and centre unchanged.
 
 With [melody input](#melody-input), the performed line changes the angle of the mirrors and rewrites the ink inside each wedge. These changes happen before the chord blend. Two independent booleans control the framing.
 

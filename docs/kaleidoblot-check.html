@@ -18,9 +18,9 @@
 <output id="result"></output>
 <footer>
   <a href="https://ediblemonad.dev/creative-coding/kaleidoblot">After Akshay Nair ↗</a>
-  <button id="run">Check all 22 cases</button>
+  <button id="run">Check all 24 cases</button>
 </footer>
-<p id="status" role="status">Six prints, all 15 pairs at their midpoints and one blend with all six inks. Look for small differences along the fractal boundary in p6.</p>
+<p id="status" role="status">Six prints, all 15 pairs at their midpoints, both directions between G and D and one blend with all six inks. Look for small differences along the fractal boundary in p6.</p>
 <script type="module">
   import { mountKaleidoblotGL } from '../studies/kaleidoblot/gl.js'
   import { kaleidoblotScore, renderKaleidoblot, studies } from '../studies/kaleidoblot/index.js'
@@ -32,6 +32,9 @@
   for (const [i, from] of patterns.entries())
     for (const to of patterns.slice(i + 1))
       cases.set(from + ' × ' + to, { from, to, mix: .5 })
+  const G = [700, 1100, 200], D = [200, 600, 900]
+  cases.set('G → D', { chords: { p3: G, p2: D }, to: 'p2', mix: .5 })
+  cases.set('D → G', { chords: { p2: D, p3: G }, to: 'p3', mix: .5 })
   cases.set('All six', { chords: Object.fromEntries(patterns.map(name => [name,[0,700]])) })
   // Single-precision escape times change a few grains near the boundary.
   // Keep tighter limits on every mixture that does not contain p6.

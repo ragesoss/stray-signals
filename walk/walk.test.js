@@ -409,6 +409,31 @@ test('Kaleidoblot folds the chart and unclaimed pitches through the same mirrors
   )
 })
 
+test('Kaleidoblot anticipates a different return and lands on each chord, even a subset', () => {
+  const G = [700, 1100, 200],
+    D = [200, 600, 900],
+    D7 = [...D, 0]
+  const play = () => harmony({ chords: [G, D, D7] }, false, 'Kaleidoblot')
+  const chord = (tones, next, t) => ({ name: 'chord', t, tones, next, duration: 4, amount: 0.6 })
+  const first = chord(G, D, 0),
+    second = chord(D, G, 4)
+  const live = play()
+  const out = live({ t: 3, pulses: [first], reset: true, resetAt: 0 })
+  const landing = live({ t: 4, pulses: [second] })
+  assert.deepEqual(landing.layers, [{ id: 2, weight: 1 }])
+  assert.equal(landing.turn, undefined)
+  const back = live({ t: 7, pulses: [] })
+  assert.deepEqual(back.layers, out.layers.slice().reverse())
+  assert.ok(out.turn.x * back.turn.x < 0 && out.turn.y * back.turn.y < 0)
+  assert.deepEqual(back, play()({ t: 7, pulses: [first, second], reset: true, resetAt: 0 }))
+  const seventh = play()({ t: 3, pulses: [chord(D7, D, 0)], reset: true })
+  assert.ok(seventh.turn)
+  assert.deepEqual(seventh.layers, [
+    { id: 6, weight: 0.5 },
+    { id: 2, weight: 0.5 },
+  ])
+})
+
 test('Kaleidoblot can rewrite the same six prints by phrase or by melody', () => {
   const repeat = performanceOf(piece, 'repeat').events
   assert.equal(planFor('Kaleidoblot', repeat, 1).changes.length, 0)

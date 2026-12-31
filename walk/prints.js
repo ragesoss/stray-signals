@@ -1,6 +1,7 @@
 import { chordScore } from '../chords.js'
 import { papers } from './paper.js'
 import { layersOf } from '../patterns.js'
+import { turn } from '../studies/kaleidoblot/turns.js'
 
 const { min, max } = Math
 const noteNames = 'C D♭ D E♭ E F F♯ G A♭ A B♭ B'.split(' ')
@@ -97,12 +98,21 @@ export function harmony(score, reduced = false, study = 'Entropy', mode) {
       const span = min(2.4, current.duration / 2)
       const x = to ? min(1, max(0, 1 - (current.t + current.duration - frame.t) / span)) : 0
       const pattern = { chords, to, mix: x * x * (3 - 2 * x) }
-      state.layers = follow({
-        ...frame,
-        reset: frame.reset || first > 0,
-        pulses: pulses.slice(first),
-        values: { pattern },
-      })
+      const moves = study === 'Kaleidoblot' ? [] : undefined
+      state.layers = follow(
+        {
+          ...frame,
+          reset: frame.reset || first > 0,
+          pulses: pulses.slice(first),
+          values: { pattern },
+        },
+        reduced,
+        moves,
+      )
+      // The chart knows the next chord even if its tones were omitted
+      // from the current vote (e.g. E on the way out of E7).
+      if (moves?.length)
+        turn(state, moves, (i) => (patterns[i - 1] === to ? current.next : chords[patterns[i - 1]]))
       state.id = state.layers.reduce((a, b) => (a.weight >= b.weight ? a : b)).id
     }
     return state

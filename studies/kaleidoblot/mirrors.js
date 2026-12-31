@@ -4,6 +4,23 @@ const { sin, cos, PI, sqrt, min } = Math
 const orders = [null, [3, 3], [8, 3], [16, 3], [6, 4], [7, 3], [8, 3]]
 const lerp = (a, b, t) => a + (b - a) * t
 
+// Fold the incident ray independently for each ink before sharing
+// the circular mirror. Each print can then open on all its spokes
+// at once, even when its neighbour has a different number of them.
+export function spokes(inks) {
+  if (inks.length === 1) return
+  const folds = []
+  for (const { shape, weight } of inks) {
+    // An evolved print can fall between whole orders. Give both
+    // neighbours a share so the angular pattern always closes.
+    const order = PI / shape.angle
+    const n = Math.floor(order)
+    const fraction = order - n
+    folds.push(n, (1 - fraction) * weight, fraction * weight)
+  }
+  return folds
+}
+
 function geometry(id, w, h, zoom) {
   const [n, m] = orders[id]
   const a = cos(PI / m)
@@ -73,7 +90,7 @@ export function mirrors(id, w, h, { variation: rules, phrases, movingCenter, zoo
   return { shape, ink }
 }
 
-export function sharedMirror(layers) {
+export function sharedMirror(layers, { turn, force, phase }) {
   if (layers.length === 1) return layers[0].shape
   // The original two-print arc is 0.24*t*(1-t). Sum the contribution
   // of every pair, including during an interrupted chord transition.
@@ -86,5 +103,27 @@ export function sharedMirror(layers) {
     for (const key in shape) shape[key] = lerp(shape[key], next[key], weight / total)
   }
   shape.offset += 0.24 * arc
+  // A solo print with an off-axis circle can invert before reaching
+  // the first wedge. Ease its own folded address back in on approach,
+  // keeping the entire middle of the change on the distributed folds.
+  const solo = layers.find((l) => l.weight > 0.6)
+  if (solo) {
+    const t = (solo.weight - 0.6) / 0.4
+    shape.solo = t * t * (3 - 2 * t)
+    shape.soloAngle = solo.shape.angle
+    shape.soloCentre = solo.shape.centre
+    shape.soloOffset = solo.shape.offset
+  }
+  if (turn) {
+    // Sweep the whole sheet along one axis, wind the rim along the
+    // other. A melody can tip the balance on another visit to this pair.
+    const a = 0.35 * Math.tanh(force[1] + 0.5 * phase[0])
+    const sweep = turn.x * cos(a) - turn.y * sin(a)
+    const wind = turn.x * sin(a) + turn.y * cos(a)
+    shape.tilt += 0.14 * sweep
+    shape.twist += 0.25 * wind
+    shape.angle *= 1 + 0.08 * wind
+    shape.offset += 0.045 * sweep
+  }
   return shape
 }

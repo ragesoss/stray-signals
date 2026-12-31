@@ -96,7 +96,7 @@ function printer(gl, reduced) {
   return (state, details) => {
     const w = gl.drawingBufferWidth,
       h = gl.drawingBufferHeight
-    const { inks, shape, title } = mirrorsFor(state, w, h, details)
+    const { inks, shape, folds, title } = mirrorsFor(state, w, h, details)
     const time = state.flow * 3.8
     gl.bindFramebuffer(gl.FRAMEBUFFER, target)
     const lanterns = inks.find((layer) => layer.id === 4)
@@ -135,7 +135,12 @@ function printer(gl, reduced) {
     gl.viewport(0, 0, w, h)
     gl.uniform2f(fold.size, w, h)
     gl.uniform1i(fold.count, inks.length)
+    if (folds) gl.uniform3fv(fold.spokes, folds)
+    gl.uniform1f(fold.angle, folds ? shape.angle : 0)
     gl.uniform2fv(fold.layers, layers)
+    const solo = shape.soloAngle ?? 0
+    gl.uniform3f(fold.solo, -Math.sin(solo), Math.cos(solo), shape.solo ?? 0)
+    if (shape.solo) gl.uniform2f(fold.soloCentre, shape.soloCentre, shape.soloOffset)
     gl.uniform1f(fold.scale, shape.scale)
     gl.uniform1f(fold.twist, shape.twist)
     gl.uniform2f(fold.shift, shape.dx, shape.dy)

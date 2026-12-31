@@ -1,7 +1,8 @@
 // Kaleidoblot p1–p6, after Akshay Nair (MIT, see LICENSE).
 import { layersOf, paintCollection } from '../../patterns.js'
 import { chordCollection } from '../../chords.js'
-import { mirrors, sharedMirror } from './mirrors.js'
+import { mirrors, sharedMirror, spokes } from './mirrors.js'
+import { turn } from './turns.js'
 import { mix, packed } from '../../ink.js'
 import { motifs, sample } from './motifs.js'
 
@@ -12,20 +13,34 @@ const patterns = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']
 const cycle = [3, 2, 6, 1, 4, 5]
 export const densities = [0, 410, 820, 820, 510, 960, 670]
 
-// Trace one address per pixel, shared by all inks. The fractional orders
-// between prints need not have either of the original axial symmetries.
+// Trace one address per pixel, shared by all inks.
 function fold(
   xy,
   w,
   h,
   across,
-  { angle, centre: c, tilt, scale, offset = 0, dx = 0, dy = 0, twist = 0 },
+  {
+    angle,
+    centre,
+    tilt,
+    scale,
+    offset,
+    dx,
+    dy,
+    twist,
+    solo = 0,
+    soloAngle = 0,
+    soloCentre,
+    soloOffset,
+  },
+  folds,
 ) {
   const nx = -sin(angle),
     ny = cos(angle)
-  const radius2 = c * c - 1
   const ca = cos(tilt),
     sa = sin(tilt)
+  const soloX = -sin(soloAngle),
+    soloY = cos(soloAngle)
   const down = tilt || dy || twist ? h : Math.ceil(h / 2)
   for (let j = 0, k = 0; j < down; ++j) {
     const v = (j + 0.5 - h / 2) * scale - dy
@@ -33,29 +48,74 @@ function fold(
       const u = (i + 0.5 - w / 2) * scale - dx
       let x = u * ca - v * sa,
         y = v * ca + u * sa
-      if (twist) {
-        // Rotate the incident direction as a function of radius. Each
-        // straight mirror now winds round the pole as it travels outwards.
-        const a = twist * (x * x + y * y)
-        const X = x * cos(a) - y * sin(a)
-        y = x * sin(a) + y * cos(a)
-        x = X
-      }
-      for (let pass = 0; pass < 16; ++pass) {
-        y = abs(y)
-        const d = x * nx + y * ny
-        if (d > 0) {
-          x -= 2 * d * nx
-          y -= 2 * d * ny
+      const incidentX = x,
+        incidentY = y
+      if (folds) {
+        const r2 = x * x + y * y
+        const theta = (Math.atan2(y, x) + twist * r2) / (2 * PI)
+        let mean = 0,
+          square = 0
+        for (let i = 0; i < folds.length; i += 3) {
+          const sector = theta * folds[i]
+          const distance = 2 * abs(sector - Math.round(sector))
+          mean += distance * folds[i + 1]
+          square += distance * distance * folds[i + 1]
+          if (folds[i + 2]) {
+            const next = sector + theta
+            const d = 2 * abs(next - Math.round(next))
+            mean += d * folds[i + 2]
+            square += d * d * folds[i + 2]
+          }
         }
-        const r2 = (x - c) * (x - c) + (y - offset) * (y - offset)
-        if (r2 < radius2 && r2 > 1e-12) {
-          x = c + ((x - c) * radius2) / r2
-          y = offset + ((y - offset) * radius2) / r2
-        } else if (d <= 0) break
+        // Opposite slopes can cancel across a whole sector. Bow the
+        // fold where the spokes disagree to keep its interior moving.
+        const phi = angle * (mean + 0.85 * (square - mean * mean))
+        const radius = sqrt(r2)
+        x = radius * cos(phi)
+        y = radius * sin(phi)
       }
-      xy[k++] = min(1, abs(x))
-      xy[k++] = min(1, abs(y))
+      const fx = x,
+        fy = y
+      // Near a solo, trace its own mirrors as well and ease the
+      // addresses together before sampling any ink.
+      let sx = 0,
+        sy = 0
+      for (let path = solo ? 1 : 0; path >= 0; path--) {
+        x = path ? incidentX : fx
+        y = path ? incidentY : fy
+        const normalX = path ? soloX : nx,
+          normalY = path ? soloY : ny,
+          c = path ? soloCentre : centre,
+          cy = path ? soloOffset : offset,
+          radius2 = c * c - 1
+        if ((!folds || path) && twist) {
+          // Rotate the incident direction as a function of radius. Each
+          // straight mirror now winds round the pole as it travels outwards.
+          const a = twist * (x * x + y * y)
+          const X = x * cos(a) - y * sin(a)
+          y = x * sin(a) + y * cos(a)
+          x = X
+        }
+        for (let pass = 0; pass < 16; ++pass) {
+          y = abs(y)
+          const d = x * normalX + y * normalY
+          if (d > 0) {
+            x -= 2 * d * normalX
+            y -= 2 * d * normalY
+          }
+          const r2 = (x - c) * (x - c) + (y - cy) * (y - cy)
+          if (r2 < radius2 && r2 > 1e-12) {
+            x = c + ((x - c) * radius2) / r2
+            y = cy + ((y - cy) * radius2) / r2
+          } else if (d <= 0) break
+        }
+        if (path) {
+          sx = min(1, abs(x))
+          sy = min(1, abs(y))
+        }
+      }
+      xy[k++] = (1 - solo) * min(1, abs(x)) + solo * sx
+      xy[k++] = (1 - solo) * min(1, abs(y)) + solo * sy
     }
   }
   return down
@@ -149,7 +209,13 @@ export function kaleidoblotScore(reduced = false) {
   const advance = chordCollection(patterns, cycle, reduced)
   return (frame) => {
     if (frame.before) for (const boundary of frame.before) advance(boundary)
-    const state = advance(frame)
+    const moves = []
+    const state = advance(frame, moves)
+    if (!reduced) {
+      const { from, id, progress } = state
+      if (from && progress) moves.push({ from, to: id, strength: 4 * progress * (1 - progress) })
+      if (moves.length) turn(state, moves, (i) => frame.values?.pattern?.chords?.[patterns[i - 1]])
+    }
     if (frame.variation) state.variation = frame.variation
     state.movingCenter = frame.values?.movingCenter === true
     state.zoom = frame.values?.zoom !== false
@@ -173,24 +239,32 @@ export function mirrorsFor(state, w, h, details) {
     return { id, weight, alpha, ...mirrors(id, w, h, state) }
   })
   const title = patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
-  return { inks, shape: sharedMirror(inks), title }
+  const shape = sharedMirror(inks, state)
+  return { inks, shape, folds: spokes(inks), title }
 }
 
 export function renderKaleidoblot(w = width, h = height) {
   const cells = []
   const xy = new Float32Array(2 * w * h)
-  let down, across, previous
+  let down, across, previous, lastFolds
   return (state, pixels, reduced, details) => {
-    const { inks, shape, title } = mirrorsFor(state, w, h, details)
+    const { inks, shape, folds, title } = mirrorsFor(state, w, h, details)
     for (const ink of inks) {
       const draw = (cells[ink.id] ??= cell(ink.id))
       ink.colour = draw(state, reduced, ink.ink)
     }
     const columns = !state.variation && inks.length === 1 && inks[0].id !== 5 ? Math.ceil(w / 2) : w
-    if (across !== columns || Object.keys(shape).some((key) => shape[key] !== previous[key])) {
+    if (
+      across !== columns ||
+      previous.solo !== shape.solo ||
+      Object.keys(shape).some((key) => shape[key] !== previous[key]) ||
+      folds?.length !== lastFolds?.length ||
+      folds?.some((f, i) => f !== lastFolds[i])
+    ) {
       across = columns
-      down = fold(xy, w, h, across, shape)
+      down = fold(xy, w, h, across, shape, folds)
       previous = shape
+      lastFolds = folds
     }
     // Each new ink takes its share of the running mixture. For two
     // contributors this is the original pair interpolation exactly.
