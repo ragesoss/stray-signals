@@ -1,0 +1,2685 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101618">
+<title>Light &amp; Ink · Mode Collapse × Stray Signals</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--ground:#101618;--text:#f7f2e8;--muted:#b1bdbb;--rule:#354043;--gold:#ffc263;--green:#91e1c4;--ivory:#fff1cf;--serif:Georgia,'Liberation Serif',serif}
+*{box-sizing:border-box}
+html{background:var(--ground);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+body{margin:0 auto;padding:0 4vw 28px;max-width:1270px}
+header,footer,.pair,.row,.tools,.key,.controls,.saves,.voice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding-block:22px;color:var(--muted);font-size:14px}
+header,summary,.eyebrow,dt{letter-spacing:.13em;font-size:11px;font-weight:600;text-transform:uppercase}
+header{border-bottom:1px solid var(--rule)}
+header .pair{font-size:15px;letter-spacing:-.03em;text-transform:none}
+.gold{color:var(--gold)}.green,a{color:var(--green)}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2,h3{font:normal clamp(31px,3.1vw,44px)/1.05 var(--serif);letter-spacing:-.05em}
+h1{font-style:italic;font-size:clamp(54px,6.1vw,92px)}
+p,dd{color:var(--muted);text-wrap:pretty}
+p{max-width:56ch}
+button,select,input{font:inherit;cursor:pointer;accent-color:var(--gold);color:inherit}
+button,select{min-height:40px;padding:7px 16px;border:1px solid #526164;border-radius:99px;background:transparent;font-size:14px;white-space:nowrap}
+button:hover,select:hover,a:hover{color:var(--text);border-color:var(--text)}
+option,select{background:#172022}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+a{font-size:14px;text-underline-offset:.22em}
+.lead{display:grid;grid-template-columns:1fr 1.88fr;gap:2.6vw;align-items:center;padding:30px 0 22px}
+.intro p{font-size:clamp(16px,1.4vw,19px);margin:15px 0 24px;line-height:1.52;max-width:32ch}
+.saves{justify-content:flex-start;flex-wrap:wrap;gap:20px;margin-top:17px}
+.tools{justify-content:flex-start;flex-wrap:wrap;gap:8px}
+#trace{background:var(--ivory);border-color:var(--ivory);color:#192126;min-width:138px;font-weight:600}
+#trace:before{content:'▶';font-size:11px;margin-right:9px}
+#trace[data-active]:before{content:'■'}
+#ink[aria-pressed=true]{color:var(--ivory);border-color:var(--ivory)}
+#stage{width:100%;max-height:42vh;min-height:225px;display:block;overflow:visible}
+.reading{font:italic 19px/1.25 var(--serif);color:var(--muted);text-align:center;min-height:1.25em}
+section{border-top:1px solid var(--rule)}
+.controls{padding:19px 0 21px;display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr auto;gap:1.6vw}
+.controls label{display:grid;gap:9px;min-width:0}
+.controls .eyebrow,.key,dt{color:var(--muted)}
+.controls select{width:100%}
+#reset{align-self:end}
+#collapse{width:100%;margin:0;height:40px}
+output{color:var(--gold);letter-spacing:0;font-variant-numeric:tabular-nums}
+.score{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.beat{min-width:0;white-space:normal;font-size:15px;border-radius:0;padding:14px 0;background:transparent;border:0;border-block:1px solid var(--rule);color:var(--muted)}
+.beat strong{font:normal 26px/1 var(--serif);color:var(--text)}
+.beat span{display:block;margin-top:7px;font-size:14px;font-variant-numeric:tabular-nums}
+.beat[aria-pressed=true]{border-color:var(--gold);background:#1d2221}
+.beat[aria-pressed=true] strong{color:var(--gold)}
+.key{padding:14px 0 22px;font-size:14px}
+#angle{text-align:right;flex-shrink:0;color:var(--green)}
+.pieces{display:grid;grid-template-columns:1fr 1fr}
+.pieces article{padding:20px 6% 28px 0;min-width:0}
+.pieces article+article{border-left:1px solid var(--rule);padding-inline:6% 0}
+.mark{height:202px;padding:15px 0 25px;display:grid;place-items:center}
+.mark svg{display:block;max-width:100%;height:160px}
+.pieces h2{display:flex;align-items:center;gap:14px}
+.pieces p{margin-top:12px;min-height:4.7em}
+.sample{border-top:1px solid var(--rule);margin-top:20px;padding-top:16px;display:flex;gap:10px;align-items:center;letter-spacing:-.035em;font-size:19px;font-weight:640}
+.sample span{display:flex;align-items:center}
+.sample svg{width:38px;height:33px}
+.sample .tiny{margin-left:auto;background:#080e0f;border-radius:6px;padding:8px}
+.sample .tiny svg{width:16px;height:16px}
+details{border-block:1px solid var(--rule)}
+details+details{border-top:0}
+summary{color:var(--green);padding:20px 0;cursor:pointer}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:3vw;padding:4px 0 27px}
+dt{color:var(--gold);margin:10px 0 4px}
+#then{display:flex;align-items:center;justify-content:center;min-height:155px}
+#then svg{width:220px;height:180px}
+#previous label{display:flex;align-items:center;justify-content:center;gap:16px}
+.explain p+p{margin-top:14px}
+footer{flex-wrap:wrap;gap:10px}
+footer a{font-size:inherit}
+@media(max-width:850px){
+.lead{grid-template-columns:1fr 1.45fr}
+.controls{grid-template-columns:repeat(3,1fr);gap:15px}
+.controls label:nth-child(4){grid-column:span 2}
+#stage{min-height:0}
+.key,.reading{font-size:14px}
+.pieces p{min-height:6em}
+}
+@media(max-width:650px){
+body{padding-inline:5vw}
+header{padding:16px 0}
+header .pair{font-size:14px;gap:7px}
+header .eyebrow{font-size:9px;letter-spacing:.08em}
+.lead{display:flex;flex-direction:column;gap:0;padding:16px 0 12px}
+.intro{display:contents}
+h1{font-size:44px;align-self:flex-start}
+.intro p{margin:8px 0;max-width:none;font-size:15px;line-height:1.38;align-self:flex-start}
+.lead figure{width:100%;padding:8px 0}
+#stage{max-height:30vh}
+.tools{order:1;margin:6px 0 0;width:100%}
+#trace{flex:1}
+.intro .saves{order:2;margin-top:12px}
+.controls{gap:10px 7px;padding:14px 0 10px}
+.controls label{gap:4px}
+.controls .eyebrow{letter-spacing:.07em;font-size:10px}
+select,button{font-size:14px;padding-inline:10px}
+.score{gap:4px}
+.beat{padding:12px 0}
+.beat strong{font-size:21px}
+.beat span{font-size:12px;letter-spacing:-.04em}
+.key{align-items:start;font-size:13px;gap:8px;padding:10px 0 14px}
+.pieces,.explain{display:block}
+.pieces article,.pieces article+article{border-left:0;padding:10px 0 22px}
+.pieces article+article{border-top:1px solid var(--rule)}
+.pieces p{min-height:0;font-size:15px}
+.mark{height:145px;padding:10px 0 14px}
+.mark svg{height:120px}
+.explain p{margin-top:18px}
+#previous{padding-bottom:12px}
+footer{font-size:13px}
+}
+@media(max-width:370px){header .eyebrow{display:none}.beat span{font-size:10px}select{padding-inline:6px}.controls .eyebrow{font-size:9px}.tools{gap:5px}.reading{font-size:13px}.key{flex-direction:column}}
+
+:root{--ground:#0e1218;--gold:#f6f3ea;--green:#d6dfef;--ivory:#f6f3ea;--panel:#171f28;--accent:#c5a0ff}
+html.paper{color-scheme:light;--ground:#f9f6ec;--text:#171717;--muted:#56544f;--rule:#c8c4b8;--green:#2b444d;--gold:#272323;--ivory:#1b1a18;--panel:#f1ede4}
+option,select,.tiny{background:var(--panel)}
+#trace,.beat[aria-pressed=true],#models [aria-pressed=true],#play{background:var(--ivory);color:var(--ground)}
+#trace,.beat[aria-pressed=true] strong,.beat[aria-pressed=true] span{color:var(--ground)}
+#trace{background:transparent;color:var(--text);border-color:var(--rule)}
+#models{display:flex;border:1px solid var(--rule);padding:2px;border-radius:999px}
+#models button{min-height:34px;border:0;padding:4px 14px}
+#models+select{min-width:108px}
+.tools+.tools{margin-top:10px}
+#keys{padding:16px 0}
+.keyhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#keyname{font-weight:650}
+#keyinfo{font-size:14px;color:var(--muted);margin-left:auto}
+#keyshelf{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
+#keyshelf button{display:grid;place-items:center;gap:7px;min-width:0;padding:2px 0;border:0;border-radius:0;color:var(--muted)}
+#keyshelf button::before{content:'';height:23px;width:100%;background:var(--swatch);border-radius:2px}
+#keyshelf button[aria-pressed=true]{color:var(--text);font-weight:750}
+#keyshelf button[aria-pressed=true]::before{outline:1px solid var(--text);outline-offset:3px}
+#keyshelf button:hover::before{transform:translateY(-3px)}
+#player{padding:14px 0 18px}
+#player .songline{margin-bottom:10px;font-size:14px;flex-wrap:wrap;gap:6px 12px}
+#status{font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#heard{margin-right:auto}
+#demo,#file{padding:0;border:0;min-height:0;text-decoration:underline;text-underline-offset:4px;color:var(--green);cursor:pointer}
+#file{position:relative;overflow:hidden;padding:4px 0}
+#file:focus-within{outline:2px solid var(--text)}
+#song{opacity:0;position:absolute;inset:0;width:100%}
+#seek{margin:0;flex:1;min-width:0;accent-color:var(--accent)}
+#stamp{font-size:13px;font-variant-numeric:tabular-nums}
+#play,#mute{min-width:84px}
+.sample .tiny{background:var(--panel)}
+#colors .explain{align-items:center}
+#wheel{max-width:380px;margin:auto}
+#wheel svg{display:block;width:100%}
+#how b,#colors b{color:var(--text)}
+.beat span i{display:inline-block;font-style:normal;margin:0 3px;border-bottom:3px solid var(--note);padding:0 1px 2px}
+#stage{max-height:390px}
+.lead{padding:20px 0}
+.saves{margin-top:14px}
+.intro p{margin:12px 0 18px}
+.eyebrow{font-size:10px}
+@media(max-width:850px){#models+select{min-width:0}.tools{gap:6px}.tools button,.tools select{padding-inline:11px}}
+@media(max-width:650px){
+.lead{padding-top:13px}
+h1{font-size:36px}
+.intro p{margin:6px 0 0;font-size:14px}
+.lead figure{padding:5px 0}
+#stage{max-height:25vh}
+.tools{gap:8px;justify-content:center;margin-top:6px}
+.tools+.tools{margin-top:7px}
+.tools #trace,#models+select{flex:1}
+#models{flex:1.33}
+#models button{flex:1}
+#ink{flex:.66}
+#keys{padding:11px 0 6px}
+.keyhead{gap:8px;margin-bottom:9px;font-size:14px}
+#keyinfo{font-size:11px;max-width:60%;text-align:right}
+#keyshelf{gap:4px}
+#keyshelf button{font-size:13px;gap:4px}
+#keyshelf button::before{height:18px}
+#keyshelf button[aria-pressed=true]::before{outline-offset:1px}
+#player .songline{font-size:12px;gap:4px 9px}
+#player{padding:9px 0 11px}
+#player .row{gap:8px}
+#player .songline{margin-bottom:6px}
+#play,#mute{padding-inline:9px;min-width:57px;font-size:13px}
+#heard{font-size:11px}
+#stamp{font-size:11px}
+.beat span i{margin:0 1px}
+.beat span{overflow-wrap:anywhere}
+}
+.saves{gap:10px 16px}
+#heard{font-variant-numeric:tabular-nums}
+#heard:not(:empty)::before{content:'';display:inline-block;width:9px;height:9px;border-radius:100%;background:var(--hit);margin-right:4px}
+#player .songline{min-height:29px}
+#ink[aria-pressed=true]{color:var(--ground);background:var(--text)}
+#player #status{min-width:0;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:650px){.saves{gap:10px 13px}.saves a{font-size:13px}#heard{font-size:10px}#player .songline{gap:4px 6px}}
+#comparisons{padding:16px 0}
+#comparisons .keyhead{justify-content:space-between;color:var(--muted);font-size:13px}
+#comparisons .eyebrow{color:var(--text)}
+#proofs{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw}
+#proofs button{display:flex;flex-direction:column;align-items:start;text-align:left;white-space:normal;padding:16px 18px 13px;border:1px solid var(--rule);border-radius:9px}
+#proofs button:is(:hover,[aria-pressed=true]){border-color:var(--text)}
+#proofs button[aria-pressed=true] strong:after{content:' ✓';color:var(--accent)}
+.proof{width:100%}
+.proof svg{height:clamp(84px,10.8vw,133px);width:100%;display:block;margin:2px 0 14px}
+#proofs button strong{font-size:16px;font-weight:600}
+#proofs button span:last-child{font-size:13px;color:var(--muted)}
+#wheel{max-width:480px}
+#shared{margin:12px 0}
+h1{font-size:clamp(39px,4.6vw,65px)}
+#stage{scroll-margin-top:14px}
+@media(max-width:850px){#proofs button{padding:10px}#models+select{padding-inline:8px}.lead .tools{gap:6px}}
+@media(max-width:650px){
+h1{font-size:35px}
+#comparisons{padding:12px 0}
+#comparisons .keyhead{font-size:11px;gap:10px;flex-wrap:wrap}
+#proofs{grid-template-columns:1fr;gap:7px}
+#proofs button{display:grid;align-items:center;grid-template-columns:48% 1fr;gap:1px 12px}
+#proofs .proof{grid-row:span 2}
+#proofs button strong{font-size:15px;align-self:end}
+#proofs button span:last-child{font-size:12px;align-self:start;line-height:1.35}
+.proof svg{height:auto;margin:0}
+#models+select{width:44%}
+#shared{margin-bottom:18px}
+#keyshelf button::before{height:22px}
+}
+.tuneHue{margin:7px auto 0;max-width:420px;display:flex;gap:10px;font-size:13px;align-items:center;color:var(--muted)}
+#degrees{font-variant-numeric:tabular-nums;text-align:right;width:4ch}
+#hue{margin:0;flex:1;min-width:0;height:26px;accent-color:var(--base)}
+@media(max-width:650px){.tuneHue{font-size:12px;margin-top:4px}}
+#allkeys{margin-top:9px;border:none}
+#allkeys summary{padding:10px 0 2px;letter-spacing:.1em;font-size:10px;line-height:22px}
+#matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+#matrix button{font-size:13px;text-align:left;border-color:var(--rule);border-radius:8px;padding:12px;min-width:0}
+#matrix button:is(:hover,[aria-pressed=true]){border-color:var(--text)}
+#matrix svg{display:block;margin:8px auto;max-height:112px;width:100%}
+#matrix .row{padding-top:4px;line-height:1.3}
+#matrix i{flex:1}
+#matrix b{display:flex;border-radius:2px;overflow:hidden;width:44%;height:10px}
+@media(max-width:850px){#matrix{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:570px){#matrix{grid-template-columns:repeat(2,1fr);gap:6px}#matrix button{padding:8px}#matrix .row{gap:4px}}
+#trio{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.6vw,35px);margin:12px 0 7px;font-size:13px;color:var(--muted)}
+#trio span{display:flex;align-items:center;gap:5px}
+#trio b{color:var(--text)}
+#trio i{display:block;width:25px;height:14px;margin-right:2px;border-radius:2px}
+#trio span:first-child i{width:42px}
+#caption{font-size:16px}
+#stage{overflow:hidden;border-radius:5px;max-height:360px;min-height:0}
+.both #stage{border:1px solid var(--rule)}
+.both .proof svg,.both #matrix svg{border-radius:4px;overflow:hidden}
+.both .pieces article+article{--text:#171717;--green:#2b444d;--muted:#56544f;--rule:#c8c4b8;--panel:#f1ede4;background:#f9f6ec;color:var(--text);padding-inline:6%}
+#models button{padding-inline:10px}
+#trace{min-width:0}
+#voices[aria-pressed=true]{color:var(--ground);background:var(--text)}
+#voices:disabled{opacity:.45}
+.tools button,.tools select{padding-inline:12px}
+#models+select{max-width:155px}
+.saves{gap:8px 12px}
+@media(max-width:650px){
+#stage{max-height:26vh}
+#trio{font-size:12px;margin:8px 0 4px}
+#trio i{width:19px}
+#trio span:first-child i{width:27px}
+#trio span{gap:3px}
+#caption{font-size:14px}
+#models button{padding-inline:7px}
+#models+select{flex:1;width:40%;min-width:0}
+.tools button,.tools select{font-size:13px;padding-inline:9px}
+.tools #trace{flex:1}
+#models{flex:1.35}
+#ink{flex:.8}
+#voices{flex:1}
+.saves a{font-size:12px}
+}
+@media(max-width:370px){.tools button,.tools select{font-size:12px}#models button{padding-inline:4px}.tools button,.tools select{padding-inline:6px}.saves{gap:9px}#trio{font-size:11px}}
+#stage{margin-inline:auto;max-width:654px;height:auto;aspect-ratio:198/109}
+.both #stage,.both .proof svg,.both #matrix svg{background:linear-gradient(90deg,#0e1218 50%,#f9f6ec 50%)}
+.both .proof svg,.both #matrix svg{width:auto;max-width:100%;margin-inline:auto;aspect-ratio:202/106}
+.both #matrix svg{width:100%;max-width:210px}
+@media(max-width:650px){#stage{max-width:47vh}.both .proof svg{width:100%}}
+#trio[hidden]{display:none}
+</style>
+<header><div class="pair"><span class="gold">Mode Collapse</span> × <span class="green">Stray Signals</span></div><a href="../index.html#study=Light+%26+Ink">Try custom inks ↗</a></header>
+<main>
+<div class="lead">
+<div class="intro"><h1>Light &amp; Ink</h1>
+<p id="guide">Mode Collapse in light. Stray Signals in ink. All three voices meet on the tonic.</p>
+<div class="tools"><div id="models" role="group" aria-label="Color model"><button id="rgb">RGB</button><button id="both" aria-pressed="true">Light + ink</button><button id="cmyk">CMYK</button></div><select id="style" aria-label="Palette"><option value="duet">Two inks</option></select></div>
+<div class="tools"><button id="voices" aria-pressed="true">Hold voices</button><button id="trace">Trace</button><button id="ink" aria-pressed="false">One ink</button></div>
+<div class="saves"><a id="pair">Save SVG</a><a id="pairpdf" hidden>CMYK PDF</a></div>
+</div>
+<figure><svg id="stage" role="img" aria-label="Three voices converge on a dot. Three pens unfurl into an S." viewBox="-116 -87 198 109"></svg>
+<div id="trio" aria-label="Opening chord colors"></div><figcaption class="reading" id="caption"></figcaption></figure>
+</div>
+<section id="keys">
+<div class="keyhead"><span class="eyebrow">Tonic</span><span id="keyname"></span><span id="keyinfo">Choose a key to transpose the colors.</span></div>
+<div id="keyshelf" role="group" aria-label="Tonic in order of fifths"></div>
+<label class="tuneHue"><span>Hue of A</span><input id="hue" type="range" min="0" max="359" value="78"><output id="degrees" for="hue">78°</output></label>
+</section>
+<section id="player" aria-label="Music">
+<div class="row songline"><strong id="status">Mode Collapse</strong><span id="heard"></span><button id="demo" hidden>Back to tune</button><label id="file">Open audio<input id="song" type="file" accept="audio/*"></label></div>
+<div class="row"><button id="play" disabled>Play</button><input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="Music time" disabled><span id="stamp">0:00</span><button id="mute" aria-pressed="false">Mute</button></div>
+</section>
+<section id="comparisons" aria-label="Palette comparison">
+<div class="keyhead"><span class="eyebrow">Same score, six palettes</span><span>Tap a still to use its palette.</span></div>
+<div id="proofs"></div>
+<details id="allkeys"><summary>Compare all twelve keys</summary>
+<div id="matrix"></div>
+</details>
+</section>
+<section class="controls"  aria-label="Change the score">
+<label><span class="eyebrow">First chord</span><select id="home"><option value="3">i · Minor</option><option value="4">I · Major</option></select></label>
+<label><span class="eyebrow">Second root</span><select id="leap"><option value="6">E♭ · +6</option><option value="7" selected>E · +7</option><option value="8">F · +8</option></select></label>
+<label><span class="eyebrow">Second chord</span><select id="away"><option value="4">Major</option><option value="3">Minor</option></select></label>
+<label><span class="row eyebrow">Collapse <output id="level" for="collapse">0%</output></span><input type="range" min="0" max="100" value="0" id="collapse"></label>
+<button id="reset">Reset</button>
+</section>
+<div class="score" id="notes" role="group" aria-label="Inspect each chord"></div>
+<div class="key"><span>Tap a chord to find the same notes in both marks.</span><span id="angle"></span></div>
+<section class="pieces">
+<article><div class="mark" id="soloM"></div>
+<h2 class="gold">Mode Collapse</h2>
+<p>Read from left to right. Time runs across the page and higher pitches sit higher up. Three voices rise and fall twice, then settle on the same note.</p>
+<div class="sample"><span id="badgeM"></span>Mode Collapse<span class="tiny" id="tinyM"></span></div>
+<div class="saves"><a id="m">Save SVG</a><a id="ms">Small SVG</a><a id="mpdf" hidden>CMYK PDF</a></div></article>
+<article><div class="mark" id="soloS"></div>
+<h2 class="green">Stray Signals</h2>
+<p>Start at the dot. Each semitone between the roots adds 30° to the pen’s turn. The pen bends one way, then the other. The gaps between voices set the gaps between strokes.</p>
+<div class="sample"><span id="badgeS"></span>Stray Signals<span class="tiny" id="tinyS"></span></div>
+<div class="saves"><a id="s">Save SVG</a><a id="ss">Small SVG</a><a id="spdf" hidden>CMYK PDF</a></div></article>
+</section>
+<details id="colors"><summary>How the chords choose colors</summary>
+<div class="explain"><figure><div id="wheel"></div><figcaption class="reading" id="shared"></figcaption></figure>
+<div>
+<p>The key moves around the circle of fifths. The hue of A sets the starting angle. Each step from A to E to B turns the whole palette another 30°. Try moving one step, then six.</p>
+<p>Inside a key, the notes sit on a <b>Tonnetz</b>. Read the middle row in fifths. A major third sits above each pair and a minor third below it. The bright triangles show the two written chords in root position. Rings mark common tones. Tap a chord above to see its three positions on both letters.</p>
+<p><b>Triad</b>, <b>Split complement</b> and <b>Quarter turns</b> give the opening root the primary color, with accents 120°, 150° or 90° to either side. The three colors repeat across the Tonnetz. Each of the two chords gets one of each. The shared dot always takes the tonic.</p>
+<p><b>Hold voices</b> keeps each line in its opening color until the voices meet. Played notes still travel through the lines. Turn it off to follow the notes as they trade colors between lines. The Tonnetz shows the pitch colors. The score underlines show the written colors before collapse or playback.</p>
+<p><b>Split accents</b> gives the two rows of thirds contrasting hues. <b>Analogous</b> keeps thirds between their neighbors in hue. <b>Tonal</b> narrows the range to 8° per fifth. <b>Two inks</b> and <b>One ink</b> hold still.</p>
+<p><b>Light + ink</b> places the M on a dark field and the S on warm paper. The two halves of the dot show the same tonic in RGB and CMYK. The SVG previews both on screen. The PDF keeps the two color spaces separate.</p>
+<p><b>Play</b> sends the notes through both marks. Each chord colors three lines at once. The bass and lead travel along the outside lines. Pause to save a frame. Changing the tonic transposes the demo. Other score edits change only the drawing.</p>
+<p><b>Open audio</b> keeps the recording on your device. Its pitches are estimates. A detected chord supplies one pitch on the middle line. Choose the key yourself.</p>
+</div></div>
+</details>
+<details id="how"><summary>How the two drawings share a score</summary>
+<div class="explain">
+<div><p>In the opening sixteen bars of <i>Mode Collapse</i>, the harmony moves from A minor to E major and back, twice. We take the chords in four equal spans, stack each in root position and add a final A for the logo. The mark shows the shape of that harmony. The arrangement and final note are choices for this study.</p>
+<p>The M’s curves glide between notes with half a cosine wave per move. The full height of a semitone is the same everywhere. Try changing A minor to A major. C rises to C♯ in the first and third columns. The corresponding stroke on the S shifts too.</p></div>
+<div><p>Imagine a circle with twelve evenly spaced pitches. From A up to E is seven steps, so the pen turns 210° across the first half of the S and unwinds 210° across the second. The pen reads the score backwards. Its three tips spread out by the same intervals you see on the M. We stretch and slant the result to make the letter.</p>
+<p><b>Collapse</b> pulls each chord’s outer notes toward its middle one. Halfway there, the intervals are half as wide. At 100% a single line goes in and a single line comes out. The small icons use the two outside voices.</p></div>
+</div>
+</details>
+<details id="previous"><summary>Original Unison · what did the scales change?</summary>
+<div class="explain"><div>
+<div id="then"></div>
+<label>Scale <select id="mode"><option>Natural minor</option><option>Raised seventh</option><option>Dorian</option><option>Major</option></select></label></div>
+<div><p>The old sketch starts from a hand-shaped M. Its scale names refer to three adjustments, measured in a 100-unit square. Compare each to A natural minor.</p>
+<dl><dt>Raised seventh</dt><dd>G becomes G♯. The second crest rises 5 units.</dd><dt>Dorian</dt><dd>F becomes F♯. The dot rises 4 units.</dd><dt>Major</dt><dd>Both changes happen, and C becomes C♯. The valley between the crests rises 6 units.</dd></dl>
+</div></div>
+</details>
+</main>
+<footer><span>Extended performance and opening chords from <a href="https://github.com/ragesoss/mode-collapse/blob/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes/mode-collapse.json">Mode Collapse</a> by Sage Ross · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span><span>Variations by Mode Collapse · <a href="https://github.com/ragesoss/stray-signals/blob/v0.17.0/design/unison/palette.js">Color rules</a></span></footer>
+<script>/*!
+BSD 2-Clause License
+
+Copyright (c) 2026, Sage Ross and Stray Signals contributors
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+*/
+const tune = {"name":"Mode Collapse","credit":"Composed by Sage Ross","beats":96,"metre":3,"tempo":150,"chords":[[0,12,[9,0,4]],[12,12,[4,8,11]],[24,12,[9,0,4]],[36,12,[4,8,11]],[48,12,[2,5,9]],[60,12,[9,0,4]],[72,12,[2,5,9]],[84,6,[4,8,11]],[90,6,[4,8,11,2]]],"notes":[["0",0,6,45],
+["6",6,0.5,45],
+["6.5",6.5,0.5,47],
+["7",7,0.5,48],
+["7.5",7.5,0.5,45],
+["8",8,0.5,47],
+["8.5",8.5,0.5,48],
+["9",9,0.5,45],
+["9.5",9.5,0.5,47],
+["10",10,0.5,48],
+["10.5",10.5,0.5,45],
+["11",11,0.5,47],
+["11.5",11.5,0.5,48],
+["12",12,5,52],
+["17",17,1,53],
+["18",18,5,52],
+["23",23,1,52],
+["24",24,4,45],
+["28",28,1,47],
+["29",29,1,48],
+["30",30,0.5,45],
+["30.5",30.5,0.5,47],
+["31",31,0.5,48],
+["31.5",31.5,0.5,45],
+["32",32,0.5,47],
+["32.5",32.5,0.5,48],
+["33",33,0.5,45],
+["33.5",33.5,0.5,47],
+["34",34,0.5,48],
+["34.5",34.5,0.5,45],
+["35",35,0.5,47],
+["35.5",35.5,0.5,48],
+["36",36,5,52],
+["41",41,0.5,52],
+["41.5",41.5,0.5,53],
+["42",42,5,52],
+["47",47,1,52],
+["48",48,4,50],
+["52",52,1,52],
+["53",53,1,53],
+["54",54,0.5,50],
+["54.5",54.5,0.5,52],
+["55",55,0.5,53],
+["55.5",55.5,0.5,50],
+["56",56,0.5,52],
+["56.5",56.5,0.5,53],
+["57",57,0.5,50],
+["57.5",57.5,0.5,52],
+["58",58,0.5,53],
+["58.5",58.5,0.5,50],
+["59",59,0.5,52],
+["59.5",59.5,0.5,53],
+["60",60,4,45],
+["64",64,1,47],
+["65",65,1,48],
+["66",66,0.5,45],
+["66.5",66.5,0.5,47],
+["67",67,0.5,48],
+["67.5",67.5,0.5,45],
+["68",68,0.5,47],
+["68.5",68.5,0.5,48],
+["69",69,0.5,45],
+["69.5",69.5,0.5,47],
+["70",70,0.5,48],
+["70.5",70.5,0.5,45],
+["71",71,0.5,47],
+["71.5",71.5,0.5,48],
+["72",72,4,50],
+["76",76,1,52],
+["77",77,1,53],
+["78",78,0.5,50],
+["78.5",78.5,0.5,52],
+["79",79,0.5,53],
+["79.5",79.5,0.5,50],
+["80",80,0.5,52],
+["80.5",80.5,0.5,53],
+["81",81,0.5,50],
+["81.5",81.5,0.5,52],
+["82",82,0.5,53],
+["82.5",82.5,0.5,50],
+["83",83,0.5,52],
+["83.5",83.5,0.5,53],
+["84",84,4,52],
+["88",88,1,56],
+["89",89,1,59],
+["90",90,6,64]],"steps":[["rhythm","A and B, bar 11, delay a note by a quarter beat",["7","7.5","31","31.5","67","67.5"],[["7",7,0.75,48],
+["7.5",7.75,0.25,45],
+["31",31,0.75,48],
+["31.5",31.75,0.25,45],
+["67",67,0.75,48],
+["67.5",67.75,0.25,45]]],
+["rhythm","A and B, bar 7, move the breaks between groups",["8","9","32","33","68","69"],[["8",8,0.4375,47],
+["9",9,0.4375,45],
+["32",32,0.4375,47],
+["33",33,0.4375,45],
+["68",68,0.4375,47],
+["69",69,0.4375,45]]],
+["rhythm","A and B, bar 11, borrow a rhythm",["8","8.5","9","32","32.5","33","68","68.5","69"],[["8",8,0.71875,47],
+["8.5",8.71875,0.359375,48],
+["9",9.078125,0.359375,45],
+["32",32,0.71875,47],
+["32.5",32.71875,0.359375,48],
+["33",33.078125,0.359375,45],
+["68",68,0.71875,47],
+["68.5",68.71875,0.359375,48],
+["69",69.078125,0.359375,45]]],
+["rhythm","B, bar 11, change subdivision",["55","55.5","56","79","79.5","80"],[["55",55,0.75,53],
+["55.5",55.75,0.375,50],
+["56",56.125,0.375,52],
+["79",79,0.75,53],
+["79.5",79.75,0.375,50],
+["80",80.125,0.375,52]]],
+["count","B, bar 4, carve a note out of a hold",["57","81"],[["57",57,0.25,50],
+["57.25:152756399",57.25,0.25,52],
+["81",81,0.25,50],
+["81.25:152756399",81.25,0.25,52]]],
+["rhythm","A and B, bar 3, leave a rest",["6","30","66"],[["6",6,0.25,45],
+["30",30,0.25,45],
+["66",66,0.25,45]]],
+["rhythm","A and B, bar 8, change subdivision",["9","9.5","10","33","33.5","34","69","69.5","70"],[["9",9.078125,0.473958,45],
+["9.5",9.552083,0.473959,47],
+["10",10.026042,0.473958,48],
+["33",33.078125,0.473958,45],
+["33.5",33.552083,0.473959,47],
+["34",34.026042,0.473958,48],
+["69",69.078125,0.473958,45],
+["69.5",69.552083,0.473959,47],
+["70",70.026042,0.473958,48]]],
+["pitch","A and B, bar 12, narrow an interval",["10.5","34.5","70.5"],[["10.5",10.5,0.5,46],
+["34.5",34.5,0.5,46],
+["70.5",70.5,0.5,46]]],
+["pitch","B, bar 3, exchange two pitches",["54.5","55","78.5","79"],[["54.5",54.5,0.5,53],
+["55",55,0.75,52],
+["78.5",78.5,0.5,53],
+["79",79,0.75,52]]],
+["pitch","B, bar 12, widen an interval",["58","82"],[["58",58,0.5,54],
+["82",82,0.5,54]]],
+["pitch","A and B, bar 12, move a semitone down",["9.5","33.5","69.5"],[["9.5",9.552083,0.473959,46],
+["33.5",33.552083,0.473959,46],
+["69.5",69.552083,0.473959,46]]],
+["figure","B, bar 12, change the approach",["58","82"],[["58",58,0.5,48],
+["82",82,0.5,48]]],
+["figure","B, bar 4, sequence a motif",["57.5","58","58.5","59","81.5","82","82.5","83"],[["57.5",57.5,0.375,51],
+["58",57.875,0.5,52],
+["58.5",58.375,0.25,49],
+["59",58.625,0.25,51],
+["81.5",81.5,0.375,51],
+["82",81.875,0.5,52],
+["82.5",82.375,0.25,49],
+["83",82.625,0.25,51]]],
+["rhythm","B, bar 12, play a short note then a long one",["57","57.25:152756399","81","81.25:152756399"],[["57",57,0.125,50],
+["57.25:152756399",57.125,0.375,52],
+["81",81,0.125,50],
+["81.25:152756399",81.125,0.375,52]]],
+["figure","A and B, bar 12, extend a motif",["10.5","34.5","70.5"],[["10.5",10.5,0.25,46],
+["10.75:428773966",10.75,0.25,47],
+["34.5",34.5,0.25,46],
+["34.75:428773966",34.75,0.25,47],
+["70.5",70.5,0.25,46],
+["70.75:428773966",70.75,0.25,47]]],
+["rhythm","B, bar 4, fill a rest",["59","83"],[["59",58.625,0.875,51],
+["83",82.625,0.875,51]]],
+["pitch","A and B, bar 7, narrow an interval",["8","32","68"],[["8",8,0.71875,46],
+["32",32,0.71875,46],
+["68",68,0.71875,46]]],
+["pitch","B, bar 11, move an octave up",["56.5","57","80.5","81"],[["56.5",56.5,0.5,65],
+["57",57,0.125,62],
+["80.5",80.5,0.5,65],
+["81",81,0.125,62]]],
+["pitch","A and B, bar 12, transpose a figure",["9","9.5","10","10.5","33","33.5","34","34.5","69","69.5","70","70.5"],[["9",9.078125,0.473958,46],
+["9.5",9.552083,0.473959,47],
+["10",10.026042,0.473958,49],
+["10.5",10.5,0.25,47],
+["33",33.078125,0.473958,46],
+["33.5",33.552083,0.473959,47],
+["34",34.026042,0.473958,49],
+["34.5",34.5,0.25,47],
+["69",69.078125,0.473958,46],
+["69.5",69.552083,0.473959,47],
+["70",70.026042,0.473958,49],
+["70.5",70.5,0.25,47]]],
+["count","B, bar 4, split a held note into two",["59","83"],[["59",58.625,0.4375,51],
+["59.0625:638875866",59.0625,0.4375,51],
+["83",82.625,0.4375,51],
+["83.0625:638875866",83.0625,0.4375,51]]],
+["figure","B, bar 4, reverse a figure",["58","58.5","82","82.5"],[["58",57.875,0.25,49],
+["58.5",58.125,0.5,52],
+["82",81.875,0.25,49],
+["82.5",82.125,0.5,52]]],
+["figure","A and B, bar 8, borrow a motif",["9.5","10","33.5","34","69.5","70"],[["9.5",9.552083,0.379167,47],
+["10",9.93125,0.56875,49],
+["33.5",33.552083,0.379167,47],
+["34",33.93125,0.56875,49],
+["69.5",69.552083,0.379167,47],
+["70",69.93125,0.56875,49]]],
+["figure","A and B, bar 8, sequence a motif",["9.5","10","33.5","34","69.5","70"],[["9.5",9.552083,0.359375,50],
+["10",9.911458,0.473958,48],
+["33.5",33.552083,0.359375,50],
+["34",33.911458,0.473958,48],
+["69.5",69.552083,0.359375,50],
+["70",69.911458,0.473958,48]]],
+["rhythm","A and B, bar 11, compress a figure",["6.5","7","7.5","30.5","31","31.5","66.5","67","67.5"],[["6.5",6.5,0.25,47],
+["7",6.75,0.375,48],
+["7.5",7.125,0.125,45],
+["30.5",30.5,0.25,47],
+["31",30.75,0.375,48],
+["31.5",31.125,0.125,45],
+["66.5",66.5,0.25,47],
+["67",66.75,0.375,48],
+["67.5",67.125,0.125,45]]],
+["pitch","A and B, bar 4, repeat a pitch",["10","34","70"],[["10",9.911458,0.473958,50],
+["34",33.911458,0.473958,50],
+["70",69.911458,0.473958,50]]],
+["rhythm","A and B, bar 11, shift a figure in time",["6.5","7","7.5","30.5","31","31.5","66.5","67","67.5"],[["6.5",6.5625,0.25,47],
+["7",6.8125,0.375,48],
+["7.5",7.1875,0.125,45],
+["30.5",30.5625,0.25,47],
+["31",30.8125,0.375,48],
+["31.5",31.1875,0.125,45],
+["66.5",66.5625,0.25,47],
+["67",66.8125,0.375,48],
+["67.5",67.1875,0.125,45]]],
+["rhythm","B, bar 4, borrow a rhythm",["58","58.5","59","82","82.5","83"],[["58",57.875,0.549916,49],
+["58.5",58.424916,0.274958,52],
+["59",58.699874,0.362626,51],
+["82",81.875,0.549916,49],
+["82.5",82.424916,0.274958,52],
+["83",82.699874,0.362626,51]]],
+["pitch","A and B, bar 8, move an octave down",["10.75:428773966","34.75:428773966","70.75:428773966"],[["10.75:428773966",10.75,0.25,35],
+["34.75:428773966",34.75,0.25,35],
+["70.75:428773966",70.75,0.25,35]]],
+["figure","B, bar 4, find another route",["59","59.0625:638875866","83","83.0625:638875866"],[["59",58.699874,0.362626,53],
+["59.0625:638875866",59.0625,0.4375,53],
+["83",82.699874,0.362626,53],
+["83.0625:638875866",83.0625,0.4375,53]]],
+["figure","A and B, bar 8, truncate a motif",["10.5","10.75:428773966","34.5","34.75:428773966","70.5","70.75:428773966"],[["10.5",10.5,0.5,47],
+["34.5",34.5,0.5,47],
+["70.5",70.5,0.5,47]]],
+["count","B, bar 12, join repeated notes",["59","59.0625:638875866","83","83.0625:638875866"],[["59",58.699874,0.800126,53],
+["83",82.699874,0.800126,53]]],
+["pitch","A and B, bar 7, invert a figure",["9","9.5","33","33.5","69","69.5"],[["9",9.078125,0.473958,50],
+["9.5",9.552083,0.359375,46],
+["33",33.078125,0.473958,50],
+["33.5",33.552083,0.359375,46],
+["69",69.078125,0.473958,50],
+["69.5",69.552083,0.359375,46]]],
+["rhythm","A and B, bar 7, stretch a figure",["7","7.5","31","31.5","67","67.5"],[["7",6.8125,0.5625,48],
+["7.5",7.375,0.1875,45],
+["31",30.8125,0.5625,48],
+["31.5",31.375,0.1875,45],
+["67",66.8125,0.5625,48],
+["67.5",67.375,0.1875,45]]],
+["rhythm","A and B, bar 4, leave a rest",["10","34","70"],[["10",9.911458,0.348959,50],
+["34",33.911458,0.348959,50],
+["70",69.911458,0.348959,50]]],
+["rhythm","A, bar 6, leave a rest",["17"],[["17",17,0.5,53]]],
+["count","A and B, bar 8, join repeated notes",["10.5","11","34.5","35","70.5","71"],[["10.5",10.5,1,47],
+["34.5",34.5,1,47],
+["70.5",70.5,1,47]]],
+["figure","B, bar 14, reverse a figure",["88","89"],[["88",88,1,59],
+["89",89,1,56]]],
+["count","A, bar 13, join repeated notes",["36","41"],[["36",36,5.5,52]]],
+["pitch","A and B, bar 7, move a semitone up",["7","31","67"],[["7",6.8125,0.5625,49],
+["31",30.8125,0.5625,49],
+["67",66.8125,0.5625,49]]],
+["count","A and B, bar 11, bring in the next note",["7","7.5","31","31.5","67","67.5"],[["7.5",6.8125,0.75,45],
+["31.5",30.8125,0.75,45],
+["67.5",66.8125,0.75,45]]],
+["figure","A and B, bar 5, move a phrase boundary later",["12","36","72"],[["12",12,2.75,52],
+["36",36,2.75,52],
+["72",72,2.75,50]]],
+["pitch","A and B, bar 8, turn an interval",["10","34","70"],[["10",9.911458,0.348959,42],
+["34",33.911458,0.348959,42],
+["70",69.911458,0.348959,42]]],
+["count","A and B, bar 7, arpeggiate a chord",["8.5","32.5","68.5"],[["8.5",8.71875,0.119792,48],
+["8.8385:964373236",8.838542,0.119791,45],
+["8.9583:964373237",8.958333,0.119792,40],
+["32.5",32.71875,0.119792,48],
+["32.8385:964373236",32.838542,0.119791,45],
+["32.9583:964373237",32.958333,0.119792,40],
+["68.5",68.71875,0.119792,48],
+["68.8385:964373236",68.838542,0.119791,45],
+["68.9583:964373237",68.958333,0.119792,40]]],
+["count","B, bar 14, visit a neighbour and come back",["89"],[["89",89,0.333333,56],
+["89.3333:700011800",89.333333,0.333334,55],
+["89.6667:700011801",89.666667,0.333333,56]]],
+["count","A and B, bar 11, fill a rest with a motif",[],[["6.25:407379883",6.25,0.119792,48],
+["6.3698:407379884",6.369792,0.119791,45],
+["30.25:407379883",30.25,0.119792,48],
+["30.3698:407379884",30.369792,0.119791,45],
+["66.25:407379883",66.25,0.119792,48],
+["66.3698:407379884",66.369792,0.119791,45]]],
+["pitch","B, bar 12, move a scale step down",["57","81"],[["57",57,0.125,60],
+["81",81,0.125,60]]],
+["pitch","B, bar 11, transpose a figure",["54.5","55","78.5","79"],[["54.5",54.5,0.5,51],
+["55",55,0.75,50],
+["78.5",78.5,0.5,51],
+["79",79,0.75,50]]],
+["count","B, bar 11, visit a neighbour and come back",["55","79"],[["55",55,0.25,50],
+["55.25:280099173",55.25,0.25,48],
+["55.5:280099174",55.5,0.25,50],
+["79",79,0.25,50],
+["79.25:280099173",79.25,0.25,48],
+["79.5:280099174",79.5,0.25,50]]],
+["pitch","B, bar 2, turn an interval",["53","77"],[["53",53,1,51],
+["77",77,1,51]]],
+["pitch","A and B, bar 11, move an octave up",["7.5","8","31.5","32","67.5","68"],[["7.5",6.8125,0.75,57],
+["8",8,0.71875,58],
+["31.5",30.8125,0.75,57],
+["32",32,0.71875,58],
+["67.5",66.8125,0.75,57],
+["68",68,0.71875,58]]],
+["pitch","A, bar 14, exchange two pitches",["41.5","42"],[["41.5",41.5,0.5,52],
+["42",42,5,53]]],
+["rhythm","B, bar 12, move the breaks between groups",["57.25:152756399","58","81.25:152756399","82"],[["57.25:152756399",57.125,0.34375,52],
+["58",57.875,0.518666,49],
+["81.25:152756399",81.125,0.34375,52],
+["82",81.875,0.518666,49]]],
+["pitch","B, bar 10, invert a figure",["54","78"],[["54",54,0.5,52],
+["78",78,0.5,52]]],
+["pitch","B, bar 11, move a semitone up",["54.5","78.5"],[["54.5",54.5,0.5,52],
+["78.5",78.5,0.5,52]]],
+["rhythm","A and B, bar 11, fill a rest",["6.3698:407379884","30.3698:407379884","66.3698:407379884"],[["6.3698:407379884",6.369792,0.192708,45],
+["30.3698:407379884",30.369792,0.192708,45],
+["66.3698:407379884",66.369792,0.192708,45]]],
+["pitch","B, bar 4, widen an interval",["59","83"],[["59",58.699874,0.800126,56],
+["83",82.699874,0.800126,56]]],
+["rhythm","B, bar 12, fill a rest",["57.25:152756399","81.25:152756399"],[["57.25:152756399",57.125,0.375,52],
+["81.25:152756399",81.125,0.375,52]]],
+["rhythm","A and B, bar 7, bring a note forward by 0.125 beats",["6.5","7.5","30.5","31.5","66.5","67.5"],[["6.5",6.5625,0.125,47],
+["7.5",6.6875,0.875,57],
+["30.5",30.5625,0.125,47],
+["31.5",30.6875,0.875,57],
+["66.5",66.5625,0.125,47],
+["67.5",66.6875,0.875,57]]],
+["pitch","B, bar 2, move a semitone down",["52","76"],[["52",52,1,51],
+["76",76,1,51]]],
+["rhythm","B, bar 3, borrow a rhythm",["55.5:280099174","55.5","79.5:280099174","79.5"],[["55.5:280099174",55.5,0.3125,50],
+["55.5",55.8125,0.3125,50],
+["79.5:280099174",79.5,0.3125,50],
+["79.5",79.8125,0.3125,50]]],
+["pitch","B, bar 12, move an octave down",["58","58.5","59","82","82.5","83"],[["58",57.875,0.518666,37],
+["58.5",58.424916,0.274958,40],
+["59",58.699874,0.800126,44],
+["82",81.875,0.518666,37],
+["82.5",82.424916,0.274958,40],
+["83",82.699874,0.800126,44]]],
+["count","B, bar 3, simplify a run",["54.5","55","78.5","79"],[["54.5",54.5,0.75,52],
+["78.5",78.5,0.75,52]]],
+["rhythm","A and B, bar 11, compress a figure",["6.5","7.5","8","30.5","31.5","32","66.5","67.5","68"],[["6.5",6.5625,0.0625,47],
+["7.5",6.625,0.4375,57],
+["8",7.28125,0.359375,58],
+["30.5",30.5625,0.0625,47],
+["31.5",30.625,0.4375,57],
+["32",31.28125,0.359375,58],
+["66.5",66.5625,0.0625,47],
+["67.5",66.625,0.4375,57],
+["68",67.28125,0.359375,58]]],
+["rhythm","B, bar 4, bring a note forward by a quarter beat",["56.5","57","80.5","81"],[["56.5",56.5,0.25,65],
+["57",56.75,0.375,60],
+["80.5",80.5,0.25,65],
+["81",80.75,0.375,60]]],
+["pitch","B, bar 14, choose another chord tone",["89.3333:700011800"],[["89.3333:700011800",89.333333,0.333334,52]]],
+["rhythm","A and B, bar 7, borrow a rhythm",["6","6.25:407379883","6.3698:407379884","30","30.25:407379883","30.3698:407379884","66","66.25:407379883","66.3698:407379884"],[["6",6,0.160714,45],
+["6.25:407379883",6.160714,0.200893,48],
+["6.3698:407379884",6.361607,0.200893,45],
+["30",30,0.160714,45],
+["30.25:407379883",30.160714,0.200893,48],
+["30.3698:407379884",30.361607,0.200893,45],
+["66",66,0.160714,45],
+["66.25:407379883",66.160714,0.200893,48],
+["66.3698:407379884",66.361607,0.200893,45]]],
+["pitch","B, bar 14, move an octave up",["89","89.3333:700011800"],[["89",89,0.333333,68],
+["89.3333:700011800",89.333333,0.333334,64]]],
+["rhythm","B, bar 11, bring a note forward by half a beat",["53","54","77","78"],[["53",53,0.5,51],
+["54",53.5,1,52],
+["77",77,0.5,51],
+["78",77.5,1,52]]],
+["count","A, bar 14, arpeggiate a chord",["41.5"],[["41.5",41.5,0.166667,52],
+["41.6667:858126107",41.666667,0.166666,56],
+["41.8333:858126108",41.833333,0.166667,59]]],
+["figure","B, bar 14, change the approach",["89.6667:700011801"],[["89.6667:700011801",89.666667,0.333333,65]]],
+["count","A and B, bar 12, fill a leap by step",["9","33","69"],[["9",9.078125,0.157986,50],
+["9.2361:714153760",9.236111,0.157986,48],
+["9.3941:714153761",9.394097,0.157986,47],
+["33",33.078125,0.157986,50],
+["33.2361:714153760",33.236111,0.157986,48],
+["33.3941:714153761",33.394097,0.157986,47],
+["69",69.078125,0.157986,50],
+["69.2361:714153760",69.236111,0.157986,48],
+["69.3941:714153761",69.394097,0.157986,47]]],
+["figure","A and B, bar 5, move a phrase boundary later",["41.8333:858126108","78"],[["17.5:301653474",17.5,0.5,50],
+["41.8333:858126108",41.833333,0.083334,59],
+["78",77.5,0.25,52]]],
+["count","B, bar 11, arpeggiate a chord",["56.5","80.5"],[["56.5",56.5,0.083333,65],
+["56.5833:273582562",56.583333,0.083334,62],
+["56.6667:273582563",56.666667,0.083333,57],
+["80.5",80.5,0.083333,65],
+["80.5833:273582562",80.583333,0.083334,62],
+["80.6667:273582563",80.666667,0.083333,57]]],
+["rhythm","A and B, bar 12, even out two notes",["9.3941:714153761","9.5","33.3941:714153761","33.5","69.3941:714153761","69.5"],[["9.3941:714153761",9.394097,0.25868,47],
+["9.5",9.652777,0.258681,46],
+["33.3941:714153761",33.394097,0.25868,47],
+["33.5",33.652777,0.258681,46],
+["69.3941:714153761",69.394097,0.25868,47],
+["69.5",69.652777,0.258681,46]]],
+["rhythm","B, bar 12, leave a rest",["59","83"],[["59",58.699874,0.550126,44],
+["83",82.699874,0.550126,44]]],
+["rhythm","B, bar 3, move the breaks between groups",["55.25:280099173","79.25:280099173"],[["55.25:280099173",55.25,0.1875,48],
+["79.25:280099173",79.25,0.1875,48]]],
+["figure","A and B, bar 3, sequence a motif",["7.5","8","8.5","8.8385:964373236","31.5","32","32.5","32.8385:964373236","67.5","68","68.5","68.8385:964373236"],[["7.5",6.625,0.160714,46],
+["8",6.785714,0.200893,49],
+["8.5",6.986607,0.200893,46],
+["8.8385:964373236",7.1875,0.0625,48],
+["31.5",30.625,0.160714,46],
+["32",30.785714,0.200893,49],
+["32.5",30.986607,0.200893,46],
+["32.8385:964373236",31.1875,0.0625,48],
+["67.5",66.625,0.160714,46],
+["68",66.785714,0.200893,49],
+["68.5",66.986607,0.200893,46],
+["68.8385:964373236",67.1875,0.0625,48]]],
+["rhythm","B, bar 4, shift a figure in time",["58","58.5","59","82","82.5","83"],[["58",58.125,0.518666,37],
+["58.5",58.674916,0.274958,40],
+["59",58.949874,0.550126,44],
+["82",82.125,0.518666,37],
+["82.5",82.674916,0.274958,40],
+["83",82.949874,0.550126,44]]],
+["figure","B, bar 14, change the approach",["89","89.3333:700011800","89.6667:700011801"],[["89",89,0.333333,59],
+["89.3333:700011800",89.333333,0.333334,60],
+["89.6667:700011801",89.666667,0.333333,62]]],
+["pitch","B, bar 13, transpose a figure",["84","88"],[["84",84,4,53],
+["88",88,1,60]]],
+["rhythm","B, bar 3, borrow a rhythm",["55.25:280099173","55.5:280099174","55.5","56","79.25:280099173","79.5:280099174","79.5","80"],[["55.25:280099173",55.25,0.401786,48],
+["55.5:280099174",55.651786,0.401786,50],
+["55.5",56.053572,0.125,50],
+["56",56.178572,0.321428,52],
+["79.25:280099173",79.25,0.401786,48],
+["79.5:280099174",79.651786,0.401786,50],
+["79.5",80.053572,0.125,50],
+["80",80.178572,0.321428,52]]],
+["count","A and B, bar 8, simplify a run",["9","9.2361:714153760","33","33.2361:714153760","69","69.2361:714153760"],[["9",9.078125,0.315972,50],
+["33",33.078125,0.315972,50],
+["69",69.078125,0.315972,50]]],
+["pitch","B, bar 4, repeat a pitch",["59","83"],[["59",58.949874,0.550126,40],
+["83",82.949874,0.550126,40]]],
+["pitch","B, bar 13, narrow an interval",["88"],[["88",88,1,59]]],
+["rhythm","A and B, bar 11, fill a rest",["8.8385:964373236","32.8385:964373236","68.8385:964373236"],[["8.8385:964373236",7.1875,1.770833,48],
+["32.8385:964373236",31.1875,1.770833,48],
+["68.8385:964373236",67.1875,1.770833,48]]],
+["rhythm","A and B, bar 12, move the breaks between groups",["9.5","10","33.5","34","69.5","70"],[["9.5",9.652777,0.196181,46],
+["10",9.911458,0.588542,42],
+["33.5",33.652777,0.196181,46],
+["34",33.911458,0.588542,42],
+["69.5",69.652777,0.196181,46],
+["70",69.911458,0.588542,42]]],
+["count","A and B, bar 8, leave space",["10","10.5","34","34.5","70","70.5"],[]],
+["pitch","A and B, bar 11, move an octave up",["6.5","7.5","8","30.5","31.5","32","66.5","67.5","68"],[["6.5",6.5625,0.0625,59],
+["7.5",6.625,0.160714,58],
+["8",6.785714,0.200893,61],
+["30.5",30.5625,0.0625,59],
+["31.5",30.625,0.160714,58],
+["32",30.785714,0.200893,61],
+["66.5",66.5625,0.0625,59],
+["67.5",66.625,0.160714,58],
+["68",66.785714,0.200893,61]]],
+["count","A and B, bar 1, split a held note into two",["0","24","60"],[["0",0,3,45],
+["3:34469087",3,3,45],
+["24",24,2,45],
+["26:34469087",26,2,45],
+["60",60,2,45],
+["62:34469087",62,2,45]]],
+["pitch","A and B, bar 7, repeat a pitch",["6.25:407379883","30.25:407379883","66.25:407379883"],[["6.25:407379883",6.160714,0.200893,45],
+["30.25:407379883",30.160714,0.200893,45],
+["66.25:407379883",66.160714,0.200893,45]]],
+["pitch","B, bar 11, widen an interval",["55.25:280099173","79.25:280099173"],[["55.25:280099173",55.25,0.401786,46],
+["79.25:280099173",79.25,0.401786,46]]],
+["rhythm","B, bar 12, fill a rest",["58","82"],[["58",58.125,0.549916,37],
+["82",82.125,0.549916,37]]],
+["rhythm","A and B, bar 2, delay a note by half a beat",["0","3:34469087","24","26:34469087","60","62:34469087"],[["0",0,3.5,45],
+["3:34469087",3.5,2.5,45],
+["24",24,2.5,45],
+["26:34469087",26.5,1.5,45],
+["60",60,2.5,45],
+["62:34469087",62.5,1.5,45]]],
+["pitch","B, bar 11, move a semitone down",["54.5","78.5"],[["54.5",54.5,0.75,51],
+["78.5",78.5,0.75,51]]],
+["pitch","A and B, bar 11, widen an interval",["8","32","68"],[["8",6.785714,0.200893,63],
+["32",30.785714,0.200893,63],
+["68",66.785714,0.200893,63]]],
+["pitch","B, bar 4, repeat a pitch",["57.5","81.5"],[["57.5",57.5,0.375,52],
+["81.5",81.5,0.375,52]]],
+["figure","B, bar 11, find another route",["56.5","56.5833:273582562","56.6667:273582563","80.5","80.5833:273582562","80.6667:273582563"],[["56.5",56.5,0.125,53],
+["56.5833:273582562",56.625,0.125,52],
+["80.5",80.5,0.125,53],
+["80.5833:273582562",80.625,0.125,52]]],
+["count","A and B, bar 4, split a held note into two",["9.3941:714153761","33.3941:714153761","69.3941:714153761"],[["9.3941:714153761",9.394097,0.12934,47],
+["9.5234:244972462",9.523437,0.12934,47],
+["33.3941:714153761",33.394097,0.12934,47],
+["33.5234:244972462",33.523437,0.12934,47],
+["69.3941:714153761",69.394097,0.12934,47],
+["69.5234:244972462",69.523437,0.12934,47]]],
+["pitch","A and B, bar 7, invert a figure",["8.8385:964373236","8.9583:964373237","32.8385:964373236","32.9583:964373237","68.8385:964373236","68.9583:964373237"],[["8.8385:964373236",7.1875,1.770833,44],
+["8.9583:964373237",8.958333,0.119792,52],
+["32.8385:964373236",31.1875,1.770833,44],
+["32.9583:964373237",32.958333,0.119792,52],
+["68.8385:964373236",67.1875,1.770833,44],
+["68.9583:964373237",68.958333,0.119792,52]]],
+["rhythm","B, bar 4, compress a figure",["57.25:152756399","57.5","81.25:152756399","81.5"],[["57.25:152756399",57.125,0.1875,52],
+["57.5",57.3125,0.1875,52],
+["81.25:152756399",81.125,0.1875,52],
+["81.5",81.3125,0.1875,52]]],
+["rhythm","B, bar 11, bring a note forward by a quarter beat",["54.5","55.25:280099173","78.5","79.25:280099173"],[["54.5",54.5,0.5,51],
+["55.25:280099173",55,0.651786,46],
+["78.5",78.5,0.5,51],
+["79.25:280099173",79,0.651786,46]]],
+["pitch","A and B, bar 7, move a scale step down",["8.8385:964373236","32.8385:964373236","68.8385:964373236"],[["8.8385:964373236",7.1875,1.770833,43],
+["32.8385:964373236",31.1875,1.770833,43],
+["68.8385:964373236",67.1875,1.770833,43]]],
+["count","A, bar 7, split a held note into two",["18"],[["18",18,2.5,52],
+["20.5:394402391",20.5,2.5,52]]],
+["rhythm","A and B, bar 12, even out two notes",["9.5234:244972462","9.5","33.5234:244972462","33.5","69.5234:244972462","69.5"],[["9.5234:244972462",9.523437,0.16276,47],
+["9.5",9.686197,0.162761,46],
+["33.5234:244972462",33.523437,0.162761,47],
+["33.5",33.686198,0.16276,46],
+["69.5234:244972462",69.523437,0.16276,47],
+["69.5",69.686197,0.162761,46]]],
+["count","A, bar 7, visit a neighbour and come back",["18"],[["18",18,0.833333,52],
+["18.8333:894538299",18.833333,0.833334,53],
+["19.6667:894538300",19.666667,0.833333,52]]],
+["figure","A and B, bar 1, move a phrase boundary earlier",[],[["14.75:740580719",14.75,0.25,52],
+["38.75:740580719",38.75,0.25,50],
+["74.75:740580719",74.75,0.25,50]]],
+["count","A and B, bar 4, bring in the next note",["9.3941:714153761","9.5234:244972462","33.3941:714153761","33.5234:244972462","69.3941:714153761","69.5234:244972462"],[["9.5234:244972462",9.394097,0.2921,47],
+["33.5234:244972462",33.394097,0.292101,47],
+["69.5234:244972462",69.394097,0.2921,47]]],
+["rhythm","A and B, bar 8, leave a rest",["9.5234:244972462","33.5234:244972462","69.5234:244972462"],[["9.5234:244972462",9.394097,0.1671,47],
+["33.5234:244972462",33.394097,0.167101,47],
+["69.5234:244972462",69.394097,0.1671,47]]],
+["rhythm","B, bar 2, compress a figure",["52","53","76","77"],[["52",52,0.5,51],
+["53",52.5,0.25,51],
+["76",76,0.5,51],
+["77",76.5,0.25,51]]],
+["count","B, bar 11, fill a leap by step",["55.25:280099173","79.25:280099173"],[["55.25:280099173",55,0.217262,46],
+["55.2173:824755628",55.217262,0.217262,47],
+["55.4345:824755629",55.434524,0.217262,48],
+["79.25:280099173",79,0.217262,46],
+["79.2173:824755628",79.217262,0.217262,47],
+["79.4345:824755629",79.434524,0.217262,48]]],
+["count","A and B, bar 3, join repeated notes",["6","6.25:407379883","30","30.25:407379883","66","66.25:407379883"],[["6",6,0.361607,45],
+["30",30,0.361607,45],
+["66",66,0.361607,45]]],
+["pitch","A and B, bar 13, choose another chord tone",["14.75:740580719","38.75:740580719","74.75:740580719"],[["14.75:740580719",14.75,0.25,47],
+["38.75:740580719",38.75,0.25,47],
+["74.75:740580719",74.75,0.25,45]]],
+["figure","B, bar 11, find another route",["55.4345:824755629","79.4345:824755629"],[["55.4345:824755629",55.434524,0.108631,45],
+["55.5432:344462641",55.543155,0.108631,47],
+["79.4345:824755629",79.434524,0.108631,45],
+["79.5432:344462641",79.543155,0.108631,47]]],
+["pitch","A, bar 7, move a semitone up",["20.5:394402391"],[["20.5:394402391",20.5,2.5,53]]],
+["rhythm","A and B, bar 11, change subdivision",["8.8385:964373236","8.9583:964373237","9","32.8385:964373236","32.9583:964373237","33","68.8385:964373236","68.9583:964373237","69"],[["8.8385:964373236",7.1875,0.735532,43],
+["8.9583:964373237",7.923032,0.735533,52],
+["9",8.658565,0.735532,50],
+["32.8385:964373236",31.1875,0.735532,43],
+["32.9583:964373237",31.923032,0.735533,52],
+["33",32.658565,0.735532,50],
+["68.8385:964373236",67.1875,0.735532,43],
+["68.9583:964373237",67.923032,0.735533,52],
+["69",68.658565,0.735532,50]]],
+["pitch","B, bar 14, move a scale step down",["89.3333:700011800"],[["89.3333:700011800",89.333333,0.333334,59]]],
+["count","B, bar 3, fill a leap by step",["54.5","78.5"],[["54.5",54.5,0.125,51],
+["54.625:892940684",54.625,0.125,50],
+["54.75:892940685",54.75,0.125,48],
+["54.875:892940686",54.875,0.125,47],
+["78.5",78.5,0.125,51],
+["78.625:892940684",78.625,0.125,50],
+["78.75:892940685",78.75,0.125,48],
+["78.875:892940686",78.875,0.125,47]]],
+["rhythm","B, bar 10, shift a figure in time",["54","54.5","54.625:892940684","54.75:892940685","78","78.5","78.625:892940684","78.75:892940685"],[["54",53.4375,1,52],
+["54.5",54.4375,0.125,51],
+["54.625:892940684",54.5625,0.125,50],
+["54.75:892940685",54.6875,0.125,48],
+["78",77.4375,0.25,52],
+["78.5",78.4375,0.125,51],
+["78.625:892940684",78.5625,0.125,50],
+["78.75:892940685",78.6875,0.125,48]]],
+["rhythm","B, bar 11, move the breaks between groups",["54.625:892940684","54.75:892940685","78.625:892940684","78.75:892940685"],[["54.625:892940684",54.5625,0.09375,50],
+["54.75:892940685",54.6875,0.1875,48],
+["78.625:892940684",78.5625,0.09375,50],
+["78.75:892940685",78.6875,0.1875,48]]],
+["count","B, bar 14, bring in the next note",["89","89.3333:700011800"],[["89.3333:700011800",89,0.666667,59]]],
+["pitch","B, bar 3, move a scale step up",["55.5","79.5"],[["55.5",56.053572,0.125,52],
+["79.5",80.053572,0.125,52]]],
+["rhythm","A and B, bar 8, fill a rest",["9.5","33.5","69.5"],[["9.5",9.686197,1.813803,46],
+["33.5",33.686198,1.813802,46],
+["69.5",69.686197,1.813803,46]]],
+["figure","A, bar 6, extend a motif",["18"],[["18",18,0.416667,52],
+["18.4167:86530335",18.416667,0.416666,54]]],
+["figure","B, bar 11, truncate a motif",["55.25:280099173","55.2173:824755628","79.25:280099173","79.2173:824755628"],[["55.25:280099173",55,0.434524,46],
+["79.25:280099173",79,0.434524,46]]],
+["figure","B, bar 2, borrow a motif",["54","54.5","78","78.5"],[["54",53.4375,1,47],
+["54.5",54.4375,0.125,50],
+["78",77.4375,0.25,47],
+["78.5",78.4375,0.125,50]]],
+["pitch","B, bar 11, turn an interval",["55.25:280099173","79.25:280099173"],[["55.25:280099173",55,0.434524,48],
+["79.25:280099173",79,0.434524,48]]],
+["rhythm","A and B, bar 7, bring a note forward by a quarter beat",["8.9583:964373237","9","32.9583:964373237","33","68.9583:964373237","69"],[["8.9583:964373237",7.923032,0.485533,52],
+["9",8.408565,0.985532,50],
+["32.9583:964373237",31.923032,0.485533,52],
+["33",32.408565,0.985532,50],
+["68.9583:964373237",67.923032,0.485533,52],
+["69",68.408565,0.985532,50]]],
+["rhythm","B, bar 10, fill a rest",["53","77"],[["53",52.5,0.9375,51],
+["77",76.5,0.9375,51]]],
+["rhythm","B, bar 14, compress a figure",["89.3333:700011800","89.6667:700011801"],[["89.3333:700011800",89,0.333333,59],
+["89.6667:700011801",89.333333,0.166667,62]]],
+["rhythm","B, bar 3, bring a note forward by 0.0625 beats",["54.75:892940685","54.875:892940686","78.75:892940685","78.875:892940686"],[["54.75:892940685",54.6875,0.125,48],
+["54.875:892940686",54.8125,0.1875,47],
+["78.75:892940685",78.6875,0.125,48],
+["78.875:892940686",78.8125,0.1875,47]]],
+["count","B, bar 12, hold the preceding note",["57.25:152756399","57.5","81.25:152756399","81.5"],[["57.25:152756399",57.125,0.375,52],
+["81.25:152756399",81.125,0.375,52]]],
+["pitch","A, bar 14, choose another chord tone",["41.6667:858126107"],[["41.6667:858126107",41.666667,0.166666,59]]],
+["rhythm","B, bar 11, move the breaks between groups",["54.625:892940684","54.75:892940685","78.625:892940684","78.75:892940685"],[["54.625:892940684",54.5625,0.125,50],
+["54.75:892940685",54.6875,0.109375,48],
+["78.625:892940684",78.5625,0.125,50],
+["78.75:892940685",78.6875,0.109375,48]]],
+["pitch","A and B, bar 4, widen an interval",["9.5","33.5","69.5"],[["9.5",9.686197,1.813803,45],
+["33.5",33.686198,1.813802,45],
+["69.5",69.686197,1.813803,45]]],
+["pitch","B, bar 11, invert a figure",["54.875:892940686","78.875:892940686"],[["54.875:892940686",54.8125,0.1875,49],
+["78.875:892940686",78.8125,0.1875,49]]],
+["pitch","B, bar 11, turn an interval",["55.5","79.5"],[["55.5",56.053572,0.125,48],
+["79.5",80.053572,0.125,48]]],
+["count","B, bar 11, remove a pickup",["55.4345:824755629","79.4345:824755629"],[]],
+["rhythm","A, bar 7, delay a note by 0.125 beats",["17.5:301653474","18"],[["17.5:301653474",17.5,0.625,50],
+["18",18.125,0.291667,52]]],
+["pitch","B, bar 3, choose another chord tone",["55.5:280099174","79.5:280099174"],[["55.5:280099174",55.651786,0.401786,53],
+["79.5:280099174",79.651786,0.401786,53]]],
+["count","A, bar 7, simplify a run",["18.4167:86530335","18.8333:894538299"],[["18.4167:86530335",18.416667,1.25,54]]],
+["figure","A and B, bar 9, move a phrase boundary later",["17.5:301653474"],[["17.5:301653474",17.5,0.25,50],
+["41.9167:897433360",41.916667,0.083333,52],
+["77.6875:897433360",77.6875,0.3125,48]]],
+["rhythm","A and B, bar 11, even out two notes",["9","9.5234:244972462","33","33.5234:244972462","69","69.5234:244972462"],[["9",8.408565,0.576316,50],
+["9.5234:244972462",8.984881,0.576316,47],
+["33",32.408565,0.576317,50],
+["33.5234:244972462",32.984882,0.576316,47],
+["69",68.408565,0.576316,50],
+["69.5234:244972462",68.984881,0.576316,47]]],
+["pitch","B, bar 14, move a semitone down",["89.3333:700011800"],[["89.3333:700011800",89,0.333333,58]]],
+["pitch","B, bar 3, invert a figure",["55.5","56","79.5","80"],[["55.5",56.053572,0.125,58],
+["56",56.178572,0.321428,54],
+["79.5",80.053572,0.125,58],
+["80",80.178572,0.321428,54]]],
+["rhythm","A and B, bar 7, borrow a rhythm",["9.5234:244972462","9.5","33.5234:244972462","33.5","69.5234:244972462","69.5"],[["9.5234:244972462",8.984881,1.84717,47],
+["9.5",10.832051,0.667949,45],
+["33.5234:244972462",32.984882,1.847169,47],
+["33.5",34.832051,0.667949,45],
+["69.5234:244972462",68.984881,1.84717,47],
+["69.5",70.832051,0.667949,45]]],
+["rhythm","B, bar 3, compress a figure",["54.625:892940684","54.75:892940685","54.875:892940686","78.625:892940684","78.75:892940685","78.875:892940686"],[["54.625:892940684",54.5625,0.0625,50],
+["54.75:892940685",54.625,0.054688,48],
+["54.875:892940686",54.6875,0.09375,49],
+["78.625:892940684",78.5625,0.0625,50],
+["78.75:892940685",78.625,0.054688,48],
+["78.875:892940686",78.6875,0.09375,49]]],
+["count","B, bar 11, simplify a run",["54.875:892940686","55.25:280099173","78.875:892940686","79.25:280099173"],[["54.875:892940686",54.6875,0.747024,49],
+["78.875:892940686",78.6875,0.747024,49]]],
+["rhythm","A and B, bar 11, change subdivision",["8.8385:964373236","8.9583:964373237","9","32.8385:964373236","32.9583:964373237","33","68.8385:964373236","68.9583:964373237","69"],[["8.8385:964373236",7.1875,0.599127,43],
+["8.9583:964373237",7.786627,0.599127,52],
+["9",8.385754,0.599127,50],
+["32.8385:964373236",31.1875,0.599127,43],
+["32.9583:964373237",31.786627,0.599128,52],
+["33",32.385755,0.599127,50],
+["68.8385:964373236",67.1875,0.599127,43],
+["68.9583:964373237",67.786627,0.599127,52],
+["69",68.385754,0.599127,50]]],
+["count","B, bar 3, carve a note out of a hold",["54.625:892940684","78.625:892940684"],[["54.625:892940684",54.5625,0.03125,50],
+["54.5938:176025758",54.59375,0.03125,52],
+["78.625:892940684",78.5625,0.03125,50],
+["78.5938:176025758",78.59375,0.03125,52]]],
+["pitch","A and B, bar 7, repeat a pitch",["8.8385:964373236","32.8385:964373236","68.8385:964373236"],[["8.8385:964373236",7.1875,0.599127,46],
+["32.8385:964373236",31.1875,0.599127,46],
+["68.8385:964373236",67.1875,0.599127,46]]],
+["pitch","A and B, bar 11, repeat a pitch",["9","33","69"],[["9",8.385754,0.599127,52],
+["33",32.385755,0.599127,52],
+["69",68.385754,0.599127,52]]],
+["pitch","B, bar 11, move a scale step down",["56.5","80.5"],[["56.5",56.5,0.125,52],
+["80.5",80.5,0.125,52]]],
+["pitch","A and B, bar 11, transpose a figure",["8.9583:964373237","9","32.9583:964373237","33","68.9583:964373237","69"],[["8.9583:964373237",7.786627,0.599127,49],
+["9",8.385754,0.599127,49],
+["32.9583:964373237",31.786627,0.599128,49],
+["33",32.385755,0.599127,49],
+["68.9583:964373237",67.786627,0.599127,49],
+["69",68.385754,0.599127,49]]],
+["pitch","B, bar 3, choose another chord tone",["54.875:892940686","78.875:892940686"],[["54.875:892940686",54.6875,0.747024,45],
+["78.875:892940686",78.6875,0.747024,45]]],
+["pitch","B, bar 11, choose another chord tone",["55.5:280099174","79.5:280099174"],[["55.5:280099174",55.651786,0.401786,57],
+["79.5:280099174",79.651786,0.401786,57]]],
+["pitch","A and B, bar 12, choose another chord tone",["9.5","33.5","69.5"],[["9.5",10.832051,0.667949,48],
+["33.5",34.832051,0.667949,48],
+["69.5",70.832051,0.667949,48]]],
+["pitch","A and B, bar 3, exchange two pitches",["9.5234:244972462","9.5","33.5234:244972462","33.5","69.5234:244972462","69.5"],[["9.5234:244972462",8.984881,1.84717,48],
+["9.5",10.832051,0.667949,47],
+["33.5234:244972462",32.984882,1.847169,48],
+["33.5",34.832051,0.667949,47],
+["69.5234:244972462",68.984881,1.84717,48],
+["69.5",70.832051,0.667949,47]]],
+["pitch","A and B, bar 3, transpose a figure",["8.9583:964373237","9","9.5234:244972462","32.9583:964373237","33","33.5234:244972462","68.9583:964373237","69","69.5234:244972462"],[["8.9583:964373237",7.786627,0.599127,46],
+["9",8.385754,0.599127,46],
+["9.5234:244972462",8.984881,1.84717,45],
+["32.9583:964373237",31.786627,0.599128,46],
+["33",32.385755,0.599127,46],
+["33.5234:244972462",32.984882,1.847169,45],
+["68.9583:964373237",67.786627,0.599127,46],
+["69",68.385754,0.599127,46],
+["69.5234:244972462",68.984881,1.84717,45]]],
+["pitch","B, bar 3, move a semitone up",["54.875:892940686","78.875:892940686"],[["54.875:892940686",54.6875,0.747024,46],
+["78.875:892940686",78.6875,0.747024,46]]],
+["figure","A and B, bar 5, move a phrase boundary earlier",["14.75:740580719","38.75:740580719","74.75:740580719"],[["14.75:740580719",14.75,0.125,47],
+["38.75:740580719",38.75,0.125,47],
+["74.75:740580719",74.75,0.125,45]]]],"fork":[["figure","A and B, bar 4, change the approach",["9.5","10","10.5","33.5","34","34.5","69.5","70","70.5"],[["9.5",9.652777,0.258681,53],
+["10",9.911458,0.348959,52],
+["10.5",10.5,1,50],
+["33.5",33.652777,0.258681,53],
+["34",33.911458,0.348959,52],
+["34.5",34.5,1,50],
+["69.5",69.652777,0.258681,53],
+["70",69.911458,0.348959,52],
+["70.5",70.5,1,50]]],
+["rhythm","A and B, bar 4, fill a rest",["10","34","70"],[["10",9.911458,0.588542,52],
+["34",33.911458,0.588542,52],
+["70",69.911458,0.588542,52]]],
+["count","A and B, bar 12, carve a note out of a hold",["10","34","70"],[["10",9.911458,0.338542,52],
+["10.25:605098938",10.25,0.25,50],
+["34",33.911458,0.338542,52],
+["34.25:605098938",34.25,0.25,50],
+["70",69.911458,0.338542,52],
+["70.25:605098938",70.25,0.25,50]]],
+["count","A and B, bar 4, join repeated notes",["10.25:605098938","10.5","34.25:605098938","34.5","70.25:605098938","70.5"],[["10.25:605098938",10.25,1.25,50],
+["34.25:605098938",34.25,1.25,50],
+["70.25:605098938",70.25,1.25,50]]],
+["figure","B, bar 14, borrow a motif",["89","89.3333:700011800","89.6667:700011801"],[["89",89,0.140038,59],
+["89.3333:700011800",89.140038,0.183271,60],
+["89.6667:700011801",89.323309,0.676691,62]]],
+["rhythm","B, bar 11, borrow a rhythm",["57","57.25:152756399","57.5","81","81.25:152756399","81.5"],[["57",56.75,0.30929,60],
+["57.25:152756399",57.05929,0.30929,52],
+["57.5",57.36858,0.50642,51],
+["81",80.75,0.30929,60],
+["81.25:152756399",81.05929,0.30929,52],
+["81.5",81.36858,0.50642,51]]],
+["rhythm","A, bar 7, leave a rest",["18"],[["18",18,4.5,52]]],
+["count","A and B, bar 7, leave space",["7.5","8","8.5","8.8385:964373236","31.5","32","32.5","32.8385:964373236","67.5","68","68.5","68.8385:964373236"],[]],
+["count","B, bar 3, split a held note into two",["55.5:280099174","79.5:280099174"],[["55.5:280099174",55.5,0.15625,50],
+["55.6562:921878563",55.65625,0.15625,50],
+["79.5:280099174",79.5,0.15625,50],
+["79.6562:921878563",79.65625,0.15625,50]]],
+["pitch","A and B, bar 11, move a semitone up",["6.3698:407379884","30.3698:407379884","66.3698:407379884"],[["6.3698:407379884",6.361607,0.200893,46],
+["30.3698:407379884",30.361607,0.200893,46],
+["66.3698:407379884",66.361607,0.200893,46]]],
+["rhythm","A and B, bar 3, change subdivision",["6.25:407379883","6.3698:407379884","6.5","30.25:407379883","30.3698:407379884","30.5","66.25:407379883","66.3698:407379884","66.5"],[["6.25:407379883",6.160714,0.154762,48],
+["6.3698:407379884",6.315476,0.154762,46],
+["6.5",6.470238,0.154762,47],
+["30.25:407379883",30.160714,0.154762,48],
+["30.3698:407379884",30.315476,0.154762,46],
+["30.5",30.470238,0.154762,47],
+["66.25:407379883",66.160714,0.154762,48],
+["66.3698:407379884",66.315476,0.154762,46],
+["66.5",66.470238,0.154762,47]]],
+["pitch","B, bar 14, move a semitone up",["89.3333:700011800"],[["89.3333:700011800",89.140038,0.183271,61]]],
+["count","A and B, bar 11, leave space",["8.9583:964373237","9","9.2361:714153760","9.3941:714153761","32.9583:964373237","33","33.2361:714153760","33.3941:714153761","68.9583:964373237","69","69.2361:714153760","69.3941:714153761"],[]],
+["rhythm","A and B, bar 12, leave a rest",["10.25:605098938","34.25:605098938","70.25:605098938"],[["10.25:605098938",10.25,0.75,50],
+["34.25:605098938",34.25,0.75,50],
+["70.25:605098938",70.25,0.75,50]]],
+["rhythm","A and B, bar 8, leave a rest",["10","34","70"],[["10",9.911458,0.213542,52],
+["34",33.911458,0.213542,52],
+["70",69.911458,0.213542,52]]],
+["pitch","B, bar 3, move an octave up",["55.25:280099173","55.5:280099174","79.25:280099173","79.5:280099174"],[["55.25:280099173",55.25,0.1875,60],
+["55.5:280099174",55.5,0.15625,62],
+["79.25:280099173",79.25,0.1875,60],
+["79.5:280099174",79.5,0.15625,62]]],
+["pitch","B, bar 3, exchange two pitches",["55.5:280099174","55.6562:921878563","79.5:280099174","79.6562:921878563"],[["55.5:280099174",55.5,0.15625,50],
+["55.6562:921878563",55.65625,0.15625,62],
+["79.5:280099174",79.5,0.15625,50],
+["79.6562:921878563",79.65625,0.15625,62]]],
+["rhythm","A and B, bar 7, even out two notes",["6.5","9.5","30.5","33.5","66.5","69.5"],[["6.5",6.470238,1.72061,47],
+["9.5",8.190848,1.72061,53],
+["30.5",30.470238,1.72061,47],
+["33.5",32.190848,1.72061,53],
+["66.5",66.470238,1.72061,47],
+["69.5",68.190848,1.72061,53]]],
+["figure","A and B, bar 3, truncate a motif",["6.3698:407379884","6.5","30.3698:407379884","30.5","66.3698:407379884","66.5"],[["6.3698:407379884",6.315476,1.875372,46],
+["30.3698:407379884",30.315476,1.875372,46],
+["66.3698:407379884",66.315476,1.875372,46]]],
+["count","B, bar 3, hold the preceding note",["56.6667:273582563","57","80.6667:273582563","81"],[["56.6667:273582563",56.666667,0.392623,57],
+["80.6667:273582563",80.666667,0.392623,57]]],
+["pitch","B, bar 13, choose another chord tone",["84"],[["84",84,4,52]]],
+["pitch","B, bar 3, move a semitone down",["54.5","78.5"],[["54.5",54.5,0.75,51],
+["78.5",78.5,0.75,51]]],
+["pitch","A and B, bar 11, move a semitone down",["6.25:407379883","30.25:407379883","66.25:407379883"],[["6.25:407379883",6.160714,0.154762,47],
+["30.25:407379883",30.160714,0.154762,47],
+["66.25:407379883",66.160714,0.154762,47]]],
+["figure","B, bar 14, change the approach",["89.6667:700011801"],[["89.6667:700011801",89.323309,0.676691,65]]],
+["figure","B, bar 13, sequence a motif",["84","88","89"],[["84",84,0.274958,37],
+["88",84.274958,0.550126,41],
+["89",84.825084,0.5,50]]],
+["pitch","B, bar 3, repeat a pitch",["55.6562:921878563","79.6562:921878563"],[["55.6562:921878563",55.65625,0.15625,50],
+["79.6562:921878563",79.65625,0.15625,50]]],
+["rhythm","B, bar 3, delay a note by 0.0625 beats",["55.5:280099174","55.6562:921878563","79.5:280099174","79.6562:921878563"],[["55.5:280099174",55.5,0.21875,50],
+["55.6562:921878563",55.71875,0.09375,50],
+["79.5:280099174",79.5,0.21875,50],
+["79.6562:921878563",79.71875,0.09375,50]]],
+["pitch","B, bar 3, invert a figure",["55.25:280099173","79.25:280099173"],[["55.25:280099173",55.25,0.1875,42],
+["79.25:280099173",79.25,0.1875,42]]],
+["rhythm","A and B, bar 11, change subdivision",["6.25:407379883","6.3698:407379884","9.5","30.25:407379883","30.3698:407379884","33.5","66.25:407379883","66.3698:407379884","69.5"],[["6.25:407379883",6.160714,1.250248,47],
+["6.3698:407379884",7.410962,1.250248,46],
+["9.5",8.66121,1.250248,53],
+["30.25:407379883",30.160714,1.250248,47],
+["30.3698:407379884",31.410962,1.250248,46],
+["33.5",32.66121,1.250248,53],
+["66.25:407379883",66.160714,1.250248,47],
+["66.3698:407379884",67.410962,1.250248,46],
+["69.5",68.66121,1.250248,53]]],
+["pitch","A and B, bar 3, move an octave down",["9.5","33.5","69.5"],[["9.5",8.66121,1.250248,41],
+["33.5",32.66121,1.250248,41],
+["69.5",68.66121,1.250248,41]]],
+["pitch","A and B, bar 8, move a semitone down",["10.25:605098938","34.25:605098938","70.25:605098938"],[["10.25:605098938",10.25,0.75,49],
+["34.25:605098938",34.25,0.75,49],
+["70.25:605098938",70.25,0.75,49]]],
+["pitch","A and B, bar 7, invert a figure",["6.3698:407379884","9.5","10","30.3698:407379884","33.5","34","66.3698:407379884","69.5","70"],[["6.3698:407379884",7.410962,1.250248,48],
+["9.5",8.66121,1.250248,53],
+["10",9.911458,0.213542,42],
+["30.3698:407379884",31.410962,1.250248,48],
+["33.5",32.66121,1.250248,53],
+["34",33.911458,0.213542,42],
+["66.3698:407379884",67.410962,1.250248,48],
+["69.5",68.66121,1.250248,53],
+["70",69.911458,0.213542,42]]],
+["count","A and B, bar 11, fill a leap by step",["6.3698:407379884","30.3698:407379884","66.3698:407379884"],[["6.3698:407379884",7.410962,0.416749,48],
+["7.8277:49154934",7.827711,0.41675,50],
+["8.2445:49154935",8.244461,0.416749,52],
+["30.3698:407379884",31.410962,0.416749,48],
+["31.8277:49154934",31.827711,0.41675,50],
+["32.2445:49154935",32.244461,0.416749,52],
+["66.3698:407379884",67.410962,0.416749,48],
+["67.8277:49154934",67.827711,0.41675,50],
+["68.2445:49154935",68.244461,0.416749,52]]],
+["count","A and B, bar 3, leave space",["9.5","10","10.25:605098938","33.5","34","34.25:605098938","69.5","70","70.25:605098938"],[]],
+["pitch","A and B, bar 7, choose another chord tone",["6.3698:407379884","30.3698:407379884","66.3698:407379884"],[["6.3698:407379884",7.410962,0.416749,45],
+["30.3698:407379884",31.410962,0.416749,45],
+["66.3698:407379884",67.410962,0.416749,45]]],
+["pitch","A and B, bar 3, move a semitone up",["8.2445:49154935","32.2445:49154935","68.2445:49154935"],[["8.2445:49154935",8.244461,0.416749,53],
+["32.2445:49154935",32.244461,0.416749,53],
+["68.2445:49154935",68.244461,0.416749,53]]],
+["rhythm","B, bar 11, compress a figure",["55.6562:921878563","55.5","79.6562:921878563","79.5"],[["55.6562:921878563",55.71875,0.046875,50],
+["55.5",55.765625,0.15625,50],
+["79.6562:921878563",79.71875,0.046875,50],
+["79.5",79.765625,0.15625,50]]],
+["count","A and B, bar 11, visit a neighbour and come back",["7.8277:49154934","31.8277:49154934","67.8277:49154934"],[["7.8277:49154934",7.827711,0.138917,50],
+["7.9666:307443360",7.966628,0.138916,48],
+["8.1055:307443361",8.105544,0.138917,50],
+["31.8277:49154934",31.827711,0.138917,50],
+["31.9666:307443360",31.966628,0.138916,48],
+["32.1055:307443361",32.105544,0.138917,50],
+["67.8277:49154934",67.827711,0.138917,50],
+["67.9666:307443360",67.966628,0.138916,48],
+["68.1055:307443361",68.105544,0.138917,50]]],
+["rhythm","B, bar 4, borrow a rhythm",["57.25:152756399","57.5","58","58.5","81.25:152756399","81.5","82","82.5"],[["57.25:152756399",57.05929,0.039527,52],
+["57.5",57.098817,0.11858,51],
+["58",58.025133,0.142268,37],
+["58.5",58.167401,0.782473,40],
+["81.25:152756399",81.05929,0.039527,52],
+["81.5",81.098817,0.11858,51],
+["82",82.025133,0.142268,37],
+["82.5",82.167401,0.782473,40]]],
+["rhythm","A and B, bar 7, delay a note by half a beat",["6","6.25:407379883","30","30.25:407379883","66","66.25:407379883"],[["6",6,0.660714,45],
+["6.25:407379883",6.660714,0.750248,47],
+["30",30,0.660714,45],
+["30.25:407379883",30.660714,0.750248,47],
+["66",66,0.660714,45],
+["66.25:407379883",66.660714,0.750248,47]]],
+["pitch","A and B, bar 11, choose another chord tone",["6.25:407379883","30.25:407379883","66.25:407379883"],[["6.25:407379883",6.660714,0.750248,48],
+["30.25:407379883",30.660714,0.750248,48],
+["66.25:407379883",66.660714,0.750248,48]]],
+["count","B, bar 12, remove a pickup",["58.5","82.5"],[]],
+["rhythm","B, bar 4, stretch a figure",["57.25:152756399","57.5","81.25:152756399","81.5"],[["57.25:152756399",57.05929,0.05929,52],
+["57.5",57.11858,0.17787,51],
+["81.25:152756399",81.05929,0.059291,52],
+["81.5",81.11858,0.17787,51]]],
+["figure","B, bar 13, sequence a motif",["89","89.3333:700011800","89.6667:700011801"],[["89",84.825084,0.5,55],
+["89.3333:700011800",85.325084,0.274958,39],
+["89.6667:700011801",85.600042,0.550126,43]]],
+["count","A, bar 15, split a held note into two",["42"],[["42",42,2.5,53],
+["44.5:254026453",44.5,2.5,53]]],
+["count","A, bar 15, join repeated notes",["42","44.5:254026453"],[["42",42,5,53]]],
+["pitch","A and B, bar 11, invert a figure",["8.1055:307443361","8.2445:49154935","32.1055:307443361","32.2445:49154935","68.1055:307443361","68.2445:49154935"],[["8.1055:307443361",8.105544,0.138917,46],
+["8.2445:49154935",8.244461,0.416749,43],
+["32.1055:307443361",32.105544,0.138917,46],
+["32.2445:49154935",32.244461,0.416749,43],
+["68.1055:307443361",68.105544,0.138917,46],
+["68.2445:49154935",68.244461,0.416749,43]]],
+["pitch","A and B, bar 11, move a scale step up",["7.8277:49154934","31.8277:49154934","67.8277:49154934"],[["7.8277:49154934",7.827711,0.138917,52],
+["31.8277:49154934",31.827711,0.138917,52],
+["67.8277:49154934",67.827711,0.138917,52]]],
+["pitch","B, bar 13, widen an interval",["89"],[["89",84.825084,0.5,58]]],
+["figure","B, bar 12, borrow a motif",["57.5","58","81.5","82"],[["57.5",57.11858,0.839057,45],
+["58",57.957637,0.209764,47],
+["81.5",81.11858,0.839057,45],
+["82",81.957637,0.209764,47]]],
+["rhythm","A and B, bar 3, bring a note forward by a quarter beat",["6.25:407379883","6.3698:407379884","30.25:407379883","30.3698:407379884","66.25:407379883","66.3698:407379884"],[["6.25:407379883",6.660714,0.500248,48],
+["6.3698:407379884",7.160962,0.666749,45],
+["30.25:407379883",30.660714,0.500248,48],
+["30.3698:407379884",31.160962,0.666749,45],
+["66.25:407379883",66.660714,0.500248,48],
+["66.3698:407379884",67.160962,0.666749,45]]],
+["rhythm","B, bar 12, bring a note forward by a quarter beat",["59","83"],[["59",58.699874,0.800126,44],
+["83",82.699874,0.800126,44]]],
+["rhythm","B, bar 3, compress a figure",["56.5833:273582562","56.6667:273582563","80.5833:273582562","80.6667:273582563"],[["56.5833:273582562",56.583333,0.041667,62],
+["56.6667:273582563",56.625,0.196312,57],
+["80.5833:273582562",80.583333,0.041667,62],
+["80.6667:273582563",80.625,0.196312,57]]],
+["rhythm","B, bar 12, even out two notes",["57.5","58","81.5","82"],[["57.5",57.11858,0.52441,45],
+["58",57.64299,0.524411,47],
+["81.5",81.11858,0.52441,45],
+["82",81.64299,0.524411,47]]],
+["pitch","A and B, bar 1, move an octave up",["0","24","60"],[["0",0,6,57],
+["24",24,4,57],
+["60",60,4,57]]],
+["rhythm","B, bar 3, delay a note by 0.0625 beats",["56.6667:273582563","80.6667:273582563"],[["56.6667:273582563",56.6875,0.133812,57],
+["80.6667:273582563",80.6875,0.133812,57]]],
+["count","A and B, bar 3, sustain a chord tone",["6","6.25:407379883","6.3698:407379884","30","30.25:407379883","30.3698:407379884","66","66.25:407379883","66.3698:407379884"],[["6",6,1.827711,45],
+["30",30,1.827711,45],
+["66",66,1.827711,45]]],
+["count","B, bar 12, split a held note into two",["57.5","81.5"],[["57.5",57.11858,0.262205,45],
+["57.3808:387459024",57.380785,0.262205,45],
+["81.5",81.11858,0.262205,45],
+["81.3808:387459024",81.380785,0.262205,45]]],
+["rhythm","B, bar 4, compress a figure",["57.5","57.3808:387459024","81.5","81.3808:387459024"],[["57.5",57.11858,0.131103,45],
+["57.3808:387459024",57.249683,0.131102,45],
+["81.5",81.11858,0.131102,45],
+["81.3808:387459024",81.249683,0.131102,45]]],
+["rhythm","B, bar 3, change subdivision",["56.5833:273582562","56.6667:273582563","57.25:152756399","80.5833:273582562","80.6667:273582563","81.25:152756399"],[["56.5833:273582562",56.583333,0.178416,62],
+["56.6667:273582563",56.761749,0.178415,57],
+["57.25:152756399",56.940164,0.178416,52],
+["80.5833:273582562",80.583333,0.178416,62],
+["80.6667:273582563",80.761749,0.178416,57],
+["81.25:152756399",80.940165,0.178416,52]]],
+["rhythm","A and B, bar 3, compress a figure",["7.8277:49154934","7.9666:307443360","31.8277:49154934","31.9666:307443360","67.8277:49154934","67.9666:307443360"],[["7.8277:49154934",7.827711,0.069459,52],
+["7.9666:307443360",7.89717,0.069457,48],
+["31.8277:49154934",31.827711,0.069459,52],
+["31.9666:307443360",31.89717,0.069458,48],
+["67.8277:49154934",67.827711,0.069458,52],
+["67.9666:307443360",67.897169,0.069458,48]]],
+["rhythm","A and B, bar 7, bring a note forward by half a beat",["0","6","29","30","65","66"],[["0",0,5.5,57],
+["6",5.5,2.327711,45],
+["29",29,0.5,48],
+["30",29.5,2.327711,45],
+["65",65,0.5,48],
+["66",65.5,2.327711,45]]],
+["pitch","B, bar 3, transpose a figure",["56.5","56.5833:273582562","56.6667:273582563","80.5","80.5833:273582562","80.6667:273582563"],[["56.5",56.5,0.083333,66],
+["56.5833:273582562",56.583333,0.178416,63],
+["56.6667:273582563",56.761749,0.178415,58],
+["80.5",80.5,0.083333,66],
+["80.5833:273582562",80.583333,0.178416,63],
+["80.6667:273582563",80.761749,0.178416,58]]],
+["figure","B, bar 3, truncate a motif",["55.6562:921878563","55.5","79.6562:921878563","79.5"],[["55.6562:921878563",55.71875,0.203125,50],
+["79.6562:921878563",79.71875,0.203125,50]]],
+["figure","A and B, bar 9, move a phrase boundary earlier",[],[["14.75:410328402",14.75,0.25,52],
+["38.75:410328402",38.75,0.25,50],
+["74.75:410328402",74.75,0.25,50]]],
+["pitch","B, bar 2, invert a figure",["54","55.25:280099173","78","79.25:280099173"],[["54",53.5,1,50],
+["55.25:280099173",55.25,0.1875,60],
+["78",77.5,0.25,50],
+["79.25:280099173",79.25,0.1875,60]]],
+["rhythm","B, bar 11, compress a figure",["55.6562:921878563","56","56.5","79.6562:921878563","80","80.5"],[["55.6562:921878563",55.71875,0.101562,50],
+["56",55.921875,0.1875,52],
+["56.5",56.109375,0.041667,66],
+["79.6562:921878563",79.71875,0.101562,50],
+["80",79.921875,0.1875,52],
+["80.5",80.109375,0.041667,66]]],
+["pitch","A and B, bar 3, widen an interval",["8.1055:307443361","32.1055:307443361","68.1055:307443361"],[["8.1055:307443361",8.105544,0.138917,44],
+["32.1055:307443361",32.105544,0.138917,44],
+["68.1055:307443361",68.105544,0.138917,44]]],
+["rhythm","B, bar 3, shift a figure in time",["57.25:152756399","57.5","57.3808:387459024","58","81.25:152756399","81.5","81.3808:387459024","82"],[["57.25:152756399",57.002664,0.178416,52],
+["57.5",57.18108,0.131103,45],
+["57.3808:387459024",57.312183,0.131102,45],
+["58",57.70549,0.524411,47],
+["81.25:152756399",81.002665,0.178416,52],
+["81.5",81.18108,0.131102,45],
+["81.3808:387459024",81.312183,0.131102,45],
+["82",81.70549,0.524411,47]]],
+["pitch","A and B, bar 7, invert a figure",["7.9666:307443360","31.9666:307443360","67.9666:307443360"],[["7.9666:307443360",7.89717,0.069457,56],
+["31.9666:307443360",31.89717,0.069458,56],
+["67.9666:307443360",67.897169,0.069458,56]]],
+["count","B, bar 2, split a held note into two",["52","76"],[["52",52,0.5,51],
+["52.5:628679257",52.5,0.5,51],
+["76",76,0.5,51],
+["76.5:628679257",76.5,0.5,51]]],
+["rhythm","B, bar 11, move the breaks between groups",["55.6562:921878563","56","79.6562:921878563","80"],[["55.6562:921878563",55.71875,0.203125,50],
+["56",55.921875,0.171875,52],
+["79.6562:921878563",79.71875,0.203125,50],
+["80",79.921875,0.171875,52]]],
+["pitch","B, bar 4, move an octave up",["57.3808:387459024","58","81.3808:387459024","82"],[["57.3808:387459024",57.312183,0.131102,57],
+["58",57.70549,0.524411,59],
+["81.3808:387459024",81.312183,0.131102,57],
+["82",81.70549,0.524411,59]]],
+["count","A and B, bar 9, bring in the next note",["14.75:410328402","17","38.75:410328402","41.5","74.75:410328402","76"],[["17",14.75,2.75,53],
+["41.5",38.75,2.916667,52],
+["76",74.75,1.75,51]]],
+["pitch","B, bar 3, exchange two pitches",["55.6562:921878563","56","79.6562:921878563","80"],[["55.6562:921878563",55.71875,0.203125,52],
+["56",55.921875,0.171875,50],
+["79.6562:921878563",79.71875,0.203125,52],
+["80",79.921875,0.171875,50]]],
+["rhythm","B, bar 10, compress a figure",["54","54.5","55.25:280099173","55.5:280099174","78","78.5","79.25:280099173","79.5:280099174"],[["54",53.5,0.5,50],
+["54.5",54,0.375,51],
+["55.25:280099173",54.375,0.09375,60],
+["55.5:280099174",54.5,0.109375,50],
+["78",77.5,0.125,50],
+["78.5",78,0.375,51],
+["79.25:280099173",78.375,0.09375,60],
+["79.5:280099174",78.5,0.109375,50]]],
+["rhythm","A, bar 14, fill a rest",["41.8333:858126108"],[["41.8333:858126108",41.833333,0.166667,59]]],
+["pitch","B, bar 11, turn an interval",["55.6562:921878563","79.6562:921878563"],[["55.6562:921878563",55.71875,0.203125,48],
+["79.6562:921878563",79.71875,0.203125,48]]],
+["count","B, bar 3, add a pickup",[],[["55.2188:708325549",55.21875,0.5,47],
+["79.2188:708325549",79.21875,0.5,47]]],
+["pitch","B, bar 11, choose another chord tone",["55.6562:921878563","79.6562:921878563"],[["55.6562:921878563",55.71875,0.203125,45],
+["79.6562:921878563",79.71875,0.203125,45]]]],"split":80}
+
+const listener = URL.createObjectURL(new Blob(["(() => {\n  // stray-signals-audio.js\n  var clamp = (x, hi = 1) => Math.min(hi, Math.max(0, x));\n  var cents = (hz) => 900 + 1200 * Math.log2(hz / 440);\n  var sensitivity = (levels, name) => clamp(levels[name] ?? 1, 2);\n  function band(lo, hi) {\n    let peak = 1e-3, last = 0;\n    return (spectrum3, prior, hz, dt) => {\n      let power = 0, rise = 0, max = 0, index = 0, rising = 0;\n      const end = Math.min(spectrum3.length, Math.ceil(hi / hz));\n      for (let i = Math.max(1, Math.ceil(lo / hz)); i < end; i++) {\n        const a = spectrum3[i];\n        power += a * a;\n        if (a > prior[i]) rise += (a - prior[i]) ** 2;\n        if (a > spectrum3[i - 1] && a >= spectrum3[i + 1] && a - prior[i] > (rising ? spectrum3[rising] - prior[rising] : 0))\n          rising = i;\n        if (a > max) {\n          index = i;\n          max = a;\n        }\n      }\n      const rms = Math.sqrt(power);\n      peak = Math.max(1e-3, rms, peak * Math.exp(-dt / 2.5));\n      const onset = rms > last || rising && spectrum3[rising] - prior[rising] > 0.05 * peak;\n      last = rms;\n      return { rms, index, rising, max, level: rms / peak, flux: onset ? Math.sqrt(rise) / peak : 0 };\n    };\n  }\n  function attacks(name, gap, floor) {\n    let last = -Infinity, average = 0, previous = 0, candidate;\n    return (t, dt, flux, level, pitch, gain) => {\n      let hit;\n      if (candidate && flux < previous && gain > 0) {\n        last = candidate.t;\n        hit = candidate;\n        if (pitch != null && hit.pitch == null) hit.pitch = pitch;\n      }\n      const threshold = (floor + 1.65 * average) / Math.sqrt(Math.max(0.05, gain));\n      candidate = void 0;\n      if (gain && flux >= previous && flux > threshold && t - last >= gap) {\n        const amount = clamp(gain * (0.62 * level + 0.38 * flux));\n        candidate = { name, t, amount };\n        if (pitch != null) candidate.pitch = pitch;\n      }\n      average += (flux - average) * (1 - Math.exp(-dt / 0.36));\n      previous = flux;\n      return hit;\n    };\n  }\n  function pitchAt(bins, i, hz) {\n    const left = bins[i - 1], top = bins[i], right = bins[i + 1];\n    if (!(top > left && top >= right && top > -72)) return;\n    const offset = 0.5 * (left - right) / (left - 2 * top + right);\n    return cents(hz * (i + (Number.isFinite(offset) ? offset : 0)));\n  }\n  function harmony() {\n    const now = new Float32Array(12), smooth = new Float32Array(12), held = new Float32Array(12);\n    let last = -Infinity, since, quiet = 0;\n    return (t, dt, bins, amplitudes, hz, peak, gain) => {\n      now.fill(0);\n      let total = 0;\n      for (let i = Math.ceil(90 / hz); i * hz < 1550 && i < bins.length - 2; i++) {\n        const a = amplitudes[i];\n        if (a < Math.max(35e-5, peak * 0.11) || bins[i] - Math.max(bins[i - 2], bins[i + 2]) < 6)\n          continue;\n        const pitch = pitchAt(bins, i, hz);\n        if (pitch == null) continue;\n        const pc = (Math.round(pitch / 100) + 120) % 12;\n        now[pc] += a;\n        total += a;\n      }\n      quiet = total ? 0 : quiet + dt;\n      if (quiet > 0.35) held.fill(0);\n      let top = 0, count = 0, change = 0;\n      const weight = 1 - Math.exp(-dt / 0.115);\n      for (let i = 0; i < 12; i++) {\n        smooth[i] += ((total ? now[i] / total : 0) - smooth[i]) * weight;\n        if (smooth[i] > smooth[top]) top = i;\n        if (smooth[i] > 0.1) count++;\n        change += Math.abs(smooth[i] - held[i]);\n      }\n      if (!total || count < 2 || change < 0.57 || t - last < 0.55) {\n        since = void 0;\n        return;\n      }\n      since ??= t;\n      if (t - since < 0.14) return;\n      held.set(smooth);\n      last = t;\n      since = void 0;\n      if (gain) return { name: \"chord\", t, amount: clamp(gain * change * 0.65), pitch: top * 100 };\n    };\n  }\n  function beatTracker() {\n    let hits = [], period, next, support = -Infinity;\n    return (time, hit, pulses) => {\n      if (period && time - support > period * 2.35) period = void 0;\n      if (hit && hit.t - (hits.at(-1) ?? -Infinity) > 0.11) {\n        const t = hit.t;\n        hits = hits.filter((h) => t - h < 5);\n        hits.push(t);\n        if (period) {\n          const offset = t - next - Math.round((t - next) / period) * period;\n          if (Math.abs(offset) < 0.075) {\n            next += offset * 0.25;\n            if (t - support > period * 0.7 && t - support < period * 1.3)\n              period += (t - support - period) * 0.18;\n            support = t;\n          }\n        } else {\n          let best = Infinity;\n          for (const start of hits) {\n            const p = (t - start) / 3;\n            if (p < 0.32 || p > 1) continue;\n            const error = (n) => Math.min(...hits.map((h) => Math.abs(h - start - n * p)));\n            const cost = error(1) + error(2);\n            if (cost > Math.min(0.09, p * 0.16)) continue;\n            const score = cost + Math.abs(p - 0.5) * 0.12;\n            if (score >= best) continue;\n            best = score;\n            period = p;\n            next = support = t;\n          }\n        }\n      }\n      if (period && next <= time) {\n        pulses.push({ name: \"clock\", t: next, beats: 1 });\n        next += period;\n      }\n      return period ? Math.round(60 / period) : null;\n    };\n  }\n  function spectrum() {\n    let previous, current;\n    return (db) => {\n      if (!previous) {\n        previous = new Float32Array(db.length);\n        current = new Float32Array(db.length);\n      }\n      ;\n      [previous, current] = [current, previous];\n      for (let i = 0; i < db.length; i++) current[i] = db[i] > -82 ? 10 ** (db[i] / 20) : 0;\n      return [current, previous];\n    };\n  }\n  function detector(rate) {\n    const quick = spectrum(), tonal = spectrum();\n    const low = band(34, 165), mid = band(165, 1550), total = band(30, 11e3);\n    const high = band(1550, 9e3), wide = band(45, 11e3);\n    const bass = attacks(\"bass\", 0.13, 0.085), melody = attacks(\"melody\", 0.085, 0.092);\n    const drum = attacks(\"drum\", 0.095, 0.105), pluck = attacks(\"pluck\", 0.09, 0.12);\n    const chord = harmony(), beat = beatTracker(), rhythm = attacks(\"onset\", 0.12, 0.14);\n    let last, bpm = null;\n    return (time, fast, slow, gains = {}) => {\n      if (time === last) return { time, pulses: [], bpm };\n      const dt = Math.min(0.1, time - (last ?? time - 0.016));\n      last = time;\n      const [a, oldA] = quick(fast), [b, oldB] = tonal(slow);\n      const hz = rate / (2 * b.length), quickHz = rate / (2 * a.length);\n      const l = low(b, oldB, hz, dt), m = mid(b, oldB, hz, dt);\n      const h = high(a, oldA, quickHz, dt), all = wide(a, oldA, quickHz, dt);\n      const energy = total(b, oldB, hz, dt).rms;\n      const pitched = (v) => {\n        const i = v.rising && b[v.rising] > 0.3 * v.max ? v.rising : v.index;\n        if (b[i] > 0.265 * v.rms && slow[i] - Math.max(slow[i - 2], slow[i + 2]) > 4)\n          return pitchAt(slow, i, hz);\n      };\n      const bassPitch = pitched(l), note = pitched(m);\n      const peak = Math.max(l.max, m.max);\n      const bassHit = bass(\n        time,\n        dt,\n        l.rms > energy * 0.26 ? l.flux : 0,\n        l.level,\n        bassPitch,\n        sensitivity(gains, \"bass\")\n      );\n      const melodyHit = melody(\n        time,\n        dt,\n        note != null && m.max > peak * 0.09 && m.rms > energy * 0.12 ? m.flux : 0,\n        m.level,\n        note,\n        sensitivity(gains, \"melody\")\n      );\n      const bright = h.rms > all.rms * 0.075;\n      const percussion = bright && all.max < 0.53 * all.rms;\n      const drumHit = drum(\n        time,\n        dt,\n        percussion ? all.flux : 0,\n        all.level,\n        void 0,\n        sensitivity(gains, \"drum\")\n      );\n      const pluckHit = pluck(\n        time,\n        dt,\n        bright && (!percussion || h.max > 0.32 * h.rms) ? h.flux : 0,\n        h.level,\n        void 0,\n        sensitivity(gains, \"pluck\")\n      );\n      const movement = chord(time, dt, slow, b, hz, peak, sensitivity(gains, \"chord\"));\n      const pulses = [bassHit, melodyHit, pluckHit, drumHit, movement].filter(Boolean);\n      bpm = beat(time, rhythm(time, dt, all.flux, all.level, void 0, 1), pulses);\n      if (!sensitivity(gains, \"clock\") && pulses.at(-1)?.name === \"clock\") pulses.pop();\n      pulses.sort((x, y) => x.t - y.t);\n      return { time, pulses, bpm };\n    };\n  }\n\n  // walk/analyse.js\n  function spectrum2(n) {\n    const real = new Float32Array(n), imag = new Float32Array(n);\n    const cos = Float32Array.from(real, (_, i) => Math.cos(2 * Math.PI * i / n));\n    const sin = Float32Array.from(real, (_, i) => Math.sin(2 * Math.PI * i / n));\n    const db = new Float32Array(n / 2);\n    const reverse = Uint16Array.from(real, (_, i) => {\n      let j = 0;\n      for (let bit = 1; bit < n; bit *= 2) j = 2 * j + Number(Boolean(i & bit));\n      return j;\n    });\n    return (data, end) => {\n      for (let i = 0; i < n; ++i) real[reverse[i]] = (data[end - n + i] || 0) * (0.5 - 0.5 * cos[i]);\n      imag.fill(0);\n      for (let size = 2; size <= n; size *= 2) {\n        const half = size / 2;\n        for (let start = 0; start < n; start += size) {\n          for (let j = 0; j < half; ++j) {\n            const i = start + j, k = i + half, tw = j * n / size;\n            const re = cos[tw] * real[k] + sin[tw] * imag[k];\n            const im = cos[tw] * imag[k] - sin[tw] * real[k];\n            real[k] = real[i] - re;\n            imag[k] = imag[i] - im;\n            real[i] += re;\n            imag[i] += im;\n          }\n        }\n      }\n      for (let i = 0; i < db.length; ++i)\n        db[i] = 10 * Math.log10((real[i] ** 2 + imag[i] ** 2) / (n * n));\n      return db;\n    };\n  }\n  function analyse(samples, rate) {\n    const detect = detector(rate);\n    const fast = spectrum2(1024), slow = spectrum2(4096);\n    const pulses = [];\n    for (let end = 0; end < samples.length; end += Math.round(rate / 50))\n      pulses.push(...detect(end / rate, fast(samples, end), slow(samples, end)).pulses);\n    return pulses.sort((a, b) => a.t - b.t);\n  }\n  if (typeof WorkerGlobalScope !== \"undefined\" && self instanceof WorkerGlobalScope)\n    self.onmessage = ({ data }) => postMessage(analyse(data.mono, data.rate));\n})();\n"], {type:"text/javascript"}));
+(() => {
+  var __create = Object.create;
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+    get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+  }) : x)(function(x) {
+    if (typeof require !== "undefined") return require.apply(this, arguments);
+    throw Error('Dynamic require of "' + x + '" is not supported');
+  });
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
+
+  // design/unison/palette.js
+  var names = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+  var pc = (n) => (n % 12 + 12) % 12;
+  var fifths = Array.from({ length: 12 }, (_, i) => pc(7 * i));
+  var lattice = [];
+  for (let row = -1; row <= 1; row++)
+    for (let column = -1; column <= 2; column++) {
+      lattice[pc(column * 7 + row * 4)] = { x: column + row / 2, y: row };
+    }
+  var clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  var hex = (channels) => "#" + channels.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
+  var mix = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+  function display(lightness, chroma, hue) {
+    const x = Math.cos(hue * Math.PI / 180), y = Math.sin(hue * Math.PI / 180);
+    function linear(c) {
+      const a = c * x, b = c * y;
+      const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+      const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+      const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+      return [
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+      ];
+    }
+    const fits = (rgb) => rgb.every((x2) => x2 >= 0 && x2 <= 1);
+    let lo = 0, hi = chroma;
+    if (fits(linear(hi))) lo = hi;
+    else
+      for (let i = 0; i < 13; i++) {
+        const mid = (lo + hi) / 2;
+        if (fits(linear(mid))) lo = mid;
+        else hi = mid;
+      }
+    return linear(lo).map((v) => v <= 31308e-7 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+  }
+  function process(rgb) {
+    const light = Math.max(...rgb);
+    return [...rgb.map((v) => 1 - v / light), 1 - light];
+  }
+  var screen = (values) => {
+    if (values.length === 3) return hex(values);
+    const [c, m, y, k] = values;
+    return hex([249, 246, 236].map((v, i) => v * (1 - 0.91 * k) * (1 - [c, m, y][i])));
+  };
+  var spacing = { triad: 120, complement: 150, quarter: 90 };
+  function families(leap = 7) {
+    const role = lattice.map(({ x }) => (2 * x % 3 + 3) % 3);
+    if (leap === 6) {
+      role[9] = role[10] = 0;
+      role[1] = 1;
+    }
+    return role;
+  }
+  function medium(model, side) {
+    return model === "both" ? side === "s" ? "cmyk" : "rgb" : model;
+  }
+  var grounds = { rgb: "#0e1218", cmyk: "#f9f6ec" };
+  var seam = 0.15;
+  function harmony({
+    tonic = 9,
+    hue = 78,
+    style = "triad",
+    model = "rgb",
+    leap = 7,
+    custom
+  } = {}) {
+    const paper = model === "cmyk";
+    const root = hue - pc((tonic - 9) * 7) * 30;
+    const roles = families(leap);
+    if (custom) {
+      const trio = Array.isArray(custom) ? custom : custom[paper ? "cmyk" : "rgb"];
+      const pens = trio.map(
+        (hex2) => hex2.slice(1).match(/../g).map((x) => parseInt(x, 16))
+      );
+      const at3 = (interval) => pens[roles[pc(Math.round(interval))]];
+      return { meeting: pens[0], at: at3, swatch: (interval) => screen(at3(interval)) };
+    }
+    const step = spacing[style];
+    const tones2 = lattice.map(({ x, y }, i) => {
+      const third = y !== 0;
+      let h = root - 30 * x;
+      let l = third ? 0.8 + 0.074 * y : clamp(0.86 - 0.1 * x, 0.64, 0.91);
+      let c = third ? 0.135 : 0.162;
+      if (style === "split" && third) {
+        h = root - 30 + 180 + 30 * y;
+        l = 0.8 - 0.05 * y - 0.025 * (x - 1);
+      }
+      if (style === "tonal") {
+        h = root - 8 * x;
+        l = third ? 0.76 + 0.105 * y : clamp(0.81 - 0.117 * x, 0.57, 0.92);
+        c = third ? 0.083 + 0.036 * y : 0.157;
+      }
+      if (step) {
+        const role = roles[i];
+        h = root + step * [0, 1, -1][role];
+        l = [0.853, 0.762, 0.705][role];
+        c = [0.186, 0.125, 0.148][role];
+      }
+      const rgb = display(paper ? clamp(1.31 - l, 0.4, 0.62) : l, c, h);
+      return { h, l, c, values: paper ? process(rgb) : rgb.map((x2) => 255 * x2) };
+    });
+    const meeting = tones2[0].values;
+    const at2 = (interval) => tones2[pc(Math.round(interval))].values;
+    return { tones: tones2, meeting, at: at2, swatch: (interval) => screen(at2(interval)) };
+  }
+
+  // design/unison/inks.js
+  function colours(options = {}) {
+    const { home = 3, mono } = options;
+    const { swatch } = harmony(options);
+    const paper = options.model === "both" ? harmony({ ...options, model: "cmyk" }).swatch : swatch;
+    return { m: swatch(0), s: paper(mono ? 0 : home), dot: swatch(0), other: paper(0) };
+  }
+  function spelling(tonic, interval, degree) {
+    const letters = "CDEFGAB", letter = (letters.indexOf(names[pc(tonic)][0]) + degree - 1) % 7;
+    const delta = pc(tonic + interval - [0, 2, 4, 5, 7, 9, 11][letter] + 6) - 6;
+    return letters[letter] + (delta < 0 ? "♭" : "♯").repeat(Math.abs(delta));
+  }
+  var lane = { bass: 0, chord: 1, melody: 2, pluck: 2 };
+  var span = 3.2;
+  var tail = 0.75;
+  var historySeconds = span + tail;
+  function paintAt(pulses, t) {
+    let lo = 0, hi = pulses.length;
+    while (lo < hi) {
+      const mid = lo + hi >>> 1;
+      if (pulses[mid].t < t - span - tail) lo = mid + 1;
+      else hi = mid;
+    }
+    const waves2 = [];
+    for (let i = lo; i < pulses.length && pulses[i].t <= t; i++) {
+      const p = pulses[i];
+      if (!Object.hasOwn(lane, p.name) || !Number.isFinite(p.pitch) || !(p.amount > 0)) continue;
+      const age = t - p.t;
+      if (age >= span + tail) continue;
+      const pitches = p.name === "chord" ? p.midi?.map((n) => pc(n)) ?? p.tones?.map((c) => pc(c / 100)) : void 0;
+      const chord = pitches?.length >= 3 ? pitches.slice(0, 3) : void 0;
+      waves2.push({
+        chord,
+        age,
+        note: pc(p.pitch / 100),
+        voice: lane[p.name],
+        strength: Math.min(1, Math.sqrt(p.amount) * 1.2)
+      });
+    }
+    return waves2;
+  }
+  function pigments(options, notes) {
+    if (options.model === "both") {
+      const paints = Object.fromEntries(
+        ["m", "s"].map((side) => [
+          side,
+          pigments({ ...options, model: medium(options.model, side) }, notes)
+        ])
+      );
+      return (voice, t, side, waves2, raw) => paints[side](voice, t, side, waves2, raw);
+    }
+    const { tonic = 9, collapse = 0, leap = 7 } = options;
+    const { at: at2, meeting } = harmony(options);
+    const held = options.voices === true;
+    const points = notes.map((chord, k) => {
+      const root = held || k % 2 === 0 ? 0 : leap;
+      const centre = at2(held ? notes[0][1] : chord[1]);
+      return k === 4 ? chord.map(() => at2(0)) : [mix(at2(root), centre, collapse), centre, mix(at2(root + 7), centre, collapse)];
+    });
+    const three = !!spacing[options.style ?? "triad"];
+    return (voice, t, side, waves2, raw = false) => {
+      const i = Math.min(3, Math.floor(t));
+      const phase = three ? Math.min(1, Math.max(0, (t - i - 0.26) / 0.48)) : t - i;
+      const f = (1 - Math.cos(Math.PI * phase)) / 2;
+      const amount = held && i === 3 ? Math.max(0, (t - 3.35) / 0.65) ** 1.5 : f;
+      let colour = mix(points[i][voice], points[i + 1][voice], amount);
+      if (waves2?.length) {
+        const delay = (side === "m" ? t : options.solo ? 4 - t : 8 - t) * span / 8;
+        let sum = 0;
+        const total = colour.map(() => 0);
+        for (const w of waves2) {
+          const life = (w.age - delay) / tail;
+          if (life <= 0 || life >= 1) continue;
+          const weight = w.strength * Math.sin(Math.PI * life) ** 2 * (w.chord || voice === w.voice ? 1 : collapse);
+          if (!weight) continue;
+          sum += weight;
+          let hit = at2((w.chord?.[voice] ?? w.note) - tonic);
+          if (w.chord && collapse) hit = mix(hit, at2(w.chord[1] - tonic), collapse);
+          for (let j = 0; j < total.length; j++) total[j] += weight * hit[j];
+        }
+        if (sum) {
+          colour = mix(
+            colour,
+            total.map((x) => x / sum),
+            Math.min(1, sum)
+          );
+          if (options.accent) {
+            const paper = options.model === "cmyk";
+            const edge2 = colour.length === 4 ? [0, 0, 0, 1] : colour.map(() => paper ? 0 : 255);
+            colour = mix(colour, edge2, options.accent * Math.min(1, sum));
+          }
+        }
+      }
+      const result = t >= 4 ? meeting : mix(colour, meeting, Math.max(0, (t - 3.6) / 0.4) ** 1.6);
+      return raw ? result : screen(result);
+    };
+  }
+
+  // design/unison/marks.js
+  var { PI, cos, sin } = Math;
+  var ease = (t) => (1 - cos(t * PI)) / 2;
+  var lerp = (a, b, t) => a + (b - a) * t;
+  var defaults = { tonic: 9, hue: 78, home: 3, away: 4, leap: 7, collapse: 0 };
+  function score(options = {}) {
+    const { home, away, leap, collapse } = { ...defaults, ...options };
+    const triad = (root, third) => [0, third, 7].map((p) => root + lerp(p, third, collapse));
+    const a = triad(0, home), b = triad(leap, away);
+    return [a, b, a, b, [0, 0, 0]];
+  }
+  function paths(options = {}) {
+    const settings = { ...defaults, ...options };
+    const notes = score(settings);
+    const sweep = settings.leap * PI / 6;
+    const launch = sweep - PI;
+    const height = 16 * (1 + cos(launch));
+    const entry = 26 - 24 * sin(launch);
+    return (voice, t) => {
+      t = Math.min(4, Math.max(0, t));
+      const k = Math.min(3, Math.floor(t));
+      const f = ease(t - k);
+      const pitch = lerp(notes[k][voice], notes[k + 1][voice], f);
+      const m = [26 * (t - 4), -4.6 * pitch];
+      const centre = lerp((notes[k][0] + notes[k][2]) / 2, (notes[k + 1][0] + notes[k + 1][2]) / 2, f);
+      const offset = 2.82 * (pitch - centre);
+      const side = t >= 2 ? -1 : 1;
+      const heading = launch - Math.min(4 - t, t) * sweep / 2;
+      const x = 16 * (sin(launch) + side * sin(heading)) - offset * sin(heading);
+      const y = -16 * side * (1 + cos(heading)) - height + offset * cos(heading);
+      const s = [1.5 * x - 0.3 * y + entry * ease(Math.min(1, 4 - t)), y];
+      return { m, s, pitch };
+    };
+  }
+  var number = (x) => +x.toFixed(3);
+  var xy = (p) => p.map(number).join(" ");
+  function curve(at2, start, end, segments2 = 40) {
+    let d = "M" + xy(at2(start));
+    const dt = (end - start) / segments2, h = dt * 1e-4;
+    function handle(t, step) {
+      const a = at2(t), b = at2(t + step);
+      return xy(a.map((v, k) => v + (b[k] - v) / 3e-4));
+    }
+    for (let i = 0; i < segments2; i++) {
+      const t0 = start + i * dt, t1 = start + (i + 1) * dt;
+      d += "C" + handle(t0, h) + " " + handle(t1, -h) + " " + xy(at2(t1));
+    }
+    return d;
+  }
+  function overlap(point, start) {
+    if (start === 4) return start;
+    const [x, y] = point(start), [u, v] = point(start + 1e-3);
+    return start + Math.min(0.035, 45e-5 / Math.hypot(x - u, y - v));
+  }
+  function* segments(side, point) {
+    const reverse = side === "s";
+    const count = reverse ? 16 : 1;
+    for (let j = 0; j < count; j++) {
+      const start = reverse ? 4 - j / 4 : 0, end = reverse ? start - 0.25 : 4;
+      const d = curve(point, reverse ? overlap(point, start) : start, end, reverse ? 3 : 40);
+      yield { j, start, end, d, from: point(start), to: point(end), tip: reverse && j === count - 1 };
+    }
+  }
+  function stroke(side, i, point, paint2, options, solid) {
+    const attr = ' data-hand="' + side + '" data-voice="' + i + '"';
+    const reverse = side === "s";
+    if (solid)
+      return {
+        defs: "",
+        body: "<path" + attr + ' stroke="' + solid + '" d="' + (reverse ? curve(point, 4, 0) : curve(point, 0, 4)) + '"/>'
+      };
+    const steps = reverse ? 5 : 80;
+    let defs = "", body = "";
+    for (const { j, start, end, from, to, d, tip } of segments(side, point)) {
+      const [x, y] = from, [u, v] = to;
+      const id = (options.prefix || "unison") + "-" + side + i + "-" + j;
+      let stops2 = "";
+      for (let k = 0; k <= steps; k++) {
+        const t = start + (end - start) * k / steps;
+        const colour = paint2(i, t, side, options.waves);
+        const info = options.live ? ' data-stop="' + side + i + " " + t + '"' : "";
+        stops2 += "<stop" + info + ' offset="' + number(k / steps) + '" stop-color="' + colour + '"/>';
+      }
+      defs += '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + number(x) + '" y1="' + number(y) + '" x2="' + number(u) + '" y2="' + number(v) + '">' + stops2 + "</linearGradient>";
+      const timing = options.live ? ' data-from="' + start + '" data-to="' + end + '"' : "";
+      const cap = reverse ? ' stroke-linecap="butt"' : "";
+      body += "<path" + attr + cap + timing + ' stroke="url(#' + id + ')" d="' + d + '"/>';
+      if (tip)
+        body += "<path" + attr + ' data-from="0" data-to="0" stroke="url(#' + id + ')" d="M' + xy(point(0)) + 'l0 0"/>';
+    }
+    return { defs, body };
+  }
+  function layout(options = {}) {
+    const { which = "pair", small = false } = options;
+    const at2 = paths(options);
+    const voices = small ? [0, 2] : [0, 1, 2];
+    const pens = [];
+    const xs = [], ys = [];
+    for (const side of which === "pair" ? ["m", "s"] : [which]) {
+      for (const i of voices) {
+        const point = (t) => at2(i, t)[side];
+        for (let j = 0; j <= 160; j++) {
+          const [x, y] = point(j / 40);
+          xs.push(x);
+          ys.push(y);
+        }
+        pens.push({ side, i, point });
+      }
+    }
+    const sw = small ? 8.25 : 5.1;
+    const radius = small ? 8.9 : 6.8;
+    const pad = sw / 2 + 1.2;
+    const l = Math.floor(Math.min(...xs) - pad), top = Math.floor(Math.min(...ys) - pad);
+    const right = Math.ceil(Math.max(Math.max(...xs) + pad, radius + 1));
+    const bottom = Math.ceil(Math.max(Math.max(...ys) + pad, radius + 1));
+    const bounds = [which === "s" ? Math.min(l, -Math.ceil(radius + 1)) : l, top, right, bottom];
+    return { bounds, sw, radius, pens };
+  }
+  function art(options = {}) {
+    const { which = "pair", mono = "", small = false } = options;
+    const { bounds, sw, radius, pens } = layout(options);
+    const flat = colours(options);
+    const paint2 = pigments(options, score(options));
+    let defs = "", body = "";
+    for (const { side, i, point } of pens) {
+      const colour = mono || options.style === "duet" ? flat[side] : "";
+      const piece = stroke(side, i, point, paint2, options, colour);
+      defs += piece.defs;
+      body += piece.body;
+    }
+    let dot2 = which === "s" ? flat.other : flat.dot;
+    let ground2 = "";
+    if (options.model === "both" && which === "pair") {
+      const prefix = options.prefix || "unison";
+      const divide = (id, a, b2) => '<linearGradient id="' + prefix + "-" + id + '" gradientUnits="userSpaceOnUse" x1="-1" y1="' + seam + '" x2="1" y2="' + -seam + '"><stop offset=".5" stop-color="' + a + '"/><stop offset=".5" stop-color="' + b2 + '"/></linearGradient>';
+      defs += divide("field", grounds.rgb, grounds.cmyk) + divide("join", flat.dot, flat.other);
+      const padding = small ? 7 : 10;
+      const [l, t, r, b] = options.field || [
+        bounds[0] - padding,
+        bounds[1] - padding,
+        bounds[2] + padding,
+        bounds[3] + padding
+      ];
+      bounds.splice(0, 4, l, t, r, b);
+      ground2 = '<rect x="' + (l - 1) + '" y="' + (t - 1) + '" width="' + (r - l + 2) + '" height="' + (b - t + 2) + '" fill="url(#' + prefix + '-field)"/>';
+      dot2 = "url(#" + prefix + "-join)";
+    }
+    return {
+      bounds,
+      body: (defs ? "<defs>" + defs + "</defs>" : "") + ground2 + '<g fill="none" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round">' + body + '</g><circle r="' + radius + '" fill="' + dot2 + '"/>'
+    };
+  }
+  function svg(options = {}) {
+    const {
+      body,
+      bounds: [l, t, r, b]
+    } = art(options);
+    const title = { pair: "Mode Collapse × Stray Signals", m: "Mode Collapse", s: "Stray Signals" }[options.which || "pair"];
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [l, t, r - l, b - t].join(" ") + '" role="img"><title>' + title + "</title>" + body + "</svg>";
+  }
+
+  // design/unison/print.js
+  var decimal = (x) => String(+x.toFixed(5));
+  var coords = (a) => a.map(decimal).join(" ");
+  var byte = (v) => Math.round(255 * v).toString(16).padStart(2, "0");
+  function path(at2, start, end, steps) {
+    const [head, ...pieces] = curve(at2, start, end, steps).slice(1).split("C");
+    return head + " m " + pieces.map((p) => p + " c").join(" ") + " S\n";
+  }
+  function stream(dict, text) {
+    return "<<" + dict + " /Length " + text.length + ">>\nstream\n" + text + "\nendstream";
+  }
+  function pdf(options = {}) {
+    const opts = { ...options, model: options.model === "both" ? "both" : "cmyk" };
+    const { which = "pair", home = 3, small, style, waves: waves2 } = opts;
+    const at2 = paths(opts), color = pigments(opts, score(opts));
+    const [l, t, r, b] = art(opts).bounds;
+    const objects = [];
+    function add(text) {
+      objects.push(text);
+      return objects.length + " 0 R";
+    }
+    add("<< /Type /Catalog /Pages 2 0 R >>");
+    add("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    add("");
+    let patterns = "", drawing = "4 0 0 -4 " + -4 * l + " " + 4 * b + " cm\n" + (small ? 8.25 : 5.1) + " w 1 j\n";
+    const sides = which === "pair" ? ["m", "s"] : [which];
+    const flat = options.mono || style === "duet";
+    const mixed = opts.model === "both" && which === "pair";
+    const polygon = (left) => {
+      const points = left ? [
+        [l, t],
+        [seam * t, t],
+        [seam * b, b],
+        [l, b]
+      ] : [
+        [seam * t, t],
+        [r, t],
+        [r, b],
+        [seam * b, b]
+      ];
+      return points.map((p, i) => coords(p) + (i ? " l " : " m ")).join("") + "h ";
+    };
+    if (mixed) {
+      const background = (key) => coords(
+        grounds[key].slice(1).match(/../g).map((v) => parseInt(v, 16) / 255)
+      );
+      drawing += background("rgb") + " rg " + polygon(true) + "f\n" + background("cmyk") + " rg " + polygon(false) + "f\n";
+    }
+    let spots = "";
+    for (const side of sides) {
+      const reverse = side === "s";
+      const model = medium(opts.model, side);
+      const palette2 = harmony({ ...opts, model });
+      const rgb = model === "rgb";
+      const channels = rgb ? 3 : 4;
+      const unit = (values) => rgb ? values.map((n2) => n2 / 255) : values;
+      const solid = (n2) => coords(unit(palette2.at(n2))) + (rgb ? " RG " : " K ");
+      if (mixed) spots += "q " + polygon(!reverse) + "W n ";
+      if (mixed || !spots) spots += solid(0) + "1 J " + (small ? 17.8 : 13.6) + " w 0 0 m 0 0 l S\n";
+      if (mixed) spots += "Q\n";
+      for (const voice of small ? [0, 2] : [0, 1, 2]) {
+        const point = (s) => at2(voice, s)[side];
+        if (flat) {
+          drawing += solid(reverse && !options.mono ? home : 0) + "1 J " + path(point, 0, 4, 48);
+          continue;
+        }
+        const count = reverse ? 16 : 1, samples = reverse ? 6 : 81;
+        for (let j = 0; j < count; j++) {
+          const start = reverse ? 4 - j / 4 : 0, end = reverse ? start - 0.25 : 4;
+          const axis = coords([...point(start), ...point(end)]);
+          let data = "";
+          for (let k = 0; k < samples; k++) {
+            const pos = start + (end - start) * k / (samples - 1);
+            data += unit(color(voice, pos, side, waves2, true)).map(byte).join("");
+          }
+          const fn = add(
+            stream(
+              " /FunctionType 0 /Domain [0 1] /Range [" + "0 1 ".repeat(channels) + "] /Size [" + samples + "] /BitsPerSample 8 /Filter /ASCIIHexDecode",
+              data + ">"
+            )
+          );
+          const id = "/P" + objects.length;
+          const pattern = add(
+            "<< /Type /Pattern /PatternType 2 /Matrix [4 0 0 -4 " + -4 * l + " " + 4 * b + "] /Shading << /ShadingType 2 /ColorSpace /" + (rgb ? "DeviceRGB" : "DeviceCMYK") + " /Coords [" + axis + "] /Extend [true true] /Function " + fn + " >> >>"
+          );
+          patterns += id + " " + pattern + "\n";
+          drawing += "/Pattern CS " + id + " SCN " + (reverse ? 0 : 1) + " J " + path(point, reverse ? overlap(point, start) : start, end, reverse ? 3 : 40);
+          if (reverse && j === count - 1)
+            drawing += "1 J " + coords(point(0)) + " m " + coords(point(0)) + " l S\n";
+        }
+      }
+    }
+    drawing += spots;
+    const contents = add(stream("", drawing));
+    objects[2] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + 4 * (r - l) + " " + 4 * (b - t) + "] /Resources << /Pattern << " + patterns + " >> >> /Contents " + contents + " >>";
+    let file = "%PDF-1.4\n", entries = "0000000000 65535 f \n";
+    objects.forEach((obj, i) => {
+      entries += String(file.length).padStart(10, "0") + " 00000 n \n";
+      file += i + 1 + " 0 obj\n" + obj + "\nendobj\n";
+    });
+    const n = objects.length + 1;
+    return file + "xref\n0 " + n + "\n" + entries + "trailer\n<< /Size " + n + " /Root 1 0 R >>\nstartxref\n" + file.length + "\n%%EOF\n";
+  }
+
+  // walk/audio.js
+  var colours2 = {
+    melody: [0.18, 2.3, 0.41],
+    bass: [0.14, 1.8, 0.24],
+    chord: [0.043, 1.6, 0.12],
+    pluck: [0.095, 7, 0.55],
+    drum: [0.085, 34, 0.65]
+  };
+  function tone(ctx, event, midi) {
+    const [level, loss, bright] = colours2[event.name];
+    const beat = event.name === "drum";
+    const hz = 440 * 2 ** ((midi - 69) / 12);
+    const length = Math.min(event.duration, 5);
+    const rate = ctx.sampleRate;
+    const note = ctx.createBuffer(1, Math.ceil((length + 0.55) * rate), rate);
+    const data = note.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / rate, a = 2 * Math.PI * hz * t;
+      const hit = bright * Math.exp(-9 * t);
+      const s = beat ? Math.sin(a * 4.7 + 2 * Math.sin(a * 9.4)) * Math.sin(a * 2.3) : Math.sin(a + hit * Math.sin(a * 2.003)) + 0.19 * Math.sin(2 * a) + hit * 0.45 * Math.sin(5.03 * a);
+      data[i] = s * level * Math.min(1, t * 160) * Math.exp(-loss * t - 13 * Math.max(0, t - length));
+    }
+    return note;
+  }
+  function transport() {
+    let context, gain, bus, track, timer, origin, muted = false;
+    const tones2 = /* @__PURE__ */ new Map();
+    function stop() {
+      clearInterval(timer);
+      if (bus) {
+        bus.gain.setTargetAtTime(0, context.currentTime, 5e-3);
+        const old = bus;
+        track?.stop(context.currentTime + 0.05);
+        track = void 0;
+        setTimeout(() => old.disconnect(), 60);
+        bus = void 0;
+      }
+    }
+    function mute(value) {
+      muted = value;
+      if (gain) gain.gain.setTargetAtTime(value ? 0 : 0.85, context.currentTime, 0.01);
+    }
+    function start({ events, buffer }, time2) {
+      stop();
+      if (!context) {
+        context = new AudioContext();
+        gain = context.createGain();
+        gain.connect(context.destination);
+        mute(muted);
+      }
+      const ready = context.resume();
+      bus = context.createGain();
+      bus.connect(gain);
+      origin = context.currentTime + 0.04 - time2;
+      function play(audio, t, level) {
+        const start2 = origin + t;
+        const offset = Math.max(0, context.currentTime - start2);
+        if (offset >= audio.duration) return;
+        const source = context.createBufferSource(), volume = context.createGain();
+        source.buffer = audio;
+        volume.gain.value = level;
+        source.connect(volume).connect(bus);
+        source.start(start2 + offset, offset);
+        if (audio === buffer) track = source;
+      }
+      if (buffer) {
+        play(buffer, 0, 1);
+      } else {
+        let schedule = function() {
+          const until = context.currentTime - origin + 0.55;
+          while (next >= 0 && next < events.length && events[next].t < until) {
+            const p = events[next++];
+            if (!p.midi || p.t + p.duration + 0.55 <= time2) continue;
+            for (const key of p.midi) {
+              const id = p.name + "/" + key + "/" + p.duration.toFixed(5);
+              if (!tones2.has(id)) {
+                if (tones2.size >= 160) tones2.delete(tones2.keys().next().value);
+                tones2.set(id, tone(context, p, key));
+              }
+              play(tones2.get(id), p.t, p.amount);
+            }
+          }
+        };
+        let next = events.findIndex((e) => e.t >= time2 - 5.55);
+        schedule();
+        timer = setInterval(schedule, 90);
+      }
+      return ready;
+    }
+    function time() {
+      const audible = context.getOutputTimestamp?.().contextTime;
+      return (audible ?? context.currentTime) - origin;
+    }
+    return { start, stop, mute, time };
+  }
+
+  // walk/score.js
+  function versions(piece, alternate = false) {
+    const { beats, tempo, metre, chords } = piece;
+    const valid = (at2, length) => Number.isFinite(at2) && at2 >= 0 && at2 < beats && Number.isFinite(length) && length > 0 && length <= beats;
+    const pitch = (p) => Number.isInteger(p) && p >= 0 && p <= 127;
+    if (!(Number.isFinite(tempo) && tempo >= 30 && tempo <= 240 && Number.isFinite(beats) && Number.isInteger(metre) && metre > 0) || chords.length > 128 || !chords.every(([at2, length, ps]) => valid(at2, length) && ps.length && ps.every(pitch)))
+      throw Error("This walk needs a regular beat, a tempo of 30–240 BPM and playable chords.");
+    const steps = alternate && piece.fork ? piece.steps.slice(0, piece.split).concat(piece.fork) : piece.steps;
+    let line = /* @__PURE__ */ new Map();
+    function write(rows) {
+      for (const [id, at2, length, midi] of rows) {
+        if (!valid(at2, length) || !pitch(midi) || typeof id !== "string")
+          throw Error("Use a melody without a pickup before the first bar.");
+        line.set(id, { id, at: at2, length, midi });
+      }
+      if (line.size > 512) throw Error("Choose a shorter melody.");
+      return Array.from(line.values()).sort((a, b) => a.at - b.at);
+    }
+    const all = [{ notes: write(piece.notes), changes: [], description: "Opening score" }];
+    for (const [family, description, remove, insert] of steps) {
+      const parent = line;
+      line = new Map(parent);
+      for (const id of remove) line.delete(id);
+      const notes = write(insert);
+      const changes = [];
+      for (const id of /* @__PURE__ */ new Set([...remove, ...insert.map((n) => n[0])])) {
+        const a = parent.get(id), b = line.get(id);
+        if (a && b && a.at === b.at && a.midi === b.midi && a.length === b.length) continue;
+        changes.push({ a, b });
+      }
+      all.push({ notes, changes, family, description });
+    }
+    return all;
+  }
+  var tones = (notes) => notes.map((p) => p % 12 * 100);
+  function phrase(piece, version) {
+    const seconds = 60 / piece.tempo;
+    const events = [];
+    const add = (name, beat, duration, midi, amount, source = name) => {
+      if (beat < piece.beats)
+        events.push({
+          name,
+          t: beat * seconds,
+          duration: Math.min(piece.beats - beat, duration) * seconds,
+          pitch: (midi[0] - 60) * 100,
+          midi,
+          amount,
+          source
+        });
+    };
+    for (let i = 0; i < piece.beats * 4; i++)
+      events.push({ name: "clock", beats: 0.25, t: i / 4 * seconds });
+    for (const [i, [beat, length, ps]] of piece.chords.entries()) {
+      const root = ps[0] % 12;
+      const chord = ps.map((p) => 48 + p % 12 + (p % 12 < root ? 12 : 0));
+      add("chord", beat, length, chord, 0.52);
+      events.at(-1).tones = tones(ps);
+      events.at(-1).next = tones(piece.chords[(i + 1) % piece.chords.length][2]);
+      add("bass", beat, length * 0.68, [36 + root], 0.82);
+      if (length > 2.75) add("pluck", beat + 2.5, 0.42, [chord[1] ?? chord[0]], 0.48);
+    }
+    for (let i = 1; i < piece.beats; i += piece.metre === 3 ? 3 : 2)
+      add("drum", i, 0.12, [50], 0.35, "rim");
+    for (const note of version.notes)
+      add("melody", note.at, note.length, [note.midi], note.at % 1 === 0 ? 0.92 : 0.74);
+    return events.sort((a, b) => a.t - b.t);
+  }
+  function scoreOf(piece) {
+    return {
+      seconds: 60 / piece.tempo,
+      beats: piece.beats,
+      chords: piece.chords.map(([, , ps]) => tones(ps)),
+      notes: piece.notes.map(([, at2, length, midi]) => [
+        at2,
+        Math.min(length, piece.beats - at2),
+        (midi - 60) * 100
+      ])
+    };
+  }
+  function performanceOf(piece, route) {
+    const all = versions(piece, route === "fork");
+    const period = piece.beats * 60 / piece.tempo;
+    const turns = all.length === 1 ? 4 : Math.min(16, all.length - 1);
+    const passes = [], events = [];
+    for (let i = 0; i <= turns; i++) {
+      const take = i % 4 === 1 || i % 4 === 2;
+      const step = route === "repeat" ? 0 : route === "takes" ? take ? Math.min(all.length - 1, 2 + Math.floor(i / 4) * 2) : 0 : Math.round((all.length - 1) * i / turns);
+      passes.push({ step, t: i * period });
+      for (const event of phrase(piece, all[step])) events.push({ ...event, t: i * period + event.t });
+    }
+    events[0].score = scoreOf(piece);
+    const finalChord = events.findLast((e) => e.name === "chord");
+    if (finalChord) delete finalChord.next;
+    events.push({ name: "clock", beats: 0.25, t: (turns + 1) * period });
+    return { events, passes, duration: (turns + 1) * period + 3, period };
+  }
+
+  // design/unison/player.js
+  var import_meta = {};
+  var $ = (id) => document.getElementById(id);
+  var clock = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+  function player({ onFrame, onPlay, tonic }) {
+    const bus = transport();
+    let source, original, local = false, position = 0, playing = false, ticket = 0, worker, render, request = 0;
+    const status = $("status");
+    function show(t) {
+      position = Math.max(0, Math.min(source?.duration || 0, t));
+      $("seek").value = position;
+      $("stamp").textContent = clock(position) + " / " + clock(source?.duration || 0);
+      const waves2 = source ? paintAt(source.events, position) : [];
+      onFrame(waves2);
+      const hit = waves2.at(-1);
+      $("heard").textContent = hit ? ["Bass", "Chord", "Lead"][hit.voice] + " · " + names[pc(Math.round(hit.note))] : "";
+      $("heard").dataset.note = hit ? pc(Math.round(hit.note)) : "";
+    }
+    function pause() {
+      ticket++;
+      cancelAnimationFrame(render);
+      bus.stop();
+      playing = false;
+      $("play").textContent = "Play";
+      $("play").removeAttribute("data-playing");
+    }
+    function tick() {
+      if (!playing) return;
+      show(bus.time());
+      if (position >= source.duration) pause();
+      else render = requestAnimationFrame(tick);
+    }
+    async function play() {
+      if (!source) return;
+      if (position >= source.duration) position = 0;
+      onPlay();
+      const run = ++ticket;
+      playing = true;
+      $("play").textContent = "Pause";
+      $("play").dataset.playing = "";
+      try {
+        await bus.start(source, position);
+        if (ticket === run) tick();
+      } catch {
+        if (ticket === run) {
+          pause();
+          status.textContent = "Playback unavailable. You can still drag the time slider.";
+        }
+      }
+    }
+    function transpose() {
+      if (!original || local) return;
+      const diff = pc(tonic() - 9 + 6) - 6;
+      const events = original.events.map(
+        (e) => e.midi && e.name !== "drum" ? { ...e, midi: e.midi.map((n) => n + diff), pitch: e.pitch + diff * 100 } : e
+      );
+      source = { events, duration: original.duration };
+      status.textContent = "Mode Collapse · " + names[tonic()] + " minor · extended";
+      if (playing) {
+        pause();
+        play();
+      }
+      show(position);
+    }
+    function ready() {
+      $("play").disabled = $("seek").disabled = !source;
+      $("seek").max = source?.duration || 0;
+      show(0);
+    }
+    function reset() {
+      pause();
+      ++request;
+      local = false;
+      worker?.terminate();
+      source = null;
+      position = 0;
+      transpose();
+      if (!original) status.textContent = "Open a recording to follow its notes.";
+      $("demo").hidden = true;
+      ready();
+    }
+    $("demo").onclick = reset;
+    $("play").onclick = () => playing ? pause() : play();
+    $("mute").onclick = () => {
+      const muted = $("mute").getAttribute("aria-pressed") !== "true";
+      $("mute").setAttribute("aria-pressed", String(muted));
+      $("mute").textContent = muted ? "Unmute" : "Mute";
+      bus.mute(muted);
+    };
+    let resume = false;
+    $("seek").oninput = () => {
+      if (playing) {
+        resume = true;
+        pause();
+      }
+      onPlay();
+      show(+$("seek").value);
+    };
+    $("seek").onchange = () => {
+      if (resume) {
+        resume = false;
+        play();
+      }
+    };
+    $("song").onchange = async () => {
+      const file = $("song").files[0];
+      if (!file) return;
+      $("song").value = "";
+      local = true;
+      pause();
+      source = null;
+      ready();
+      worker?.terminate();
+      const id = ++request;
+      $("demo").hidden = !original;
+      status.textContent = "Reading the recording locally…";
+      function fail() {
+        if (id !== request) return;
+        worker?.terminate();
+        status.textContent = "Could not read this recording. Try another file.";
+      }
+      try {
+        const buffer = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(
+          await file.arrayBuffer()
+        );
+        if (id !== request) return;
+        const mono = new Float32Array(buffer.length);
+        for (let c = 0; c < buffer.numberOfChannels; c++) {
+          const samples = buffer.getChannelData(c);
+          for (let i = 0; i < mono.length; i++) mono[i] += samples[i] / buffer.numberOfChannels;
+        }
+        status.textContent = "Finding pitched attacks…";
+        worker = listener ? new Worker(listener) : new Worker(new URL("../../walk/analyse.js", import_meta.url), { type: "module" });
+        worker.onerror = fail;
+        worker.onmessage = ({ data: events }) => {
+          if (id !== request) return;
+          worker.terminate();
+          source = { buffer, events, duration: buffer.duration };
+          status.textContent = file.name + " · original pitch";
+          ready();
+        };
+        worker.postMessage({ mono, rate: buffer.sampleRate }, [mono.buffer]);
+      } catch {
+        fail();
+      }
+    };
+    window.addEventListener("pagehide", pause);
+    async function boot() {
+      const id = request;
+      try {
+        const piece = tune ?? (await import("../../walk/mode.js")).default;
+        if (piece) original = performanceOf(piece, "main");
+      } catch {
+      }
+      if (id === request) reset();
+    }
+    boot();
+    return { pause, transpose, reset };
+  }
+
+  // design/unison/study.js
+  var $2 = (id) => document.getElementById(id);
+  var initial = { ...defaults, style: "triad", model: "both", voices: true, mono: false };
+  var opt = { ...initial };
+  var choice = -1;
+  var animation;
+  var at;
+  var paint;
+  var palette;
+  var dotColour;
+  var labels;
+  var captions;
+  var numerals;
+  var stops = [];
+  var waves = [];
+  var playerView;
+  var dot = (p, r, fill, edge2 = "none") => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" stroke-width="1.3" stroke="' + edge2 + '" fill="' + fill + '"/>';
+  var ground = (side) => grounds[medium(opt.model, side)];
+  var edge = (side) => side === "s" ? dotColour.other : dotColour.dot;
+  var formula = () => numerals.slice(0, 4).join("  ·  ") + "  ·  unison";
+  function select(k) {
+    choice = k;
+    $2("notes").querySelectorAll("button").forEach((el, i) => el.setAttribute("aria-pressed", String(i === k)));
+    const points = [];
+    if (k >= 0)
+      for (const side of ["m", "s"])
+        for (let i = 0; i < 3; i++) {
+          points.push(dot(at(i, k)[side], 3, ground(side), edge(side)));
+        }
+    $2("pins").innerHTML = points.join("");
+    $2("caption").textContent = k === -1 ? formula() : numerals[k] + "  ·  " + labels[k] + "  ·  " + captions[k];
+  }
+  function resetTrace() {
+    cancelAnimationFrame(animation);
+    animation = void 0;
+    $2("trace").textContent = "Trace";
+    $2("trace").removeAttribute("data-active");
+    $2("tracing")?.remove();
+    $2("stage").querySelector("g").style.opacity = "";
+    $2("stage").querySelector("circle").style.opacity = "";
+    select(choice);
+  }
+  function trace() {
+    if (animation) {
+      resetTrace();
+      return;
+    }
+    playerView.pause();
+    select(-1);
+    $2("trace").dataset.active = "";
+    $2("trace").textContent = "Stop";
+    const start = performance.now();
+    const original = $2("stage").querySelector("g");
+    const layer = original.cloneNode(true);
+    layer.id = "tracing";
+    original.after(layer);
+    original.style.opacity = ".18";
+    const join = $2("stage").querySelector("circle");
+    const strokes = Array.from(layer.querySelectorAll("path"), (el) => {
+      const hand = el.dataset.hand;
+      const voice = Number(el.dataset.voice);
+      const from = Number(el.dataset.from ?? (hand === "m" ? 0 : 4)), to = Number(el.dataset.to ?? (hand === "m" ? 4 : 0));
+      const point = (t) => at(voice, t)[hand];
+      const start2 = hand === "m" ? from : 8 - from;
+      return {
+        el,
+        start: start2,
+        end: start2 + Math.abs(from - to),
+        point,
+        from: hand === "s" ? overlap(point, from) : from,
+        whole: el.getAttribute("d")
+      };
+    });
+    function draw(now) {
+      const t = Math.max(0, (now - start) / 710);
+      if (t >= 8.4) {
+        resetTrace();
+        return;
+      }
+      const pos = t <= 4 ? t : Math.max(4, t - 0.4), side = pos <= 4 ? "m" : "s";
+      const time = 4 - Math.abs(pos - 4);
+      join.style.opacity = pos < 4 ? ".18" : "1";
+      for (const { el, start: start2, end, point, from, whole } of strokes) {
+        if (pos < start2) {
+          el.style.visibility = "hidden";
+          continue;
+        }
+        el.style.visibility = "";
+        if (pos < end) el.setAttribute("d", curve(point, from, time, Math.ceil((end - start2) * 10)));
+        else if (el.getAttribute("d") !== whole) el.setAttribute("d", whole);
+      }
+      $2("pins").innerHTML = [0, 1, 2].map((i) => dot(at(i, time)[side], 3.1, ground(side), edge(side))).join("");
+      $2("caption").textContent = (pos > 4 ? "Drawing back through " : "Tracing ") + labels[Math.round(time)];
+      animation = requestAnimationFrame(draw);
+    }
+    animation = requestAnimationFrame(draw);
+  }
+  function recolor(hits) {
+    if (waves.length === 0 && !hits.length) return;
+    waves = hits;
+    if (waves.length)
+      $2("heard").style.setProperty("--hit", palette.swatch(waves.at(-1).note - opt.tonic));
+    if (!stops.length) return;
+    const cache = /* @__PURE__ */ new Map();
+    for (const { node, voice, t, side, index } of stops) {
+      let value = cache.get(index);
+      if (!value) {
+        value = paint(voice, t, side, waves);
+        cache.set(index, value);
+      }
+      if (node.getAttribute("stop-color") !== value) node.setAttribute("stop-color", value);
+    }
+  }
+  function remember(id, which, name, small = false) {
+    if (!small) {
+      const print = $2(id + "pdf");
+      print.href = "#";
+      print.onclick = () => {
+        print.download = name + (opt.model === "both" && which === "pair" ? "-rgb-cmyk" : "-cmyk") + ".pdf";
+        const file = pdf({ ...opt, which, waves });
+        const url = URL.createObjectURL(new Blob([file], { type: "application/pdf" }));
+        print.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 6e4);
+      };
+    }
+    $2(id).onclick = () => {
+      const data = svg({ ...opt, which, small, waves });
+      $2(id).href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data);
+    };
+    $2(id).href = "#";
+    $2(id).download = name + (small ? "-small" : "") + ".svg";
+  }
+  var studies = [
+    ["triad", "Triad", "Three hues evenly spaced, 120° apart."],
+    ["complement", "Split complement", "Two accents flank the color opposite the root."],
+    ["quarter", "Quarter turns", "Two opposite accents, each 90° from the root."],
+    ["split", "Split accents", "The thirds answer in two colors across the wheel."],
+    ["fifths", "Analogous", "Thirds take the hue between the root and fifth."],
+    ["tonal", "Tonal", "The same intervals, mostly in light and shade."]
+  ];
+  function wheel(chordA, chordB) {
+    const both = opt.model === "both";
+    $2("mpdf").hidden = opt.model !== "cmyk";
+    $2("spdf").hidden = $2("pairpdf").hidden = opt.model === "rgb";
+    $2("pairpdf").textContent = both ? "RGB + CMYK PDF" : "CMYK PDF";
+    $2("voices").disabled = opt.mono || opt.style === "duet";
+    $2("voices").setAttribute("aria-pressed", String(opt.voices));
+    const { tonic, home, leap, away } = opt;
+    const print = both ? harmony({ ...opt, model: "cmyk" }) : palette;
+    const roles = ["Root", "Third", "Fifth"];
+    $2("trio").hidden = opt.mono || opt.style === "duet";
+    $2("trio").innerHTML = [0, home, 7].map((interval, i) => {
+      const a = palette.swatch(interval), b = print.swatch(interval);
+      return '<span><i style="background:linear-gradient(99deg,' + a + " 50%," + b + ' 50%)"></i>' + roles[i] + " <b>" + chordA[i] + "</b></span>";
+    }).join("");
+    $2("degrees").textContent = opt.hue + "°";
+    $2("hue").style.setProperty("--base", harmony({ ...opt, tonic: 9 }).swatch(0));
+    $2("keyname").textContent = names[tonic] + (home === 3 ? " minor" : " major");
+    $2("keyinfo").textContent = opt.mono ? "One ink" : opt.style === "duet" ? "Tonic and third" : "Each step moves up a fifth";
+    for (const [i, n] of fifths.entries()) {
+      const b = $2("keyshelf").children[i];
+      const { swatch } = harmony({ ...opt, tonic: n });
+      b.setAttribute("aria-pressed", String(n === tonic));
+      b.style.setProperty(
+        "--swatch",
+        "linear-gradient(90deg," + swatch(0) + " 46%," + swatch(home) + " 46% 73%," + swatch(7) + " 73%)"
+      );
+    }
+    document.documentElement.style.setProperty("--accent", palette.swatch(0));
+    for (const [i, [style]] of studies.entries()) {
+      const button = $2("proofs").children[i];
+      button.setAttribute("aria-pressed", String(!opt.mono && style === opt.style));
+      button.querySelector(".proof").innerHTML = svg({ ...opt, style, mono: "", prefix: "proof" + i });
+    }
+    const homeNotes = [0, home, 7], awayNotes = [leap, leap + away, leap + 7].map(pc);
+    const common = homeNotes.filter((n) => awayNotes.includes(n));
+    const note = (n) => homeNotes.includes(n) ? chordA[homeNotes.indexOf(n)] : awayNotes.includes(n) ? chordB[awayNotes.indexOf(n)] : names[pc(tonic + n)];
+    const isFlat = opt.mono || opt.style === "duet";
+    $2("guide").textContent = isFlat ? "Follow the three voices into one dot, then read the same phrase in reverse." : opt.voices ? (both ? "Mode Collapse in light. Stray Signals in ink. " : "Each voice carries one color. ") + "All three meet on " + names[tonic] + ", the tonic." : opt.collapse ? "As the voices move together, the outer lines take on the color of the third." : leap === 7 ? "Follow " + chordA[2] + " from the top of " + chordA[0] + (home === 3 ? " minor" : " major") + " to the bottom of " + chordB[0] + (away === 3 ? " minor" : " major") + ". Its color goes with it." : common.length ? "Both chords share " + common.map(note).join(" and ") + ". Find the same colors in both chords." : "The two chords share no notes. Each voice changes color as it moves between them.";
+    const nodes = lattice.map(({ x, y }, i) => ({ x, y, i }));
+    const edges = /* @__PURE__ */ new Set();
+    for (const [root, third] of [
+      [0, home],
+      [leap, away]
+    ]) {
+      const { x, y } = lattice[root];
+      const triangle = [
+        [x, y],
+        [x + 0.5, y + (third === 4 ? 1 : -1)],
+        [x + 1, y]
+      ].map(([a, b]) => {
+        let found = nodes.findIndex((v) => v.x === a && v.y === b);
+        if (found < 0) found = nodes.push({ x: a, y: b, i: pc((a - b / 2) * 7 + b * 4) }) - 1;
+        return found;
+      });
+      for (const p of triangle) for (const q of triangle) if (p > q) edges.add(p + "," + q);
+    }
+    const position = ({ x, y }) => [146 + 78 * x, 109 - y * 68];
+    let net = "";
+    for (const [i, p] of nodes.entries())
+      for (const [j, q] of nodes.entries()) {
+        if (i <= j || Math.hypot(p.x - q.x, 0.866 * (p.y - q.y)) > 1.01) continue;
+        const strong = edges.has(i + "," + j);
+        net += '<path d="M' + position(p) + "L" + position(q) + '" stroke="currentColor" stroke-width="' + (strong ? 3 : 1) + '" opacity="' + (strong ? ".72" : ".16") + '"/>';
+      }
+    for (const p of nodes) {
+      const { i } = p;
+      const [x, y] = position(p);
+      const active = homeNotes.includes(i) || awayNotes.includes(i);
+      if (common.includes(i)) net += dot([x, y], 29, "none", "currentColor");
+      net += dot([x, y], 23, ground()) + '<g opacity="' + (active ? 1 : 0.56) + '">' + dot([x, y], 23, palette.swatch(i)) + '<text x="' + x + '" y="' + (y + 6) + '" font-size="17" font-weight="600" text-anchor="middle" fill="' + ground() + '">' + note(i) + "</text></g>";
+    }
+    const top = Math.min(0, ...nodes.map((p) => position(p)[1] - 35));
+    const width = Math.max(370, ...nodes.map((p) => position(p)[0] + 35));
+    const height = Math.max(218, ...nodes.map((p) => position(p)[1] + 35)) - top;
+    $2("wheel").innerHTML = '<svg viewBox="0 ' + top + " " + width + " " + height + '" role="img" aria-label="Tonnetz of the two written chords">' + net + "</svg>";
+    $2("shared").textContent = labels[0] + " → " + labels[1] + " · " + (common.length ? common.map(note).join(" and ") + (common.length === 1 ? " stays" : " stay") + " the same color." : "No common notes.");
+  }
+  function matrix() {
+    if (!$2("allkeys").open) return;
+    for (const [i, tonic] of fifths.entries()) {
+      const options = { ...opt, tonic, prefix: "key" + tonic };
+      const { swatch } = harmony(options);
+      const button = $2("matrix").children[i];
+      const label = names[tonic] + (opt.home === 3 ? " minor" : " major");
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-pressed", String(opt.tonic === tonic));
+      const strip = opt.mono ? [swatch(0)] : opt.style === "duet" ? [swatch(0), swatch(opt.home)] : opt.voices ? [swatch(0), swatch(opt.home), swatch(7)] : [...new Set([0, opt.home, 7, opt.leap, opt.leap + opt.away, opt.leap + 7].map(swatch))];
+      button.innerHTML = svg(options) + '<span class="row">' + label + "<b>" + strip.map((c) => '<i style="background:' + c + '"></i>').join("") + "</b></span>";
+    }
+  }
+  $2("allkeys").ontoggle = matrix;
+  function refresh() {
+    palette = harmony(opt);
+    dotColour = colours(opt);
+    if (waves.length)
+      $2("heard").style.setProperty("--hit", palette.swatch(waves.at(-1).note - opt.tonic));
+    at = paths(opt);
+    const notes = score(opt);
+    paint = pigments(opt, notes);
+    const { tonic, home, away, leap } = opt;
+    const a = names[tonic], b = spelling(tonic, leap, leap === 8 ? 6 : 5);
+    const x = a + (home === 3 ? "m" : ""), y = b + (away === 3 ? "m" : "");
+    labels = [x, y, x, y, a + " in unison"];
+    const one = home === 3 ? "i" : "I", next = leap === 6 ? "♭V" : leap === 8 ? "♭VI" : "V";
+    const second = away === 3 ? next.toLowerCase() : next;
+    numerals = [one, second, one, second, "1"];
+    $2("leap").querySelectorAll("option").forEach((el) => {
+      const n = +el.value;
+      el.textContent = spelling(tonic, n, n === 8 ? 6 : 5) + " · +" + n;
+    });
+    const spelled = (n, interval, degree) => [
+      spelling(tonic, n, degree),
+      spelling(tonic, n + interval, degree + 2),
+      spelling(tonic, n + 7, degree + 4)
+    ];
+    const chordA = spelled(0, home, 1), chordB = spelled(leap, away, leap === 8 ? 6 : 5);
+    const namesByChord = [chordA, chordB, chordA, chordB, [a]];
+    captions = notes.map(([lo, mid, hi], k) => {
+      if (k === 4) return "one " + a;
+      if (opt.collapse === 1) return namesByChord[k][1] + " × 3";
+      if (!opt.collapse) return namesByChord[k].join("  ");
+      return [mid - lo, hi - mid].map((v) => +v.toFixed(2)).join(" + ");
+    });
+    for (let i = 0; i < 5; i++) {
+      const row = !opt.collapse && i !== 4 ? namesByChord[i].map(
+        (name, j) => '<i style="--note:' + (opt.mono ? palette.swatch(0) : opt.style === "duet" ? "transparent" : palette.swatch(opt.voices ? notes[0][j] : notes[i][j])) + '">' + name + "</i>"
+      ).join("") : captions[i];
+      $2("notes").children[i].innerHTML = "<strong>" + [x, y, x, y, a][i] + "</strong><span>" + row + "</span>";
+    }
+    $2("angle").textContent = leap + " × 30° = " + leap * 30 + "°";
+    $2("level").textContent = Math.round(100 * opt.collapse) + "%";
+    $2("notes").nextElementSibling.firstElementChild.textContent = opt.collapse > 0 && opt.collapse < 1 ? "Gaps in semitones. Tap a chord to locate it." : "Tap a chord to find its notes on both marks.";
+    $2("stage").innerHTML = art({ ...opt, field: [-116, -87, 82, 22], prefix: "joint", live: true, waves }).body + '<g id="pins"></g>';
+    resetTrace();
+    for (const which of ["m", "s"])
+      for (const prefix of ["solo", "badge", "tiny"]) {
+        const target = prefix + which.toUpperCase();
+        $2(target).innerHTML = svg({
+          ...opt,
+          which,
+          small: prefix === "tiny",
+          prefix: target,
+          live: true,
+          waves
+        });
+      }
+    stops = Array.from(document.querySelectorAll("[data-stop]"), (node) => {
+      const index = node.dataset.stop;
+      return { node, index, side: index[0], voice: Number(index[1]), t: Number(index.slice(3)) };
+    });
+    wheel(chordA, chordB);
+    matrix();
+  }
+  function chooseModel(model) {
+    opt.model = model;
+    document.documentElement.classList.toggle("paper", model === "cmyk");
+    document.documentElement.classList.toggle("both", model === "both");
+    document.querySelector("meta[name=theme-color]").setAttribute("content", ground());
+    for (const option of ["rgb", "both", "cmyk"])
+      $2(option).setAttribute("aria-pressed", String(option === model));
+  }
+  for (let i = 0; i < 5; i++) {
+    const el = document.createElement("button");
+    el.className = "beat";
+    el.onclick = () => {
+      resetTrace();
+      select(choice === i ? -1 : i);
+    };
+    $2("notes").append(el);
+  }
+  for (const [style, label, info] of studies) {
+    const option = document.createElement("option");
+    option.value = style;
+    option.textContent = label;
+    $2("style").insertBefore(option, $2("style").lastElementChild);
+    const button = document.createElement("button");
+    button.innerHTML = '<span class="proof"></span><strong>' + label + "</strong><span>" + info + "</span>";
+    button.onclick = () => {
+      $2("style").value = style;
+      $2("style").onchange();
+      if (!window.matchMedia("(min-width: 651px)").matches)
+        $2("stage").scrollIntoView({ block: "start" });
+    };
+    $2("proofs").append(button);
+  }
+  for (const n of fifths) {
+    const el = document.createElement("button");
+    el.textContent = names[n];
+    el.onclick = () => {
+      opt.tonic = n;
+      refresh();
+      playerView.transpose();
+    };
+    $2("keyshelf").append(el);
+    const item = document.createElement("button");
+    item.onclick = () => {
+      el.click();
+      $2("stage").scrollIntoView({ block: "start" });
+    };
+    $2("matrix").append(item);
+  }
+  $2("trace").onclick = trace;
+  $2("ink").onclick = () => {
+    opt.mono = !opt.mono;
+    $2("ink").setAttribute("aria-pressed", String(!!opt.mono));
+    refresh();
+  };
+  for (const model of ["rgb", "both", "cmyk"])
+    $2(model).onclick = () => {
+      chooseModel(model);
+      refresh();
+    };
+  $2("voices").onclick = () => {
+    opt.voices = !opt.voices;
+    refresh();
+  };
+  $2("style").onchange = () => {
+    opt.style = $2("style").value;
+    opt.mono = false;
+    $2("ink").setAttribute("aria-pressed", "false");
+    refresh();
+  };
+  for (const key of ["home", "away", "leap", "hue", "collapse"])
+    $2(key).oninput = () => {
+      opt[key] = Number($2(key).value) / (key === "collapse" ? 100 : 1);
+      refresh();
+    };
+  $2("reset").onclick = () => {
+    Object.assign(opt, initial);
+    for (const key of ["home", "away", "leap", "hue", "collapse", "style"]) $2(key).value = opt[key];
+    $2("ink").setAttribute("aria-pressed", "false");
+    chooseModel(opt.model);
+    choice = -1;
+    playerView.reset();
+    refresh();
+  };
+  remember("pair", "pair", "mode-collapse-stray-signals");
+  for (const [id, name] of [
+    ["m", "mode-collapse"],
+    ["s", "stray-signals"]
+  ]) {
+    remember(id, id, name);
+    remember(id + "s", id, name, true);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && animation) resetTrace();
+  });
+  $2("style").value = opt.style;
+  chooseModel(opt.model);
+  refresh();
+  playerView = player({ tonic: () => opt.tonic, onFrame: recolor, onPlay: resetTrace });
+  function previous() {
+    const gold = "#ffc263";
+    const idx = $2("mode").selectedIndex;
+    const shift = idx === 1 || idx === 3 ? -5 : 0, dip = idx === 3 ? 6 : 0, end = idx >= 2 ? 57 : 61;
+    const old = [-1, 0, 1].map((i) => {
+      const a = 61 + 16 * i, b = 36 + 19 * i, c = 59 + 17 * i - dip, d = b + shift;
+      return '<path d="M5 ' + a + " C12 " + a + " 15 " + b + " 25 " + b + " C35 " + b + " 35 " + c + " 45 " + c + " C54 " + c + " 55 " + d + " 64 " + d + " C75 " + d + " 75 " + end + " 88 " + end + '"/>';
+    }).join("");
+    $2("then").innerHTML = '<svg viewBox="0 0 100 90" fill="none"><g stroke="' + gold + '" stroke-width="5.9" stroke-linecap="round">' + old + "</g>" + dot([88, end], 8, gold) + "</svg>";
+  }
+  $2("mode").onchange = previous;
+  previous();
+})();
+
+</script>
+</html>
