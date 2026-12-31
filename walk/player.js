@@ -8,6 +8,7 @@ import { prints, outside } from './prints.js'
 import { papers } from './paper.js'
 import rows from './gallery/pairs.js'
 import { mount } from './view.js'
+import { framing } from './framing.js'
 
 const $ = (id) => document.getElementById(id)
 const get = new URLSearchParams(location.search)
@@ -30,7 +31,7 @@ const studies = {
   Harmonium: [
     '',
     '',
-    'Follow an amber stroke. When its pitch comes back over the same chord, it can lift earlier strokes and grow into the space they leave.',
+    'Follow the amber lines. The opening melody shapes the curves and colours. Watch the gaps along the bands of colour. The same rhythm can open a gap in one phrase and close it in the next.',
   ],
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -47,6 +48,15 @@ let route = ['fork', 'takes', 'repeat'].includes(get.get('route')) ? get.get('ro
 let solo = get.get('print') || ''
 $('live').checked = get.get('live') === '1'
 const gallery = $('gallery').href
+const camera = framing(get)
+function galleryLink() {
+  // A gallery embedded in a standalone file uses a blob URL. Carry
+  // the optional framing in the fragment so that URL stays intact.
+  const params = new URLSearchParams()
+  camera.link(params)
+  const page = name === 'Entropy' ? '' : '#' + name
+  $('gallery').href = gallery + page + (params.size ? '?' + params : '')
+}
 $('evolution').value = get.get('evolution') === 'phrases' ? 'phrases' : 'melody'
 const phrases = () => name === 'Kaleidoblot' && (!track.score || $('evolution').value === 'phrases')
 const eddies = () => name === 'Flow' && (!track.score || solo === 'eddies')
@@ -71,7 +81,7 @@ function buttons(id, key, value) {
 }
 function display(t) {
   time = Math.min(track.duration, t)
-  view.send({ t: time, pin, rules: held })
+  view.send({ t: time, pin, rules: held, values: camera.values() })
   $('time').value = clock(time)
   $('seek').value = time
   $('seek').setAttribute('aria-valuetext', clock(time))
@@ -92,6 +102,7 @@ function plateControls() {
   $('plates').hidden = !paper || !track.score?.chords.length
   $('reference').hidden = $('plates').hidden
   const kaleido = name === 'Kaleidoblot'
+  camera.show(name)
   $('rewrite').hidden = !kaleido || $('plates').hidden
   $('binding').hidden = phrases()
   if ($('plates').hidden) return
@@ -122,7 +133,7 @@ function plateControls() {
   $('plates').setAttribute('aria-label', name + ' prints')
   $('prints').classList.toggle('flow', flow)
   $('prints').classList.toggle('mirrors', kaleido)
-  $('gallery').href = gallery + (name === 'Entropy' ? '' : '#' + name)
+  galleryLink()
   $('bind').disabled = rule !== 'walk' || eddies()
   $('prints').replaceChildren()
   const bars = new Map()
@@ -199,7 +210,7 @@ function openStudy() {
     : eddies()
       ? 'Four eddies gather the loose ends of Prominence into arcs. Each bass note tests the new current.'
       : phrases()
-        ? 'The band revises a different part of the drawing with each phrase. Follow the shifting mirrors, the inks and the pole they turn around.'
+        ? 'The band revises a different part of the drawing with each phrase. Follow the winding mirrors and the inks they reflect.'
         : watch
   let title = pattern
   if (recording) title = 'Bloom'
@@ -390,8 +401,10 @@ async function openFile(input) {
         if (papers[name])
           solo = typeof data.print === 'string' ? data.print : name === 'Flow' ? 'eddies' : ''
         const legacy = name === 'Kaleidoblot' && typeof data.print !== 'string'
-        if (name === 'Kaleidoblot')
+        if (name === 'Kaleidoblot') {
           $('evolution').value = legacy || data.phrases ? 'phrases' : 'melody'
+          camera.restore(data)
+        }
         if (legacy) solo = 'p3'
         $('live').checked = legacy || data.live === true
         setRule('hold', rules)
@@ -502,6 +515,7 @@ $('save').onclick = () => {
             : solo
           : undefined,
     phrases: phrases() || undefined,
+    ...camera.values(),
     live:
       ((name === 'Flow' || name === 'Kaleidoblot') && (!track.score || $('live').checked)) ||
       undefined,
@@ -517,6 +531,10 @@ $('png').onclick = () => {
   $('paper')
     .querySelector('canvas')
     .toBlob((blob) => download(blob, file))
+}
+$('framing').onchange = () => {
+  galleryLink()
+  display(time)
 }
 $('live').onchange = openStudy
 $('bind').onchange = openStudy

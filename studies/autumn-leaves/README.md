@@ -2,7 +2,7 @@
 
 Look for a leaf in [Sage Ross’s print](https://www.flickr.com/photos/ragesoss/3124651478). The colour is all there, but the shapes have gone. Play one strong note and a photograph comes into focus where it falls, then goes back into the average.
 
-[Play Surfacing in the study room](http://127.0.0.1:8000/studies/?study=Autumn+leaves+composite&pattern=Surfacing) or open `autumn-leaves.html` from the [release](https://github.com/ragesoss/stray-signals/releases/tag/v0.14.0) offline. The first tap on **Manual only** leaves the picture to you. Try the keyboard or drag across the sheet.
+[Play Surfacing in the study room](http://127.0.0.1:8000/studies/?study=Autumn+leaves+composite&pattern=Surfacing) or open `autumn-leaves.html` from the [release](https://github.com/ragesoss/stray-signals/releases/tag/v0.15.0) offline. The first tap on **Manual only** leaves the picture to you. Try the keyboard or drag across the sheet.
 
 ## How the print was made
 
@@ -66,4 +66,4 @@ The patterns run from the most abstract to the most photographic. **Cycle** move
 
 ## Hosting
 
-Serve the kit’s `web/autumn-leaves/` beside the module and its worker. The study needs WebGL 2 and WebP decoding through `createImageBitmap`. The standalone demo embeds the pictures. See the [browser API](https://github.com/ragesoss/stray-signals/blob/v0.14.0/release/README.md#autumn-leaves-composite) for playlists, blends and tuning.
+Serve the kit’s `web/autumn-leaves/` beside the module and its worker. The study needs WebGL 2 and WebP decoding through `createImageBitmap`. The standalone demo embeds the pictures. See the [browser API](https://github.com/ragesoss/stray-signals/blob/v0.15.0/release/README.md#autumn-leaves-composite) for playlists, blends and tuning.

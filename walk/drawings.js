@@ -4,9 +4,9 @@ import { mix, packed } from '../ink.js'
 import { layersOf } from '../patterns.js'
 import { harmony, flowHarmony } from './prints.js'
 import { papers, printStill } from './paper.js'
-import { harmonium, side } from '../harmonium.js'
+import { harmonium, side, reviser } from '../harmonium.js'
 
-const { PI, sin, cos, min, abs, sqrt, atan2 } = Math
+const { PI, sin, cos, sqrt } = Math
 const tau = 2 * PI
 const lerp = (a, b, u) => a + (b - a) * u
 export const sizes = {
@@ -71,42 +71,7 @@ function streams(rules) {
   }
 }
 
-// Leave old strokes where they were drawn. A return visits a changed
-// field, lifts earlier answers near the same pitch and tries the gaps.
-export function reviser(at) {
-  return (base, pulse, root) => {
-    const rules = at(pulse.t)
-    if (!rules) return
-    const r = rules[root % 4]
-    const a = r.tilt + (tau * root) / 12
-    const cx = base.cx + 0.2 * side * r.x * r.weight
-    const cy = base.cy + 0.2 * side * r.y * r.weight
-    const rate = 8 + 20 * r.reach,
-      ca = cos(a),
-      sa = sin(a)
-    return {
-      field: {
-        cx,
-        cy,
-        radius: base.radius * (1 + 0.5 * r.weight * r.pitch),
-        angle(x, y) {
-          const dx = (x - cx) / side,
-            dy = (y - cy) / side
-          const u = (ca * dx + sa * dy) * rate,
-            v = (ca * dy - sa * dx) * rate
-          const winding = atan2(sin(v + r.curl * sin(u)), cos(u + r.pitch * cos(v)))
-          const b = base.angle(x, y)
-          return b + r.weight * (0.45 * sin(u - v) + 0.5 * sin(winding - 2 * b))
-        },
-      },
-      forget(old, fraction) {
-        if (old.root !== root || old.name !== pulse.name || pulse.t - old.t < 1.5) return false
-        const d = abs(old.fraction - fraction)
-        return r.weight > 0.35 && min(d, 1 - d) < 0.22 * r.weight ** 2
-      },
-    }
-  }
-}
+export { reviser }
 
 // Isolate one or more plates at rest. Only revisions to the melody can
 // move them. Paint at native resolution so a saved sheet keeps the grain.
@@ -125,15 +90,23 @@ export function dimensions({ name, plates }) {
 function proofs(ctx, name, at, plates, phrases) {
   const { cols, w, h } = layout(name, plates.length)
   const print = printStill(name, ctx)
-  let previous
+  let previous, last
   return (frame) => {
     const rules = at(frame.t)
-    if (!frame.reset && rules === previous) return
+    const { values } = frame
+    if (
+      !frame.reset &&
+      rules === previous &&
+      last?.movingCenter === values?.movingCenter &&
+      last?.zoom === values?.zoom
+    )
+      return
     previous = rules
+    last = values
     plates.forEach((pattern, i) => {
       const row = Math.floor(i / cols)
       const margin = (Math.max(0, cols * (row + 1) - plates.length) * w) / 2
-      ctx.putImageData(print(pattern, rules, phrases), margin + (i % cols) * w, row * h)
+      ctx.putImageData(print(pattern, rules, phrases, values), margin + (i % cols) * w, row * h)
     })
   }
 }

@@ -219,6 +219,8 @@ export function paintCollection(context, width, height, reduced, score, paint) {
       state.from === last.from &&
       state.progress === last.progress &&
       state.variation === last.variation &&
+      state.movingCenter === last.movingCenter &&
+      state.zoom === last.zoom &&
       state.accent === last.accent
     )
       return

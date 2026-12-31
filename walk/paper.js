@@ -61,8 +61,8 @@ export function printStill(name, context) {
       score(true)({ t: 0, reset: true, pulses: [], values: { pattern } }),
     ]),
   )
-  return (pattern, variation, phrases) => {
-    painter({ ...states.get(pattern), variation, phrases }, pixels, true)
+  return (pattern, variation, phrases, { movingCenter, zoom } = {}) => {
+    painter({ ...states.get(pattern), variation, phrases, movingCenter, zoom }, pixels, true)
     return image
   }
 }

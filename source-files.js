@@ -84,7 +84,10 @@ export default {
     original: [
     ],
     adaptation: [
-      ["harmonium.js", "JavaScript", 429],
+      ["harmonium.js", "JavaScript", 458],
+      ["harmonium-fields.js", "JavaScript", 387],
+      ["harmonium-opening.js", "JavaScript", 146],
+      ["walk/listen.js", "JavaScript", 161],
     ],
   },
   "Flow": {
@@ -184,9 +187,9 @@ export default {
     adaptation: [
       ["studies/kaleidoblot/gl.js", "JavaScript", 167],
       ["studies/kaleidoblot/shaders.js", "JavaScript", 256],
-      ["studies/kaleidoblot/index.js", "JavaScript", 259],
+      ["studies/kaleidoblot/index.js", "JavaScript", 261],
       ["studies/kaleidoblot/motifs.js", "JavaScript", 426],
-      ["studies/kaleidoblot/mirrors.js", "JavaScript", 84],
+      ["studies/kaleidoblot/mirrors.js", "JavaScript", 90],
       ["chords.js", "JavaScript", 161],
       ["print-melody.js", "JavaScript", 150],
     ],

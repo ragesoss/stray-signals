@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Harmonium · 320 edits</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <a class="brand" href="#top">Stray Signals</a>
+    <a href="#all">All six</a>
+    <a href="#about">Method</a>
+  </header>
+  <main id="top">
+    <div class="heading">
+      <h1>Harmonium</h1>
+      <span>320 edits</span>
+    </div>
+    <p class="intro">
+      Two tunes, three bands. After 40 edits the same performance takes two paths.
+    </p>
+    <section id="player" aria-label="Listen and compare" hidden>
+      <div id="choice">
+        <select id="tune" aria-label="Tune">
+          <option>Mode Collapse</option>
+          <option>Cognitive Surrender</option>
+        </select>
+        <select id="genre" aria-label="Band">
+          <option>Dub</option>
+          <option>Tango</option>
+          <option>Math rock</option>
+        </select>
+      </div>
+      <div class="spread">
+        <div class="cover">
+          <button id="zoom" aria-label="Enlarge current print">
+            <img id="art" width="1280" height="1280" alt="" />
+          </button>
+          <button id="star" aria-label="Star current print" aria-pressed="false">☆</button>
+          <span id="time"></span>
+        </div>
+        <div class="desk">
+          <div id="routes" aria-label="Path" role="group">
+            <button id="free" aria-pressed="true">Loosen</button>
+            <button id="held" aria-pressed="false">Keep protections</button>
+          </div>
+          <div id="transport">
+            <button id="play">Play</button>
+            <input
+              id="position"
+              type="range"
+              min="0"
+              max="24"
+              step="0.05"
+              value="0"
+              aria-label="Time in passage"
+            />
+            <output id="clock"></output>
+            <audio id="sound" preload="none" playsinline></audio>
+          </div>
+          <div class="row">
+            <span class="label">Melody edits</span
+            ><label><input type="checkbox" id="through" checked /> Play through</label>
+          </div>
+          <div id="stages" role="group" aria-label="Jump to edit"></div>
+          <div class="row"><span class="label" id="chapter"></span><span id="moment"></span></div>
+          <p id="caption"></p>
+          <div id="frames" aria-label="Prints six seconds apart"></div>
+          <div id="status" role="status"></div>
+          <dl>
+            <div>
+              <dt>Notes intact</dt>
+              <dd id="exact"></dd>
+            </div>
+            <div>
+              <dt>Arrivals</dt>
+              <dd id="land"></dd>
+            </div>
+            <div>
+              <dt>Harmony</dt>
+              <dd id="chart"></dd>
+            </div>
+            <div>
+              <dt>Fidelity</dt>
+              <dd id="pull"></dd>
+            </div>
+          </dl>
+          <div class="row small"><span id="heard"></span><a href="#measures">Definitions</a></div>
+          <div class="small" id="baseline"></div>
+        </div>
+      </div>
+      <section id="all">
+        <div class="row">
+          <h2>All six</h2>
+          <button id="save" hidden>Save stars</button>
+        </div>
+        <p id="overview"></p>
+        <div id="grid"></div>
+        <details id="series">
+          <summary>Compare all seven stages</summary>
+          <p id="pathTitle"></p>
+          <div id="sheet"></div>
+        </details>
+        <div id="favourites" hidden>
+          <h2>Starred prints</h2>
+          <p>Saved in this browser. Tap a print to hear its passage.</p>
+          <div id="picks"></div>
+        </div>
+      </section>
+    </section>
+    <p id="loading" role="status">Loading the performances…</p>
+    <section id="about">
+      <h2>The experiment</h2>
+      <p>
+        Each pair begins with the same nine minutes of music. Both paths continue editing the
+        written line until they reach 320 changes. The key, tempo, metre, form, instruments and band
+        stay in place.
+      </p>
+      <p>
+        <b>Keep protections</b> links repeated phrases, protects the notes they land on and holds
+        the chord chart fixed. The players’ fidelity setting stays at 75%.
+      </p>
+      <p>
+        <b>Loosen</b> lets repeats diverge after edit 40 and frees the landing notes after 80. After
+        120, the editor can replace, split or merge a chord, or change its quality, once every four
+        edits. After 160, fidelity falls gradually to zero.
+      </p>
+      <p>
+        Listen for the difference between losing a tune and losing the sense of a band playing
+        together. Switch paths mid-passage to compare the same moment. The two paths sound identical
+        through edit 40.
+      </p>
+      <p>
+        Play through jumps between six 24-second excerpts and a two-minute ending. Each print
+        samples the continuous drawing every six seconds during a passage. Time on the print is
+        measured from the start of the performance. Tap the print to enlarge it.
+      </p>
+      <h2 id="measures">What remains?</h2>
+      <p>
+        <b>Notes intact</b> counts original notes still at the same pitch, onset and length in the
+        written melody. <b>Arrivals</b> counts original phrase-ending notes that kept their pitch.
+        <b>Harmony</b> measures how much of the loop still has the same set of chord tones at the
+        same position.
+      </p>
+      <p>
+        <b>Fidelity</b> is the setting given to the players. Each band interprets it differently.
+        The last count checks each lead note the band plays against the chord at the moment of
+        attack. <b>Shuffled</b> gives the expected match rate if we randomly reassigned those same
+        pitches to those same moments. This helps separate following chord changes from simply using
+        the same notes often. A few attacks tell us very little, so compare the two-minute endings.
+      </p>
+      <p>
+        Try <a href="?pair=00&amp;edit=320">Mode Collapse in dub</a>, then
+        <a href="?pair=02&amp;edit=320">the same tune in math rock</a>. Both lose almost the whole
+        written line. In dub the lead hits chord tones about as often as a shuffle would. In math
+        rock it still tracks the changing chords. Both retain a recognisable family of colours.
+      </p>
+      <p>
+        This is one run per setting with the same random seed. Several controls change together. The
+        counts can tell us where a pattern survives. Whether it still sounds like music is yours to
+        judge.
+      </p>
+      <p>
+        Harmonium hears the performance throughout. Its opening memory still influences the ink and
+        curves. Bass and chord rhythms help open the gaps, and later phrases can close them. The
+        drawing receives no edit count, path, genre or tune name.
+      </p>
+      <p class="credits">
+        <i>Mode Collapse</i> and <i>Cognitive Surrender</i> by Sage Ross,
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Arrangements, edits
+        and performances by
+        <a
+          href="https://github.com/ragesoss/mode-collapse/tree/b2855ab0c621e55b631e653df6cafc2d43fc1075"
+          >Mode Collapse</a
+        >.
+        <a
+          href="https://github.com/ragesoss/mode-collapse/tree/b2855ab0c621e55b631e653df6cafc2d43fc1075/recordings"
+          >Instruments</a
+        >
+        · <a href="FluidR3-LICENSE.txt">Sample credits</a>. Stray Signals’ interpretation of
+        <a href="https://jpalmer.dev/2022/07/harmonium/">Harmonium by Jeff Palmer</a>.
+      </p>
+      <a href="#top">Back to the prints ↑</a>
+    </section>
+  </main>
+  <dialog id="large">
+    <div class="row"><span id="title"></span><button id="close" aria-label="Close">×</button></div>
+    <img id="full" width="1280" height="1280" alt="" />
+    <div class="row">
+      <button id="prev" aria-label="Previous print">←</button
+      ><button id="next" aria-label="Next print">→</button
+      ><button id="mark" aria-label="Star this print">☆</button
+      ><a id="open" target="_blank" rel="noopener">Full size ↗</a>
+    </div>
+  </dialog>
+  <script type="module" src="study.js"></script>
+</html>

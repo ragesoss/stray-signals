@@ -61,7 +61,7 @@ export function harmony(score, reduced = false, study = 'Entropy', mode) {
   const play = advance(reduced)
   if (mode === 'cycle' || patterns.includes(mode)) {
     const pattern = mode === 'cycle' ? undefined : mode
-    return (frame) => play({ ...frame, values: { pattern, drift: 0.36 } })
+    return (frame) => play({ ...frame, values: { ...frame.values, pattern, drift: 0.36 } })
   }
   const book = prints(score, study)
   const extra = study === 'Kaleidoblot' ? outside(book) : []
@@ -88,7 +88,11 @@ export function harmony(score, reduced = false, study = 'Entropy', mode) {
       if (to === here.name) to = undefined
       for (const pitch of [...p.tones].reverse()) pulses.push({ ...p, pitch })
     }
-    const state = play({ ...frame, pulses, values: { pattern: rotation[0], drift: 0.36 } })
+    const state = play({
+      ...frame,
+      pulses,
+      values: { ...frame.values, pattern: rotation[0], drift: 0.36 },
+    })
     if (current && !reduced) {
       const span = min(2.4, current.duration / 2)
       const x = to ? min(1, max(0, 1 - (current.t + current.duration - frame.t) / span)) : 0

@@ -78,6 +78,10 @@ export function pictureFor(info, t, pulses, values, reset) {
         chordChoice(values.pattern, info.patterns))
     if (selected) picture.values.pattern = selected
     if (info.name === 'Entropy' && values.direction === 'in') picture.values.direction = 'in'
+    if (info.name === 'Kaleidoblot') {
+      if (values.movingCenter === true) picture.values.movingCenter = true
+      if (values.zoom === false) picture.values.zoom = false
+    }
   }
   return picture
 }

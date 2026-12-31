@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { plate, harmonium, side } from './harmonium.js'
+import { plate, harmonium, side, reviser } from './harmonium.js'
+import { listenHarmonium as listen } from './harmonium-opening.js'
+import { listen as legacy, restore } from './walk/listen.js'
 import { combinePictures } from './canvas.js'
 import { pictureFor, studyInfo, placardFor } from './stray-signals.js'
 
@@ -107,7 +109,7 @@ test('drums wait across chord and clock changes, and breadth only affects new ne
 
 // Hash the actual filled polygons. A worker may receive several frames as
 // one batch. The order of disjoint pieces of ink can differ between paints.
-function page(reduced = false) {
+function page(reduced = false, rewrite) {
   let strokes = [],
     path
   const ctx = {
@@ -128,7 +130,7 @@ function page(reduced = false) {
       strokes.push(this.fillStyle + path)
     },
   }
-  const draw = harmonium(ctx, reduced)
+  const draw = harmonium(ctx, reduced, rewrite)
   return (picture) => {
     draw(picture)
     return strokes.slice().sort()
@@ -181,4 +183,156 @@ test('the placard distinguishes Palmer’s method from the JavaScript interpreta
   assert.equal(card.code.original.files.length, 0)
   assert.ok(card.code.adaptation.byLanguage.JavaScript > 0)
   assert.equal(studyInfo('Harmonium').credit.relation, 'interpretation')
+})
+
+test('live phrases and a precomputed walk leave identical ink, including after a reset', () => {
+  const attacks = Array.from({ length: 94 }, (_, i) =>
+    hit(['chord', 'bass', 'drum', 'melody', 'pluck', 'melody'][i % 6], i * 0.55, (i * 500) % 1200),
+  )
+  const plan = listen(attacks)
+  assert.ok(plan.changes.length > 4)
+  const live = page(true)
+  const walk = page(true, reviser(plan.at))
+  const classic = page(true, () => undefined)
+  const start = frame(10, attacks.slice(0, 18), true)
+  assert.deepEqual(live(start), classic(start))
+  for (let i = 18; i < attacks.length; i += 11) {
+    const batch = attacks.slice(i, i + 11)
+    live(frame(batch.at(-1).t, batch))
+  }
+  const end = frame(55, attacks, true)
+  const settled = live(frame(55))
+  assert.deepEqual(settled, walk(end))
+  assert.notDeepEqual(settled, classic(end))
+  assert.deepEqual(live(frame(80)), settled)
+  assert.deepEqual(live(end), settled)
+  assert.deepEqual(live(start), classic(start))
+})
+
+test('the same chord and note can trace different contours across phrases', () => {
+  const notes = (step) => Array.from({ length: 64 }, (_, i) => hit('melody', i * 0.3, step * i))
+  function mark(events) {
+    const sheet = plate(reviser(listen(events).at))
+    sheet.strike(hit('chord', 23, 200))
+    return sheet.strike(hit('bass', 24, 400), 0).group.spine
+  }
+  const climb = mark(notes(200)),
+    fall = mark(notes(-200))
+  assert.notDeepEqual(climb.points, fall.points)
+  assert.notEqual(climb.ink, fall.ink)
+  assert.deepEqual(mark(notes(200).concat(hit('bass', 25, 900))), climb)
+})
+
+function arrangement({ off = false, wide = false, pedal = false, transpose = 0 } = {}) {
+  const pulses = []
+  for (let i = 0; i < 128; i++) {
+    const t = i / 2
+    const d = off ? 0.125 : 0
+    pulses.push({ name: 'clock', t, beats: 1 })
+    pulses.push({ ...hit('bass', t + d, 0), duration: 0.24 })
+    pulses.push(hit('chord', t + d, 0))
+    const pitch = (wide ? [0, 400, 700, 400] : [0, 200, 400, 600])[i % 4] + transpose
+    pulses.push(hit('melody', t, pitch))
+    if (pedal) pulses.push(hit('melody', t + 0.25, -200))
+  }
+  return pulses.sort((a, b) => a.t - b.t)
+}
+
+test('a different arrangement changes the spacing while the melody keeps its proportions', () => {
+  const straight = listen(arrangement()).at(70)
+  const off = listen(arrangement({ off: true })).at(70)
+  const jumps = listen(arrangement({ wide: true })).at(70)
+  const doubled = listen(arrangement({ pedal: true, transpose: 1200 })).at(70)
+  for (const key of ['climb', 'leaps', 'thirds', 'strides']) {
+    assert.equal(straight[0][key], off[0][key])
+    assert.equal(straight[0][key], doubled[0][key])
+  }
+  for (const key of ['sustain', 'bassRate', 'chordOff', 'chordSplit', 'bassSplit'])
+    assert.equal(straight[0][key], jumps[0][key])
+  assert.ok(off[0].bassSplit > straight[0].bassSplit + 0.9)
+  assert.ok(jumps[0].leaps > straight[0].leaps + 0.7)
+  const sample = (rules) => plate(reviser(() => rules)).strike(hit('bass', 83), 0).group.spine
+  assert.notDeepEqual(sample(straight).points, sample(off).points)
+  assert.notDeepEqual(sample(straight).points, sample(jumps).points)
+})
+
+test('the opening survives later edits, subdivision of batches and a drawing file round trip', () => {
+  const a = arrangement({ off: true })
+  const b = a.map((p) => (p.t <= 40 ? p : { ...p, pitch: 900, duration: 3 }))
+  const walk = listen(a)
+  const edited = listen(b)
+  const at = walk.at(70)
+  const later = edited.at(70)
+  for (const key of [
+    'climb',
+    'leaps',
+    'thirds',
+    'strides',
+    'sustain',
+    'bassRate',
+    'chordRate',
+    'bassOff',
+    'chordOff',
+  ])
+    assert.equal(at[0][key], later[0][key])
+  assert.notEqual(at[0].arc, later[0].arc)
+  const live = listen()
+  for (let i = 0; i < a.length; i += 11) {
+    const batch = a.slice(i, i + 11)
+    live.hear(batch)
+    live.discardPast()
+    const t = batch.at(-1).t
+    assert.deepEqual(live.at(t), walk.at(t))
+    assert.deepEqual(restore(JSON.parse(JSON.stringify(live.at(t)))), live.at(t))
+  }
+  assert.deepEqual(
+    walk.at(70),
+    listen(a.map((p) => ({ ...p, source: 'unrelated', title: 'other', genre: 'other' }))).at(70),
+  )
+  const saved = structuredClone(at)
+  saved[2].climb = 1.1
+  assert.throws(() => restore(saved))
+  delete saved[2].heard
+  assert.throws(() => restore(saved))
+  const previous = legacy(a).at(70)
+  assert.deepEqual(restore(previous), previous)
+})
+
+test('strokes stop at the gaps in the current phrase', () => {
+  const rules = listen(arrangement({ off: true })).at(70)
+  const revise = reviser(() => rules)
+  const testSheet = plate(revise)
+  const attack = hit('bass', 70)
+  const { group } = testSheet.strike(attack)
+  const { field } = revise({ cx: 0, cy: 0, radius: 1 }, attack, 0)
+  assert.ok(group.lines.length > 1)
+  assert.ok(group.lines.every((line) => line.points.every((p) => !field.margin(p.x, p.y))))
+  assert.ok(Array.from({ length: 50 }, (_, i) => field.margin(i * 25, 550)).some(Boolean))
+})
+
+test('later melody notes can close and reopen gaps under the same accompaniment', () => {
+  const performance = arrangement({ off: true })
+  function gaps(pitch) {
+    const line = performance.map((p) => (p.name === 'melody' && p.t > 40 ? { ...p, pitch } : p))
+    const { field } = reviser(listen(line).at)({ cx: 0, cy: 0, radius: 1 }, hit('bass', 70), 0)
+    return Array.from({ length: 32 * 32 }, (_, i) =>
+      field.margin((((i % 32) + 0.5) * side) / 32, ((Math.floor(i / 32) + 0.5) * side) / 32),
+    )
+  }
+  const one = gaps(0)
+  const other = gaps(900)
+  const quiet = gaps(300)
+  // Merely sliding a narrow slit across the page can't explain the change.
+  assert.ok(one.filter((v, i) => v && !other[i]).length > one.length / 5)
+  assert.ok(other.filter((v, i) => v && !one[i]).length > one.length / 5)
+  assert.ok(quiet.filter(Boolean).length < one.length / 10)
+})
+
+test('an empty slot cannot bias the first turn, even before the first pitched note', () => {
+  const lead = listen(Array.from({ length: 48 }, (_, i) => hit('bass', i * 0.4)))
+  for (const moment of [0, 12, 14, 22])
+    for (const slot of lead.at(moment)) {
+      for (const key of ['climb', 'leaps', 'thirds', 'strides']) assert.equal(slot[key], 0)
+    }
+  for (const slot of lead.home) assert.ok(Object.values(slot).every((v) => v === 0))
 })

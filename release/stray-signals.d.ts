@@ -170,6 +170,10 @@ export type Values = Partial<Record<ControlKey, number>> & {
   hold?: boolean
   /** Soundings only. Pin any construction stage in seconds from 0 to 22. */
   position?: number
+  /** Kaleidoblot only. Let the melody move the mirror center. Default false. */
+  movingCenter?: boolean
+  /** Kaleidoblot only. Allow zoom with the print and melody. Default true. */
+  zoom?: boolean
   /** Entropy only. Depth of note-driven deformation, 0 to 1.5. Default 1. */
   response?: number
   /** Entropy only. Additional bend on melody attacks, 0 to 1.5. Default 1. */

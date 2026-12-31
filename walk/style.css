@@ -46,8 +46,9 @@ h1,h2 { font:normal clamp(40px,4vw,60px)/1.05 Georgia,serif; letter-spacing:-.04
 #artist { font-size:14px; font-weight:500 }
 #watch { color:var(--muted); margin:7px 0 0; font:17px/1.45 Georgia,serif }
 .row { font-weight:550; font-size:14px; padding-top:17px; margin:18px 0 10px; border-top:1px solid var(--line) }
-.file { cursor:pointer; color:var(--muted); text-decoration:underline; text-underline-offset:4px; font-size:13px; font-weight:400; white-space:nowrap }
-.file input { position:absolute; width:1px; height:1px; opacity:0 }
+.file { position:relative; overflow:hidden; cursor:pointer; color:var(--muted); text-decoration:underline; text-underline-offset:4px; font-size:13px; font-weight:400; white-space:nowrap }
+.file:focus-within { outline:2px solid var(--gold); outline-offset:3px }
+.file input { position:absolute; inset:0; margin:0; width:1px; height:1px; opacity:0 }
 select { width:100%; border:1px solid #52544f; padding:9px 12px; background:#222421; border-radius:4px; font-size:15px; margin-bottom:9px }
 .group { background:#222421; padding:3px; border-radius:5px; gap:2px }
 .group button { flex:1; white-space:nowrap; font-size:14px; border-radius:3px; min-height:36px }
@@ -127,6 +128,9 @@ dialog p { color:#d9d7cc }
 }
 #stage.flow:not(:fullscreen) { aspect-ratio:16/9; height:auto; min-height:0; max-height:65vh; width:100% }
 
+#framing:not([hidden]) { display:flex; align-items:center; gap:18px; font-size:14px; margin-top:12px }
+#framing label { cursor:pointer; white-space:nowrap }
+#framing input { margin:0 4px 0 0; accent-color:var(--gold); vertical-align:middle }
 #liveLabel { white-space:nowrap; cursor:pointer; color:var(--ink) }
 #live { margin:0 4px 0 0; accent-color:var(--gold); vertical-align:middle }
 #hint { flex:1 }

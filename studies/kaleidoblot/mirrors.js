@@ -4,14 +4,16 @@ const { sin, cos, PI, sqrt, min } = Math
 const orders = [null, [3, 3], [8, 3], [16, 3], [6, 4], [7, 3], [8, 3]]
 const lerp = (a, b, t) => a + (b - a) * t
 
-function geometry(id, w, h) {
+function geometry(id, w, h, zoom) {
   const [n, m] = orders[id]
   const a = cos(PI / m)
   return {
     angle: PI / n,
     centre: id === 1 ? 1 : a / sqrt(a * a - sin(PI / n) ** 2),
     tilt: id === 1 ? -PI / 6 : 0,
-    scale: id === 1 ? 1 / w : (id === 4 ? 1 : 1.2) / min(w, h),
+    // With zoom locked, keep p3's framing even as a chord brings in
+    // p1 or p4, which normally have their own magnifications.
+    scale: zoom && id === 1 ? 1 / w : (zoom && id === 4 ? 1 : 1.2) / min(w, h),
     offset: 0,
     dx: 0,
     dy: 0,
@@ -30,8 +32,8 @@ const parts = [
   [2, 0, 1, 3],
   [1, 3, 2, 0],
 ]
-export function mirrors(id, w, h, rules, phrases) {
-  const shape = geometry(id, w, h)
+export function mirrors(id, w, h, { variation: rules, phrases, movingCenter, zoom = true }) {
+  const shape = geometry(id, w, h, zoom)
   if (!rules) return { shape }
   const [a, b, c, d] = parts[id].map((j) => rules[j])
   const [n] = orders[id]
@@ -48,11 +50,15 @@ export function mirrors(id, w, h, rules, phrases) {
   shape.angle = PI / (n + a.weight * (target - n))
   shape.centre = lerp(shape.centre, 1.35 + 0.27 * b.x, b.weight)
   shape.offset = 0.23 * b.weight * sin(b.tilt)
-  shape.scale *= 1 - 0.24 * b.weight * b.reach
+  if (zoom) shape.scale *= 1 - 0.24 * b.weight * b.reach
   shape.tilt += 0.22 * a.tilt * (phrases ? 1 : a.weight)
   shape.twist = direction * (2 + 2.5 * sin(d.tilt)) * d.weight ** 2
-  shape.dx = d.weight * 0.42 * d.x
-  shape.dy = d.weight * 0.36 * d.y
+  // The pole is the intersection of the straight mirrors. The circular
+  // mirror can still move and bend the outer folds around a fixed pole.
+  if (movingCenter) {
+    shape.dx = d.weight * 0.42 * d.x
+    shape.dy = d.weight * 0.36 * d.y
+  }
   const ink = {
     colour: c.weight * d.weight,
     balance: 0.5 + 0.5 * sin(c.tilt + d.pitch),

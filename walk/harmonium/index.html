@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Harmonium · Four tunes, nine genres</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="line"><strong>Stray Signals</strong> <a href="#notes">About the prints ↓</a></div>
+    <h1>Harmonium</h1>
+    <p>
+      Four tunes, nine genres. Each row follows nine minutes of music. Watch how a gap in one
+      phrase fills with ink in the next.
+    </p>
+  </header>
+  <nav aria-label="Compare performances">
+    <div class="line">
+      <div class="choice">
+        <label
+          >Hold
+          <select id="axis">
+            <option value="tune">one tune</option>
+            <option value="genre">one genre</option>
+          </select></label
+        >
+        <select id="fixed" aria-label="Choose a tune or genre"></select>
+      </div>
+      <div class="choice">
+        <button id="mono" aria-pressed="false">Grayscale</button>
+        <button id="stars" aria-pressed="false">Starred · <span id="count">0</span></button>
+        <button id="save" hidden>Save list ↓</button>
+      </div>
+    </div>
+    <div class="line" id="when">
+      <label for="time">Moment</label
+      ><input type="range" id="time" min="0" max="6" value="1" /><output
+        id="stamp"
+        for="time"
+      ></output>
+    </div>
+  </nav>
+  <main id="sheet"></main>
+  <output id="status"></output>
+  <footer id="notes">
+    <h2>Listening to the opening</h2>
+    <p>
+      Start with <a href="?tune=0">Mode Collapse</a>. Compare dub and tango at 2:04, then again at
+      7:37. Where do the two come closest? Hold <a href="?genre=0">dub</a> and see what survives
+      a change of tune. Try grayscale to follow the spaces between the lines.
+    </p>
+    <p>
+      Harmonium listens for steps, leaps and recurring intervals in the opening line. Bass lengths,
+      offbeats and chord attacks affect how far the lines can travel. The gaps follow the changing
+      colour bands. A new phrase can pull a gap across a curve or close it entirely. Only the
+      gallery knows the titles.
+    </p>
+    <details>
+      <summary>How these 252 prints were made</summary>
+      <p>
+        Each row comes from a separate nine-minute performance by the Mode Collapse engine. The band
+        plays for a minute before the first melody edit. Then the editor gets 40 turns, about twelve
+        seconds apart, with the full mix of edits at half size. Each column samples the same time
+        across performances. The gallery is silent.
+      </p>
+      <p>
+        The music uses seed 1 except for Mode Collapse in techno punk, where the editor rejected
+        earlier takes and seed 9 completed the run. These are the signals delivered to Harmonium
+        with the host’s backbeat mapping, using the Short phrase setting. The earlier Far afield
+        study uses its own arrangement and Long phrases.
+      </p>
+      <p>
+        Four tunes by Sage Ross from
+        <a
+          href="https://github.com/ragesoss/mode-collapse/tree/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes"
+          >Mode Collapse</a
+        >, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with variations
+        from the melody editor. Stray Signals is an independent interpretation of
+        <a href="https://jpalmer.dev/2022/07/harmonium/">Jeff Palmer’s Harmonium</a>.
+      </p>
+    </details>
+    <p>
+      Tap a print to enlarge it. Use the arrows to move through a series or between rows. Stars stay
+      in this browser, separate from other proof sheets.
+    </p>
+  </footer>
+  <dialog id="large" aria-label="Print viewer">
+    <div class="line"><span id="title"></span><button id="close" aria-label="Close">×</button></div>
+    <img id="art" width="1280" height="1280" alt="" />
+    <div class="line controls">
+      <button id="prev" aria-label="Earlier print">←</button>
+      <button id="next" aria-label="Later print">→</button>
+      <button id="up" aria-label="Previous row">↑</button>
+      <button id="down" aria-label="Next row">↓</button>
+      <button id="mark" aria-label="Star print"></button>
+      <a id="full" target="_blank" rel="noopener">Full size ↗</a>
+    </div>
+  </dialog>
+  <script type="module" src="gallery.js"></script>
+</html>

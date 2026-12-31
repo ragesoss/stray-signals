@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.14.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.15.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
+
+**Upgrading from 0.14.0** — [Harmonium](#harmonium) now evolves from the pulses you already send. Keep the mount through repeats so it remembers the opening. [Kaleidoblot](#kaleidoblot) keeps its centre fixed by default. Set `values.movingCenter` to `true` to restore the previous motion. Zoom is still on by default. Update the module, worker, type declarations and `web/source/` together.
 
 **Upgrading from 0.13.0** — Update the module, worker, type declarations and `web/source/` together. [Melody input](#melody-input) lets Entropy, Flow and Kaleidoblot remember a performance note by note. Kaleidoblot also accepts chord maps. Keep sending the same pulses for the existing behaviour. The audio adapter is unchanged. Hosts using [playback quality](#playback-quality) also get display-sized rendering for more studies.
 
@@ -90,7 +92,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 | [Licium](#licium) | all five voices and clock | `drift` adjusts the motion of the sort |
 | [Licium Waves](#licium) | all five voices and clock | `drift` adjusts wave speed. Each pulse accepts `direction` |
 | [Constraints](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (p1 through p8) |
-| [Kaleidoblot](#kaleidoblot) | all five voices and clock | `drift`, `pattern` (p1 through p6 or a chord map) |
+| [Kaleidoblot](#kaleidoblot) | all five voices and clock | `drift`, `pattern` (p1 through p6 or a chord map), `movingCenter`, `zoom` |
 | [Fractals](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (Candle flame, Ornaments, Scars) |
 | [Systems](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (ten choices) |
 | [Pale Circles](#six-prints-from-gȧrt) | all five voices and clock | `drift` |
@@ -241,7 +243,7 @@ Both inputs share these methods.
 - `levels` sets the sensitivity and strength of each voice from 0 to 2, for example `{ bass: 0.6, drum: 0 }`. The default is 1. Use `clock: 0` to withhold beats.
 - `dispose()` releases everything. Create a new adapter to listen again.
 
-The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.14.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
+The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.15.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
 
 ## Six prints from Gȧrt
 
@@ -454,6 +456,8 @@ view.frame(16) // Start back from the finished print.
 
 ### Harmonium
 
+[Follow the extended performance in Far afield](https://ragesoss.github.io/stray-signals/walk/?study=Harmonium&t=255). Switch between **Evolve** and **Original** at the same moment to see how the preceding phrases changed the drawing. The browser kit uses the **Short phrases** timing. It takes the ordinary live pulses, with no written score required.
+
 [Compare two silent phrases](http://127.0.0.1:8000/web/harmonium.html). Move the drum across D and the amber fan moves to A. Both drawings keep the ink that came before. At ten seconds the first chord returns, with its curves intact and less room to draw.
 
 ```js
@@ -464,10 +468,12 @@ view.frame(2, [{ name: 'melody', pitch: 900 }])
 view.frame(4) // Let the last lines finish.
 ```
 
-- Send one `chord` per harmony, with the root in cents. The nearest semitone modulo an octave selects one of twelve fields. A chord with no pitch moves up five semitones. The field changes only the paths of new lines.
-- `bass` starts a broad contour. The pitch of a `melody` note within the octave picks a position along the latest bass contour if it belongs to this field. Otherwise the note seeks an open spot near the circle. Only melody draws in amber. A `pluck` searches for gaps beside recent lines.
+- Send one `chord` per attack, including repeated strikes, with the root in cents. The nearest semitone modulo an octave selects one of twelve fields. A chord with no pitch moves up five semitones. The field changes only the paths of new lines.
+- `bass` starts a broad contour. The pitch of a `melody` note within the octave picks a position along the latest bass contour if it belongs to this field. Otherwise the note seeks an open spot near the circle. At the opening only melody draws in amber. A `pluck` searches for gaps beside recent lines.
 - A `drum` tells the next bass, melody or pluck to take the perpendicular path. Several drums before a note still give one turn. A chord or tick leaves the turn waiting. Send simultaneous events in the order you want them applied.
-- `breadth` controls how many neighbours a new stroke tries to grow, from a single line at 0 to the largest groups at 1.5. Stronger attacks can grow more lines. Old groups leave in arrival order as the page fills.
+- `breadth` controls how many neighbours a new stroke tries to grow, from a single line at 0 to the largest groups at 1.5. Stronger attacks can grow more lines. As the page fills, the oldest groups give way. A returning voice can also lift its last group near the same pitch over the same chord.
+- The first 28 units of attacks establish the original drawing. Melody counts 1.5 times its strength and the other voices count once. Every 14 units after that, with at least three seconds between changes, a phrase can revise the field and the colour bands for new lines. The clock sets no changes in motion on its own. Replay the same pulses from reset to reconstruct the sheet.
+- The first 40 pitched melody notes establish the balance of climbs, steps, leaps and thirds. When every other note is a repeating pedal, the listener follows the moving voice for this measurement. Every played note still draws. The first 64 beats of accompaniment influence how the lines bend and how far apart they run. Gaps follow the current colour bands. Later phrases can open new gaps or draw across old ones. Include `bass.duration` in seconds and `clock.beats` for each tick interval. With no clock the listener estimates a beat as half a second. No tune or genre name is used.
 - Clock ticks set the drawing pace. Keep advancing time through rests to finish the strokes. Freeze time to pause. Reduced motion shows each group complete on arrival.
 
 ### Flow
@@ -568,7 +574,14 @@ At 0 the entire live blend is visible. At 1 the named print receives all the wei
 
 Pass one of `p1` through `p6`, a playlist, a pair or a [chord map](#chords-as-print-choices). The default rotation visits p3, p2, p6, p1, p4 and p5. Each ink keeps its own musical gestures. All contributing prints share one changing wedge and inversion circle. `view.blend` reports their weights.
 
-With [melody input](#melody-input), the performed line moves the hinge, bends the mirrors around a shifting pole and rewrites the ink inside each wedge. These changes happen before the chord blend. This example gives the four chords of *Mode Collapse* their own prints and lets pitches outside the chart reach the other two.
+With [melody input](#melody-input), the performed line changes the angle of the mirrors and rewrites the ink inside each wedge. These changes happen before the chord blend. Two independent booleans control the framing.
+
+- `values.movingCenter` defaults to `false`. The straight mirrors meet at the centre of the canvas. Set it to `true` to let the remembered melody move that point.
+- `values.zoom` defaults to `true`. Each print has its own scale and the melody can change it. Set it to `false` to hold p3’s opening magnification across all six prints and their blends.
+
+Set either option at mount or override it for one frame. For example, `view.frame(t, [], { movingCenter: true, zoom: false })` lets the centre move at a fixed scale. Both switches leave the notes, chord weights and ink gestures intact.
+
+This example gives the four chords of *Mode Collapse* their own prints and lets pitches outside the chart reach the other two.
 
 ```js
 const chords = {
@@ -582,7 +595,7 @@ const chords = {
 const view = mountStudy(element, 'Kaleidoblot', {
   melody: { written, binding },
   quality: 'playback',
-  values: { pattern: { chords }, drift: 0.36 },
+  values: { pattern: { chords }, drift: 0.36, movingCenter: false, zoom: true },
 })
 ```
 

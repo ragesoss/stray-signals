@@ -1,9 +1,55 @@
 import assert from 'node:assert/strict'
-import { studies } from './index.js'
+import { studies, kaleidoblotScore, mirrorsFor } from './index.js'
 
 const [study] = studies
 const width = 192,
   height = 144
+
+// Check the actual pole and magnification, independently of the motion
+// inside each wedge. Include p1 and p4 with their different native scales.
+const variation = Array.from({ length: 4 }, () => ({
+  weight: 0.75,
+  x: 0.3,
+  y: -0.4,
+  reach: 0.8,
+  pitch: 0.5,
+  tilt: 0.32,
+  curl: 0.8,
+}))
+const layers = study.patterns.map((_, i) => ({ id: i + 1, weight: 1 / 6 }))
+for (const pattern of [...study.patterns, null]) {
+  function mirrors(values) {
+    const state = kaleidoblotScore()({
+      t: 0,
+      reset: true,
+      pulses: [],
+      variation,
+      values: { pattern, ...values },
+    })
+    if (!pattern) state.layers = layers
+    return mirrorsFor(state, width, height)
+  }
+  const { shape, inks } = mirrors()
+  assert.equal(shape.dx, 0)
+  assert.equal(shape.dy, 0)
+  assert.notEqual(shape.scale, 1.2 / height)
+  for (const movingCenter of [false, true]) {
+    for (const zoom of [false, true]) {
+      const result = mirrors({ movingCenter, zoom })
+      assert.deepEqual(result.shape, {
+        ...shape,
+        dx: movingCenter ? 0.75 * 0.42 * 0.3 : 0,
+        dy: movingCenter ? 0.75 * 0.36 * -0.4 : 0,
+        scale: zoom ? shape.scale : 1.2 / height,
+      })
+      assert.deepEqual(
+        result.inks.map((i) => i.ink),
+        inks.map((i) => i.ink),
+      )
+    }
+  }
+}
+
 function canvas(reduced = false) {
   let pixels
   const paint = study.paint(

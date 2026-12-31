@@ -151,6 +151,8 @@ export function kaleidoblotScore(reduced = false) {
     if (frame.before) for (const boundary of frame.before) advance(boundary)
     const state = advance(frame)
     if (frame.variation) state.variation = frame.variation
+    state.movingCenter = frame.values?.movingCenter === true
+    state.zoom = frame.values?.zoom !== false
     return state
   }
 }
@@ -168,7 +170,7 @@ export function mirrorsFor(state, w, h, details) {
   const inks = layers.map(({ id, weight }) => {
     total += weight
     const alpha = Math.round((256 * weight) / total)
-    return { id, weight, alpha, ...mirrors(id, w, h, state.variation, state.phrases) }
+    return { id, weight, alpha, ...mirrors(id, w, h, state) }
   })
   const title = patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
   return { inks, shape: sharedMirror(inks), title }

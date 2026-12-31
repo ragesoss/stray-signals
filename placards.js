@@ -198,8 +198,8 @@ const pieces = {
   ],
   Harmonium: [
     Object.freeze({ value: '2022-06-30', kind: 'artwork', href: 'https://jpalmer.dev/2022/07/harmonium/' }),
-    'A circle meets a gently warped grid. Blending their directions gives each point two paths at right angles. A line follows one of them both ways until it meets earlier ink. New lines start beside it. Long strokes have the broadest middles and each end comes to a point.',
-    'A returning chord recalls the field. Bass draws a contour and melody pitch chooses where the amber lines begin. Plucks find gaps. A drum turns the next group by a quarter turn. The oldest groups make way as the page fills.',
+    'Circles, grids and waves meet on the page. Blending their directions gives each point two paths at right angles. A line follows one of them both ways until it meets earlier ink. New lines start beside it. Long strokes have the broadest middles and each end comes to a point.',
+    'Bass draws a contour and melody pitch chooses where the next lines begin. Plucks find gaps. A drum turns the next group by a quarter turn. The opening line shapes the curves and colours. Bass and chord rhythms help open gaps along the shifting bands of colour. A returning pitch can lift an earlier group.',
   ],
   Reflections: [
     nairDate('2026-11-23', 'dfdad42106639c1f18f8bc0faecd56cc78732d8d'),

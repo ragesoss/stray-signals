@@ -54,6 +54,9 @@ aside { margin-top:59px; position:sticky; top:16px }
 #open { background:var(--gold); color:#191714; padding:10px 15px; border-radius:4px; font-weight:550 }
 p,footer { color:var(--grey); font-size:14px; line-height:1.55 }
 footer { border-top:1px solid var(--line); margin-top:22px; padding-top:13px; font-size:12px; align-items:baseline; flex-wrap:wrap; gap:6px }
+#framing:not([hidden]) { display:flex; align-items:center; gap:18px; flex-wrap:wrap }
+#framing label { cursor:pointer; white-space:nowrap }
+#framing input { margin:0 4px 0 0; accent-color:var(--gold); vertical-align:middle }
 #message { font:13px ui-monospace,monospace; color:var(--gold) }
 #mobile { display:none }
 dialog { background:#1b1c19; color:inherit; width:min(96%,1140px); border:1px solid #44453e; padding:22px; max-height:95vh; border-radius:6px }
@@ -131,7 +134,13 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
       <button id="swap" class="border" title="Reverse pairing" aria-label="Reverse pairing">⇅</button>
     </div>
     <div class="actions"><button id="open">See the set ↗</button><button id="single">Save print ↓</button></div>
-    <div id="carry"><button id="rules">Save rules ↓</button></div>
+    <div id="carry">
+      <button id="rules">Save rules ↓</button>
+      <div id="framing" role="group" aria-label="Kaleidoblot framing" hidden>
+        <label><input type="checkbox" id="movingCenter"> Moving center</label>
+        <label><input type="checkbox" id="zoom" checked> Zoom</label>
+      </div>
+    </div>
     <p>Read across for one melody in nine bindings. Read down for nine melodies measured against one tune. On the diagonal, every tune finds its original print.</p>
     <span id="message" role="status"></span>
   </aside>

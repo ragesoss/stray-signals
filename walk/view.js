@@ -21,7 +21,7 @@ function timeline({ name, pulses, span, binding, mode, phrases }, makeDraw) {
     return state.some((r) => r.weight > 0) ? state : undefined
   }
   const draw = makeDraw(at, pulses[0]?.score)
-  return ({ t, pin, rules }) => {
+  return ({ t, pin, rules, values }) => {
     const reset = previous == null || previous > t || pin !== lock
     if (reset) {
       cursor = 0
@@ -30,7 +30,7 @@ function timeline({ name, pulses, span, binding, mode, phrases }, makeDraw) {
     }
     const start = cursor
     while (cursor < pulses.length && pulses[cursor].t <= t) ++cursor
-    const layers = draw({ t, reset, resetAt: 0, pulses: pulses.slice(start, cursor) })
+    const layers = draw({ t, reset, resetAt: 0, values, pulses: pulses.slice(start, cursor) })
     previous = t
     return layers
   }

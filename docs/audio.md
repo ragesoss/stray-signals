@@ -27,10 +27,10 @@ Choose **Use microphone** and allow access when the browser asks. The drawing fo
 
 Two links below the audio controls let you try written melodies without opening a recording or sharing your microphone.
 
-- **[Play an evolving tune](https://ragesoss.github.io/stray-signals/walk/?study=Entropy)** opens Far afield in Entropy. Press Play to hear the tune. Choose **Print set** to watch it rewrite the prints, then **Live blend** to see how the chords move between them. You can also load a Mode Collapse tune with **Open JSON**.
+- **[Play an evolving tune](https://ragesoss.github.io/stray-signals/walk/?study=Harmonium)** opens Far afield in Harmonium. Press Play to hear the tune. Jump ahead and switch between **Evolve** and **Original** to see how the music reshaped the drawing. You can also load a Mode Collapse tune with **Open JSON**.
 - **[Compare 81 prints](https://ragesoss.github.io/stray-signals/walk/gallery/)** opens the silent gallery. Each column takes a different melody as the starting point for the original prints. Select a cell to see the prints for that tune’s chords.
 
-The [Kaleidoblot player](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot) also offers **Phrases**. The whole band can change the drawing on a repeat. For note-by-note changes, choose **Melody**.
+In [Entropy](https://ragesoss.github.io/stray-signals/walk/?study=Entropy), choose **Print set** to watch the melody rewrite the prints, then **Live blend** to see how the chords move between them. The [Kaleidoblot player](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot) also offers **Phrases**. The whole band can change the drawing on a repeat. For note-by-note changes, choose **Melody**.
 
 These pages use written notes. In the audio player the **Melody** control follows individual pitches detected in sound. It has no score to compare them against.
 

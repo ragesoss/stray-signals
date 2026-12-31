@@ -4,7 +4,7 @@
 
 **[Open the audio player](https://ragesoss.github.io/stray-signals/)** to play a recording from your device or follow live music through your microphone. Choose a visualization and press Play. Open **Placard** to read about the work or **Signals** to adjust the drawing’s response. [How it listens and how to use it offline](audio.md).
 
-Try [Far afield](https://ragesoss.github.io/stray-signals/walk/?study=Entropy) to hear a melody rewrite the prints in Entropy. The [silent gallery](https://ragesoss.github.io/stray-signals/walk/gallery/) compares eight Mode Collapse tunes and Slipway in all 81 pairings.
+In [Harmonium](https://ragesoss.github.io/stray-signals/walk/?study=Harmonium&t=255), compare **Original** and **Evolve** at the same moment. Try [Far afield](https://ragesoss.github.io/stray-signals/walk/?study=Entropy) to hear a melody rewrite the prints in Entropy. The [silent gallery](https://ragesoss.github.io/stray-signals/walk/gallery/) compares eight Mode Collapse tunes and Slipway in all 81 pairings.
 
 ## Try the gallery
 
@@ -30,7 +30,7 @@ If you have npm, `npm start` runs the same command. The gallery needs no depende
 
 **[Play six Gȧrt prints](http://127.0.0.1:8000/studies/?gart).** Choose **Manual only**. In Pale Circles, touch a stack and drag across the page. Switch to Rugae, select Bass and C2, and play a strong note. Use **Compare** to watch the same note open the threads of Awaking.
 
-**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.14.0/stray-signals-0.14.0.zip) includes `kaleidoblot-check.html`, `flow-check.html`, `entropy-check.html`, `autumn-leaves.html`, `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All eleven open directly from disk after extraction.
+**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.15.0/stray-signals-0.15.0.zip) includes `kaleidoblot-check.html`, `flow-check.html`, `entropy-check.html`, `autumn-leaves.html`, `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All eleven open directly from disk after extraction.
 
 ### Things to try
 
@@ -80,6 +80,7 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
+| [v0.15.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.15.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.15.0/release/README.md#harmonium) | [Harmonium](https://ragesoss.github.io/stray-signals/walk/?study=Harmonium&t=255) remembers the opening melody and rhythm as each phrase changes the curves and colours. Kaleidoblot has independent controls for centre movement and zoom. |
 | [v0.14.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.14.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.14.0/release/README.md) | [Melody input](hosts.md#following-a-written-melody) lets Entropy, [Flow](https://ragesoss.github.io/stray-signals/walk/?study=Flow) and [Kaleidoblot](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot) remember the last performance. Six studies support [display-sized WebGL 2 playback](../release/README.md#playback-quality). |
 | [v0.14.0-melody.1 prerelease](https://github.com/ragesoss/stray-signals/releases/tag/v0.14.0-melody.1) · [Melody input](https://github.com/ragesoss/stray-signals/blob/v0.14.0-melody.1/release/README.md#melody-input) | [Send a written melody](hosts.md#following-a-written-melody) and let a performance revise it during playback. Entropy uses this input alongside the existing chord map. |
 | [v0.13.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.13.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.13.0/release/README.md) | [Sound input](../release/README.md#sound-input) lets a page follow a microphone or a recording. It is a separate, optional module. [Try it in the player](https://ragesoss.github.io/stray-signals/). |

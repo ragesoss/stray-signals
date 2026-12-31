@@ -87,6 +87,14 @@ for (const name of ['Kaleidoblot', 'Entropy', 'Flow']) {
     assert.ok(!final.equals(pixels))
     paint({ t, pin: 1, rules: restore(planFor(name, pulses, 1).at(t)) })
     assert.ok(final.equals(pixels))
+    if (name === 'Kaleidoblot') {
+      for (const values of [{ movingCenter: true }, { zoom: false }]) {
+        paint({ t, pin: 1, values })
+        assert.ok(!final.equals(pixels))
+      }
+      paint({ t, pin: 1, values: { movingCenter: false, zoom: true } })
+      assert.ok(final.equals(pixels))
+    }
     paint({ t })
     assert.ok(final.equals(pixels))
   })

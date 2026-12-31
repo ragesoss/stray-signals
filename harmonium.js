@@ -1,7 +1,11 @@
 // An independent interpretation of Jeff Palmer's description of Harmonium.
 // https://jpalmer.dev/2022/07/harmonium/ · Stray Signals, BSD-2-Clause.
+import { reviser as reviseFields } from './harmonium-fields.js'
+import { listenHarmonium } from './harmonium-opening.js'
+
 const { abs, atan2, cos, floor, max, min, PI, round, sin } = Math
 export const side = 1280
+export const reviser = (at) => reviseFields(at, side)
 const tau = 2 * PI
 const paper = '#09131c'
 const gap = 4.85
@@ -114,7 +118,7 @@ function spacing() {
 // Walk away from the very same seed in both directions. Compare the local
 // tangent with the last step to cross angle wraps without reversing course.
 function trace(space, field, x, y, turn, id) {
-  if (!space.clear(x, y)) return
+  if (!space.clear(x, y) || field.margin?.(x, y)) return
   const offset = turn ? PI / 2 : 0
   const t = field.angle(x, y) + offset
   const seed = space.add({ x, y, id, index: 0, dx: cos(t), dy: sin(t) })
@@ -142,7 +146,8 @@ function trace(space, field, x, y, turn, id) {
       // The two radial axes lose their orientation at the centre.
       if (
         (x - field.cx) ** 2 + (y - field.cy) ** 2 < gap * gap * 2 ||
-        !space.clear(x, y, id, sign * j)
+        !space.clear(x, y, id, sign * j) ||
+        field.margin?.(x, y)
       )
         break
       p = space.add({ x, y, id, index: sign * j, dx, dy })
@@ -165,19 +170,23 @@ const inks = {
   melody: ['#aa553b', '#df713e', '#f49c50', '#ffd47a', '#ffc677', '#f0884d', '#c56242'],
   pluck: ['#254658', '#356175', '#49798a', '#699598', '#92afa8', '#739aa4', '#477885'],
 }
-function dress(line, part, group, i, strength) {
+function dress(line, part, group, i, strength, revision) {
+  const mix = revision?.amount ?? 0
   const pts = line.points,
     n = pts.length
   const level = part === 'bass' ? 1 : part === 'melody' ? 0.85 : 0.84
-  const weight =
+  const original =
     gap * 0.46 * level * (0.46 + 0.54 * Math.sqrt(min(1, n / 220))) * (0.82 + 0.18 * strength)
+  const weight = original + mix * (gap * (part === 'bass' ? 0.497 : 0.46) - original)
   const inksForPart = inks[part]
   const shade = fract(group * 0.3819 + i * 0.066)
   const tone = 0.5 - 0.49 * cos(tau * shade)
   line.ink = inksForPart[round(tone * (inksForPart.length - 1))]
+  line.chunk = revision ? 16 : 6
+  if (revision) line.ink = revision.colour(pts[floor(n / 2)], i, line.ink)
   for (let j = 0; j < n; j++) {
     const p = pts[j]
-    const r = weight * sin((PI * j) / (n - 1)) ** 0.62
+    const r = weight * sin((PI * j) / (n - 1)) ** (0.62 - 0.29 * mix)
     p.nx = -p.dy * r
     p.ny = p.dx * r
   }
@@ -236,16 +245,34 @@ export function plate(rewrite) {
     const index = serial++
     const retired = []
     const group = { index, root, turn, name, t, lines: [], beat, fraction }
-    // A returning voice can lift its earlier marks before planting new ones.
+    // Only lift the most recent answer. Erasing every earlier near-unison
+    // at once leaves repeated passages almost empty.
     if (revision?.forget) {
       for (let i = groups.length - 1; i >= 0; --i)
-        if (revision.forget(groups[i], fraction)) retired.push(retire(i))
+        if (revision.forget(groups[i], fraction)) {
+          retired.push(retire(i))
+          break
+        }
     }
     const { lines } = group
-    while (groups.length && (space.coverage > 0.695 || groups.length >= 240)) retired.push(retire())
+    const mix = revision?.amount ?? 0
+    // Broad new contours need room before the next field takes over.
+    // Ease from the original store of fine strokes to 27 wider groups.
+    const limit = 240 + (27 - 15 * (revision?.drift ?? 0) - 240) * mix
+    while (groups.length && (space.coverage > 0.695 + mix * 0.09 || groups.length >= limit))
+      retired.push(retire())
     const strength = clamp(amount, 0, 1)
-    const wanted =
+    const count =
       1 + round((bass ? 34 : melody ? (turn ? 17 : 10) : 20) * breadth * (0.6 + 0.4 * strength))
+    // On short, tightly folded paths allow up to seven times the neighbours.
+    // On a sweep across the page stop when this attack has filled its share.
+    const goal = mix
+      ? min(
+          0.8,
+          space.coverage + (0.04 + 0.028 * strength + 0.05 * (revision?.drift ?? 0)) * breadth,
+        )
+      : Infinity
+    const wanted = count + round((count - 1) * mix * 6)
     const start = tau * (fraction + 0.11 + root / 12)
     const r = f.radius * (0.59 + 0.19 * sin(tau * fraction))
     const target = [f.cx + cos(start) * r, f.cy + sin(start) * r]
@@ -267,7 +294,7 @@ export function plate(rewrite) {
         space.remove(line.points)
         return false
       }
-      dress(line, name, index, lines.length, strength)
+      dress(line, name, index, lines.length, strength, revision)
       lines.push(line)
       return true
     }
@@ -306,12 +333,26 @@ export function plate(rewrite) {
     group.spine = lines[0]
     // Grow outwards in waves. Bias the front towards recent, long lines,
     // then use earlier strokes to fill any pockets between the two sides.
-    for (let j = 0; j < wanted * 8 && lines.length < wanted; j++) {
+    const attempts = mix ? wanted : wanted * 8
+    for (let j = 0; j < attempts && lines.length < wanted && space.coverage < goal; j++) {
       const k = lines.length - 1
       const source = lines[j % 4 === 3 ? floor(fract(j * golden) * lines.length) : k]
       const u = 0.14 + 0.72 * fract(0.39 + j * golden)
       const d = gap * (1.068 + 0.04 * sin(j * 3.2))
       if (!tryLine(...beside(source, u, d))) tryLine(...beside(source, u, -d))
+    }
+    // When a returning voice clears a broad patch, let the same attack
+    // start afresh in other openings before the next note comes along.
+    if (mix && lines.length < wanted && space.coverage < 0.76) {
+      for (let j = 0; j < wanted * 3 && lines.length < wanted && space.coverage < goal; j++) {
+        const k = 989 * index + j
+        if (j % 10 === 0)
+          tryLine(side * fract(k * 0.754877666), side * fract(k * 0.569840291 + fraction))
+        else {
+          const u = 0.16 + 0.68 * fract(golden * k)
+          tryLine(...beside(lines.at(-1), u, (j % 2 ? 1 : -1) * gap * 1.05))
+        }
+      }
     }
     if (bass) lastBass = group
     groups.push(group)
@@ -351,7 +392,7 @@ function expose(ctx, line, age) {
   const end = points.length - 1
   const length = max(seed, end - seed)
   // Fixed seams keep the same antialiasing when a worker misses a frame.
-  const chunk = 6,
+  const chunk = line.chunk,
     target = min(length, chunk + floor((age * length) / chunk) * chunk)
   let old = line.drawn ?? 0
   if (target > old) ctx.fillStyle = ink
@@ -367,43 +408,31 @@ function expose(ctx, line, age) {
   line.drawn = old
   return old === length
 }
-function lift(ctx, group) {
-  ctx.strokeStyle = paper
-  ctx.lineWidth = gap * 1.11
-  ctx.lineCap = ctx.lineJoin = 'round'
-  ctx.beginPath()
-  for (const line of group.lines) {
-    const { points } = line
-    const p = points[0]
-    ctx.moveTo(p.x, p.y)
-    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y)
-  }
-  ctx.stroke()
-}
 export function harmonium(ctx, reduced = false, rewrite) {
-  let sheet, active, retained
+  let sheet, active, retained, music
   return ({ t, pulses = [], reset, values = {} }) => {
     if (reset || !sheet) {
-      sheet = plate(rewrite)
+      if (!rewrite) music = listenHarmonium()
+      sheet = plate(rewrite ?? reviser(music.at))
       active = new Set()
-      if (rewrite) retained = new Set()
+      retained = new Set()
       ctx.fillStyle = paper
       ctx.fillRect(0, 0, side, side)
     }
+    music?.hear(pulses)
     let rebuild = false
     for (const event of pulses) {
       const added = sheet.strike(event, values.breadth)
       if (!added) continue
       for (const old of added.retired) {
         active.delete(old)
-        if (retained) {
-          retained.delete(old)
-          if (old.spine.drawn) rebuild = true
-        } else lift(ctx, old)
+        retained.delete(old)
+        if (old.spine.drawn) rebuild = true
       }
       active.add(added.group)
-      retained?.add(added.group)
+      retained.add(added.group)
     }
+    music?.discardPast()
     // Selective erasure can touch the antialiased fringe of a neighbour.
     // Restore surviving strokes in their original order on those frames.
     if (rebuild) {

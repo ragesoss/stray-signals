@@ -1,5 +1,6 @@
 import { papers, printStill } from '../paper.js'
 import rows from './pairs.js'
+import { framing } from '../framing.js'
 const n = rows.length
 const $ = (id) => document.getElementById(id)
 const element = (tag, parent, name, text) => {
@@ -33,7 +34,7 @@ function stamp(dest, r, c, p, x = 0, y = 0, width = w) {
       stamp(dest, r, c, i, x + (i % 2) * half, y + (Math.floor(i / 2) * half * h) / w, half)
     return
   }
-  const image = still(rotation[p], cuts[r][c])
+  const image = still(rotation[p], cuts[r][c], false, camera.values())
   if (width === w) dest.putImageData(image, x, y)
   else {
     ctx.putImageData(image, 0, 0)
@@ -43,6 +44,7 @@ function stamp(dest, r, c, p, x = 0, y = 0, width = w) {
 }
 
 const query = new URLSearchParams(location.search)
+const camera = framing(new URLSearchParams(location.hash.split('?')[1] ?? location.search))
 let row = n - 1,
   col = 0,
   print = 0,
@@ -65,7 +67,11 @@ function heldPrint() {
 }
 function carryLink() {
   if (!play) return
-  const pair = new URLSearchParams({ study, hold: rows[row].name, against: rows[col].name })
+  const pair = new URLSearchParams({ study })
+  camera.link(pair)
+  $('listen').href = '../index.html?' + pair
+  pair.set('hold', rows[row].name)
+  pair.set('against', rows[col].name)
   const pattern = heldPrint()
   if (pattern) {
     pair.set('print', pattern)
@@ -138,6 +144,7 @@ function select(i, j) {
 let tabs, more
 function collection(name) {
   study = name
+  camera.show(name)
   const paper = papers[name]
   rotation = paper.rotation
   w = buffer.width = $('preview').width = paper.width
@@ -149,7 +156,6 @@ function collection(name) {
   document.title = 'Melody against melody · ' + name + ' · Stray Signals'
   $('study').value = $('collection').textContent = name
   $('source').href = 'https://ediblemonad.dev/creative-coding/' + name.toLowerCase()
-  if ($('listen')) $('listen').href = '../index.html?study=' + name
   $('flowNotes').hidden = name !== 'Flow'
   $('mirrorNotes').hidden = name !== 'Kaleidoblot'
   $('switch').replaceChildren()
@@ -250,12 +256,17 @@ $('rules').onclick = () => {
     name: study,
     rules: rows[row].cells[col],
     print: heldPrint(),
+    ...camera.values(),
     live: !!heldPrint(),
   }
   download(
     new Blob([JSON.stringify(data)], { type: 'application/json' }),
     study + ' - ' + pairName(row, col) + '.json',
   )
+}
+$('framing').onchange = () => {
+  sheet(print)
+  if ($('detail').open) open(page)
 }
 $('large').onclick = () => open(print)
 $('open').onclick = () => open(-1)
@@ -332,7 +343,8 @@ function poster() {
 }
 $('save').onclick = () => save(poster(), study + ' - ' + title(print))
 function loadCollection() {
-  const requested = location.hash.slice(1) || query.get('study') || document.body.dataset.study
+  const requested =
+    location.hash.slice(1).split('?')[0] || query.get('study') || document.body.dataset.study
   collection(Object.hasOwn(papers, requested) ? requested : 'Entropy')
   const initial = rotation.indexOf(query.get('print'))
   sheet(query.get('print') === 'Quartet' ? -1 : Math.max(0, initial))

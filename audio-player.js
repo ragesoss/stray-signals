@@ -205,6 +205,7 @@ let scrollPosition = 0
 // so browsing the collection doesn't start 25 renderers.
 function gallery() {
   const featured = [
+    'Harmonium',
     'Flow',
     'SF12',
     'Overtone',
@@ -218,7 +219,6 @@ function gallery() {
     'Rugae',
     'Soundings',
     'Reflections',
-    'Harmonium',
     'Autumn leaves composite',
     'Orb2',
   ]

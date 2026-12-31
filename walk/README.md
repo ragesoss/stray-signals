@@ -6,7 +6,7 @@ Watch the chord change in [Entropy](https://ragesoss.github.io/stray-signals/wal
 
 ![Four moments in each performance. Amber spokes wind into a violet star, four changing contour prints follow the harmony, strands part into eddies and a crowded sheet of strokes opens up.](paths.webp)
 
-*Kaleidoblot, Entropy and Flow after Akshay Nair, then Harmonium after Jeff Palmer. Each row follows Path A of Sage Ross’s Mode Collapse. Left to right at 0:05, 1:48, 4:43 and 10:23 with Long phrases.* [Open the last column in Flow](https://ragesoss.github.io/stray-signals/walk/?study=Flow&print=eddies&t=623).
+*Kaleidoblot, Entropy and Flow after Akshay Nair, then the first version of Harmonium after Jeff Palmer. Each row follows Path A of Sage Ross’s Mode Collapse. Left to right at 0:05, 1:48, 4:43 and 10:23 with Long phrases.* [Open the last column in Flow](https://ragesoss.github.io/stray-signals/walk/?study=Flow&print=eddies&t=623) or [compare four prints from the current Harmonium](../collection/harmonium.md).
 
 ## Melody against melody
 
@@ -24,9 +24,11 @@ The gallery’s **Notes & credits** lists the tunes and their sources. [Cedar Po
 
 ![Six rows of Kaleidoblot. The amber lace moves off centre, flecks of ochre gather into islands and the fine edges of boxes form a braid.](kaleidoblot.webp)
 
-*Left to right, the originals, Mode Collapse at 10:23 on Paths A and B, then Slipway against Mode Collapse. Top to bottom, p3, p2, p6, p1, p4 and p5.*
+*With Moving center and Zoom on. Left to right, the originals, Mode Collapse at 10:23 on Paths A and B, then Slipway against Mode Collapse. Top to bottom, p3, p2, p6, p1, p4 and p5.*
 
 Try **Live blend**. The first chord in *Mode Collapse* gives the amber nets of p3. As Am gives way to E, the mirrors turn and both nets fold together with the islands of p2. Dm brings in p6 and E7 calls up p1. Passing notes can add other inks to the very same wedge. Choose **Original** during a late chord change to see what the same music would play on the opening mirrors.
+
+By default the mirrors meet at the centre of the picture and **Zoom** follows the music. Switch on **Moving center** to let that point wander as well. Switch off **Zoom** to keep p3’s opening scale across the entire set. Try either switch while paused in the player or gallery. **Save rules** remembers both choices. Older saved drawings open with both switches on, as they did when saved.
 
 [The chart](prints.js) assigns a print to each new chord in rotation order, starting again at p3 after six. Spare prints share the notes outside all the chords, taking turns in ascending order from the first root. Each group needs at least two pitch classes. In *Mode Collapse*, B♭, E♭ and G call up p4, while D♭ and F♯ bring in p5. **Cycle all** lets every print lead a whole phrase.
 
@@ -102,6 +104,14 @@ We play the opening and every tenth edit through 160, with a fork at 80. Sevente
 
 **Open JSON** also reads a fixed-chord `walk.json` from that editor. The player accepts up to 256 edits, 1–128 beats, 30–240 BPM and no negative pickup. It samples up to 17 scores along each path. The two melody paths and the repeated opening are comparisons within this arrangement.
 
+## Harmonium across arrangements
+
+[Compare one tune across nine genres, or hold a genre and change tunes](harmonium/README.md). The [opening](../harmonium-opening.js) leaves two memories that last across all four changing phrases. The first 40 notes of the moving lead set the proportions of the contours and the ink mixture. The first 64 beats of bass, chords and drums influence how sharply the lines bend and the spacing of the gaps. The gaps run along the shifting colour bands. Each new phrase can turn the next stroke, open a new gap or fill an earlier one. It also contributes the distance its rules travelled, so even a series of alternating turns can reach new fields.
+
+Select **Evolve** to hear those differences. **Hold here** and **Save rules** carry the opening measurements with the current field. Drawings saved before the opening was measured retain their earlier rules. **Original** still keeps the circle, grid and voice colours.
+
+The [320-edit listening study](harmonium/collapse/README.md) follows *Mode Collapse* and *Cognitive Surrender* in dub, tango and math rock. Each performance splits into two after the first 40 edits. Switch paths as you listen to hear what changes when the band can rewrite the harmony and wander further from the melody.
+
 ## How the other drawings change
 
 Kaleidoblot’s Phrases, Flow’s Eddies, Harmonium and the recording fallback in Entropy use a [listener](listen.js) that receives the ordinary [timed pulses](../docs/interface.md). It knows nothing of the title, destination, edit count or end time. Each note still makes the short gesture of the existing study. A second, slower response counts the strength of attacks, giving melody one and a half times the weight. Short, Medium and Long collect 14, 28 and 56 units respectively. The opening takes twice as much. A clock tick has no vote.
@@ -112,10 +122,10 @@ Once there is enough music and the previous change has finished, the next attack
 
 | Starting point | What changes across phrases | What a single attack still does |
 | --- | --- | --- |
-| [Kaleidoblot p3](../studies/kaleidoblot/README.md) | The wedge opens through fractional orders, the circle moves off axis and the shared pole moves. Mirrors wind with radius. The fine net begins cutting holes in the broad one. | Melody curls ink in the cell. Every copy inherits the curl. |
+| [Kaleidoblot p3](../studies/kaleidoblot/README.md) | The wedge opens through fractional orders, the circle moves off axis and the mirrors wind around the shared pole. Moving center lets the pole travel. The fine net begins cutting holes in the broad one. | Melody curls ink in the cell. Every copy inherits the curl. |
 | [Entropy](../upstream/entropy/README.md) | Bloom grows competing centres, the splits of Mitosis curve around a pole, Echoes draws its discs into a chain and Butterfly grows new creases. | A passing tone can pull in another print. Bass presses the bands of Bloom. |
 | [Flow, Eddies in Prominence](../upstream/flow/README.md) | Four vortices steer the vector field before integration and draw the launch sites onto broken ellipses. | Bass jets encounter those same vortices. Drum hits split trails. |
-| [Harmonium](../collection/harmonium.md) | The chord root selects a changing field. A returning pitch can lift earlier strokes of that voice over that chord, leaving room to draw again. | A drum turns the next stroke. Existing ink stops its two tips. |
+| [Harmonium](../collection/harmonium.md) | The opening circle and grid give way to pairs of poles, terraces, fans and tiled spirals. The colour bands change with the phrase. A returning pitch can lift one earlier group of that voice over the same chord. | A drum turns the next stroke. Existing ink stops its two tips. |
 
 The first three adapt work by Akshay Nair. See the linked source records and [Kaleidoblot](../studies/kaleidoblot/LICENSE), [Entropy](../upstream/entropy/LICENSE) and [Flow](../upstream/flow/LICENSE) notices. Harmonium is an independent interpretation of [Jeff Palmer’s account](https://jpalmer.dev/2022/07/harmonium/). The new musical rules and the comparison are by Stray Signals.
 
@@ -125,7 +135,9 @@ Live blends in Kaleidoblot, Entropy and Flow use WebGL 2 when available. Fullscr
 
 ## Replay checks
 
-A host can call `listen([], span)` and feed `hear(batch)` the audible pulses once each, in order. The player has the whole event list, so it can prepare the changes up front. Sampling `at(t)` needs only changes caused by events up to that instant. The [player](view.js) uses the same timeline on the GPU and in Canvas workers. The worker batches intervening notes when it skips a paint. Seeking backward or changing studies replays the prefix. Rebuilding a long Harmonium sheet can take a second or two.
+A host can call `listen([], span)` and feed `hear(batch)` the audible pulses once each, in order. The player has the whole event list, so it can prepare the changes up front. Sampling `at(t)` needs only changes caused by events up to that instant. The [player](view.js) uses the same timeline on the GPU and in Canvas workers. The worker batches intervening notes when it skips a paint. Seeking backward or changing studies replays the prefix. Rebuilding a long Harmonium sheet can take several seconds.
+
+In [Harmonium](../harmonium-fields.js) the four remembered phrases contribute to the direction at each point. A change in melodic contour can take the field back toward an earlier shape while the bass interval shifts its centre. The direction and colour change independently. A line samples its ink halfway along its path. An entire fan can cross the same band, or successive arcs of a spiral can pick out several bands. Earlier lines keep both their paths and their ink. **Original** keeps the circle, grid and voice colours for the whole performance.
 
 For a recording, the browser decodes to 44.1 kHz. A [worker](analyse.js) measures two spectra on a fixed 20 ms hop and feeds the [existing detector](../stray-signals-audio.js). We retain that sorted event list for every replay. The detector estimates the parts in a mix. Without a chart, Entropy lets groups of attacks reshape Bloom. It has no known melody or chord voicings to compare. A recording of the synth can give different pulses from the player’s own event stream.
 

@@ -51,7 +51,7 @@ Read `studyInfo(name).inputs` before choosing a mapping. A simple host can send 
 
 ## Inside the studies
 
-[SF12](#sf12) · [Overtone](#overtone) · [Aestus Lagoon](#aestus-lagoon) · [Substrate](#substrate) · [Autumn leaves composite](#autumn-leaves-composite) · [Soundings](#soundings) · [Entropy](#entropy) · [Flow](#flow) · [Reflections](#reflections) · [Swirl](#swirl) · [Study room](#study-room) · [Six prints from Gȧrt](#six-prints-from-gȧrt)
+[SF12](#sf12) · [Overtone](#overtone) · [Aestus Lagoon](#aestus-lagoon) · [Substrate](#substrate) · [Harmonium](#harmonium) · [Autumn leaves composite](#autumn-leaves-composite) · [Soundings](#soundings) · [Entropy](#entropy) · [Flow](#flow) · [Reflections](#reflections) · [Swirl](#swirl) · [Study room](#study-room) · [Six prints from Gȧrt](#six-prints-from-gȧrt)
 
 ### SF12
 
@@ -86,6 +86,12 @@ The chord event carries harmonic context even when the pad is off. Pitch class i
 [The drawing](../substrate.js) starts empty. Each accepted attack puts one line on the sheet. A chord starts in open space and sets the palette. Bass can extend both ways across an existing seam. Melody, pluck and drum strike one way, with different widths, flashes and washes. Melody pitch class sets the wash colour and tilts the line slightly away from perpendicular. Stronger notes seek larger openings. The host can choose to send every melody note and nothing else, including two at once. There is no note thinning or automatic branching. Clock ticks alone leave the sheet empty.
 
 The first paint shows part of the line immediately. By 130 ms about 95% of the stroke is visible. The local flash lasts 350 ms and pigment spreads for 900 ms. Older seams fade and disappear after 40 seconds. Strikes above 0.8 can cross seams at least seven seconds old. Reduced motion puts down settled strokes. Stop or a rewind clears the sheet. [Mode Collapse’s request and prototype](https://github.com/ragesoss/stray-signals/issues/1) informed the timing and placement.
+
+### Harmonium
+
+The [opening melody and accompaniment](../harmonium-opening.js) influence the proportions, ink and spacing of the whole sheet. The [listener](../walk/listen.js) weighs attacks and revises one of four remembered phrases at a time. Clock ticks measure the beat. Rests let a line finish.
+
+The [field](../harmonium-fields.js) gives each point a direction and a position in the bands of colour. A drum turns the next group across the field. Each [stroke](../harmonium.js) grows from its seed in both directions, stops at old ink or a gap, and takes its colour at the midpoint. [Compare the same melody in different arrangements](../walk/harmonium/README.md).
 
 ### Autumn leaves composite
 

@@ -1075,6 +1075,43 @@ test('Flow draws the last take using note positions even when paints are skipped
   skipped.dispose()
 })
 
+test('Kaleidoblot framing can be overridden for one frame without changing the melody', (t) => {
+  const root = withCanvas(t)
+  // For p3 the second section sets the zoom and the fourth sets the pole.
+  const line = (pitch) => ({
+    beats: 4,
+    notes: [
+      [1, 1, pitch],
+      [3, 1, pitch],
+    ],
+  })
+  const melody = { written: line(0), binding: line(900) }
+  const options = { melody, reducedMotion: true, onError: assert.fail }
+  const pattern = 'p3'
+  const normal = mountStudy(root, 'Kaleidoblot', { ...options, values: { pattern } })
+  const view = mountStudy(root, 'Kaleidoblot', {
+    ...options,
+    values: { pattern, movingCenter: true, zoom: false },
+  })
+  const show = (values) => {
+    view.frame(0, [], values)
+    return view.canvas.pixels
+  }
+  const mounted = show()
+  const centered = show({ movingCenter: false })
+  const moving = show({ zoom: true })
+  const defaults = show({ movingCenter: false, zoom: true })
+  assert.ok(normal.canvas.pixels.equals(defaults))
+  const frames = [mounted, centered, moving, defaults]
+  for (const [i, pixels] of frames.entries()) {
+    for (const other of frames.slice(i + 1)) assert.ok(!pixels.equals(other))
+  }
+  assert.ok(mounted.equals(show()))
+  assert.deepEqual(view.melody, normal.melody)
+  normal.dispose()
+  view.dispose()
+})
+
 test('Kaleidoblot scores a chord map and a melody together, including skipped paints', (t) => {
   const root = withCanvas(t)
   const written = {
