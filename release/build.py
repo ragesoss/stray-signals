@@ -46,6 +46,22 @@ def bundle(files, notice):
         return {'web/' + p.name: p.read_bytes() for p in Path(temp).glob('*.js')}
 
 
+def logo_module(selection, source, version):
+    """A host using just the marks needs no gallery, worker or sound input."""
+    notice = f'Stray Signals {version} · Light & Ink\n\n' + source['LICENSE'].decode().rstrip()
+    with tempfile.TemporaryDirectory() as temp:
+        meta = Path(temp, 'meta.json')
+        output = Path(temp, 'logo.js')
+        subprocess.run([
+            'node_modules/.bin/esbuild', 'design/unison/logo.js', '--bundle',
+            '--charset=utf8', '--format=esm', '--target=es2022', '--log-level=warning',
+            '--banner:js=/*!\n' + notice + '\n*/', f'--metafile={meta}', f'--outfile={output}',
+        ], check=True)
+        if set(json.loads(meta.read_text())['inputs']) != set(selection['studies']['Light & Ink']['files']):
+            raise ValueError('Unexpected dependencies in the standalone logo')
+        return output.read_bytes()
+
+
 def audio_adapter(source, version):
     """Keep sound input separate, so hosts that send their own notes never load it."""
     names = 'analyseAudio, analyseMicrophone'
@@ -188,6 +204,7 @@ def swirl_preview(source):
 def collect(selection, version):
     code = set(selection['shared'])
     sources = {'package.json', 'package-lock.json', 'release/build.py', *TESTS,
+               'design/unison/print.js', 'release/stray-signals-logo.d.ts',
                'release/selection.json', 'release/README.md', 'release/credits.py', 'example.html', 'code-links.js',
                'docs/flow-check.html', 'docs/kaleidoblot-check.html', 'docs/renderer-check.js', 'docs/renderer-check.css',
                'docs/phrase.html', 'docs/entropy-check.html', 'voices.js', 'harmonium.html', 'licium.html', 'entropy.html',
@@ -269,7 +286,7 @@ def collect(selection, version):
     return code, source, '\n'.join(notes) + '\n'
 
 
-TESTS = ['release/test.js', 'audio.test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js', 'harmonium.test.js', 'entropy.test.js', 'flow.test.js', 'reflections.test.js', 'swirl.test.js', 'placards.test.js']
+TESTS = ['release/test.js', 'design/unison/marks.test.js', 'design/unison/logo.test.js', 'audio.test.js', 'chamber.test.js', 'overtone.test.js', 'studies.test.js', 'harmonium.test.js', 'entropy.test.js', 'flow.test.js', 'reflections.test.js', 'swirl.test.js', 'placards.test.js']
 
 
 def main():
@@ -288,6 +305,8 @@ def main():
     files['licences/stray-signals.txt'] = notice.encode()
     files['licences/stray-signals-source.zip'] = archive(source)
     files['web/stray-signals.d.ts'] = source['release/stray-signals.d.ts']
+    files['web/stray-signals-logo.js'] = logo_module(selection, source, version)
+    files['web/stray-signals-logo.d.ts'] = source['release/stray-signals-logo.d.ts']
     files['web/stray-signals-audio.js'] = audio_adapter(source, version)
     files['web/stray-signals-audio.d.ts'] = source['release/stray-signals-audio.d.ts']
     files['web/harmonium.html'] = source['harmonium.html']
@@ -338,6 +357,7 @@ def main():
     output = Path('dist', f'stray-signals-{version}.zip')
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(archive(files))
+    (output.parent / 'stray-signals-logo.js').write_bytes(files['web/stray-signals-logo.js'])
     for name in ('harmonium.html', 'licium.html', 'entropy.html', 'soundings.html', 'swirl-preview.html', 'autumn-leaves.html', 'entropy-check.html', 'flow-check.html', 'kaleidoblot-check.html'):
         (output.parent / name).write_bytes(files[name])
     checksum = f'{digest(output.read_bytes())}  {output.name}'

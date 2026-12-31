@@ -27,8 +27,8 @@
   <main class="inGallery">
     <header>
       <div class="brand">
-        <svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><path d="M2 16h5L11 6l6 21L23 3l5 20 4-7h6M2 21l7-4 4 4 4-10 6 13 5-9 4-4 6 3"/></svg>
-        Stray Signals
+        <span id="logo" aria-hidden="true"></span>
+        <span class="wordmark">Stray Signals</span>
       </div>
       <a href="#gallery" id="back" aria-label="Gallery" title="Gallery"><svg><use href="#gridIcon"/></svg>Gallery</a>
       <div class="toolbar">
@@ -120,6 +120,22 @@
       <section id="placard">
         <h2 id="work"></h2>
         <a id="artist" target="_blank" rel="noopener noreferrer"></a>
+        <div id="inks" hidden>
+          <label>Mark<select id="mark"><option value="pair">M + S</option><option value="m">Mode Collapse</option><option value="s">Stray Signals</option></select></label>
+          <label>Palette<select id="palette"></select></label>
+          <label>Medium<select id="medium"><option value="both">Light + ink</option><option value="rgb">RGB</option><option value="cmyk">CMYK</option></select></label>
+          <label>Tonic<select id="tonic"></select></label>
+          <div id="custom" hidden>
+            <label>Root<input type="color" value="#ffc35c"></label>
+            <label>Third<input type="color" value="#35d5ca"></label>
+            <label>Fifth<input type="color" value="#e988fe"></label>
+          </div>
+          <div class="ink-actions">
+            <button id="copyInks">Copy API settings</button>
+            <a href="design/unison/index.html" id="studio">Score &amp; prints ↗</a>
+          </div>
+          <textarea id="inkCode" aria-label="API settings" readonly hidden></textarea>
+        </div>
         <p id="description"></p>
         <p id="response"></p>
         <div class="sources">

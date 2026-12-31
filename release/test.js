@@ -1,3 +1,5 @@
+import '../design/unison/marks.test.js'
+import '../design/unison/logo.test.js'
 import '../audio.test.js'
 import '../chamber.test.js'
 import '../overtone.test.js'
@@ -52,6 +54,7 @@ test('the release has a rights record for every study', async () => {
     'Autobiography',
     'Autumn leaves composite',
     'Soundings',
+    'Light & Ink',
   ])
   assert.deepEqual(Object.keys(selection.studies), studies)
   const types = await readFile('release/stray-signals.d.ts', 'utf8')
@@ -90,6 +93,12 @@ test('the release has a rights record for every study', async () => {
         await readFile(record.upstream.notice, 'utf8'),
         /Copyright \(c\) 2026 Adam Hyland/,
       )
+      continue
+    }
+    if (record.kind === 'original') {
+      assert.equal(id, 'Light & Ink')
+      assert.equal(record.upstream, undefined)
+      assert.equal(credit.sourceLicense.spdx, selection.projectLicense.license)
       continue
     }
     if (record.kind === 'interpretation') {
@@ -234,6 +243,8 @@ test('hosts can discover each input and send the same pulses to independent stud
     const names = picture.pulses.map((p) => p.name)
     if (name === 'SF12') assert.deepEqual(names, ['flare', 'reply', 'knock'])
     else if (name === 'Glider' || name === 'In Passing') assert.deepEqual(names, ['flare', 'reply'])
+    else if (name === 'Light & Ink')
+      assert.deepEqual(names, ['bass', 'melody', 'chord', 'pluck'])
     else if (name === 'Autumn leaves composite')
       assert.deepEqual(names, ['bass', 'melody', 'chord', 'pluck', 'drum'])
     else {

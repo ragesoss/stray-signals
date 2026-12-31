@@ -20,7 +20,7 @@ def player(release, site):
               for name in selection['studies']['Autumn leaves composite']['assets']}
     prints = {path.name: 'data:image/webp;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
               for path in sorted(Path('audio-prints').glob('*.webp'))}
-    expected = {name.lower().replace(' ', '-') + '.webp' for name in selection['studies']}
+    expected = {name.lower().replace('&', 'and').replace(' ', '-') + '.webp' for name in selection['studies']}
     if expected != prints.keys():
         raise ValueError(f'Gallery does not match the release: {sorted(expected ^ prints.keys())}')
     root = f'https://github.com/ragesoss/stray-signals/blob/v{version}/'
@@ -48,6 +48,8 @@ def player(release, site):
           'const drawingWorker = URL.createObjectURL(new Blob([' + json.dumps(worker) +
           '], { type: "text/javascript" }))\n' + module.replace(address, 'drawingWorker'))
     html = Path('audio.html').read_text()
+    studio = 'unison/index.html' if site else 'https://ragesoss.github.io/stray-signals/unison/'
+    html = html.replace('href="design/unison/index.html"', f'href="{studio}"')
     if not site:
         start = html.index('<nav id="melodies"')
         html = html[:start] + html[html.index('</nav>', start) + len('</nav>'):]
@@ -83,7 +85,9 @@ def main(site):
     release = runpy.run_path('release/build.py')
     if site:
         walk = runpy.run_path('walk/build.py')
+        studio = runpy.run_path('design/unison/build.py')
         files = {
+            'unison/index.html': studio['page'],
             '.nojekyll': '',
             'index.html': player(release, True),
             'walk/index.html': walk['build'](),

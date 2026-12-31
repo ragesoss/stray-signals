@@ -227,7 +227,7 @@
         if (name === 'clock') continue
         const button = document.createElement('button')
         button.textContent = name
-        button.onclick = () => pending.push({ name })
+        button.onclick = () => pending.push(info.marks ? { name, pitch: (serial++ % 12) * 100 } : { name })
         hits.append(button)
       }
       const link = document.createElement('a')

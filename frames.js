@@ -1,3 +1,4 @@
+import { logoPicture } from './design/unison/input.js'
 import { patternChoice } from './patterns.js'
 import { chordChoice } from './chords.js'
 
@@ -6,6 +7,7 @@ import { chordChoice } from './chords.js'
 const localNames = { bass: 'flare', melody: 'reply', pluck: 'knock' }
 const legacyInputs = new Set(['Glider', 'In Passing', 'SF12'])
 export function pictureFor(info, t, pulses, values, reset) {
+  if (info.name === 'Light & Ink') return logoPicture(t, pulses, values, reset)
   const due = []
   for (const pulse of pulses) {
     if (!info.inputs.includes(pulse?.name)) continue

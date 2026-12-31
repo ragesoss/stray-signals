@@ -20,6 +20,8 @@ In [Far afield](https://ragesoss.github.io/stray-signals/walk/?study=Entropy), l
 
 The same melody can turn the mirrors in [Kaleidoblot](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot) or redirect the currents in [Flow](https://ragesoss.github.io/stray-signals/walk/?study=Flow). [Compare nine melodies against one another](https://ragesoss.github.io/stray-signals/walk/gallery/), [read the listening notes](walk/README.md) or [connect a player that knows the written line](docs/hosts.md#following-a-written-melody).
 
+The small S in the player listens too. In [Light & Ink](https://ragesoss.github.io/stray-signals/#study=Light+%26+Ink), three lines trace the opening chords of *Mode Collapse*. Read their pitches across the page and they draw an M. Read the intervals backwards along a pair of arcs and they draw an S. [Watch them play alongside Harmonium](https://ragesoss.github.io/stray-signals/walk/?study=Harmonium&t=12), [print the marks](https://ragesoss.github.io/stray-signals/unison/) or [use them in another player](release/README.md#light--ink).
+
 We want listeners to hear a little more by seeing what each voice sets in motion. We also want to celebrate creative coding. Each study credits the artist, links to their code or account of the work and explains what we changed to make the drawing playable.
 
 [Download the collection](https://github.com/ragesoss/stray-signals/releases/latest) · [Using Stray Signals](docs/usage.md) · [Our approach](BRIEF.md) · [Suggest a work](CURATING.md) · [Credits and licences](LICENSING.md)

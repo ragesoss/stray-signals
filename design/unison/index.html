@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101618">
+<title>Light &amp; Ink · Mode Collapse × Stray Signals</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--ground:#101618;--text:#f7f2e8;--muted:#b1bdbb;--rule:#354043;--gold:#ffc263;--green:#91e1c4;--ivory:#fff1cf;--serif:Georgia,'Liberation Serif',serif}
+*{box-sizing:border-box}
+html{background:var(--ground);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+body{margin:0 auto;padding:0 4vw 28px;max-width:1270px}
+header,footer,.pair,.row,.tools,.key,.controls,.saves,.voice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding-block:22px;color:var(--muted);font-size:14px}
+header,summary,.eyebrow,dt{letter-spacing:.13em;font-size:11px;font-weight:600;text-transform:uppercase}
+header{border-bottom:1px solid var(--rule)}
+header .pair{font-size:15px;letter-spacing:-.03em;text-transform:none}
+.gold{color:var(--gold)}.green,a{color:var(--green)}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2,h3{font:normal clamp(31px,3.1vw,44px)/1.05 var(--serif);letter-spacing:-.05em}
+h1{font-style:italic;font-size:clamp(54px,6.1vw,92px)}
+p,dd{color:var(--muted);text-wrap:pretty}
+p{max-width:56ch}
+button,select,input{font:inherit;cursor:pointer;accent-color:var(--gold);color:inherit}
+button,select{min-height:40px;padding:7px 16px;border:1px solid #526164;border-radius:99px;background:transparent;font-size:14px;white-space:nowrap}
+button:hover,select:hover,a:hover{color:var(--text);border-color:var(--text)}
+option,select{background:#172022}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+a{font-size:14px;text-underline-offset:.22em}
+.lead{display:grid;grid-template-columns:1fr 1.88fr;gap:2.6vw;align-items:center;padding:30px 0 22px}
+.intro p{font-size:clamp(16px,1.4vw,19px);margin:15px 0 24px;line-height:1.52;max-width:32ch}
+.saves{justify-content:flex-start;flex-wrap:wrap;gap:20px;margin-top:17px}
+.tools{justify-content:flex-start;flex-wrap:wrap;gap:8px}
+#trace{background:var(--ivory);border-color:var(--ivory);color:#192126;min-width:138px;font-weight:600}
+#trace:before{content:'▶';font-size:11px;margin-right:9px}
+#trace[data-active]:before{content:'■'}
+#ink[aria-pressed=true]{color:var(--ivory);border-color:var(--ivory)}
+#stage{width:100%;max-height:42vh;min-height:225px;display:block;overflow:visible}
+.reading{font:italic 19px/1.25 var(--serif);color:var(--muted);text-align:center;min-height:1.25em}
+section{border-top:1px solid var(--rule)}
+.controls{padding:19px 0 21px;display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr auto;gap:1.6vw}
+.controls label{display:grid;gap:9px;min-width:0}
+.controls .eyebrow,.key,dt{color:var(--muted)}
+.controls select{width:100%}
+#reset{align-self:end}
+#collapse{width:100%;margin:0;height:40px}
+output{color:var(--gold);letter-spacing:0;font-variant-numeric:tabular-nums}
+.score{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.beat{min-width:0;white-space:normal;font-size:15px;border-radius:0;padding:14px 0;background:transparent;border:0;border-block:1px solid var(--rule);color:var(--muted)}
+.beat strong{font:normal 26px/1 var(--serif);color:var(--text)}
+.beat span{display:block;margin-top:7px;font-size:14px;font-variant-numeric:tabular-nums}
+.beat[aria-pressed=true]{border-color:var(--gold);background:#1d2221}
+.beat[aria-pressed=true] strong{color:var(--gold)}
+.key{padding:14px 0 22px;font-size:14px}
+#angle{text-align:right;flex-shrink:0;color:var(--green)}
+.pieces{display:grid;grid-template-columns:1fr 1fr}
+.pieces article{padding:20px 6% 28px 0;min-width:0}
+.pieces article+article{border-left:1px solid var(--rule);padding-inline:6% 0}
+.mark{height:202px;padding:15px 0 25px;display:grid;place-items:center}
+.mark svg{display:block;max-width:100%;height:160px}
+.pieces h2{display:flex;align-items:center;gap:14px}
+.pieces p{margin-top:12px;min-height:4.7em}
+.sample{border-top:1px solid var(--rule);margin-top:20px;padding-top:16px;display:flex;gap:10px;align-items:center;letter-spacing:-.035em;font-size:19px;font-weight:640}
+.sample span{display:flex;align-items:center}
+.sample svg{width:38px;height:33px}
+.sample .tiny{margin-left:auto;background:#080e0f;border-radius:6px;padding:8px}
+.sample .tiny svg{width:16px;height:16px}
+details{border-block:1px solid var(--rule)}
+details+details{border-top:0}
+summary{color:var(--green);padding:20px 0;cursor:pointer}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:3vw;padding:4px 0 27px}
+dt{color:var(--gold);margin:10px 0 4px}
+#then{display:flex;align-items:center;justify-content:center;min-height:155px}
+#then svg{width:220px;height:180px}
+#previous label{display:flex;align-items:center;justify-content:center;gap:16px}
+.explain p+p{margin-top:14px}
+footer{flex-wrap:wrap;gap:10px}
+footer a{font-size:inherit}
+@media(max-width:850px){
+.lead{grid-template-columns:1fr 1.45fr}
+.controls{grid-template-columns:repeat(3,1fr);gap:15px}
+.controls label:nth-child(4){grid-column:span 2}
+#stage{min-height:0}
+.key,.reading{font-size:14px}
+.pieces p{min-height:6em}
+}
+@media(max-width:650px){
+body{padding-inline:5vw}
+header{padding:16px 0}
+header .pair{font-size:14px;gap:7px}
+header .eyebrow{font-size:9px;letter-spacing:.08em}
+.lead{display:flex;flex-direction:column;gap:0;padding:16px 0 12px}
+.intro{display:contents}
+h1{font-size:44px;align-self:flex-start}
+.intro p{margin:8px 0;max-width:none;font-size:15px;line-height:1.38;align-self:flex-start}
+.lead figure{width:100%;padding:8px 0}
+#stage{max-height:30vh}
+.tools{order:1;margin:6px 0 0;width:100%}
+#trace{flex:1}
+.intro .saves{order:2;margin-top:12px}
+.controls{gap:10px 7px;padding:14px 0 10px}
+.controls label{gap:4px}
+.controls .eyebrow{letter-spacing:.07em;font-size:10px}
+select,button{font-size:14px;padding-inline:10px}
+.score{gap:4px}
+.beat{padding:12px 0}
+.beat strong{font-size:21px}
+.beat span{font-size:12px;letter-spacing:-.04em}
+.key{align-items:start;font-size:13px;gap:8px;padding:10px 0 14px}
+.pieces,.explain{display:block}
+.pieces article,.pieces article+article{border-left:0;padding:10px 0 22px}
+.pieces article+article{border-top:1px solid var(--rule)}
+.pieces p{min-height:0;font-size:15px}
+.mark{height:145px;padding:10px 0 14px}
+.mark svg{height:120px}
+.explain p{margin-top:18px}
+#previous{padding-bottom:12px}
+footer{font-size:13px}
+}
+@media(max-width:370px){header .eyebrow{display:none}.beat span{font-size:10px}select{padding-inline:6px}.controls .eyebrow{font-size:9px}.tools{gap:5px}.reading{font-size:13px}.key{flex-direction:column}}
+
+:root{--ground:#0e1218;--gold:#f6f3ea;--green:#d6dfef;--ivory:#f6f3ea;--panel:#171f28;--accent:#c5a0ff}
+html.paper{color-scheme:light;--ground:#f9f6ec;--text:#171717;--muted:#56544f;--rule:#c8c4b8;--green:#2b444d;--gold:#272323;--ivory:#1b1a18;--panel:#f1ede4}
+option,select,.tiny{background:var(--panel)}
+#trace,.beat[aria-pressed=true],#models [aria-pressed=true],#play{background:var(--ivory);color:var(--ground)}
+#trace,.beat[aria-pressed=true] strong,.beat[aria-pressed=true] span{color:var(--ground)}
+#trace{background:transparent;color:var(--text);border-color:var(--rule)}
+#models{display:flex;border:1px solid var(--rule);padding:2px;border-radius:999px}
+#models button{min-height:34px;border:0;padding:4px 14px}
+#models+select{min-width:108px}
+.tools+.tools{margin-top:10px}
+#keys{padding:16px 0}
+.keyhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#keyname{font-weight:650}
+#keyinfo{font-size:14px;color:var(--muted);margin-left:auto}
+#keyshelf{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
+#keyshelf button{display:grid;place-items:center;gap:7px;min-width:0;padding:2px 0;border:0;border-radius:0;color:var(--muted)}
+#keyshelf button::before{content:'';height:23px;width:100%;background:var(--swatch);border-radius:2px}
+#keyshelf button[aria-pressed=true]{color:var(--text);font-weight:750}
+#keyshelf button[aria-pressed=true]::before{outline:1px solid var(--text);outline-offset:3px}
+#keyshelf button:hover::before{transform:translateY(-3px)}
+#player{padding:14px 0 18px}
+#player .songline{margin-bottom:10px;font-size:14px;flex-wrap:wrap;gap:6px 12px}
+#status{font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#heard{margin-right:auto}
+#demo,#file{padding:0;border:0;min-height:0;text-decoration:underline;text-underline-offset:4px;color:var(--green);cursor:pointer}
+#file{position:relative;overflow:hidden;padding:4px 0}
+#file:focus-within{outline:2px solid var(--text)}
+#song{opacity:0;position:absolute;inset:0;width:100%}
+#seek{margin:0;flex:1;min-width:0;accent-color:var(--accent)}
+#stamp{font-size:13px;font-variant-numeric:tabular-nums}
+#play,#mute{min-width:84px}
+.sample .tiny{background:var(--panel)}
+#colors .explain{align-items:center}
+#wheel{max-width:380px;margin:auto}
+#wheel svg{display:block;width:100%}
+#how b,#colors b{color:var(--text)}
+.beat span i{display:inline-block;font-style:normal;margin:0 3px;border-bottom:3px solid var(--note);padding:0 1px 2px}
+#stage{max-height:390px}
+.lead{padding:20px 0}
+.saves{margin-top:14px}
+.intro p{margin:12px 0 18px}
+.eyebrow{font-size:10px}
+@media(max-width:850px){#models+select{min-width:0}.tools{gap:6px}.tools button,.tools select{padding-inline:11px}}
+@media(max-width:650px){
+.lead{padding-top:13px}
+h1{font-size:36px}
+.intro p{margin:6px 0 0;font-size:14px}
+.lead figure{padding:5px 0}
+#stage{max-height:25vh}
+.tools{gap:8px;justify-content:center;margin-top:6px}
+.tools+.tools{margin-top:7px}
+.tools #trace,#models+select{flex:1}
+#models{flex:1.33}
+#models button{flex:1}
+#ink{flex:.66}
+#keys{padding:11px 0 6px}
+.keyhead{gap:8px;margin-bottom:9px;font-size:14px}
+#keyinfo{font-size:11px;max-width:60%;text-align:right}
+#keyshelf{gap:4px}
+#keyshelf button{font-size:13px;gap:4px}
+#keyshelf button::before{height:18px}
+#keyshelf button[aria-pressed=true]::before{outline-offset:1px}
+#player .songline{font-size:12px;gap:4px 9px}
+#player{padding:9px 0 11px}
+#player .row{gap:8px}
+#player .songline{margin-bottom:6px}
+#play,#mute{padding-inline:9px;min-width:57px;font-size:13px}
+#heard{font-size:11px}
+#stamp{font-size:11px}
+.beat span i{margin:0 1px}
+.beat span{overflow-wrap:anywhere}
+}
+.saves{gap:10px 16px}
+#heard{font-variant-numeric:tabular-nums}
+#heard:not(:empty)::before{content:'';display:inline-block;width:9px;height:9px;border-radius:100%;background:var(--hit);margin-right:4px}
+#player .songline{min-height:29px}
+#ink[aria-pressed=true]{color:var(--ground);background:var(--text)}
+#player #status{min-width:0;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:650px){.saves{gap:10px 13px}.saves a{font-size:13px}#heard{font-size:10px}#player .songline{gap:4px 6px}}
+#comparisons{padding:16px 0}
+#comparisons .keyhead{justify-content:space-between;color:var(--muted);font-size:13px}
+#comparisons .eyebrow{color:var(--text)}
+#proofs{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw}
+#proofs button{display:flex;flex-direction:column;align-items:start;text-align:left;white-space:normal;padding:16px 18px 13px;border:1px solid var(--rule);border-radius:9px}
+#proofs button:is(:hover,[aria-pressed=true]){border-color:var(--text)}
+#proofs button[aria-pressed=true] strong:after{content:' ✓';color:var(--accent)}
+.proof{width:100%}
+.proof svg{height:clamp(84px,10.8vw,133px);width:100%;display:block;margin:2px 0 14px}
+#proofs button strong{font-size:16px;font-weight:600}
+#proofs button span:last-child{font-size:13px;color:var(--muted)}
+#wheel{max-width:480px}
+#shared{margin:12px 0}
+h1{font-size:clamp(39px,4.6vw,65px)}
+#stage{scroll-margin-top:14px}
+@media(max-width:850px){#proofs button{padding:10px}#models+select{padding-inline:8px}.lead .tools{gap:6px}}
+@media(max-width:650px){
+h1{font-size:35px}
+#comparisons{padding:12px 0}
+#comparisons .keyhead{font-size:11px;gap:10px;flex-wrap:wrap}
+#proofs{grid-template-columns:1fr;gap:7px}
+#proofs button{display:grid;align-items:center;grid-template-columns:48% 1fr;gap:1px 12px}
+#proofs .proof{grid-row:span 2}
+#proofs button strong{font-size:15px;align-self:end}
+#proofs button span:last-child{font-size:12px;align-self:start;line-height:1.35}
+.proof svg{height:auto;margin:0}
+#models+select{width:44%}
+#shared{margin-bottom:18px}
+#keyshelf button::before{height:22px}
+}
+.tuneHue{margin:7px auto 0;max-width:420px;display:flex;gap:10px;font-size:13px;align-items:center;color:var(--muted)}
+#degrees{font-variant-numeric:tabular-nums;text-align:right;width:4ch}
+#hue{margin:0;flex:1;min-width:0;height:26px;accent-color:var(--base)}
+@media(max-width:650px){.tuneHue{font-size:12px;margin-top:4px}}
+#allkeys{margin-top:9px;border:none}
+#allkeys summary{padding:10px 0 2px;letter-spacing:.1em;font-size:10px;line-height:22px}
+#matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+#matrix button{font-size:13px;text-align:left;border-color:var(--rule);border-radius:8px;padding:12px;min-width:0}
+#matrix button:is(:hover,[aria-pressed=true]){border-color:var(--text)}
+#matrix svg{display:block;margin:8px auto;max-height:112px;width:100%}
+#matrix .row{padding-top:4px;line-height:1.3}
+#matrix i{flex:1}
+#matrix b{display:flex;border-radius:2px;overflow:hidden;width:44%;height:10px}
+@media(max-width:850px){#matrix{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:570px){#matrix{grid-template-columns:repeat(2,1fr);gap:6px}#matrix button{padding:8px}#matrix .row{gap:4px}}
+#trio{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.6vw,35px);margin:12px 0 7px;font-size:13px;color:var(--muted)}
+#trio span{display:flex;align-items:center;gap:5px}
+#trio b{color:var(--text)}
+#trio i{display:block;width:25px;height:14px;margin-right:2px;border-radius:2px}
+#trio span:first-child i{width:42px}
+#caption{font-size:16px}
+#stage{overflow:hidden;border-radius:5px;max-height:360px;min-height:0}
+.both #stage{border:1px solid var(--rule)}
+.both .proof svg,.both #matrix svg{border-radius:4px;overflow:hidden}
+.both .pieces article+article{--text:#171717;--green:#2b444d;--muted:#56544f;--rule:#c8c4b8;--panel:#f1ede4;background:#f9f6ec;color:var(--text);padding-inline:6%}
+#models button{padding-inline:10px}
+#trace{min-width:0}
+#voices[aria-pressed=true]{color:var(--ground);background:var(--text)}
+#voices:disabled{opacity:.45}
+.tools button,.tools select{padding-inline:12px}
+#models+select{max-width:155px}
+.saves{gap:8px 12px}
+@media(max-width:650px){
+#stage{max-height:26vh}
+#trio{font-size:12px;margin:8px 0 4px}
+#trio i{width:19px}
+#trio span:first-child i{width:27px}
+#trio span{gap:3px}
+#caption{font-size:14px}
+#models button{padding-inline:7px}
+#models+select{flex:1;width:40%;min-width:0}
+.tools button,.tools select{font-size:13px;padding-inline:9px}
+.tools #trace{flex:1}
+#models{flex:1.35}
+#ink{flex:.8}
+#voices{flex:1}
+.saves a{font-size:12px}
+}
+@media(max-width:370px){.tools button,.tools select{font-size:12px}#models button{padding-inline:4px}.tools button,.tools select{padding-inline:6px}.saves{gap:9px}#trio{font-size:11px}}
+#stage{margin-inline:auto;max-width:654px;height:auto;aspect-ratio:198/109}
+.both #stage,.both .proof svg,.both #matrix svg{background:linear-gradient(90deg,#0e1218 50%,#f9f6ec 50%)}
+.both .proof svg,.both #matrix svg{width:auto;max-width:100%;margin-inline:auto;aspect-ratio:202/106}
+.both #matrix svg{width:100%;max-width:210px}
+@media(max-width:650px){#stage{max-width:47vh}.both .proof svg{width:100%}}
+#trio[hidden]{display:none}
+</style>
+<header><div class="pair"><span class="gold">Mode Collapse</span> × <span class="green">Stray Signals</span></div><span class="eyebrow">One score, two marks</span></header>
+<main>
+<div class="lead">
+<div class="intro"><h1>Light &amp; Ink</h1>
+<p id="guide">Mode Collapse in light. Stray Signals in ink. All three voices meet on the tonic.</p>
+<div class="tools"><div id="models" role="group" aria-label="Color model"><button id="rgb">RGB</button><button id="both" aria-pressed="true">Light + ink</button><button id="cmyk">CMYK</button></div><select id="style" aria-label="Palette"><option value="duet">Two inks</option></select></div>
+<div class="tools"><button id="voices" aria-pressed="true">Hold voices</button><button id="trace">Trace</button><button id="ink" aria-pressed="false">One ink</button></div>
+<div class="saves"><a id="pair">Save SVG</a><a id="pairpdf" hidden>CMYK PDF</a><a href="../../dist/unison-three/unison.zip" id="kit" hidden>Study files ↓</a></div>
+</div>
+<figure><svg id="stage" role="img" aria-label="Three voices converge on a dot. Three pens unfurl into an S." viewBox="-116 -87 198 109"></svg>
+<div id="trio" aria-label="Opening chord colors"></div><figcaption class="reading" id="caption"></figcaption></figure>
+</div>
+<section id="keys">
+<div class="keyhead"><span class="eyebrow">Tonic</span><span id="keyname"></span><span id="keyinfo">Choose a key to transpose the colors.</span></div>
+<div id="keyshelf" role="group" aria-label="Tonic in order of fifths"></div>
+<label class="tuneHue"><span>Hue of A</span><input id="hue" type="range" min="0" max="359" value="78"><output id="degrees" for="hue">78°</output></label>
+</section>
+<section id="player" aria-label="Music">
+<div class="row songline"><strong id="status">Mode Collapse</strong><span id="heard"></span><button id="demo" hidden>Back to tune</button><label id="file">Open audio<input id="song" type="file" accept="audio/*"></label></div>
+<div class="row"><button id="play" disabled>Play</button><input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="Music time" disabled><span id="stamp">0:00</span><button id="mute" aria-pressed="false">Mute</button></div>
+</section>
+<section id="comparisons" aria-label="Palette comparison">
+<div class="keyhead"><span class="eyebrow">Same score, six palettes</span><span>Tap a still to use its palette.</span></div>
+<div id="proofs"></div>
+<details id="allkeys"><summary>Compare all twelve keys</summary>
+<div id="matrix"></div>
+</details>
+</section>
+<section class="controls"  aria-label="Change the score">
+<label><span class="eyebrow">First chord</span><select id="home"><option value="3">i · Minor</option><option value="4">I · Major</option></select></label>
+<label><span class="eyebrow">Second root</span><select id="leap"><option value="6">E♭ · +6</option><option value="7" selected>E · +7</option><option value="8">F · +8</option></select></label>
+<label><span class="eyebrow">Second chord</span><select id="away"><option value="4">Major</option><option value="3">Minor</option></select></label>
+<label><span class="row eyebrow">Collapse <output id="level" for="collapse">0%</output></span><input type="range" min="0" max="100" value="0" id="collapse"></label>
+<button id="reset">Reset</button>
+</section>
+<div class="score" id="notes" role="group" aria-label="Inspect each chord"></div>
+<div class="key"><span>Tap a chord to find the same notes in both marks.</span><span id="angle"></span></div>
+<section class="pieces">
+<article><div class="mark" id="soloM"></div>
+<h2 class="gold">Mode Collapse</h2>
+<p>Read from left to right. Time runs across the page and higher pitches sit higher up. Three voices rise and fall twice, then settle on the same note.</p>
+<div class="sample"><span id="badgeM"></span>Mode Collapse<span class="tiny" id="tinyM"></span></div>
+<div class="saves"><a id="m">Save SVG</a><a id="ms">Small SVG</a><a id="mpdf" hidden>CMYK PDF</a></div></article>
+<article><div class="mark" id="soloS"></div>
+<h2 class="green">Stray Signals</h2>
+<p>Start at the dot. Each semitone between the roots adds 30° to the pen’s turn. The pen bends one way, then the other. The gaps between voices set the gaps between strokes.</p>
+<div class="sample"><span id="badgeS"></span>Stray Signals<span class="tiny" id="tinyS"></span></div>
+<div class="saves"><a id="s">Save SVG</a><a id="ss">Small SVG</a><a id="spdf" hidden>CMYK PDF</a></div></article>
+</section>
+<details id="colors"><summary>How the chords choose colors</summary>
+<div class="explain"><figure><div id="wheel"></div><figcaption class="reading" id="shared"></figcaption></figure>
+<div>
+<p>The key moves around the circle of fifths. The hue of A sets the starting angle. Each step from A to E to B turns the whole palette another 30°. Try moving one step, then six.</p>
+<p>Inside a key, the notes sit on a <b>Tonnetz</b>. Read the middle row in fifths. A major third sits above each pair and a minor third below it. The bright triangles show the two written chords in root position. Rings mark common tones. Tap a chord above to see its three positions on both letters.</p>
+<p><b>Triad</b>, <b>Split complement</b> and <b>Quarter turns</b> give the opening root the primary color, with accents 120°, 150° or 90° to either side. The three colors repeat across the Tonnetz. Each of the two chords gets one of each. The shared dot always takes the tonic.</p>
+<p><b>Hold voices</b> keeps each line in its opening color until the voices meet. Played notes still travel through the lines. Turn it off to follow the notes as they trade colors between lines. The Tonnetz shows the pitch colors. The score underlines show the written colors before collapse or playback.</p>
+<p><b>Split accents</b> gives the two rows of thirds contrasting hues. <b>Analogous</b> keeps thirds between their neighbors in hue. <b>Tonal</b> narrows the range to 8° per fifth. <b>Two inks</b> and <b>One ink</b> hold still.</p>
+<p><b>Light + ink</b> places the M on a dark field and the S on warm paper. The two halves of the dot show the same tonic in RGB and CMYK. The SVG previews both on screen. The PDF keeps the two color spaces separate.</p>
+<p><b>Play</b> sends the notes through both marks. Each chord colors three lines at once. The bass and lead travel along the outside lines. Pause to save a frame. Changing the tonic transposes the demo. Other score edits change only the drawing.</p>
+<p><b>Open audio</b> keeps the recording on your device. Its pitches are estimates. A detected chord supplies one pitch on the middle line. Choose the key yourself.</p>
+</div></div>
+</details>
+<details id="how"><summary>How the two drawings share a score</summary>
+<div class="explain">
+<div><p>In the opening sixteen bars of <i>Mode Collapse</i>, the harmony moves from A minor to E major and back, twice. We take the chords in four equal spans, stack each in root position and add a final A for the logo. The mark shows the shape of that harmony. The arrangement and final note are choices for this study.</p>
+<p>The M’s curves glide between notes with half a cosine wave per move. The full height of a semitone is the same everywhere. Try changing A minor to A major. C rises to C♯ in the first and third columns. The corresponding stroke on the S shifts too.</p></div>
+<div><p>Imagine a circle with twelve evenly spaced pitches. From A up to E is seven steps, so the pen turns 210° across the first half of the S and unwinds 210° across the second. The pen reads the score backwards. Its three tips spread out by the same intervals you see on the M. We stretch and slant the result to make the letter.</p>
+<p><b>Collapse</b> pulls each chord’s outer notes toward its middle one. Halfway there, the intervals are half as wide. At 100% a single line goes in and a single line comes out. The small icons use the two outside voices.</p></div>
+</div>
+</details>
+<details id="previous"><summary>Original Unison · what did the scales change?</summary>
+<div class="explain"><div>
+<div id="then"></div>
+<label>Scale <select id="mode"><option>Natural minor</option><option>Raised seventh</option><option>Dorian</option><option>Major</option></select></label></div>
+<div><p>The old sketch starts from a hand-shaped M. Its scale names refer to three adjustments, measured in a 100-unit square. Compare each to A natural minor.</p>
+<dl><dt>Raised seventh</dt><dd>G becomes G♯. The second crest rises 5 units.</dd><dt>Dorian</dt><dd>F becomes F♯. The dot rises 4 units.</dd><dt>Major</dt><dd>Both changes happen, and C becomes C♯. The valley between the crests rises 6 units.</dd></dl>
+</div></div>
+</details>
+</main>
+<footer><span>Extended performance and opening chords from <a href="https://github.com/ragesoss/mode-collapse/blob/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes/mode-collapse.json">Mode Collapse</a> by Sage Ross · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span><span>Variations by Mode Collapse · <a href="palette.js">Color rules</a></span></footer>
+<script type="module" src="study.js"></script>
+</html>

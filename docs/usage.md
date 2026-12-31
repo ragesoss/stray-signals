@@ -30,7 +30,7 @@ If you have npm, `npm start` runs the same command. The gallery needs no depende
 
 **[Play six Gȧrt prints](http://127.0.0.1:8000/studies/?gart).** Choose **Manual only**. In Pale Circles, touch a stack and drag across the page. Switch to Rugae, select Bass and C2, and play a strong note. Use **Compare** to watch the same note open the threads of Awaking.
 
-**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.16.1/stray-signals-0.16.1.zip) includes `kaleidoblot-check.html`, `flow-check.html`, `entropy-check.html`, `autumn-leaves.html`, `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All eleven open directly from disk after extraction.
+**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.17.0/stray-signals-0.17.0.zip) includes `kaleidoblot-check.html`, `flow-check.html`, `entropy-check.html`, `autumn-leaves.html`, `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All eleven open directly from disk after extraction.
 
 ### Things to try
 
@@ -81,6 +81,7 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
+| [v0.17.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.17.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.17.0/release/README.md#light--ink) | [Light & Ink](https://ragesoss.github.io/stray-signals/#study=Light+%26+Ink) plays either logo or both on the same pulses as another drawing. Choose from six palettes or supply your own colours. |
 | [v0.16.1 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.16.1) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.16.1/release/README.md#kaleidoblot) | [Kaleidoblot](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot&t=34.2) keeps radial symmetry through chord changes, passing notes and melody evolution. |
 | [v0.16.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.16.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.16.0/release/README.md#kaleidoblot) | [Kaleidoblot](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot&t=2.4) opens several folds at once around the centre. The return chord takes a different path through the same inks. |
 | [v0.15.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.15.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.15.0/release/README.md#harmonium) | [Harmonium](https://ragesoss.github.io/stray-signals/walk/?study=Harmonium&t=255) remembers the opening melody and rhythm as each phrase changes the curves and colours. Kaleidoblot has independent controls for centre movement and zoom. |

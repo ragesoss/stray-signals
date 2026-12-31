@@ -1,5 +1,7 @@
 // Browser API. Each mount owns a single canvas, its drawing state and any worker.
 // The caller owns time, event selection, controls and layout.
+import { mountLogo, marks, palettes } from './design/unison/logo.js'
+import { inputs as logoInputs } from './design/unison/input.js'
 import { patterns, rotation } from './entropy.js'
 import { bindMelody } from './melody.js'
 import { printMelody } from './print-melody.js'
@@ -168,6 +170,21 @@ register(
   'Pace',
 )
 
+register(
+  'Light & Ink',
+  logoInputs,
+  {
+    artist: 'Sage Ross',
+    relation: 'original',
+    text: 'Light & Ink by Sage Ross',
+    href: 'https://github.com/ragesoss/stray-signals/tree/main/design/unison',
+    sourceLicense: publishedLicense('BSD-2-Clause'),
+  },
+  null,
+  null,
+  { marks, palettes },
+)
+
 export const studies = Object.freeze([...catalogue.keys()])
 // Accept saved v0.2 selections without listing those experiments as Swirl titles.
 const replacements = new Map([
@@ -209,6 +226,10 @@ export function mountStudy(
   const info = studyInfo(name)
   if (!info) throw new RangeError('Unknown study ' + name)
   name = info.name
+  if (name === 'Light & Ink') {
+    const logo = mountLogo(root, { values: defaults, reducedMotion, onError })
+    return { ...logo, blend: noBlend, melody: null, setMelody() {} }
+  }
   let work,
     observer,
     last,

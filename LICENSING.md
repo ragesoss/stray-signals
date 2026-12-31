@@ -10,6 +10,7 @@ Keep each upstream notice in full. When the upstream terms require a different l
 
 | Part | Treatment in the browser release |
 | --- | --- |
+| Light & Ink | [Original Stray Signals code](design/unison/) under BSD-2-Clause. The separate print studio credits [Mode Collapse by Sage Ross](design/unison/README.md#one-score-two-readings) and the variations on the tune under CC BY 4.0. The logo module contains no recording or performance. |
 | Shared JS | Stray Signals code under BSD-2-Clause. |
 | Glider and In Passing | [Protonk’s Swirl](upstream/swirl/README.md) supplies the models and drawing code. Keep the [MIT notice for Adam Hyland](upstream/swirl/LICENSE). |
 | SF12, Overtone and Aestus Lagoon | Igor Spasić’s [SF12](upstream/gart/SF12.kt), [Overtone](upstream/gart/Overtone.kt) and [Aestus](upstream/gart/Aestus.kt) under BSD-2-Clause. Retain his notice, identify the port and document our changes. BSD-2-Clause for new contributions. |

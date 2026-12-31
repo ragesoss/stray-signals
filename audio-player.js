@@ -8,6 +8,9 @@ const audio = $('audio'),
   pattern = $('pattern')
 const main = document.querySelector('main')
 const figure = document.querySelector('figure')
+const logo = mountStudy($('logo'), 'Light & Ink', {
+  values: { mark: 's', medium: 'rgb', transparent: true },
+})
 const gains = { clock: 1 }
 let view,
   analysis,
@@ -157,7 +160,60 @@ function artError(error) {
     : 'This drawing could not start. Check the local server or try the standalone player.'
   $('artError').hidden = false
 }
+const inkControls = ['mark', 'palette', 'medium', 'tonic']
+const inkLabels = {
+  triad: 'Triad',
+  complement: 'Split complement',
+  quarter: 'Quarter turns',
+  split: 'Split accents',
+  fifths: 'Analogous',
+  tonal: 'Tonal',
+}
+const wells = Array.from($('custom').querySelectorAll('input'))
+for (const name of studyInfo('Light & Ink').palettes)
+  $('palette').add(new Option(inkLabels[name], name))
+$('palette').add(new Option('Custom', 'custom'))
+'C D♭ D E♭ E F F♯ G A♭ A B♭ B'.split(' ').forEach((name, i) => $('tonic').add(new Option(name, i)))
+$('tonic').value = '9'
+function inkSelection(query) {
+  for (const key of inkControls) {
+    const value = query.get(key)
+    if (Array.from($(key).options).some((o) => o.value === value)) $(key).value = value
+  }
+  const colours = query.get('colours')?.split(',')
+  if (colours?.length === 3 && colours.every((v) => /^[a-f0-9]{6}$/i.test(v)))
+    wells.forEach((input, i) => (input.value = '#' + colours[i]))
+}
+function updateInks() {
+  $('picture').classList.toggle('soloM', $('mark').value === 'm')
+  $('custom').hidden = $('palette').value !== 'custom'
+  $('copyInks').textContent = 'Copy API settings'
+  $('inkCode').hidden = true
+}
+$('copyInks').onclick = async () => {
+  const code = JSON.stringify({ values: values() })
+  try {
+    await navigator.clipboard.writeText(code)
+    $('copyInks').textContent = 'Copied'
+  } catch {
+    $('inkCode').value = code
+    $('inkCode').hidden = false
+    $('inkCode').select()
+  }
+}
+$('inks').oninput = () => {
+  updateInks()
+  select(study.value)
+  view?.frame(now(), [], values())
+}
 function values() {
+  if (study.value === 'Light & Ink')
+    return {
+      mark: $('mark').value,
+      medium: $('medium').value,
+      tonic: Number($('tonic').value),
+      palette: $('custom').hidden ? $('palette').value : wells.map((input) => input.value),
+    }
   return { pattern: pattern.value || undefined }
 }
 function choose(print) {
@@ -168,6 +224,9 @@ function choose(print) {
   const info = studyInfo(study.value)
   document.title = info.name + ' · Stray Signals'
   $('studyName').textContent = info.name
+  $('inks').hidden = !info.marks
+  if (info.marks) updateInks()
+  else $('picture').classList.remove('soloM')
   $('now').hidden = !info.patterns
   $('stage').setAttribute('aria-label', info.name)
   $('choice').hidden = !info.patterns
@@ -190,7 +249,10 @@ function choose(print) {
       values: values(),
       onError: artError,
     })
-    figure.style.setProperty('--ratio', view.canvas.width / view.canvas.height || 1)
+    figure.style.setProperty(
+      '--ratio',
+      info.marks ? 1.5 : view.canvas.width / view.canvas.height || 1,
+    )
     labels.observe(view.canvas, { attributes: true, attributeFilter: ['data-pattern'] })
     if (url || live) view.frame(now(), [], values())
   } catch (error) {
@@ -202,7 +264,7 @@ const tiles = new Map()
 let scrollPosition = 0
 
 // Keep the gallery still and cheap. These are frames of the actual studies,
-// so browsing the collection doesn't start 25 renderers.
+// so browsing the collection doesn't start dozens of renderers.
 function gallery() {
   const featured = [
     'Harmonium',
@@ -219,13 +281,14 @@ function gallery() {
     'Rugae',
     'Soundings',
     'Reflections',
+    'Light & Ink',
     'Autumn leaves composite',
     'Orb2',
   ]
   for (const name of new Set([...featured, ...studies])) {
     const { placard, patterns } = studyInfo(name)
     const tile = $('tile').content.firstElementChild.cloneNode(true)
-    const file = name.toLowerCase().replaceAll(' ', '-') + '.webp'
+    const file = name.toLowerCase().replaceAll('&', 'and').replaceAll(' ', '-') + '.webp'
     tile.href = '#' + new URLSearchParams({ study: name })
     tile.querySelector('img').src = import.meta.prints?.[file] ?? './audio-prints/' + file
     tile.querySelector('strong').textContent = name
@@ -286,6 +349,7 @@ function route() {
   main.classList.toggle('inGallery', !info)
   if (info) {
     study.value = info.name
+    if (info.marks) inkSelection(query)
     choose(query.get('pattern'))
     window.scrollTo(0, 0)
     $('back').focus({ preventScroll: true })
@@ -303,6 +367,11 @@ function route() {
 function select(name, print) {
   const params = new URLSearchParams({ study: name })
   if (print) params.set('pattern', print)
+  if (name === 'Light & Ink') {
+    for (const key of inkControls) params.set(key, $(key).value)
+    if (!$('custom').hidden)
+      params.set('colours', wells.map((input) => input.value.slice(1)).join(','))
+  }
   history.replaceState(null, '', '#' + params)
 }
 study.onchange = () => {
@@ -399,6 +468,7 @@ function rewind() {
   lastTime = tickAt = undefined
   analysis?.reset()
   mic?.reset()
+  logo.frame(null)
   view?.frame(null)
   for (const voice of voices) voice.history.length = 0
   monitor(0, [])
@@ -409,6 +479,7 @@ function draw() {
     if (now() < lastTime) rewind()
     const { time, pulses, bpm, level } = (live ? mic : analysis).read(gains)
     if (time !== lastTime) {
+      logo.frame(time, pulses)
       view?.frame(time, pulses, values())
       if (view) {
         caption()
@@ -639,7 +710,7 @@ document.onkeydown = (e) => {
     !$('details').open &&
     (url || live) &&
     !e.repeat &&
-    !e.target.closest('button,input,select,summary')
+    !e.target.closest('button,input,textarea,select,summary')
   ) {
     e.preventDefault()
     $('play').click()
@@ -651,6 +722,7 @@ window.addEventListener('pagehide', (e) => {
     if (live) micPaused()
     return
   }
+  logo.dispose()
   view?.dispose()
   analysis?.dispose()
   mic?.dispose()

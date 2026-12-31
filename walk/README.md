@@ -8,6 +8,8 @@ Watch the chord change in [Entropy](https://ragesoss.github.io/stray-signals/wal
 
 *Kaleidoblot, Entropy and Flow after Akshay Nair, then the first version of Harmonium after Jeff Palmer. Each row follows Path A of Sage Ross’s Mode Collapse. Left to right at 0:05, 1:48, 4:43 and 10:23 with Long phrases.* [Open the last column in Flow](https://ragesoss.github.io/stray-signals/walk/?study=Flow&print=eddies&t=623) or [compare four prints from the current Harmonium](../collection/harmonium.md).
 
+The header plays [Light & Ink](../design/unison/README.md) on the same clock. *Mode Collapse* pairs M with S in A. *Slipway* plays S in D. Try [M in Quarter turns](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot&mark=m&palette=quarter&t=34.2) or set the URL parameters `mark` and `palette` to any of the [named choices](../release/README.md#light--ink). The header reconstructs recent notes when you seek.
+
 ## Melody against melody
 
 [Open the gallery](https://ragesoss.github.io/stray-signals/walk/gallery/) or choose **Gallery** beside the binding menu in Entropy. Each row plays one of the eight [Mode Collapse tunes](https://github.com/ragesoss/mode-collapse/tree/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes) or Slipway. Each column sets the melody that gives the original prints. Look down the diagonal for the originals. Select a cell and reverse the pairing, compare the [first four prints together](https://ragesoss.github.io/stray-signals/walk/gallery/?print=Quartet) or open the set assigned to that row’s chords. The arrow keys move between cells. Export a single print, a chord set or a labelled grid.

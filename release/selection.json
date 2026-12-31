@@ -685,6 +685,19 @@
       "generators": [
         "soundings/generate.py"
       ]
+    },
+    "Light & Ink": {
+      "kind": "original",
+      "artist": "Sage Ross",
+      "work": "Light & Ink",
+      "files": [
+        "design/unison/logo.js",
+        "design/unison/input.js",
+        "design/unison/marks.js",
+        "design/unison/inks.js",
+        "design/unison/palette.js"
+      ],
+      "assets": []
     }
   }
 }

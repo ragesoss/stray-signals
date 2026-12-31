@@ -13,6 +13,12 @@ For offline use, [download the site](https://github.com/ragesoss/stray-signals/a
 - Each slider sets both sensitivity and strength. Try muting everything except Melody in Substrate, then add Bass. Reset restores the signal controls. Sound volume and mute are independent.
 - Pause freezes the drawing. Seeking or repeating a track starts a fresh drawing at the new time. There is no attempt to reconstruct the picture that would have accumulated earlier in the recording.
 
+## Playing the logo
+
+The S in the header follows the same pitched attacks as the drawing. Open [Light & Ink](https://ragesoss.github.io/stray-signals/#study=Light+%26+Ink) to make the marks the main work. In **Placard**, choose M, S or the pair. Try **Quarter turns** and set the tonic to the key of the recording. The player starts in A. Select **Custom** to set the root, third and fifth independently. The address keeps the colours and mark. **Copy API settings** copies the options for [a host player](hosts.md#the-mode-collapse-mark). Neither includes the audio.
+
+The [print studio](https://ragesoss.github.io/stray-signals/unison/) plays the extended *Mode Collapse* performance, compares the six presets across twelve keys and exports SVG and PDF.
+
 ## Using a microphone
 
 Choose **Use microphone** and allow access when the browser asks. The drawing follows an instrument, a voice or music playing in the room. The sound is analysed as it arrives. It is never recorded, uploaded or sent to the speakers.
@@ -40,8 +46,8 @@ For development, run the [local server](usage.md#try-the-gallery) and open [audi
 
 | Command | Output |
 | --- | --- |
-| `npm run build:site` | `dist/site/` and `dist/site.zip` with the audio player, Far afield and the melody gallery linked together |
-| `npm run build:audio` | `dist/audio-player.html` and a ZIP of that one file, without the links to the other pages |
+| `npm run build:site` | `dist/site/` and `dist/site.zip` with the audio player, print studio, Far afield and the melody gallery linked together |
+| `npm run build:audio` | `dist/audio-player.html` and a ZIP of that one file, with a link to the online print studio |
 | `npm run build:walk` | `dist/far-afield.html` with the gallery embedded, plus standalone galleries for Entropy, Flow and Kaleidoblot |
 
 The melody player includes Slipway. To include Sage Ross’s extended *Mode Collapse*, [prepare the performance](../walk/README.md#run-from-a-checkout) **before** building. Check the build reports both titles. The gallery always includes all nine tunes as visual parameters.

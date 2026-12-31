@@ -1,3 +1,5 @@
+import { mountLogo, marks } from '../design/unison/logo.js'
+import { historySeconds } from '../design/unison/inks.js'
 import { createCanvasWorker } from '../canvas.js'
 import slipway from './slipway.js'
 import { readWalk, readTune, scoreOf, performanceOf } from './score.js'
@@ -36,6 +38,25 @@ const studies = {
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const player = transport()
+const logo = mountLogo($('logo'), {
+  values: { medium: 'rgb', transparent: true, palette: get.get('palette') },
+})
+let logoIndex = 0,
+  logoTime = -Infinity
+function showLogo(t) {
+  const mark = $('logo').dataset.mark
+  const tonic = menu.value === 'slipway' ? 2 : 9
+  // A seek or new take needs only the attacks still crossing the pens.
+  if (t < logoTime || t - logoTime > historySeconds) {
+    logo.frame(null)
+    logoIndex = 0
+    while (track.pulses[logoIndex]?.t < t - historySeconds) logoIndex++
+  }
+  const first = logoIndex
+  while (track.pulses[logoIndex]?.t <= t) logoIndex++
+  logo.frame(t, track.pulses.slice(first, logoIndex), { mark, tonic })
+  logoTime = t
+}
 const menu = $('music')
 const pieces = new Map()
 const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
@@ -82,6 +103,7 @@ function buttons(id, key, value) {
 function display(t) {
   time = Math.min(track.duration, t)
   view.send({ t: time, pin, rules: held, values: camera.values() })
+  showLogo(time)
   $('time').value = clock(time)
   $('seek').value = time
   $('seek').setAttribute('aria-valuetext', clock(time))
@@ -342,6 +364,9 @@ function load(reset) {
   if (reset) time = 0
   announce('')
   track = next
+  logoTime = -Infinity
+  const mark = get.get('mark')
+  $('logo').dataset.mark = marks.includes(mark) ? mark : menu.value === 'mode' ? 'pair' : 's'
   track.split = piece.split
   track.span = Number($('pace').value)
   track.pulses = track.events.map(({ midi, ...pulse }) => pulse)

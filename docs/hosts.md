@@ -21,6 +21,26 @@ Check `studyInfo(name).inputs` for each work. For example, SF12 uses bass, melod
 
 [Harmonium](../release/README.md#harmonium) remembers the played opening through ordinary pulses. Keep the mount across repeats. Send pitches in cents, bass durations in seconds and clock ticks with the elapsed beats. Include repeated chord attacks. After a reset, replay the attacks in order from the start to recover the accumulated ink. No tune or genre identifier is needed.
 
+## The Mode Collapse mark
+
+[Watch the M with Kaleidoblot](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot&mark=m&palette=quarter&t=34.2). Give the logo a sized element in the header. Feed it the shared note stream **before** filtering for the main drawing. Leave the host in charge of time, including pauses and seeks.
+
+```js
+import { mountLogo } from './stray-signals-logo.js'
+
+const logo = mountLogo(document.querySelector('#mc'), {
+  values: { mark: 'm', medium: 'rgb', transparent: true, relativePitch: true }
+})
+
+function display(time, pulses, key, palette = 'triad') {
+  logo.frame(time, pulses, { tonic: key, palette })
+}
+```
+
+Here `key` is the tonic in semitones from C. Use `relativePitch: true` with Mode Collapse’s key-relative cents, including `chord.tones`. For example, A minor in A is `{ name: 'chord', tones: [0, 300, 700] }`. For pitches already transposed to sound from C, omit `relativePitch`. A single chord root also works. A recording uses the normal audio adapter. Read it once and share its output with both views.
+
+Call `logo.frame(null)` on stop or discontinuity, replay up to 3.95 seconds of recent attacks on a seek and call `logo.dispose()` on teardown. The [Light & Ink API](../release/README.md#light--ink) also accepts custom trios and separate screen and paper colours.
+
 ## Following a written melody
 
 The [melody input](../release/README.md#melody-input) lets a host give a drawing the tune before the first note sounds. Check `studyInfo(name).supportsMelody`. Entropy uses it to reshape the prints while the [chord map](../release/README.md#chords-as-print-choices) continues to blend them. [Kaleidoblot](../release/README.md#kaleidoblot) accepts the same chord maps and changes the mirrors and inks before folding. [Flow](../release/README.md#flow) uses it to change the sources of ink and the currents on each print while the host steers the blend between two prints. The [other Far afield experiments](../walk/README.md#how-the-other-drawings-change) follow groups of attacks in that player.

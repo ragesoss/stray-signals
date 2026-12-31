@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.16.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.17.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Light & Ink](#light--ink) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
+The 26 study names give you 78 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
+
+**Upgrading from 0.16.1** — [Light & Ink](#light--ink) adds a new study and the `original` credit relation. Update the module, worker, declarations and `web/source/` together. Hosts using just the marks can take `web/stray-signals-logo.js` alone. Existing drawings and their inputs are unchanged.
 
 **Upgrading from 0.16.0** — [Kaleidoblot](#kaleidoblot) keeps radial symmetry through every chord change. Existing rules still work, though evolved prints can look different. Update the module, worker and `web/source/` together. The host API and framing defaults are unchanged.
 
@@ -76,7 +78,7 @@ Here is a minimal page to put beside the two scripts. It sends one bass attack, 
 
 Use `studies` for mountable names, `studyInfo(name)` for metadata and `mountStudy(root, name, options?)` to draw. The module also exports `version`, `collections`, `collectionInfo` and `placardFor`. Names are case sensitive. `studyInfo` returns read-only metadata or `undefined` for an unknown name. Each entry has `name`, `inputs`, `supportsMelody`, `placard`, `credit` (see below), and `control` (key, label, min, max, initial, or null).
 
-For a byline, display `credit.text` linked to `credit.href`. The structured fields `artist`, `work`, `relation` and `implementation` distinguish the source and the browser implementation. An `interpretation` implements the published rule independently. An `adaptation` draws on the artist’s source code or photographs. A published source licence appears in `credit.sourceLicense.spdx`. The value is null when there is no upstream licence to report. Keep the bundled notices with the code.
+For a byline, display `credit.text` linked to `credit.href`. The structured fields `artist`, `work`, `relation` and `implementation` distinguish the source and the browser implementation. An `original` was created for Stray Signals. An `interpretation` implements the published rule independently. An `adaptation` draws on the artist’s source code or photographs. A published source licence appears in `credit.sourceLicense.spdx`. The value is null when there is no upstream licence to report. Keep the bundled notices with the code.
 
 | Study | Accepted inputs | Optional value |
 | --- | --- | --- |
@@ -89,6 +91,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 | [Entropy](#entropy) | all five voices and clock | `drift`, `response`, `melodyDepth`, `pattern` (ten prints or a chord map), `direction` for Bloom |
 | [Harmonium](#harmonium) | all five voices and clock | `breadth` adjusts the number of neighbouring lines |
 | [Autumn leaves composite](#autumn-leaves-composite) | all five voices | `drift`, `pattern` (seven choices), `tune` |
+| [Light & Ink](#light--ink) | bass, melody, chord, pluck | `mark`, `palette`, `medium`, `tonic`, `relativePitch`, `transparent`, `holdVoices` |
 | [Soundings](#soundings) | all five voices and clock | `drift` sets the pace, `seed` names the first island, `hold` and `position` pin a stage |
 | [Flow](#flow) | all five voices and clock | `drift`, `pattern` (eight choices) |
 | [Reflections](#reflections) | all five voices and clock | `drift` sets the speed of the light source |
@@ -110,7 +113,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 
 - `view.frame(seconds, pulses = [], values = {})` draws on the host’s audible timeline. `options.values` sets defaults when mounting. Values passed to `frame` override those defaults for one frame. Send each due pulse once. Keep calling through rests. Hold the clock and skip calls to pause. Passing an earlier time starts a new run.
 - `view.frame(null)` restores the opening image and clears pending activity. Use it before a forward seek to skip the intervening passage.
-- `view.canvas` is the mounted canvas. CSS controls the size of the parent. Glider, In Passing, Soundings and the [WebGL playback views](#playback-quality) track resize automatically. The fixed-size studies keep their proportions.
+- `view.canvas` is the mounted canvas. CSS controls the size of the parent. Glider, In Passing, Soundings, Light & Ink and the [WebGL playback views](#playback-quality) track resize automatically. The fixed-size studies keep their proportions.
 - [`view.blend`](#collections-and-blends) lists the patterns and weights in the most recently displayed frame.
 - `view.dispose()` removes the canvas, disconnects observers and terminates the worker. Cancel the host’s animation callback when leaving. To switch, dispose the old mount and mount the new study.
 - `options.reducedMotion` defaults to the browser preference at mount time. Pass a boolean to override it. Remount to apply a change. Setup errors throw. A rendering failure disposes the mount and calls `options.onError(error)`, which defaults to logging. When worker rendering is unavailable the studies can draw on the main thread.
@@ -247,7 +250,7 @@ Both inputs share these methods.
 - `levels` sets the sensitivity and strength of each voice from 0 to 2, for example `{ bass: 0.6, drum: 0 }`. The default is 1. Use `clock: 0` to withhold beats.
 - `dispose()` releases everything. Create a new adapter to listen again.
 
-The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.16.1/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
+The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.17.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
 
 ## Six prints from Gȧrt
 
@@ -276,7 +279,7 @@ Continue calling `view.frame` on your clock. In a performance, feed the pulses o
 
 ## Placards
 
-This build includes short, plain-text labels for 77 playable selections and 12 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
+This build includes short, plain-text labels for 78 playable selections and 12 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
 
 ```js
 import { collections, collectionInfo, placardFor, studyInfo } from './stray-signals.js'
@@ -316,13 +319,69 @@ for (const { name, href, lines, language } of code.original.files) {
 ```
 
 - Counts include comments and blank lines. Each file contributes once per summary. A pattern gets its own sketch files. The collection covers the bundled selection, including shared sources such as Flow’s field modules and Gȧrt’s palette. Frameworks and unrelated works in the artist’s repository fall outside these counts.
-- When `code.original.files` is empty, link to `placard.href` in place of an original line count. Harmonium draws on Jeff Palmer’s essay. Autumn leaves composite starts with photographs. A zero total means there were no source files to count.
+- When `code.original.files` is empty, link to `placard.href` in place of an original line count. Harmonium draws on Jeff Palmer’s essay. Autumn leaves composite starts with photographs. Light & Ink has only Stray Signals source files. A zero total means there were no source files to count.
 - `code.shared` means the same Stray Signals module draws multiple works. Label its size as a shared module. The adaptation count excludes player infrastructure and generated `swirl.js`. The Swirl adapter is `art.js`. Protonk’s scripts have their own original credits.
 - Autobiography counts the two Kotlin files, the JavaScript renderer and the Python data preparation script. The original history table and the generated data module travel with the sources and contribute no lines to these counts.
 - The artist links point to pinned revisions where available. [Tarbell’s linked Processing sketch](https://www.complexification.net/gallery/machines/substrate/appletl/substrate_l.pde) is a later edition of the 2003 work. Its 273 lines are measured separately from the independent JavaScript interpretation. No Processing source ships in this kit.
 - `code.adaptation.files` links resolve relative to the installed module and expect the optional `source/` directory. Hosts that skip this folder can still show counts and original links. The silent example uses `code-links.js` for its file list. Only opening a link requests the code.
 
 ## Playing individual studies
+
+### Light & Ink
+
+[Watch the M alongside Kaleidoblot](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot&mark=m&palette=quarter&t=34.2) or [try the colour controls](https://ragesoss.github.io/stray-signals/#study=Light+%26+Ink). Choose **Custom** for three colour pickers. **Copy API settings** gives you the options object for either mount below.
+
+If you already use Stray Signals, mount a second view in a sized element. Give both views the same batch of due pulses once per frame, including frames with no new notes.
+
+```js
+import { mountStudy } from './stray-signals.js'
+
+const main = mountStudy(document.querySelector('#stage'), 'Kaleidoblot')
+const badge = mountStudy(document.querySelector('#badge'), 'Light & Ink', {
+  values: { mark: 'm', transparent: true, palette: 'quarter', tonic: 9 }
+})
+
+function draw(seconds, pulses) {
+  main.frame(seconds, pulses)
+  badge.frame(seconds, pulses)
+}
+```
+
+For **just the marks**, serve `web/stray-signals-logo.js` by itself. The module exports `mountLogo`, `marks` and `palettes`. It needs no worker, audio adapter or other scripts. Keep both `.d.ts` files for TypeScript. The returned view has `canvas`, `frame` and `dispose`. It draws at rest on mount and follows the host’s clock and element size. Try 60 × 40 CSS pixels for M, 38 × 40 for S or 84 × 40 for the pair.
+
+```js
+import { mountLogo } from './stray-signals-logo.js'
+
+const mark = mountLogo(document.querySelector('#badge'), {
+  values: {
+    mark: 'pair',
+    palette: {
+      rgb:  ['#ffc35c', '#35d5ca', '#e988fe'],
+      cmyk: ['#764700', '#007e79', '#984e93']
+    }
+  }
+})
+mark.frame(0, [{ name: 'chord', tones: [900, 1200, 1600] }])
+mark.frame(0.7, [{ name: 'melody', pitch: 1100 }])
+mark.frame(1.4)
+```
+
+| Value | Meaning |
+| --- | --- |
+| `mark` | `'m'` for Mode Collapse, `'s'` for Stray Signals or `'pair'` (default). Mount twice to put M and S in separate elements. |
+| `palette` | `'triad'` (default), `'complement'` (split complement), `'quarter'` (quarter turns), `'split'` (split accents), `'fifths'` (analogous) or `'tonal'`. Read `studyInfo('Light & Ink').palettes` and `.marks` for the lists. |
+| Custom `palette` | Pass three hex colours in **root, third, fifth** order, e.g. `['#fee881', '#78ccee', '#ed779d']`, or give each medium a trio as above. Use `#RGB` or `#RRGGBB`. Both trios specify exact screen colours. An invalid palette falls back to Triad. |
+| `medium` | `'both'` (default) gives M light on dark and S ink on paper, sharing a tonic dot. `'rgb'` or `'cmyk'` gives both the same medium. Use RGB on dark headers and CMYK on light ones. |
+| `transparent` | Set to `true` to draw on the host background. Default `false`. |
+| `tonic` | Integer semitones from C, default A (9). The six presets rotate around the circle of fifths. Custom colours stay fixed and incoming notes take their roles in the new key. The dot always uses the root. |
+| `relativePitch` | Set to `true` for cents from the tonic. Default `false` for cents from C. Octaves are equivalent. |
+| `holdVoices` | The opening colours stay with the voices until they converge. Set to `false` to follow the written chord changes along the curves. |
+
+A pitched `bass` attack colours the low line, `melody` and `pluck` the high one. A `chord` with a single `pitch` colours the middle line. Send `tones` in cents to play all three lines at once. The first three entries go to the pens in order. If your host already sends three or more simultaneous chord pulses for a chord map, they play low, middle and high in arrival order. Further tones share the high line. Beats, drums and unpitched hits are ignored. Reduced motion keeps the resting mark.
+
+Colour takes 1.6 seconds per mark. An independent S starts at its dot immediately. In the pair, it receives the note from M. Each point fades back over 0.75 seconds. For a seek, send `frame(null)`, then one frame at the target time with the preceding 3.95 seconds of attacks and their original timestamps. A palette change through the third argument of `frame` preserves the notes in flight. As with all views, frame values override mount defaults for that call. Dispose each view when its element goes away.
+
+[Explore the score, compare keys and export SVG or PDF](https://ragesoss.github.io/stray-signals/unison/) · [Drawing rules and source](https://github.com/ragesoss/stray-signals/tree/v0.17.0/design/unison)
 
 ### Collections and blends
 

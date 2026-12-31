@@ -14,6 +14,10 @@ function link(file) {
 }
 
 export function showOriginal(root, card, credit, prefix = '') {
+  if (credit?.relation === 'original') {
+    root.replaceChildren(link({ href: card.href, name: 'How the marks are drawn' }))
+    return
+  }
   const photos = credit?.photographs
   if (!photos) return showCode(root, card.code.original, prefix)
   const file = prefix

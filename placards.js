@@ -191,6 +191,11 @@ const pieces = {
     'Straight cracks grow until they reach another crack or the edge of the sheet. A new crack can leave an older one at a right angle. Fine grains of pigment spread up to the next boundary, gradually dividing the page into city blocks.',
     'Each attack starts one line. Strong strikes can break through old seams, and after forty seconds a seam disappears, opening space for the next line.',
   ],
+  'Light & Ink': [
+    Object.freeze({ value: '2026-12-31', kind: 'artwork', href: 'https://github.com/ragesoss/stray-signals/tree/main/design/unison' }),
+    'Three voices trace the opening chords of Mode Collapse. Their pitches draw an M and meet on the tonic. Read the same score backwards, with the gaps between notes setting the width of a curved pen, and an S unfolds from that dot.',
+    'Bass travels along the low line, chords along the middle and melody and plucks along the high line. Each note borrows a colour from the key. Watch it cross from light on a screen to ink on paper.',
+  ],
   Soundings: [
     source('2019-04-14', 'https://github.com/ragesoss/therubytrader/commit/1115cf5d52c6b97abdadfc1bd257fab5dc0f195f'),
     'In The Ruby Trader, the colour of a pixel helped decide where a town could stand. Ross wanted a new island for every game. Following Amit Patel’s polygonal map method, a Delaunay mesh joins scattered points. The sea floods in from the edges. Rain collects downhill until the streams become rivers. The island retraces its growth, then another takes its place.',

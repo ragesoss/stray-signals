@@ -25,6 +25,7 @@ export const studies: readonly [
   'Autobiography',
   'Autumn leaves composite',
   'Soundings',
+  'Light & Ink',
 ]
 export type StudyName = (typeof studies)[number]
 export const collections: readonly [
@@ -73,6 +74,8 @@ export type Pulse =
       amount?: number
       /** Cents, 1200 per octave. */
       pitch?: number
+      /** Light & Ink. First three pitches of a chord voicing in cents, low to high. */
+      tones?: readonly number[]
       /** Licium Waves only. Direction along the thread. */
       direction?: 'up' | 'down'
       /** Seconds. */
@@ -161,7 +164,28 @@ type Control<K extends string> = Readonly<{
   max: number
   initial: number
 }>
-export type Values = Partial<Record<ControlKey, number>> & {
+export type LogoMark = 'm' | 's' | 'pair'
+export type LogoPaletteName = 'triad' | 'complement' | 'quarter' | 'split' | 'fifths' | 'tonal'
+/** Three display colours in #RGB or #RRGGBB. The root also colours the unison dot. */
+export type LogoTrio = readonly [root: string, third: string, fifth: string]
+export type LogoPalette = LogoPaletteName | LogoTrio | { rgb: LogoTrio; cmyk: LogoTrio }
+export type LogoValues = {
+  /** Light & Ink. Defaults to the joined marks. */
+  mark?: LogoMark
+  /** Defaults to triad. Custom colours stay fixed when the key changes. */
+  palette?: LogoPalette
+  /** Both gives the M light and the S ink. */
+  medium?: 'rgb' | 'cmyk' | 'both'
+  /** Pitch class in semitones, C = 0. Default A = 9. */
+  tonic?: number
+  /** Pitches and chord tones use cents from the tonic instead of C. Default false. */
+  relativePitch?: boolean
+  /** Omit the ground for a host header. Default false. */
+  transparent?: boolean
+  /** Hold opening colours until the join. Default true. */
+  holdVoices?: boolean
+}
+export type Values = LogoValues & Partial<Record<ControlKey, number>> & {
   /** Autumn leaves composite only. Each setting ranges from 0 to 1. */
   tune?: Partial<Record<AutumnKnob | 'photos', number>>
   /** Soundings only. Case-sensitive first island name, up to 100 characters. */
@@ -277,6 +301,8 @@ export interface StudyInfo {
   readonly name: StudyName
   readonly placard: Placard
   readonly patternPlacards?: Readonly<Partial<Record<PatternName, Placard>>>
+  readonly marks?: readonly LogoMark[]
+  readonly palettes?: readonly LogoPaletteName[]
   readonly patterns?: readonly PatternName[]
   readonly rotation?: readonly PatternName[]
   readonly directions?: readonly ('up' | 'down')[]
@@ -286,7 +312,7 @@ export interface StudyInfo {
     work: string
     collection?: CollectionName
     href: string
-    relation: 'interpretation' | 'adaptation'
+    relation: 'interpretation' | 'adaptation' | 'original'
     text: string
     implementation: string
     photographs?: Readonly<{ album: string; sources: readonly string[] }>
@@ -305,6 +331,10 @@ type PatternStudy<P extends string> = Omit<
   readonly patterns: readonly P[]
   readonly patternPlacards: Readonly<Record<P, Placard>>
   readonly rotation: readonly P[]
+}
+export function studyInfo(name: 'Light & Ink'): StudyInfo & {
+  readonly marks: readonly LogoMark[]
+  readonly palettes: readonly LogoPaletteName[]
 }
 export function studyInfo(name: 'Flow'): PatternStudy<FlowPattern>
 export function studyInfo(name: 'Entropy'): PatternStudy<EntropyPattern>

@@ -486,11 +486,68 @@ header {
   letter-spacing: -0.045em;
   gap: 12px;
 }
-.brand svg {
-  height: 33px;
-  width: 42px;
+#logo {
+  height: 40px;
+  width: 38px;
+  display: block;
+}
+#inks,
+#custom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+#custom,
+.ink-actions,
+#inkCode {
+  grid-column: 1 / -1;
+}
+#custom {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+#inks label,
+#studio {
+  font-size: 13px;
+  color: var(--dim);
+}
+#inks select,
+#inks input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0 6px;
+  font-size: 14px;
+  line-height: normal;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid #515257;
+  border-radius: 5px;
+  height: 36px;
+}
+#inks input {
+  padding: 2px;
+}
+.ink-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#copyInks {
   color: var(--accent);
-  stroke-width: 2.3;
+  font-size: 13px;
+  padding: 5px 0;
+}
+#inkCode {
+  height: 5em;
+  width: 100%;
+}
+#picture.soloM #expand {
+  top: 8px;
+  bottom: auto;
 }
 .spacer {
   flex: 1;
@@ -535,7 +592,7 @@ header {
 .inGallery figure,
 .inGallery aside,
 .wide aside,
-main:not(.inGallery) .brand,
+main:not(.inGallery) .wordmark,
 main:not(.inGallery) .private {
   display: none;
 }
@@ -960,8 +1017,9 @@ aside {
     font-size: 19px;
     gap: 8px;
   }
-  .brand svg {
+  #logo {
     width: 32px;
+    height: 34px;
   }
   #prints {
     grid-template-columns: repeat(2, minmax(0, 1fr));

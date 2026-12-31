@@ -150,6 +150,7 @@ test('code credits are immutable and count exactly the linked files', async () =
       if (
         summary === code.original &&
         (code === placardFor('Harmonium').code ||
+          code === placardFor('Light & Ink').code ||
           href === placardFor('Autumn leaves composite').href)
       ) {
         assert.equal(summary.files.length, 0)
