@@ -54,6 +54,9 @@ aside { margin-top:59px; position:sticky; top:16px }
 #open { background:var(--gold); color:#191714; padding:10px 15px; border-radius:4px; font-weight:550 }
 p,footer { color:var(--grey); font-size:14px; line-height:1.55 }
 footer { border-top:1px solid var(--line); margin-top:22px; padding-top:13px; font-size:12px; align-items:baseline; flex-wrap:wrap; gap:6px }
+#framing:not([hidden]) { display:flex; align-items:center; gap:18px; flex-wrap:wrap }
+#framing label { cursor:pointer; white-space:nowrap }
+#framing input { margin:0 4px 0 0; accent-color:var(--gold); vertical-align:middle }
 #message { font:13px ui-monospace,monospace; color:var(--gold) }
 #mobile { display:none }
 dialog { background:#1b1c19; color:inherit; width:min(96%,1140px); border:1px solid #44453e; padding:22px; max-height:95vh; border-radius:6px }
@@ -131,7 +134,13 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
       <button id="swap" class="border" title="Reverse pairing" aria-label="Reverse pairing">⇅</button>
     </div>
     <div class="actions"><button id="open">See the set ↗</button><button id="single">Save print ↓</button></div>
-    <div id="carry"><button id="rules">Save rules ↓</button></div>
+    <div id="carry">
+      <button id="rules">Save rules ↓</button>
+      <div id="framing" role="group" aria-label="Kaleidoblot framing" hidden>
+        <label><input type="checkbox" id="movingCenter"> Moving center</label>
+        <label><input type="checkbox" id="zoom" checked> Zoom</label>
+      </div>
+    </div>
     <p>Read across for one melody in nine bindings. Read down for nine melodies measured against one tune. On the diagonal, every tune finds its original print.</p>
     <span id="message" role="status"></span>
   </aside>
@@ -388,7 +397,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     let last;
     return (picture, details) => {
       const state = score(picture);
-      if (!picture.reset && reduced && state.id === last?.id && state.from === last.from && state.progress === last.progress && state.variation === last.variation && state.accent === last.accent)
+      if (!picture.reset && reduced && state.id === last?.id && state.from === last.from && state.progress === last.progress && state.variation === last.variation && state.movingCenter === last.movingCenter && state.zoom === last.zoom && state.accent === last.accent)
         return;
       last = state;
       const pattern = paint(state, pixels, reduced, details);
@@ -2305,14 +2314,16 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   var { sin: sin6, cos: cos6, PI: PI6, sqrt: sqrt6, min: min6 } = Math;
   var orders = [null, [3, 3], [8, 3], [16, 3], [6, 4], [7, 3], [8, 3]];
   var lerp4 = (a, b, t) => a + (b - a) * t;
-  function geometry2(id, w2, h2) {
+  function geometry2(id, w2, h2, zoom) {
     const [n2, m] = orders[id];
     const a = cos6(PI6 / m);
     return {
       angle: PI6 / n2,
       centre: id === 1 ? 1 : a / sqrt6(a * a - sin6(PI6 / n2) ** 2),
       tilt: id === 1 ? -PI6 / 6 : 0,
-      scale: id === 1 ? 1 / w2 : (id === 4 ? 1 : 1.2) / min6(w2, h2),
+      // With zoom locked, keep p3's framing even as a chord brings in
+      // p1 or p4, which normally have their own magnifications.
+      scale: zoom && id === 1 ? 1 / w2 : (zoom && id === 4 ? 1 : 1.2) / min6(w2, h2),
       offset: 0,
       dx: 0,
       dy: 0,
@@ -2328,8 +2339,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     [2, 0, 1, 3],
     [1, 3, 2, 0]
   ];
-  function mirrors(id, w2, h2, rules, phrases) {
-    const shape = geometry2(id, w2, h2);
+  function mirrors(id, w2, h2, { variation: rules, phrases, movingCenter, zoom = true }) {
+    const shape = geometry2(id, w2, h2, zoom);
     if (!rules) return { shape };
     const [a, b, c, d] = parts[id].map((j) => rules[j]);
     const [n2] = orders[id];
@@ -2346,11 +2357,13 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     shape.angle = PI6 / (n2 + a.weight * (target - n2));
     shape.centre = lerp4(shape.centre, 1.35 + 0.27 * b.x, b.weight);
     shape.offset = 0.23 * b.weight * sin6(b.tilt);
-    shape.scale *= 1 - 0.24 * b.weight * b.reach;
+    if (zoom) shape.scale *= 1 - 0.24 * b.weight * b.reach;
     shape.tilt += 0.22 * a.tilt * (phrases ? 1 : a.weight);
     shape.twist = direction2 * (2 + 2.5 * sin6(d.tilt)) * d.weight ** 2;
-    shape.dx = d.weight * 0.42 * d.x;
-    shape.dy = d.weight * 0.36 * d.y;
+    if (movingCenter) {
+      shape.dx = d.weight * 0.42 * d.x;
+      shape.dy = d.weight * 0.36 * d.y;
+    }
     const ink2 = {
       colour: c.weight * d.weight,
       balance: 0.5 + 0.5 * sin6(c.tilt + d.pitch),
@@ -2807,6 +2820,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       if (frame.before) for (const boundary of frame.before) advance(boundary);
       const state = advance(frame);
       if (frame.variation) state.variation = frame.variation;
+      state.movingCenter = frame.values?.movingCenter === true;
+      state.zoom = frame.values?.zoom !== false;
       return state;
     };
   }
@@ -2822,7 +2837,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     const inks2 = layers.map(({ id, weight }) => {
       total += weight;
       const alpha = Math.round(256 * weight / total);
-      return { id, weight, alpha, ...mirrors(id, w2, h2, state.variation, state.phrases) };
+      return { id, weight, alpha, ...mirrors(id, w2, h2, state) };
     });
     const title2 = patterns3[(state.progress < 0.5 ? state.from : state.id) - 1];
     return { inks: inks2, shape: sharedMirror(inks2), title: title2 };
@@ -2942,8 +2957,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         score(true)({ t: 0, reset: true, pulses: [], values: { pattern } })
       ])
     );
-    return (pattern, variation, phrases) => {
-      painter({ ...states.get(pattern), variation, phrases }, pixels, true);
+    return (pattern, variation, phrases, { movingCenter, zoom } = {}) => {
+      painter({ ...states.get(pattern), variation, phrases, movingCenter, zoom }, pixels, true);
       return image;
     };
   }
@@ -3051,6 +3066,33 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     ] }
   ];
 
+  // walk/framing.js
+  function framing(query2) {
+    const box = document.getElementById("framing");
+    const center = document.getElementById("movingCenter");
+    const zoom = document.getElementById("zoom");
+    center.checked = query2.get("movingCenter") === "1";
+    zoom.checked = query2.get("zoom") !== "0";
+    return {
+      show(study2) {
+        box.hidden = study2 !== "Kaleidoblot";
+      },
+      values() {
+        if (!box.hidden) return { movingCenter: center.checked, zoom: zoom.checked };
+      },
+      link(params) {
+        if (!box.hidden) {
+          if (center.checked) params.set("movingCenter", "1");
+          if (!zoom.checked) params.set("zoom", "0");
+        }
+      },
+      restore(data) {
+        center.checked = data.movingCenter !== false;
+        zoom.checked = data.zoom !== false;
+      }
+    };
+  }
+
   // walk/gallery/gallery.js
   var n = pairs_default.length;
   var $ = (id) => document.getElementById(id);
@@ -3084,7 +3126,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         stamp(dest, r, c, i, x + i % 2 * half, y + Math.floor(i / 2) * half * h / w, half);
       return;
     }
-    const image = still(rotation3[p], cuts[r][c]);
+    const image = still(rotation3[p], cuts[r][c], false, camera.values());
     if (width2 === w) dest.putImageData(image, x, y);
     else {
       ctx.putImageData(image, 0, 0);
@@ -3093,6 +3135,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     }
   }
   var query = new URLSearchParams(location.search);
+  var camera = framing(new URLSearchParams(location.hash.split("?")[1] ?? location.search));
   var row = n - 1;
   var col = 0;
   var print = 0;
@@ -3115,7 +3158,11 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   }
   function carryLink() {
     if (!play) return;
-    const pair = new URLSearchParams({ study, hold: pairs_default[row].name, against: pairs_default[col].name });
+    const pair = new URLSearchParams({ study });
+    camera.link(pair);
+    $("listen").href = "../index.html?" + pair;
+    pair.set("hold", pairs_default[row].name);
+    pair.set("against", pairs_default[col].name);
     const pattern = heldPrint();
     if (pattern) {
       pair.set("print", pattern);
@@ -3178,6 +3225,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   var more;
   function collection(name) {
     study = name;
+    camera.show(name);
     const paper2 = papers[name];
     rotation3 = paper2.rotation;
     w = buffer.width = $("preview").width = paper2.width;
@@ -3189,7 +3237,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     document.title = "Melody against melody · " + name + " · Stray Signals";
     $("study").value = $("collection").textContent = name;
     $("source").href = "https://ediblemonad.dev/creative-coding/" + name.toLowerCase();
-    if ($("listen")) $("listen").href = "../index.html?study=" + name;
     $("flowNotes").hidden = name !== "Flow";
     $("mirrorNotes").hidden = name !== "Kaleidoblot";
     $("switch").replaceChildren();
@@ -3278,12 +3325,17 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       name: study,
       rules: pairs_default[row].cells[col],
       print: heldPrint(),
+      ...camera.values(),
       live: !!heldPrint()
     };
     download(
       new Blob([JSON.stringify(data)], { type: "application/json" }),
       study + " - " + pairName(row, col) + ".json"
     );
+  };
+  $("framing").onchange = () => {
+    sheet(print);
+    if ($("detail").open) open(page);
   };
   $("large").onclick = () => open(print);
   $("open").onclick = () => open(-1);
@@ -3351,7 +3403,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   }
   $("save").onclick = () => save(poster(), study + " - " + title(print));
   function loadCollection() {
-    const requested = location.hash.slice(1) || query.get("study") || document.body.dataset.study;
+    const requested = location.hash.slice(1).split("?")[0] || query.get("study") || document.body.dataset.study;
     collection(Object.hasOwn(papers, requested) ? requested : "Entropy");
     const initial = rotation3.indexOf(query.get("print"));
     sheet(query.get("print") === "Quartet" ? -1 : Math.max(0, initial));
