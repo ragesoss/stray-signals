@@ -89,8 +89,7 @@ function strike(notes, i, p, start) {
   if (i + side < sets.length) add(i + side, 0.11, 0.11)
 }
 
-function drawSet(c, x, y, rings, notes, now, reduced) {
-  c.strokeStyle = '#000'
+function visitSet(mark, x, y, rings, notes, now, reduced) {
   for (const ring of rings) {
     const { u } = ring
     let dx = 0,
@@ -133,50 +132,70 @@ function drawSet(c, x, y, rings, notes, now, reduced) {
     }
     const reach = 28 - 15 * u
     const r = ring.r * (1 + 0.56 * tanh(swell))
-    c.beginPath()
-    c.arc(x + ring.x + reach * tanh(dx), y + ring.y + reach * tanh(dy), r, 0, Math.PI * 2)
-    c.fillStyle = ring.ink + '55'
-    c.fill()
-    if (pigment) {
-      c.globalAlpha = (reduced ? 0.28 : 0.52) * tanh(1.5 * pigment)
-      c.fillStyle = `rgb(${round(red / pigment)},${round(green / pigment)},${round(blue / pigment)})`
-      c.fill()
-      c.globalAlpha = 1
-    }
-    // A separate top wash keeps the melody legible even in a unison.
-    if (lead) {
-      c.globalAlpha = (reduced ? 0.34 : 0.71) * tanh(1.75 * lead)
-      c.fillStyle = voiceInks.melody
-      c.fill()
-      c.globalAlpha = 1
-    }
-    c.lineWidth = 0.5 + (reduced ? 0 : 0.62 * tanh(light))
-    c.stroke()
+    mark(
+      x + ring.x + reach * tanh(dx),
+      y + ring.y + reach * tanh(dy),
+      r,
+      0.5 + (reduced ? 0 : 0.62 * tanh(light)),
+      ring.ink,
+      pigment ? (reduced ? 0.28 : 0.52) * tanh(1.5 * pigment) : 0,
+      pigment ? round(red / pigment) : 0,
+      pigment ? round(green / pigment) : 0,
+      pigment ? round(blue / pigment) : 0,
+      lead ? (reduced ? 0.34 : 0.71) * tanh(1.75 * lead) : 0,
+    )
   }
 }
 
-// Resolve the very fine outlines before the browser scales the page.
-// The high resolution sheet only lives for the initial render.
-const tile = 112
-const offset = 20
-function cache() {
-  if (typeof OffscreenCanvas === 'undefined') return
-  const scale = 2
-  const sheet = new OffscreenCanvas(tile * side * scale, tile * side * scale)
-  const c = sheet.getContext('2d')
-  c.scale(scale, scale)
-  for (const { x, y, rings } of sets)
-    drawSet(c, (x / size) * tile + offset, (y / size) * tile + offset, rings)
-  const atlas = new OffscreenCanvas(tile * side, tile * side)
-  const ink = atlas.getContext('2d')
-  ink.imageSmoothingQuality = 'high'
-  ink.drawImage(sheet, 0, 0, atlas.width, atlas.height)
-  return atlas
+function drawSet(c, ...args) {
+  c.strokeStyle = '#000'
+  visitSet(
+    (x, y, r, width, ink, opacity, red, green, blue, lead) => {
+      c.beginPath()
+      c.arc(x, y, r, 0, Math.PI * 2)
+      c.fillStyle = ink + '55'
+      c.fill()
+      if (opacity) {
+        c.globalAlpha = opacity
+        c.fillStyle = `rgb(${red},${green},${blue})`
+        c.fill()
+        c.globalAlpha = 1
+      }
+      // A separate top wash keeps the melody legible even in a unison.
+      if (lead) {
+        c.globalAlpha = lead
+        c.fillStyle = voiceInks.melody
+        c.fill()
+        c.globalAlpha = 1
+      }
+      c.lineWidth = width
+      c.stroke()
+    },
+    ...args,
+  )
 }
 
-function paint(c, reduced = false) {
-  const sheet = cache()
-  let last, anchor, position, speed, serial, notes, resting
+// Match the raster scale and subpixel origin of the moving pen. When
+// the first note reaches a tile its resting outlines should stay put.
+function cache(scale) {
+  if (typeof OffscreenCanvas === 'undefined') return
+  const tile = Math.ceil(112 * scale)
+  const sheet = new OffscreenCanvas(tile * side, tile * side)
+  const c = sheet.getContext('2d')
+  c.scale(scale, scale)
+  const tiles = sets.map(({ x, y, rings }) => {
+    const u = (x / size) * tile,
+      v = (y / size) * tile
+    const left = round((x - 20) * scale) / scale,
+      top = round((y - 20) * scale) / scale
+    drawSet(c, u / scale + x - left, v / scale + y - top, rings)
+    return [u, v, tile, tile, left, top, tile / scale, tile / scale]
+  })
+  return (ctx, i) => ctx.drawImage(sheet, ...tiles[i])
+}
+
+export function circleScore(reduced = false) {
+  let last, anchor, position, speed, serial, notes
   return ({ t, reset, resetAt, pulses = [], values }) => {
     const rate = 0.5 + 0.5 * min(1.5, max(0, values?.drift ?? 1))
     if (reset || last == null || t < last) {
@@ -185,7 +204,6 @@ function paint(c, reduced = false) {
       speed = rate
       serial = {}
       notes = []
-      resting = false
     }
     const now = position + (t - anchor) * speed
     for (const p of pulses) {
@@ -205,14 +223,35 @@ function paint(c, reduced = false) {
     }
     last = t
     notes = notes.filter((note) => now < note.end)
-    if (resting && !notes.length) return
-    resting = !notes.length
     const ringing = new Map()
     for (const note of notes) {
       if (now <= note.start) continue
       if (!ringing.has(note.i)) ringing.set(note.i, [])
       ringing.get(note.i).push(note)
     }
+    return { now, ringing, resting: !notes.length, reduced }
+  }
+}
+
+// Both brushes use the artist's two passes and exactly the same moving
+// centres, outlines, mixed pigments and separate melody wash.
+export function circles({ now, ringing, reduced }, mark) {
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = pass; i < sets.length; i += 2) {
+      const { x, y, rings } = sets[i]
+      visitSet(mark, x, y, rings, ringing.get(i), now, reduced)
+    }
+  }
+}
+
+function paint(c, reduced = false) {
+  const stamp = cache((c.canvas?.width ?? 800) / 800)
+  const score = circleScore(reduced)
+  let idle = false
+  return (frame) => {
+    const { now, ringing, resting } = score(frame)
+    if (idle && resting && !frame.reset) return
+    idle = resting
     c.fillStyle = '#ffffff'
     c.fillRect(0, 0, 800, 800)
     // PaleCircles.kt makes two passes over the row-major matrix.
@@ -220,18 +259,7 @@ function paint(c, reduced = false) {
       for (let i = pass; i < sets.length; i += 2) {
         const { x, y, rings } = sets[i]
         const active = ringing.get(i)
-        if (sheet && !active)
-          c.drawImage(
-            sheet,
-            (x / size) * tile,
-            (y / size) * tile,
-            tile,
-            tile,
-            x - offset,
-            y - offset,
-            tile,
-            tile,
-          )
+        if (stamp && !active) stamp(c, i)
         else drawSet(c, x, y, rings, active, now, reduced)
       }
     }

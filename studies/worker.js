@@ -1,5 +1,5 @@
 import { render, sampler } from './catalogue.js'
-import { paintWorkerFrame } from '../canvas.js'
+import { drawingContext, paintWorkerFrame } from '../canvas.js'
 
 let paint, sample
 self.onmessage = ({ data }) => {
@@ -10,7 +10,7 @@ self.onmessage = ({ data }) => {
   } else if (data.prepare) {
     paint.prepare(data.prepare)
   } else if (data.canvas) {
-    paint = render(data.canvas.getContext('2d'), data.name, data.reducedMotion)
+    paint = render(drawingContext(data.canvas, data.scale), data.name, data.reducedMotion)
   } else {
     paintWorkerFrame(paint, data)
   }

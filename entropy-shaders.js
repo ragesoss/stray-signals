@@ -229,7 +229,7 @@ uniform bool hasBow;
 uniform int count;
 uniform float weights[capacity];
 uniform int alphas[capacity];
-uniform float roughness, baseLight;
+uniform float roughness, baseLight, zoom;
 out vec4 colour;
 
 ivec3 dye(ivec3 a, ivec3 b, int amount) {
@@ -267,9 +267,11 @@ ivec3 wash(ivec3 rgb, int id, float tint, int alpha, int grain) {
   return rgb;
 }
 void main() {
-  ivec2 pixel = ivec2(int(gl_FragCoord.x), height-1-int(gl_FragCoord.y));
-  ivec2 cell = pixel / spacing;
-  vec2 f = vec2(pixel % spacing) / float(spacing);
+  vec2 at = vec2(gl_FragCoord.x, float(height)*zoom-gl_FragCoord.y);
+  vec2 address = max(vec2(0.),at/zoom - .5);
+  ivec2 pixel = ivec2(at) % ivec2(width,height);
+  ivec2 cell = ivec2(address) / spacing;
+  vec2 f = address / float(spacing) - vec2(cell);
   float level = 0., light = 0., rate = 0.;
   vec4 tints = vec4(0.);
   for (int i=0; i<count; i++) {
@@ -280,7 +282,7 @@ void main() {
     vec2 top = field(b), bottom = field(b+ivec2(0,1));
     vec2 right = mix(top,bottom,f.y);
     vec2 value = left + f.x*(right-left);
-    float slope = max(abs(right.x-left.x),abs(bottom.x-top.x))/float(spacing);
+    float slope = max(abs(right.x-left.x),abs(bottom.x-top.x))/(zoom*float(spacing));
     rate += floor(min(255.,slope*5.))*weight;
     level += float(abs((int(value.x+32768.) & 2047)-1024))*weight;
     if (id == 2) tints.x = value.y;

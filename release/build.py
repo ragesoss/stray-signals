@@ -135,7 +135,8 @@ def renderer_check(source, code, version, study):
         if set(graph['inputs']) - allowed or any(row['imports'] for row in graph['outputs'].values()):
             raise ValueError('Unexpected renderer comparison dependency')
         js = output.read_text()
-    notice = source[f'upstream/{study}/LICENSE'].decode() + '\n' + source['LICENSE'].decode()
+    folder = 'studies' if study == 'kaleidoblot' else 'upstream'
+    notice = source[f'{folder}/{study}/LICENSE'].decode() + '\n' + source['LICENSE'].decode()
     if '</script' in js.lower():
         raise ValueError('Cannot inline the renderer comparison')
     if study == 'entropy' and '-' in version:
@@ -145,8 +146,9 @@ def renderer_check(source, code, version, study):
         before = before.replace('../entropy.html?renderer=webgl2', url).replace(
             'Play the WebGL 2 study ↗', 'Download the player ↗')
     else:
-        before = before.replace('../example.html?study=Flow&blend&renderer=webgl2',
-                                'https://ediblemonad.dev/creative-coding/flow').replace(
+        name = study.title()
+        before = before.replace(f'../example.html?study={name}&blend&renderer=webgl2',
+                                f'https://ediblemonad.dev/creative-coding/{study}').replace(
             'Play the WebGL 2 study ↗', 'Visit the original collection ↗')
     return (before + '<script type="module">\n/*!\n' + notice + '\n*/\n' + js +
             '</script>' + after).encode()
@@ -187,7 +189,7 @@ def collect(selection, version):
     code = set(selection['shared'])
     sources = {'package.json', 'package-lock.json', 'release/build.py', *TESTS,
                'release/selection.json', 'release/README.md', 'release/credits.py', 'example.html', 'code-links.js',
-               'docs/flow-check.html', 'docs/renderer-check.js', 'docs/renderer-check.css',
+               'docs/flow-check.html', 'docs/kaleidoblot-check.html', 'docs/renderer-check.js', 'docs/renderer-check.css',
                'docs/phrase.html', 'docs/entropy-check.html', 'voices.js', 'harmonium.html', 'licium.html', 'entropy.html',
                'release/stray-signals.d.ts', 'release/stray-signals-audio.d.ts', 'stray-signals-audio.js', 'release/swirl.py', 'upstream/swirl/README.md',
                'upstream/entropy/README.md', 'upstream/flow/README.md',
@@ -310,7 +312,7 @@ def main():
         files, version, 'licium.html',
         '<a href="../study-room.html?study=Licium+Waves&compare=Licium">Compare with Licium ↗</a>',
         'studies/licium/index.js')
-    for study in ('entropy', 'flow'):
+    for study in ('entropy', 'flow', 'kaleidoblot'):
         files[f'{study}-check.html'] = renderer_check(source, code, version, study)
     files['swirl-preview.html'] = swirl_preview(source)
     subprocess.run(['python3', 'studies/build.py'], check=True)
@@ -336,7 +338,7 @@ def main():
     output = Path('dist', f'stray-signals-{version}.zip')
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(archive(files))
-    for name in ('harmonium.html', 'licium.html', 'entropy.html', 'swirl-preview.html', 'autumn-leaves.html', 'entropy-check.html', 'flow-check.html'):
+    for name in ('harmonium.html', 'licium.html', 'entropy.html', 'soundings.html', 'swirl-preview.html', 'autumn-leaves.html', 'entropy-check.html', 'flow-check.html', 'kaleidoblot-check.html'):
         (output.parent / name).write_bytes(files[name])
     checksum = f'{digest(output.read_bytes())}  {output.name}'
     output.with_suffix('.zip.sha256').write_text(checksum + '\n')

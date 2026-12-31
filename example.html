@@ -215,7 +215,10 @@
         if (query.has('blend')) pattern.value = 'mix'
       }
       pattern.onchange()
-      view = mountStudy(stage, info.name, { renderer: query.get('renderer') === 'webgl2' ? 'webgl2' : 'canvas' })
+      view = mountStudy(stage, info.name, {
+        quality: 'playback',
+        renderer: query.get('renderer') === 'canvas' ? 'canvas' : undefined,
+      })
       reset()
       showPlacard()
       if (info.patterns) observer.observe(view.canvas, { attributeFilter: ['data-pattern'] })

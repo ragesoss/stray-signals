@@ -1,5 +1,5 @@
-// Entropy's interpretation of the shared melody input. The host keeps
-// the score, the study decides how changes move a contour.
+// Entropy, Flow and Kaleidoblot compare the same four sections of a performance.
+// Each print interprets those differences in its own drawing rules.
 import { positions, same, tick, ticks, trackMelody } from './melody.js'
 const { sin, cos, tanh, PI, sqrt, abs, min, max, floor } = Math
 const tau = 2 * PI
@@ -134,7 +134,7 @@ function impression(line, width) {
   return { home, hear, at, count, changes, changed }
 }
 
-export function entropyMelody(line) {
+export function printMelody(line) {
   const width = 2.8
   const plan = impression(line, width)
   return {

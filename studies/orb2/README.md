@@ -24,6 +24,8 @@ Spasić [committed the image on 19 April 2026](https://github.com/igr/gart/commi
 
 The [Canvas adaptation](index.js) uses the same field, palette and 1024-pixel square. A 15-pixel charcoal stroke casts a soft shadow along the edge of the 400-pixel-radius pearl disc. Individual marks differ from the print. For live drawing, the browser seeds 18,700 trajectories with 20260419, samples the field every four pixels and interpolates between those samples. It traces 55 longer steps and keeps another eight in reserve. A backwards pass skips grains already covered by two nearby layers. Each remaining grain deposits more pigment to compensate for the wider spacing.
 
+[WebGL 2 playback](gl.js) keeps the same paths and their drawing order on the GPU. Only two small maps of motion and pigment change with the music. The brush evaluates grain coverage at the display resolution. Canvas uses its original 1024-pixel square.
+
 Notes steer the strands and advance or reverse individual grains along their own trajectories. Every frame samples the travel and bend at the host time. The brush uses sixteen subpixel positions per axis to keep fine movements visible. The opening returns when the last wave dies away.
 
 ## Checks

@@ -67,7 +67,7 @@ const groups = [
     gallery + 'flow',
     nairDate('2026-11-08', '90fd44e4f063b712ba6cd4e4f08cca43bb823a79'),
     'A grid of 192 × 108 arrows tells passing particles which way to accelerate. Each carries its previous velocity into the next cell, up to a speed limit. The lines on the page record those journeys.',
-    'Bass releases particles, melody stirs vortices and drum hits can fork a trail. When patterns change, the currents mix beneath particles already in flight.',
+    'Bass releases particles, melody stirs vortices and drum hits can fork a trail. The currents mix as the patterns change. When the player supplies the written tune, each performance can move the sources of ink and redirect the current.',
   ),
   card(
     'Circles',

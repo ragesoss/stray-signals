@@ -12,7 +12,9 @@ Stray Signals is a collection of drawings that respond to music, note by note. O
 
 In *SF12*, a bass note can split a particle’s path. The next note can catch a fragment in flight. When the band rests, you can still trace the phrase across the page.
 
-In [Far afield](https://ragesoss.github.io/stray-signals/walk/?study=Entropy), listen for the same chords as the melody changes. In *Entropy*, each chord brings back a particular print. The prints themselves remember the last performance. Play the line exactly again and they hold their shapes. Improvise and you redraw them one note at a time. [Compare nine melodies against one another](https://ragesoss.github.io/stray-signals/walk/gallery/), [read the listening notes](walk/README.md) or [connect a player that knows the written line](docs/hosts.md#following-a-written-melody).
+In [Far afield](https://ragesoss.github.io/stray-signals/walk/?study=Entropy), listen for the same chords as the melody changes. In *Entropy*, each chord brings back a particular print. The prints themselves remember the last performance. Play the line exactly again and they hold their shapes. Improvise and you redraw them one note at a time.
+
+The same melody can turn the mirrors in [Kaleidoblot](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot) or redirect the currents in [Flow](https://ragesoss.github.io/stray-signals/walk/?study=Flow). [Compare nine melodies against one another](https://ragesoss.github.io/stray-signals/walk/gallery/), [read the listening notes](walk/README.md) or [connect a player that knows the written line](docs/hosts.md#following-a-written-melody).
 
 We want listeners to hear a little more by seeing what each voice sets in motion. We also want to celebrate creative coding. Each study credits the artist, links to their code or account of the work and explains what we changed to make the drawing playable.
 

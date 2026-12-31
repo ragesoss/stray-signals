@@ -21,11 +21,11 @@ def build_gallery(site=False):
     script = '<script type="module" src="gallery.js"></script>'
     html = Path('walk/gallery/index.html').read_text()
     code = bundle('gallery/gallery')
-    notices = '\n'.join(Path(file).read_text() for file in ['LICENSE', 'upstream/entropy/LICENSE'])
+    notices = '\n'.join(Path(file).read_text() for file in ['LICENSE', 'upstream/entropy/LICENSE', 'upstream/flow/LICENSE', 'studies/kaleidoblot/LICENSE'])
     if script not in html or '</script' in code.lower():
         raise ValueError('Unexpected gallery HTML')
     if not site:
-        html = ''.join(line for line in html.splitlines(True) if 'href="../index.html?' not in line)
+        html = ''.join(line for line in html.splitlines(True) if 'id="listen"' not in line)
     html = html.replace('../../audio.html', '../../index.html' if site else PROJECT)
     return html.replace(script, '<script>/*!\n' + notices + '\n*/\n' + code + '</script>')
 
@@ -75,5 +75,7 @@ def write(name, html):
 if __name__ == '__main__':
     gallery = build_gallery()
     write('entropy-gallery.html', gallery)
+    for name in ['Flow', 'Kaleidoblot']:
+        write(f'{name.lower()}-gallery.html', gallery.replace('<header>', f'<body data-study="{name}">\n<header>', 1))
     if '--gallery' not in sys.argv:
         write('far-afield.html', build(gallery))

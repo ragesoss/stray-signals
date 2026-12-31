@@ -21,6 +21,12 @@ Akshay Nair wrote the GLSL compute shaders and Fennel drivers. The table links t
 
 The count excludes the general [shader library](https://git.ediblemonad.dev/art-playground-love/tree/lib/shaders?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f). The port follows the value noise, octave weights and random sequence in `noise.glsl`, distances in `sdf.glsl` and complex functions in `complex.glsl`. The upstream [notice](https://git.ediblemonad.dev/art-playground-love/plain/LICENSE?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f) is preserved here. New Stray Signals contributions use [BSD-2-Clause](../../LICENSE). The study ships no video, still images, LÖVE runtime or audio.
 
+## WebGL 2 playback
+
+[The brush](gl.js) and [shaders](shaders.js) draw the active cells separately, then trace one reflected address per display pixel for the entire chord. The two renderers share the music, mirrors, palettes and seeds. The GPU draws all sixteen p4 exposures into a grid before combining them. It computes the escape classes in p6 once, so a turn or a change in colour can reuse them.
+
+[Compare Canvas and WebGL 2](../../docs/kaleidoblot-check.html) with the same note held. The check covers six single prints, all fifteen pairs and all six inks together. It compares titles, blend weights and pixels. It allows greater pixel differences in mixtures containing p6 because single-precision iterations can change the escape class close to a fractal boundary.
+
 ## The Canvas port
 
 [The renderer](index.js) folds each point into a sector with half-angle π/n. Inside the third mirror, circle inversion multiplies the vector from its centre by the squared radius divided by squared distance. We retain the shader’s 16-pass limit and reflect any remaining negative coordinates into the first quadrant. We store the addresses, evaluate just the part of the cell that the screen can see and interpolate between samples at 960 × 720. This replaces the original capture at 1920 × 1440 with 16 samples per pixel. Fine lines and small marks at the rim differ.
@@ -39,5 +45,9 @@ The count excludes the general [shader library](https://git.ediblemonad.dev/art-
 The [shared collection score](../../patterns.js) moves the ink in host time. A clock changes its speed. Drift can slow it to a standstill while leaving the notes active. Bass presses a travelling crease into the cell. Melody pitch steers a curl, a pluck catches a narrow band and drums corrugate the edges. A chord tilts the ink and leaves its angle for the next note. Every reflection carries these changes.
 
 During a rest the short bends subside and the current pattern continues. At a phrase change the angle between the mirrors, the tilt, scale and position of the circular mirror all change continuously. Both inks use the same folded address across the whole sheet. The centre of the circle travels a short arc off the axis, even between p2 and p6 where the mirror orders agree. On the way into p1 its radius dwindles to zero. The lattice remembers the noise at each point while the mirrors uncover new parts of the cell. Both respond until the boundary has passed. The host can also choose a fixed name, playlist or a pair and mix through `values.pattern`. Reduced motion holds the geometry and automatic cycle still, leaving a small warm ink change on attacks.
+
+With a [chord map](../../release/README.md#kaleidoblot), several inks can meet in one wedge. The [mirrors](mirrors.js) combine the angles, centres, offsets, tilts and twists in proportion to the chord weights. Each pair contributes to the arc of the inversion circle. With two prints the arc is the original pair transition. Every active ink samples the same folded address.
+
+A [remembered melody](../../print-melody.js) changes the mirrors and each original motif before the chord blend. The pools in p1 acquire borders and veins. In p2 the cool layer opens into bands. The fine net in p3 cuts through the amber loops. The lights in p4 gather into chains. The box edges in p5 braid together. In p6 the sampling path through the escape plane bends. All six can return to their original rules as the written melody comes back. [Compare the six prints in Far afield](../../walk/README.md#kaleidoblot).
 
 Run `node studies/kaleidoblot/index.test.js` from the repository root. The tests cover each pattern, isolated voices, pitch, holding and resuming, time batching, the beat clock, manual and automatic changes, rests and reduced motion.

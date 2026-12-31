@@ -134,16 +134,18 @@ export type SystemsPattern =
   | 'Hematology'
   | 'Theology'
 type Choice<P> = P | readonly P[] | { from: P; to: P; mix: number }
+/** Two or more distinct pitch classes in cents per print. */
+type ChordChoice<P extends string> = {
+  chords: Readonly<Partial<Record<P, readonly number[]>>>
+  /** Steer from the current chord mixture to a named print. */
+  to?: P
+  /** Host-controlled fraction from 0 (live blend) to 1 (one print). */
+  mix?: number
+}
 export type PatternChoice =
   | Choice<EntropyPattern>
-  /** Entropy only. Two or more distinct pitch classes in cents per print. */
-  | {
-      chords: Readonly<Partial<Record<EntropyPattern, readonly number[]>>>
-      /** Steer from the current chord mixture to a named print. */
-      to?: EntropyPattern
-      /** Host-controlled fraction from 0 (live blend) to 1 (one print). */
-      mix?: number
-    }
+  | ChordChoice<EntropyPattern>
+  | ChordChoice<KaleidoblotPattern>
   | Choice<FlowPattern>
   | Choice<HarmongraphPattern>
   | Choice<ConstraintsPattern>
@@ -333,9 +335,9 @@ export function mountStudy(
     values?: Values
     melody?: MelodyInput
     reducedMotion?: boolean
-    /** Playback prefers WebGL 2 for Entropy and Flow, with parallel Canvas workers as a fallback. */
+    /** Playback fits supported drawings to the display. Full keeps the original print sizes. */
     quality?: 'full' | 'playback'
-    /** Entropy and Flow only. Override the renderer. If WebGL 2 is unavailable the selected Canvas quality is used. */
+    /** Override rendering for Kaleidoblot, Entropy, Flow, Fractals, Pale Circles and Orb2. WebGL 2 falls back to Canvas. */
     renderer?: 'canvas' | 'webgl2'
     onError?: (error: unknown) => void
   },

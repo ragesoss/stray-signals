@@ -1,6 +1,6 @@
 // Optional WebGL 2 path for Entropy. Both passes stay on the same canvas.
 // The only uploads during play are the score, ink table and active bends.
-import { mountCollectionGL, program } from './collection-gl.js'
+import { mountCollectionGL, program, texture } from './collection-gl.js'
 import {
   entropyScore,
   entropyMaterials,
@@ -18,27 +18,18 @@ function printer(gl, materials) {
   const page = program(gl, vertex, print, { grid: 2, inks: 3, paper: 4, bows: 5 })
   gl.disable(gl.DITHER)
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-  function texture(unit, kind, w, h) {
-    const tex = gl.createTexture()
-    gl.activeTexture(gl.TEXTURE0 + unit)
-    gl.bindTexture(gl.TEXTURE_2D, tex)
-    gl.texStorage2D(gl.TEXTURE_2D, 1, kind, w, h)
-    for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
-      gl.texParameteri(gl.TEXTURE_2D, key, gl.NEAREST)
-    return tex
-  }
   function upload(unit, data, w, h, format, type, y = 0) {
     gl.activeTexture(gl.TEXTURE0 + unit)
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, w, h, format, type, data)
   }
-  texture(0, gl.R32F, 256, 16)
+  texture(gl, 0, gl.R32F, 256, 16)
   upload(0, samples, 256, 16, gl.RED, gl.FLOAT)
-  texture(1, gl.R32F, 768, 1)
-  const fields = texture(2, gl.RG32UI, cols, rows * patterns.length)
-  texture(3, gl.RGBA8UI, 2048, 4)
-  texture(4, gl.R8UI, sheetWidth, sheetHeight)
+  texture(gl, 1, gl.R32F, 768, 1)
+  const fields = texture(gl, 2, gl.RG32UI, cols, rows * patterns.length)
+  texture(gl, 3, gl.RGBA8UI, 2048, 4)
+  texture(gl, 4, gl.R8UI, sheetWidth, sheetHeight)
   upload(4, grain, sheetWidth, sheetHeight, gl.RED_INTEGER, gl.UNSIGNED_BYTE)
-  texture(5, gl.R32F, cols, rows)
+  texture(gl, 5, gl.R32F, cols, rows)
   const target = gl.createFramebuffer()
   gl.bindFramebuffer(gl.FRAMEBUFFER, target)
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fields, 0)
@@ -109,7 +100,8 @@ function printer(gl, materials) {
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.useProgram(page.handle)
-    gl.viewport(0, 0, sheetWidth, sheetHeight)
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
+    gl.uniform1f(page.zoom, gl.drawingBufferWidth / sheetWidth)
     gl.uniform1i(page.count, active.length)
     gl.uniform1iv(page.ids, ids)
     gl.uniform1fv(
@@ -141,7 +133,7 @@ function printer(gl, materials) {
   }
 }
 
-export function mountEntropyGL(root, reduced, fail) {
+export function mountEntropyGL(root, reduced, fail, fit = false, advance = entropyScore(reduced)) {
   let materials
   return mountCollectionGL(
     root,
@@ -149,7 +141,8 @@ export function mountEntropyGL(root, reduced, fail) {
     fail,
     sheetWidth,
     sheetHeight,
-    entropyScore(reduced),
+    advance,
     (gl) => printer(gl, (materials ??= entropyMaterials())),
+    fit,
   )
 }

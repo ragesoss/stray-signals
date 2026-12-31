@@ -108,7 +108,8 @@ export function check(cases, initial, mount, scoreFor, render, tolerance) {
         for (const label of cases.keys()) {
           pick.value = label
           const { mean, percent } = compare(label)
-          if (mean > tolerance || percent > 1)
+          const [limit, area] = typeof tolerance === 'function' ? tolerance(label) : [tolerance, 1]
+          if (mean > limit || percent > area)
             throw Error('Check ' + label + ' for visible differences')
           max = Math.max(max, mean)
           status.textContent = 'Checked ' + ++n + ' of ' + cases.size

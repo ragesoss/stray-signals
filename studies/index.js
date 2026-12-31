@@ -1,4 +1,5 @@
 // The comparison room shares its pulse filter, clock and worker queue with the browser API.
+import { brushes } from './playback.js'
 import { mountSurface } from '../canvas.js'
 import { pictureFor } from '../frames.js'
 import { render, studyInfo } from './catalogue.js'
@@ -19,16 +20,20 @@ export function mountStudy(
   const workerURL = workerAddress()
   let last,
     disposed = false
-  const surface = mountSurface(
-    root,
-    name,
-    reducedMotion,
-    fail,
-    render,
-    workerURL,
-    info.width,
-    info.height,
-  )
+  const surface =
+    brushes[name]?.(root, reducedMotion, fail, true) ||
+    mountSurface(
+      root,
+      name,
+      reducedMotion,
+      fail,
+      render,
+      workerURL,
+      info.width,
+      info.height,
+      undefined,
+      true,
+    )
   const work = info.photos ? withPhotos(surface, info.photos, fail) : surface
   const { canvas } = work
   canvas.setAttribute('aria-label', name + ' after ' + info.artist)

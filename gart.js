@@ -275,7 +275,7 @@ export function renderPrint(c, name, reducedMotion) {
 }
 
 export function mountPrint(root, name, reducedMotion, fail) {
-  if (isDynamic(name)) return mountDynamic(root, name, reducedMotion, fail)
+  if (isDynamic(name)) return mountDynamic(root, name, reducedMotion, fail, 'playback', 'webgl2')
   const surface = mountSurface(
     root,
     name,

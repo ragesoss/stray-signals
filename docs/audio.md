@@ -7,6 +7,7 @@ For offline use, [download the site](https://github.com/ragesoss/stray-signals/a
 - Return to **Gallery** to pick another drawing by sight, use the title menu or step through works with the arrows. The recording keeps playing.
 - **Placard** shows the artist, algorithm, musical response, date and code. For a collection, leave Cycle on to see which prints are blending or select a print for its own placard. You can [link directly to a print](https://ragesoss.github.io/stray-signals/#study=Flow&pattern=Echoes).
 - Use the panel button on larger screens to give the drawing more room. Fullscreen shows only the drawing. Move the pointer or tap to reveal the exit button.
+- For fine lines, try **Pale Circles** or **Orb2** fullscreen. When hardware acceleration is available, these drawings and Kaleidoblot, Entropy, Flow and Fractals use [WebGL 2](../release/README.md#playback-quality). Entering fullscreen while paused redraws that same instant at the new size.
 - Open **Signals** to see what the player hears and adjust the drawing’s response.
 - Each trace shows about 3½ seconds of attacks sent to the drawing. Taller marks mean stronger gestures. Toggle a voice with its name. Dimmed rows are inputs that the current drawing ignores.
 - Each slider sets both sensitivity and strength. Try muting everything except Melody in Substrate, then add Bass. Reset restores the signal controls. Sound volume and mute are independent.
@@ -29,6 +30,8 @@ Two links below the audio controls let you try written melodies without opening 
 - **[Play an evolving tune](https://ragesoss.github.io/stray-signals/walk/?study=Entropy)** opens Far afield in Entropy. Press Play to hear the tune. Choose **Print set** to watch it rewrite the prints, then **Live blend** to see how the chords move between them. You can also load a Mode Collapse tune with **Open JSON**.
 - **[Compare 81 prints](https://ragesoss.github.io/stray-signals/walk/gallery/)** opens the silent gallery. Each column takes a different melody as the starting point for the original prints. Select a cell to see the prints for that tune’s chords.
 
+The [Kaleidoblot player](https://ragesoss.github.io/stray-signals/walk/?study=Kaleidoblot) also offers **Phrases**. The whole band can change the drawing on a repeat. For note-by-note changes, choose **Melody**.
+
 These pages use written notes. In the audio player the **Melody** control follows individual pitches detected in sound. It has no score to compare them against.
 
 ## Building the site
@@ -39,7 +42,7 @@ For development, run the [local server](usage.md#try-the-gallery) and open [audi
 | --- | --- |
 | `npm run build:site` | `dist/site/` and `dist/site.zip` with the audio player, Far afield and the melody gallery linked together |
 | `npm run build:audio` | `dist/audio-player.html` and a ZIP of that one file, without the links to the other pages |
-| `npm run build:walk` | `dist/far-afield.html` with the gallery embedded, plus `dist/entropy-gallery.html` on its own |
+| `npm run build:walk` | `dist/far-afield.html` with the gallery embedded, plus standalone galleries for Entropy, Flow and Kaleidoblot |
 
 The melody player includes Slipway. To include Sage Ross’s extended *Mode Collapse*, [prepare the performance](../walk/README.md#run-from-a-checkout) **before** building. Check the build reports both titles. The gallery always includes all nine tunes as visual parameters.
 

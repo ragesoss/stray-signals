@@ -29,7 +29,7 @@ const charts = [
   }
 })
 
-function projection({ id, from, progress, flow, harmony, force, phase }) {
+export function projection({ id, from, progress, flow, harmony, force, phase }) {
   const a = charts[(from || id) - 1],
     b = charts[id - 1]
   const between = (key) => a[key] + (b[key] - a[key]) * progress
@@ -64,7 +64,7 @@ function projection({ id, from, progress, flow, harmony, force, phase }) {
 // Write a travelling disturbance into the complex plane before looking
 // up an orbit. Conjugate points move together and every copy in Scars
 // experiences the same wave. The sharp drum front follows the broad bass.
-function ripples({ currents, id, from, progress }, stretch) {
+export function ripples({ currents, id, from, progress }, stretch) {
   // Ornaments crops the origin away. Strike closer to its first visible band.
   const crown = id === 2 ? progress : from === 2 ? 1 - progress : 0
   const origin = 0.04 + crown * 0.57
@@ -83,8 +83,16 @@ function ripples({ currents, id, from, progress }, stretch) {
   for (let i = 0; i < stretch.length; i++) stretch[i] = 1 + 0.05 * tanh(stretch[i] * 20)
 }
 
+export function fractalScore(reduced) {
+  const advance = collectionScore(patterns, [1, 2, 3], reduced)
+  return (picture) => {
+    const pattern = patternChoice(picture.values?.pattern, patterns)
+    return advance({ ...picture, values: { ...picture.values, pattern } })
+  }
+}
+
 function paint(ctx, reduced = false) {
-  const score = collectionScore(patterns, [1, 2, 3], reduced)
+  const score = fractalScore(reduced)
   const width = ctx.canvas?.width ?? size,
     height = ctx.canvas?.height ?? size
   const image = ctx.createImageData(width, height)
@@ -94,9 +102,13 @@ function paint(ctx, reduced = false) {
   const stretch = new Float32Array(4096)
   let last
   return (picture, details) => {
-    const pattern = patternChoice(picture.values?.pattern, patterns)
-    const state = score({ ...picture, values: { ...picture.values, pattern } })
-    const title = pairLabel(patterns[state.from - 1], patterns[state.id - 1], state.progress, details)
+    const state = score(picture)
+    const title = pairLabel(
+      patterns[state.from - 1],
+      patterns[state.id - 1],
+      state.progress,
+      details,
+    )
     if (
       !picture.reset &&
       last?.id === state.id &&

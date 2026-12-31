@@ -1,10 +1,9 @@
 // Experiments in the original drawing algorithms, before rasterization.
 // See the artist links, pinned sources and notices in README.md.
 import { mix, packed } from '../ink.js'
-import { kaleidoblot } from '../studies/kaleidoblot/index.js'
-import { entropyScore, renderEntropy, sheetWidth, sheetHeight } from '../entropy.js'
-import { harmony } from './prints.js'
-import { flowScore, renderFlow, flowWidth, flowHeight } from '../flow.js'
+import { layersOf } from '../patterns.js'
+import { harmony, flowHarmony } from './prints.js'
+import { papers, printStill } from './paper.js'
 import { harmonium, side } from '../harmonium.js'
 
 const { PI, sin, cos, min, abs, sqrt, atan2 } = Math
@@ -12,30 +11,9 @@ const tau = 2 * PI
 const lerp = (a, b, u) => a + (b - a) * u
 export const sizes = {
   Kaleidoblot: [768, 576],
-  Entropy: [sheetWidth, sheetHeight],
-  Flow: [flowWidth, flowHeight],
+  Entropy: [papers.Entropy.width, papers.Entropy.height],
+  Flow: [papers.Flow.width, papers.Flow.height],
   Harmonium: [side, side],
-}
-
-// A hinge, the circle, the two nets in the ink, and the origin. A fractional
-// order no longer closes up symmetrically on the opposite side of the page.
-function mirrors([a, b, c, d]) {
-  const colour = c.weight * d.weight
-  return {
-    angle: PI / (16 - a.weight * (10 + 2.7 * a.pitch)),
-    centre: lerp(0.5 / sqrt(0.25 - sin(PI / 16) ** 2), 1.35 + 0.27 * b.x, b.weight),
-    offset: 0.23 * b.weight * sin(b.tilt),
-    zoom: 1 - 0.24 * b.weight * b.reach,
-    tilt: 0.22 * a.tilt,
-    twist: (2 + 2.5 * sin(d.tilt)) * d.weight ** 2,
-    colour,
-    balance: 0.5 + 0.5 * sin(c.tilt + d.pitch),
-    dx: d.weight * 0.42 * d.x,
-    dy: d.weight * 0.36 * d.y,
-    harmonic: 3 + 2.6 * c.weight * sin(c.tilt),
-    curl: 1.45 * c.weight * c.curl,
-    weft: c.weight * (c.pitch + c.reach),
-  }
 }
 
 const cool = ['#031720', '#114f58', '#26aeae', '#fee8bd'].map(packed)
@@ -133,67 +111,80 @@ export function reviser(at) {
 // Isolate one or more plates at rest. Only revisions to the melody can
 // move them. Paint at native resolution so a saved sheet keeps the grain.
 const gutter = 14
-function layout(n) {
+function layout(name, n) {
+  const { width, height } = papers[name]
   const cols = Math.ceil(Math.sqrt(n)),
     rows = Math.ceil(n / cols)
-  return { cols, rows, w: sheetWidth + gutter, h: sheetHeight + gutter }
+  return { cols, rows, w: width + gutter, h: height + gutter }
 }
 export function dimensions({ name, plates }) {
-  if (!plates?.length || name !== 'Entropy') return sizes[name]
-  const { cols, rows, w, h } = layout(plates.length)
+  if (!plates?.length || !papers[name]) return sizes[name]
+  const { cols, rows, w, h } = layout(name, plates.length)
   return [cols * w - gutter, rows * h - gutter]
 }
-function proofs(ctx, at, plates) {
-  const { cols, w, h } = layout(plates.length)
-  const stills = plates.map((pattern, i) => {
-    const state = entropyScore(true)({ t: 0, reset: true, pulses: [], values: { pattern } })
-    const row = Math.floor(i / cols)
-    const margin = (Math.max(0, cols * (row + 1) - plates.length) * w) / 2
-    return { state, x: margin + (i % cols) * w, y: row * h }
-  })
-  const paint = renderEntropy()
-  const image = ctx.createImageData(sheetWidth, sheetHeight)
-  const pixels = new Uint32Array(image.data.buffer)
+function proofs(ctx, name, at, plates, phrases) {
+  const { cols, w, h } = layout(name, plates.length)
+  const print = printStill(name, ctx)
   let previous
   return (frame) => {
     const rules = at(frame.t)
     if (!frame.reset && rules === previous) return
     previous = rules
-    for (const { state, x, y } of stills) {
-      state.variation = rules
-      paint(state, pixels, true)
-      ctx.putImageData(image, x, y)
-    }
+    plates.forEach((pattern, i) => {
+      const row = Math.floor(i / cols)
+      const margin = (Math.max(0, cols * (row + 1) - plates.length) * w) / 2
+      ctx.putImageData(print(pattern, rules, phrases), margin + (i % cols) * w, row * h)
+    })
   }
 }
 
-export function drawing(ctx, name, at, reduced = false, chart, plates) {
-  if (name === 'Harmonium') return harmonium(ctx, reduced, reviser(at))
-  if (name === 'Entropy' && plates?.length) return proofs(ctx, at, plates)
-  const kaleido = name === 'Kaleidoblot',
-    entropy = name === 'Entropy'
-  const pattern = kaleido ? 'p3' : 'Prominence'
-  const score = !kaleido && (entropy ? harmony(chart, reduced) : flowScore(reduced))
-  const paint = kaleido ? kaleidoblot(ctx, reduced) : (entropy ? renderEntropy : renderFlow)()
-  const image = !kaleido && ctx.createImageData(...sizes[name])
-  const pixels = image && new Uint32Array(image.data.buffer)
+export function printScore(name, at, reduced, chart, mode, phrases) {
+  const eddies = name === 'Flow' && (!chart || mode === 'eddies')
+  const paper = papers[name]
+  const score = eddies
+    ? paper.score(reduced)
+    : name === 'Flow'
+      ? flowHarmony(chart, reduced, mode)
+      : harmony(chart, reduced, name, mode)
   let previous, rule
   return (frame) => {
     const rules = at(frame.t)
-    if (previous !== rules) {
-      previous = rules
-      rule = rules && !entropy && (kaleido ? mirrors : streams)(rules)
+    const state = score(
+      eddies ? { ...frame, values: { pattern: 'Prominence', drift: 0.36 } } : frame,
+    )
+    if (eddies) {
+      if (previous !== rules) {
+        previous = rules
+        rule = rules && streams(rules)
+      }
+      state.field = rule
+    } else {
+      state.variation = rules
+      if (name === 'Kaleidoblot') state.phrases = phrases || !chart
     }
-    const picture = { ...frame, values: { pattern, drift: 0.36 } }
-    if (kaleido) {
-      paint({ ...picture, mirrors: rule })
-      return
-    }
-    const state = score(picture)
-    if (entropy) state.variation = rules
-    else state.field = rule
+    return state
+  }
+}
+
+export function drawing(ctx, name, at, reduced = false, chart, plates, mode, phrases) {
+  if (name === 'Harmonium') {
+    const scale = (ctx.canvas?.width ?? side) / side
+    if (scale !== 1) ctx.scale(scale, scale)
+    return harmonium(ctx, reduced, reviser(at))
+  }
+  if (plates?.length) return proofs(ctx, name, at, plates, phrases)
+  const paper = papers[name]
+  const advance = printScore(name, at, reduced, chart, mode, phrases)
+  const [w, h] = sizes[name]
+  const width = ctx.canvas?.width ?? w,
+    height = ctx.canvas?.height ?? h
+  const paint = paper.paint(width, height)
+  const image = ctx.createImageData(width, height)
+  const pixels = new Uint32Array(image.data.buffer)
+  return (frame) => {
+    const state = advance(frame)
     paint(state, pixels, reduced)
     ctx.putImageData(image, 0, 0)
-    if (entropy) return state.layers
+    return layersOf(state)
   }
 }

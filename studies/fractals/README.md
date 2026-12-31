@@ -28,4 +28,6 @@ Use the [shared pattern controls](../../patterns.js) to hold a print, pass a lis
 
 [orbit.js](orbit.js) calculates the upper half of the parameter plane once and uses reflection for the other half. The shaders divide the count by 600 and give everything beyond 540 the interior colour. We stop there, and store identical exterior colours from 120 through 540 together. Additional samples resolve the two narrow tips. The 720 × 720 canvas filters groups of orbits at the local magnification. Compared with the 3840 × 3840 prints and their 4 × 4 sampling, fine branches soften and some very small satellites merge near the pole.
 
+[WebGL 2 playback](gl.js) shares the projection, travelling disturbances and changing inks. It evaluates four orbits per display pixel directly, so a larger view can resolve smaller branches. The Canvas fallback retains the precomputed parameter plane. Expect small changes at the finest edges.
+
 No build step is needed. Run `node studies/fractals/index.test.js` from the repository root with Node 22. The tests check the orbit against the original loop, exact pair endpoints, the five voices, tempo, rests, batched frames, reset and reduced motion. We compared the three quiet views with the linked prints and checked active frames in muted Chromium on a phone-sized viewport. We also rendered a quiet frame in an OffscreenCanvas worker.

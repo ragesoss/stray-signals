@@ -1,8 +1,8 @@
 // After Akshay Nair's Entropy, p1–p10 (MIT, see upstream/entropy/LICENSE).
 // The score is in seconds and beats. It has no dependency on the paint rate.
-import { collectionScore, paintCollection } from './patterns.js'
+import { layersOf, paintCollection } from './patterns.js'
 import { recut } from './entropy-prints.js'
-import { chordScore } from './chords.js'
+import { chordCollection } from './chords.js'
 import { packed, mix } from './ink.js'
 
 const { sin, cos, PI, sqrt, abs, min, max, floor, atan2, exp } = Math
@@ -28,30 +28,12 @@ export const patterns = Object.freeze([
 const cycle = [7, 3, 9, 6, 4, 8, 10, 2, 5, 1]
 export const rotation = Object.freeze(cycle.map((id) => patterns[id - 1]))
 
-// Score the exact instants of host changes even when the worker can only
-// paint the last one. Earlier frames need notes and controls, not the
-// melody variation, which has already been accumulated on the host.
-export function combineEntropy(pending, frame) {
-  if (!pending || frame.reset) return frame
-  const { before = [], variation, ...boundary } = pending
-  return { ...frame, before: [...before, boundary] }
-}
-
 export function entropyScore(reduced = false) {
-  const advance = collectionScore(patterns, cycle, reduced)
-  const follow = chordScore(patterns)
+  const advance = chordCollection(patterns, cycle, reduced)
   const melody = melodyScore()
   return function score(frame) {
     if (frame.before) for (const boundary of frame.before) score(boundary)
-    const layers = follow(frame, reduced)
-    // Pin the ordinary playlist while the chord map owns the selection.
-    const state = advance(
-      layers ? { ...frame, values: { ...frame.values, pattern: patterns[0] } } : frame,
-    )
-    if (layers) {
-      state.layers = layers
-      state.id = layers.reduce((a, b) => (a.weight >= b.weight ? a : b)).id
-    }
+    const state = advance(frame)
     // Apply response after limiting. Even a dense passage can be played
     // very quietly, or turned up in the middle of a sustained gesture.
     const response = frame.values?.response ?? 1
@@ -728,20 +710,10 @@ export function entropyMaterials() {
       cutPrint = previous && recut(previous, cycle)
     }
     const bow = bowField(bends, state.bows)
-    const layers =
-      state.layers ??
-      (state.from
-        ? [
-            { id: state.from, weight: 1 - state.progress },
-            { id: state.id, weight: state.progress },
-          ]
-        : [{ id: state.id, weight: 1 }])
-    const active = layers
-      .filter((l) => l.weight > 0)
-      .map(({ id, weight }) => {
-        const cut = cutPrint?.(id, colors[id])
-        return { id, weight, alpha: Math.round(weight * 256), ink: ink(id, cut?.palette), cut }
-      })
+    const active = layersOf(state).map(({ id, weight }) => {
+      const cut = cutPrint?.(id, colors[id])
+      return { id, weight, alpha: Math.round(weight * 256), ink: ink(id, cut?.palette), cut }
+    })
     if (details && active.length > 1)
       details.blend = active.map(({ id, weight }) => ({ pattern: patterns[id - 1], weight }))
     const pattern = patterns[(state.progress < 0.5 ? state.from : state.id) - 1]

@@ -11,6 +11,8 @@ import '../soundings/test.js'
 import '../placards.test.js'
 import '../studies/test.js'
 import { test } from 'node:test'
+import { fitPrint, mountCollectionGL } from '../collection-gl.js'
+import { paperSize } from '../canvas.js'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { studies, studyInfo, pictureFor, mountStudy } from '../stray-signals.js'
@@ -117,7 +119,10 @@ test('the release has a rights record for every study', async () => {
       for (const [i, photo] of photos.entries()) {
         const file = String(i).padStart(2, '0') + '-' + photo + '.webp'
         assert.equal(record.assets[i], 'studies/autumn-leaves/photos/' + file)
-        assert.equal(credit.photographs.sources[i], 'https://www.flickr.com/photos/ragesoss/' + photo)
+        assert.equal(
+          credit.photographs.sources[i],
+          'https://www.flickr.com/photos/ragesoss/' + photo,
+        )
         assert.ok(notice.includes(file + '  ' + credit.photographs.sources[i]))
       }
       continue
@@ -387,12 +392,23 @@ function withCanvas(t) {
       const canvas = { style: {}, dataset: {}, remove() {} }
       const context = {
         canvas,
-        // Constraints draws pen strokes directly onto the canvas.
+        // The vector studies draw directly onto the canvas.
+        scale(x, y) {
+          canvas.drawingScale = [x, y]
+        },
+        arc() {},
+        rect() {},
+        strokeRect() {},
+        fill() {
+          canvas.fills = (canvas.fills || 0) + 1
+        },
         fillRect() {},
         save() {},
         restore() {},
         translate() {},
-        drawImage() {},
+        drawImage(sheet, ...rect) {
+          if (sheet.fills) (canvas.stamps ??= []).push(rect)
+        },
         beginPath() {},
         moveTo() {},
         lineTo() {},
@@ -521,9 +537,98 @@ test('Canvas playback retains every pixel at the opening, during a morph and on 
   }
 })
 
-for (const [name, from] of [
+test('display size contains the whole print, respects device pixels and caps at 4K', () => {
+  assert.deepEqual(fitPrint(960, 720, 2560, 1440), [1920, 1440])
+  assert.deepEqual(fitPrint(1152, 648, 1280, 720, 2), [2560, 1440])
+  assert.deepEqual(fitPrint(1152, 648, 5120, 2880, 2), [3840, 2160])
+  assert.deepEqual(fitPrint(800, 800, 0, 0), [800, 800])
+  assert.deepEqual(fitPrint(1024, 1024, 1600, 900, 1.5), [1350, 1350])
+  assert.deepEqual(fitPrint(720, 720, 960, 1280, 3), [2160, 2160])
+})
+
+test('resizing and restoring a paused print reuse its state without replaying any pulses', (t) => {
+  const root = withCanvas(t)
+  root.clientWidth = 1920
+  root.clientHeight = 1080
+  const canvas = document.createElement('canvas')
+  const events = new Map()
+  let paints = 0,
+    advances = 0,
+    starts = 0
+  const state = { id: 1, reset: true }
+  const gl = {
+    NO_ERROR: 0,
+    getError: () => 0,
+    isContextLost: () => false,
+    getExtension: () => null,
+    viewport() {},
+  }
+  canvas.addEventListener = (name, cb) => events.set(name, cb)
+  canvas.removeEventListener = (name) => events.delete(name)
+  canvas.getContext = () => gl
+  t.mock.method(document, 'createElement', () => canvas)
+  const work = mountCollectionGL(
+    root,
+    false,
+    assert.fail,
+    960,
+    720,
+    () => {
+      advances++
+      return state
+    },
+    () => {
+      starts++
+      return (snapshot) => {
+        assert.equal(snapshot, state)
+        paints++
+        return 'p3'
+      }
+    },
+    true,
+  )
+  work.draw({ reset: true })
+  assert.deepEqual([canvas.width, canvas.height], [1440, 1080])
+  root.clientHeight = 1440
+  work.resize()
+  work.resize()
+  assert.deepEqual([canvas.width, canvas.height], [1920, 1440])
+  assert.equal(paints, 2)
+  events.get('webglcontextlost')({ preventDefault() {} })
+  assert.equal(canvas.dataset.ready, undefined)
+  events.get('webglcontextrestored')()
+  assert.equal(canvas.dataset.ready, 'true')
+  assert.deepEqual([starts, advances, paints], [2, 1, 3])
+  assert.deepEqual(work.display.blend, [{ pattern: 'p3', weight: 1 }])
+  work.dispose()
+  assert.equal(events.size, 0)
+})
+
+test('scaled vector playback keeps the original coordinates and leaves pixel studies alone', (t) => {
+  const root = withCanvas(t)
+  root.clientWidth = 2560
+  root.clientHeight = 1440
+  assert.deepEqual(paperSize(root, 'Orb2', 1024, 1024), [1024, 1024])
+  const opts = { renderer: 'canvas', reducedMotion: false, onError: assert.fail }
+  for (const name of ['Pale Circles', 'Harmonium', 'Constraints']) {
+    const full = mountStudy(root, name, opts)
+    const live = mountStudy(root, name, { ...opts, quality: 'playback' })
+    const scale = 1440 / full.canvas.width
+    assert.deepEqual([live.canvas.width, live.canvas.height], [1440, 1440])
+    assert.deepEqual(live.canvas.drawingScale, [scale, scale])
+    assert.equal(full.canvas.drawingScale, undefined)
+    full.dispose()
+    live.dispose()
+  }
+})
+
+for (const [name, from, to = 'Echoes'] of [
   ['Entropy', 'Bloom'],
   ['Flow', 'Windblown'],
+  ['Kaleidoblot', 'p2', 'p3'],
+  ['Fractals', 'Scars', 'Ornaments'],
+  ['Orb2'],
+  ['Pale Circles'],
 ]) {
   test(name + ' falls back to the same Canvas print and blend when WebGL is blocked', (t) => {
     const root = withCanvas(t)
@@ -543,7 +648,7 @@ for (const [name, from] of [
       quality: 'playback',
       reducedMotion: false,
       onError: assert.fail,
-      values: { pattern: { from, to: 'Echoes', mix: 0.25 } },
+      values: from ? { pattern: { from, to, mix: 0.25 } } : {},
     }
     const reference = mountStudy(root, name, { ...options, renderer: 'canvas' })
     const standard = mountStudy(root, name, { ...options, quality: 'full' })
@@ -553,7 +658,10 @@ for (const [name, from] of [
       const view = mountStudy(root, name, { ...options, ...mode })
       assert.equal(view.canvas.dataset.renderer, undefined)
       assert.deepEqual(view.blend, reference.blend)
-      assert.ok(view.canvas.pixels.equals(reference.canvas.pixels))
+      if (name === 'Pale Circles') {
+        assert.equal(view.canvas.stamps.length, 144)
+        assert.deepEqual(view.canvas.stamps, reference.canvas.stamps)
+      } else assert.ok(view.canvas.pixels.equals(reference.canvas.pixels))
       view.dispose()
     }
     assert.equal(attempts, 2)
@@ -752,7 +860,9 @@ test('a mounted melody remembers the last pass and resets on rewind, stop or rep
     values: { pattern: 'Bloom', drift: 0, response: 0, melodyDepth: 0 },
   }
   assert.equal(studyInfo('Entropy').supportsMelody, true)
-  assert.equal(studyInfo('Flow').supportsMelody, false)
+  assert.equal(studyInfo('Flow').supportsMelody, true)
+  assert.equal(studyInfo('Kaleidoblot').supportsMelody, true)
+  assert.equal(studyInfo('Harmonium').supportsMelody, false)
   const view = mountStudy(root, 'Entropy', { ...options, melody: { written, secondsPerBeat: 1 } })
   const original = view.canvas.pixels
   const line = view.melody
@@ -874,4 +984,133 @@ test('clock position and musical length drive a bound view independently of temp
   assert.ok(!normal.canvas.pixels.equals(direct.canvas.pixels))
   assert.deepEqual(normal.blend, live.blend)
   for (const v of [live, direct, normal]) v.dispose()
+})
+
+for (const name of ['Flow', 'Kaleidoblot'])
+  test(name + ' prints remember a melody, swap bindings and recover the original', (t) => {
+    const root = withCanvas(t)
+    const written = {
+      beats: 4,
+      notes: [
+        [0, 1, 0],
+        [1, 1, 700],
+        [2, 2, 500],
+      ],
+    }
+    const binding = {
+      beats: 6,
+      notes: [
+        [0, 3, 400],
+        [3, 3, 900],
+      ],
+    }
+    const view = mountStudy(root, name, { reducedMotion: false, onError: assert.fail })
+    const show = (pattern) => {
+      view.frame(0, [], { pattern, drift: 0 })
+      return view.canvas.pixels
+    }
+    const prints = studyInfo(name).patterns
+    for (const [i, pattern] of prints.entries()) {
+      const original = show(pattern)
+      view.setMelody({ written })
+      assert.ok(view.canvas.pixels.equals(original), pattern)
+      view.setMelody({ written, binding })
+      const variation = view.canvas.pixels
+      assert.ok(!variation.equals(original), pattern)
+      const to = prints[(i + 1) % prints.length]
+      const other = show(to)
+      assert.ok(variation.equals(show({ from: pattern, to, mix: 0 })))
+      assert.ok(other.equals(show({ from: pattern, to, mix: 1 })))
+      const halfway = show({ from: pattern, to, mix: 0.5 })
+      assert.ok(!halfway.equals(variation) && !halfway.equals(other))
+      assert.ok(variation.equals(show(pattern)))
+      view.setMelody({ written: binding, binding: written })
+      assert.ok(!variation.equals(view.canvas.pixels), pattern)
+      view.setMelody(null)
+      assert.ok(view.canvas.pixels.equals(original), pattern)
+    }
+    view.dispose()
+  })
+
+test('Flow draws the last take using note positions even when paints are skipped', (t) => {
+  const root = withCanvas(t)
+  const written = {
+    beats: 4,
+    notes: [
+      [0, 1, 0],
+      [1, 1, 300],
+      [2, 1, 400],
+      [3, 1, 700],
+    ],
+  }
+  const options = {
+    reducedMotion: false,
+    onError: assert.fail,
+    values: { pattern: 'Flōra', drift: 0 },
+    melody: { written },
+  }
+  const live = mountStudy(root, 'Flow', options)
+  const skipped = mountStudy(root, 'Flow', options)
+  const take = [
+    { t: 0, name: 'melody', pitch: 0, position: 0, length: 1 },
+    { t: 0.5, name: 'melody', pitch: 700, position: 1, length: 0.5 },
+    { t: 0.75, name: 'melody', pitch: 500, position: 1.5, length: 0.5 },
+    { t: 1.5, name: 'melody', pitch: 700, position: 3, length: 1 },
+    { t: 2, name: 'clock', position: 4 },
+  ]
+  const home = live.canvas.pixels
+  for (const p of take) live.frame(p.t, [p])
+  skipped.frame(0)
+  skipped.frame(2, take)
+  assert.deepEqual(live.melody, skipped.melody)
+  assert.ok(live.canvas.pixels.equals(skipped.canvas.pixels))
+  assert.ok(!home.equals(live.canvas.pixels))
+  live.frame(6)
+  skipped.setMelody(live.melody)
+  skipped.frame(6)
+  assert.ok(live.canvas.pixels.equals(skipped.canvas.pixels))
+  live.frame(null)
+  assert.ok(home.equals(live.canvas.pixels))
+  live.dispose()
+  skipped.dispose()
+})
+
+test('Kaleidoblot scores a chord map and a melody together, including skipped paints', (t) => {
+  const root = withCanvas(t)
+  const written = {
+    beats: 2,
+    notes: [
+      [0, 1, 0],
+      [1, 1, 400],
+    ],
+  }
+  const chords = { p3: [0, 400, 700], p2: [400, 700, 1100], p6: [700, 1100, 1400] }
+  const options = { reducedMotion: false, onError: assert.fail, values: { pattern: { chords } } }
+  const make = (melody) => mountStudy(root, 'Kaleidoblot', { ...options, melody })
+  const live = make({ written }),
+    direct = make({ written }),
+    reference = make()
+  const chord = [0, 400, 700, 1100, 1400].map((pitch) => ({ name: 'chord', t: 0, pitch }))
+  const lead = { name: 'melody', t: 0.5, pitch: 1100, length: 1, position: 1 }
+  for (const v of [direct, reference, live]) v.frame(0)
+  live.frame(0, chord)
+  live.frame(0.5, [lead])
+  live.frame(2.5)
+  for (const v of [direct, reference]) v.frame(2.5, [...chord, lead])
+  assert.deepEqual(
+    live.blend.map((layer) => layer.pattern),
+    ['p3', 'p2', 'p6'],
+  )
+  assert.deepEqual(live.blend, reference.blend)
+  assert.deepEqual(direct.melody, live.melody)
+  assert.ok(live.canvas.pixels.equals(direct.canvas.pixels))
+  assert.ok(!live.canvas.pixels.equals(reference.canvas.pixels))
+  const pattern = { chords, to: 'p5', mix: 0.25 }
+  live.frame(2.5, [], { pattern })
+  assert.deepEqual(live.blend.at(-1), { pattern: 'p5', weight: 0.25 })
+  live.frame(2.5)
+  assert.ok(live.canvas.pixels.equals(direct.canvas.pixels))
+  live.setMelody(null)
+  assert.ok(live.canvas.pixels.equals(reference.canvas.pixels))
+  for (const v of [direct, reference, live]) v.dispose()
 })

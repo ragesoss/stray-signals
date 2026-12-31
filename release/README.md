@@ -1,12 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.14.0-melody.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.14.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the nine other demos all run offline.
+The 25 study names give you 77 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
 
-**Upgrading from 0.13.0** — Update the module, worker, type declarations and `web/source/` together. [Melody input](#melody-input) lets Entropy remember a performance note by note. Keep sending the same pulses for the existing behaviour. Kaleidoblot now carries its mirrored patterns through a continuous transition. The audio adapter is unchanged.
+**Upgrading from 0.13.0** — Update the module, worker, type declarations and `web/source/` together. [Melody input](#melody-input) lets Entropy, Flow and Kaleidoblot remember a performance note by note. Kaleidoblot also accepts chord maps. Keep sending the same pulses for the existing behaviour. The audio adapter is unchanged. Hosts using [playback quality](#playback-quality) also get display-sized rendering for more studies.
 
 **Upgrading from 0.12.1** — The kit can now [listen to a recording or a microphone](#sound-input). To use this, add `web/stray-signals-audio.js` beside the module. Hosts that send their own notes can leave it out. The drawings, inputs and pattern names are unchanged.
 
@@ -46,7 +46,7 @@ For a separate offline demonstration, open `swirl-preview.html` directly from th
 
 ### Add a drawing to a page
 
-Serve `web/stray-signals.js` and `web/stray-signals-worker.js` from the same build, side by side on the page’s origin. Keep their notices. The library uses native browser modules and Canvas 2D. Entropy and Flow can use WebGL 2. The photographic study requires WebGL 2 and `createImageBitmap`. TypeScript users can copy `web/stray-signals.d.ts` alongside the scripts. Serve `web/source/` as well for links to the [adaptation code](#code-credits).
+Serve `web/stray-signals.js` and `web/stray-signals-worker.js` from the same build, side by side on the page’s origin. Keep their notices. The library uses native browser modules and Canvas 2D. Six studies offer optional [WebGL 2 playback](#playback-quality). The photographic study requires WebGL 2 and `createImageBitmap`. TypeScript users can copy `web/stray-signals.d.ts` alongside the scripts. Serve `web/source/` as well for links to the [adaptation code](#code-credits).
 
 Here is a minimal page to put beside the two scripts. It sends one bass attack, then advances time through the rest.
 
@@ -90,7 +90,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 | [Licium](#licium) | all five voices and clock | `drift` adjusts the motion of the sort |
 | [Licium Waves](#licium) | all five voices and clock | `drift` adjusts wave speed. Each pulse accepts `direction` |
 | [Constraints](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (p1 through p8) |
-| [Kaleidoblot](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (p1 through p6) |
+| [Kaleidoblot](#kaleidoblot) | all five voices and clock | `drift`, `pattern` (p1 through p6 or a chord map) |
 | [Fractals](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (Candle flame, Ornaments, Scars) |
 | [Systems](#collections-and-blends) | all five voices and clock | `drift`, `pattern` (ten choices) |
 | [Pale Circles](#six-prints-from-gȧrt) | all five voices and clock | `drift` |
@@ -104,7 +104,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 
 - `view.frame(seconds, pulses = [], values = {})` draws on the host’s audible timeline. `options.values` sets defaults when mounting. Values passed to `frame` override those defaults for one frame. Send each due pulse once. Keep calling through rests. Hold the clock and skip calls to pause. Passing an earlier time starts a new run.
 - `view.frame(null)` restores the opening image and clears pending activity. Use it before a forward seek to skip the intervening passage.
-- `view.canvas` is the mounted canvas. CSS controls the size of the parent. Glider, In Passing and Soundings track resize automatically. The fixed-size studies keep their proportions.
+- `view.canvas` is the mounted canvas. CSS controls the size of the parent. Glider, In Passing, Soundings and the [WebGL playback views](#playback-quality) track resize automatically. The fixed-size studies keep their proportions.
 - [`view.blend`](#collections-and-blends) lists the patterns and weights in the most recently displayed frame.
 - `view.dispose()` removes the canvas, disconnects observers and terminates the worker. Cancel the host’s animation callback when leaving. To switch, dispose the old mount and mount the new study.
 - `options.reducedMotion` defaults to the browser preference at mount time. Pass a boolean to override it. Remount to apply a change. Setup errors throw. A rendering failure disposes the mount and calls `options.onError(error)`, which defaults to logging. When worker rendering is unavailable the studies can draw on the main thread.
@@ -128,7 +128,7 @@ view.frame(2.15, [
 
 ### Melody input
 
-A `melody` pulse is one sounding note. The optional `melody` **mount option** gives the study a repeating line to remember. Check `studyInfo(name).supportsMelody` before offering this control. Entropy is the first study to use it. Other studies ignore the option. Leaving it out preserves the original picture and pulse handling.
+A `melody` pulse is one sounding note. The optional `melody` **mount option** gives the study a repeating line to remember. Check `studyInfo(name).supportsMelody` before offering this control. Entropy, Flow and Kaleidoblot use it. Other studies ignore the option. Leaving it out preserves the original picture and pulse handling.
 
 ```js
 // One lead note at each onset. Times and lengths here are in beats.
@@ -154,27 +154,37 @@ const take = view.melody.played
 - **Switching**. `view.melody` gives a read-only snapshot of `written`, `binding` and `played`, or `null` when disconnected. `view.setMelody({ written, binding: take, secondsPerBeat: 0.5 })` replaces the input, even while paused. `view.setMelody(null)` disconnects it. Pass the snapshot to another mount to start from the remembered notes. Supply tempo separately when using the timestamp fallback.
 - **Replay**. A stop or rewind restores the configured starting line. For the same performance, call `view.frame(null)`, send the same initial frame and replay the due events with their original times. The memory updates before rendering, so a missed paint loses no note. A snapshot alone does not contain the short-lived motion of earlier pulses.
 
-Entropy changes the geometry and inks of each print as the remembered melody departs from its binding. Each change settles over 2.8 seconds. The pattern or chord map still chooses and mixes the prints. Reduced motion draws the initial binding and keeps tracking the notes without animating those changes.
+Entropy changes the geometry and inks of each print as the remembered melody departs from its binding. The pattern or chord map still chooses and mixes the prints. In Flow, the same melody changes where particles begin, their currents and the colours of the paper and ink. In Kaleidoblot it repositions the mirrors and changes what they reflect. All three studies let a change settle over 2.8 seconds. Reduced motion draws the initial binding and keeps tracking the notes without animating those changes.
 
 ### Playback quality
 
-For a single live view, pass `{ quality: 'playback' }` to `mountStudy`. Entropy and Flow first try WebGL 2. Their Canvas fallback can draw independent frames in parallel. Both modes keep every stroke and the same resolution. Flow draws at 1152 × 648, Entropy at 960 × 720 and Reflections at 800 × 800.
+Pass `{ quality: 'playback' }` to `mountStudy` for a live drawing. The audio player and the example use this setting. The API default, `quality: 'full'`, keeps the original print sizes and uses at most one drawing worker per view. Soundings also uses a worker to generate terrain.
 
-The default `'full'` mode uses at most one drawing worker per view. Soundings also uses a worker to generate terrain. Prefer the default for galleries and low-power devices. With Canvas playback enabled and at least four logical processors reported, the library starts workers as needed, up to two on smaller machines and four on machines reporting eight or more. Other drawings, reduced motion and browsers without the required worker support keep the default behaviour.
+| Study | Playback |
+| --- | --- |
+| Kaleidoblot, Entropy, Flow, Fractals, Pale Circles, Orb2 | Prefer WebGL 2. Fit the drawing inside its container in device pixels, from the original size up to a 3840 × 2160 frame. Preserve the aspect ratio and repaint the same instant when the container changes size. |
+| Harmonium, Overtone, Licium, Licium Waves, Rects Over, Constraints and the Canvas version of Pale Circles | Draw vector paths at the screen’s shorter dimension in device pixels, up to 2160 pixels. Allocate once when mounting so accumulated strokes survive a switch to fullscreen. |
+| Canvas versions of Kaleidoblot, Entropy and Flow | Keep the original resolution. On browsers with the necessary worker support and at least four logical processors, spread independent frames over up to two workers, or four with eight or more processors. Reduced motion uses one painter. |
+
+For example, a 2560 × 1440 fullscreen view gives Flow 2560 × 1440 pixels, Kaleidoblot 1920 × 1440 and Orb2 1440 × 1440. A window resize or a change of renderer does not change the musical controls. For reproducible pixel comparisons, use the same renderer and size.
+
+Pass `renderer: 'canvas'` or `renderer: 'webgl2'` to override the first row’s renderer choice. With `quality: 'full'` the WebGL 2 override uses the original print size. When WebGL 2 is unavailable, the browser reports a major performance caveat or shader setup fails, the mount uses the selected Canvas quality. Check `view.canvas.dataset.renderer === 'webgl2'` for the active path. Autumn leaves composite has its own WebGL 2 requirement.
 
 The musical clock advances once per input frame. Each worker gets a complete snapshot including any waves still in motion. The canvas shows at most one finished frame per refresh. If painting falls behind, intermediate pictures can be dropped and notes still reach the next snapshot. This can cost an extra display interval of latency and more CPU and memory. Hosts should skip painting hidden layers.
 
+### Kaleidoblot renderer
+
+WebGL 2 draws the active inks into separate layers and folds them together at each display pixel. Canvas and WebGL share the mirror shapes, chord weights, palette changes and melody memory. Open `kaleidoblot-check.html` to compare the six prints, fifteen pairs and a six-way blend. Expect fine differences in p6 where the orbit’s escape time is sensitive to floating-point precision.
+
 ### Entropy renderer
 
-Use `mountStudy(element, 'Entropy', { quality: 'playback' })` for automatic WebGL 2 selection. The default `quality: 'full'` keeps Canvas. To override the choice, pass `renderer: 'canvas'` or `renderer: 'webgl2'` at mount time. This option affects Entropy and Flow. If WebGL 2 is unavailable, the browser reports a major performance caveat or shader setup fails, the mount uses the selected Canvas quality. Check `view.canvas.dataset.renderer === 'webgl2'` for the active path.
-
-Both paths use the same 960 × 720 sheet, musical clock, ten prints, blends and controls. WebGL draws directly to the mounted canvas on the host thread. The first shader evaluates a grid of contour coordinates for each active layer. The second interpolates the coordinates and applies the melody bends, palette, washes and grain at every pixel. Small rounding differences are visible at some sharp edges. Open `entropy.html` to see the selected renderer and use the link above the drawing to switch. Open `entropy-check.html` to slide between the two renderings of a frozen phrase or check all 56 combinations.
+Both paths share a 960 × 720 coordinate system, musical clock, ten prints, blends and controls. WebGL draws directly to the mounted canvas on the host thread. The first shader evaluates a grid of contour coordinates for each active layer. The second interpolates the coordinates and applies the melody bends, palette, washes and grain at every pixel. Small rounding differences are visible at some sharp edges. Open `entropy.html` to see the selected renderer and use the link above the drawing to switch. Open `entropy-check.html` to slide between the two renderings of a frozen phrase or check all 56 combinations.
 
 ### Flow renderer
 
 Use `mountStudy(element, 'Flow', { quality: 'playback' })` to prefer WebGL 2. The renderer options and fallback are the same as for Entropy. The default `quality: 'full'` keeps Canvas.
 
-Both paths use 48 segments per strand at 1152 × 648. WebGL 2 integrates the trajectories on the GPU, including during a morph. It prepares upcoming fields and ribbon collisions in small batches over the first few seconds. A jump to an unprepared print can take longer. Floating-point integration and blending can shift individual edges and the colour of overlapping strokes slightly.
+Both paths use 48 segments per strand in a 1152 × 648 coordinate system. WebGL 2 integrates the trajectories on the GPU, including during a morph. It prepares upcoming fields and ribbon collisions in small batches over the first few seconds. A jump to an unprepared print can take longer. Floating-point integration and blending can shift individual edges and the colour of overlapping strokes slightly.
 
 Open `flow-check.html` to slide between the two renderings, or check all eight prints and the 28 pairwise midpoints.
 
@@ -231,7 +241,7 @@ Both inputs share these methods.
 - `levels` sets the sensitivity and strength of each voice from 0 to 2, for example `{ bass: 0.6, drum: 0 }`. The default is 1. Use `clock: 0` to withhold beats.
 - `dispose()` releases everything. Create a new adapter to listen again.
 
-The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.13.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
+The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.14.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
 
 ## Six prints from Gȧrt
 
@@ -462,6 +472,10 @@ view.frame(4) // Let the last lines finish.
 
 ### Flow
 
+With [melody input](#melody-input), the eight prints respond to the remembered tune in different ways. In Spiral the launches divide into interleaved arms. In Windblown the sun and the tide move. In Flōra the petals and the lower field of vines respond together. Send the same `melody` object you would give Entropy. For example, use `mountStudy(element, 'Flow', { melody: { written, binding }, values: { pattern: 'Spiral' } })` and send the performed notes with beat positions and lengths.
+
+The host still selects one pattern, a playlist or a pair. To follow a chord chart, pass `{ from, to, mix }` as the pattern and move from one chord’s print to the next. Flow revises each field before mixing the two. The immediate bass, melody, pluck and drum gestures continue over those paths.
+
 [Steer a silent morph](http://127.0.0.1:8000/web/example.html?study=Flow&blend&renderer=webgl2) or pick a name in the example’s Pattern menu. The eight names are Turbulence, Journey, Prominence, Spill, Spiral, Windblown, Echoes and Flōra. Use `studyInfo('Flow').patterns` to build the menu and `.rotation` for the default order. Flow and Entropy each have their own Echoes.
 
 ```js
@@ -516,7 +530,7 @@ view.frame(2, [{ name: 'melody', pitch: 700 }], { pattern, drift: 0.5 })
 
 #### Chords as print choices
 
-Assign two or more distinct pitch classes to each print you want to use. The first entry is the starting print. The app chooses the reference pitch and which notes to send. Here C is zero cents.
+Entropy and [Kaleidoblot](#kaleidoblot) share this option. Assign two or more distinct pitch classes to each print you want to use. The first entry is the starting print. The app chooses the reference pitch and which notes to send. Here C is zero cents.
 
 ```js
 const chords = {
@@ -537,7 +551,7 @@ view.frame(4, [{ name: 'pluck', pitch: 1400, amount: 0.6, duration: 1 }])
 - Send one `chord` pulse per tone with the same onset time. Each new group replaces the previous held pitches. To map bare fifths, try `{ Bloom: [0, 700], Echoes: [700, 1400] }`.
 - Pitched `bass`, `melody` and `pluck` notes join for their duration in seconds, with a minimum of 0.38 and a default of 1.1. Drums and unpitched attacks still move the lines. Rests hold the last matched shape as temporary tones release.
 - Matching rounds to the nearest semitone modulo an octave. The strongest doubling counts once. Each pitch favours the most complete chords containing it. A tie shares its pull in proportion to the quietest sounding member of each chord. With equal strengths, adding B to C major gives Bloom and Mitosis half each. D brings in Echoes.
-- Changes ease over 1.8 seconds and can overlap. The contour levels combine before the ink is sampled. Reduced motion holds the first mapped print. Larger chords can cost more to draw because every contributing field is evaluated.
+- Changes ease over 1.8 seconds and can overlap. Entropy combines contour levels before sampling the ink. Kaleidoblot combines the mirrors before folding. Reduced motion holds the first mapped print. Larger chords can cost more to draw because every contributing field is evaluated.
 
 To resolve on a particular harmony, keep the same chord map and supply `to` and `mix` together. The host chooses when and how far to move. This example reaches Bloom midway through a tonic chord and stays there until the last quarter. Pass every pulse as usual. The other prints keep following the music while Bloom is visible.
 
@@ -548,7 +562,31 @@ const mix = x * x * (3 - 2 * x)
 view.frame(t, pulses, { pattern: { chords, to: 'Bloom', mix } })
 ```
 
-At 0 the entire live blend is visible. At 1 the named print receives all the weight, with its full response to the notes. An intermediate value such as 0.6 leaves 40% of the blend. The target can be any Entropy print.
+At 0 the entire live blend is visible. At 1 the named print receives all the weight, with its full response to the notes. An intermediate value such as 0.6 leaves 40% of the blend. The target can be any print in the selected study.
+
+### Kaleidoblot
+
+Pass one of `p1` through `p6`, a playlist, a pair or a [chord map](#chords-as-print-choices). The default rotation visits p3, p2, p6, p1, p4 and p5. Each ink keeps its own musical gestures. All contributing prints share one changing wedge and inversion circle. `view.blend` reports their weights.
+
+With [melody input](#melody-input), the performed line moves the hinge, bends the mirrors around a shifting pole and rewrites the ink inside each wedge. These changes happen before the chord blend. This example gives the four chords of *Mode Collapse* their own prints and lets pitches outside the chart reach the other two.
+
+```js
+const chords = {
+  p3: [900, 0, 400],        // Am
+  p2: [400, 800, 1100],     // E
+  p6: [200, 500, 900],      // Dm
+  p1: [400, 800, 1100, 200], // E7
+  p4: [1000, 300, 700],
+  p5: [100, 600],
+}
+const view = mountStudy(element, 'Kaleidoblot', {
+  melody: { written, binding },
+  quality: 'playback',
+  values: { pattern: { chords }, drift: 0.36 },
+})
+```
+
+Send one chord pulse per tone at the same time. To give E7 its own opening without sharing pitches with E, put p1 first in that chord’s map and leave out p2. You can still lean toward p2 by sending `to` and `mix`. A host can keep a static map instead and let shared pitches divide their votes.
 
 ## Migrating from 0.1.0
 

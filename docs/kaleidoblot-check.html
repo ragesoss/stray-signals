@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaleidoblot · Compare renderers</title>
+<link rel="stylesheet" href="renderer-check.css">
+<header>
+  <h1>Kaleidoblot</h1>
+  <a href="../example.html?study=Kaleidoblot&blend&renderer=webgl2">Play the WebGL 2 study ↗</a>
+</header>
+<p>Drag the divider to compare two readings of the same phrase, frozen on a melody note.</p>
+<section>
+  <select id="pick" aria-label="Print or blend"></select>
+  <small>960 × 720 · 2.30 seconds</small>
+</section>
+<figure><canvas id="cpu" width="960" height="720"></canvas><div id="gpu"></div></figure>
+<section>Canvas <input id="split" type="range" aria-label="Canvas share" value="50"> WebGL 2</section>
+<output id="result"></output>
+<footer>
+  <a href="https://ediblemonad.dev/creative-coding/kaleidoblot">After Akshay Nair ↗</a>
+  <button id="run">Check all 22 cases</button>
+</footer>
+<p id="status" role="status">Six prints, all 15 pairs at their midpoints and one blend with all six inks. Look for small differences along the fractal boundary in p6.</p>
+<script type="module">
+  import { mountKaleidoblotGL } from '../studies/kaleidoblot/gl.js'
+  import { kaleidoblotScore, renderKaleidoblot, studies } from '../studies/kaleidoblot/index.js'
+
+  import { check } from './renderer-check.js'
+
+  const [{ patterns }] = studies
+  const cases = new Map(patterns.map(name => [name, name]))
+  for (const [i, from] of patterns.entries())
+    for (const to of patterns.slice(i + 1))
+      cases.set(from + ' × ' + to, { from, to, mix: .5 })
+  cases.set('All six', { chords: Object.fromEntries(patterns.map(name => [name,[0,700]])) })
+  // Single-precision escape times change a few grains near the boundary.
+  // Keep tighter limits on every mixture that does not contain p6.
+  const limits = label => label.includes('p6') || label === 'All six' ? [3.5, 15] : [1.25, 1]
+  check(cases, 'p3', mountKaleidoblotGL, kaleidoblotScore, renderKaleidoblot, limits)
+</script>
+</html>

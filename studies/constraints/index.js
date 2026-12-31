@@ -197,8 +197,8 @@ function step(b, from, to, mix, r) {
 // Keep a bank of early forks in each print. An occasional new shoot can
 // retrace one of them even after a long passage has taken the pen elsewhere.
 const banks = new Map()
-function bank(mode) {
-  if (banks.has(mode)) return banks.get(mode)
+function bank(mode, pixels) {
+  if (banks.get(mode)?.pixels === pixels) return banks.get(mode)
   const rand = random([0, 54, 43, 1, 30, 122, 133, 96, 225][mode])
   const points = [{ x: 0, y: mode === 8 ? -0.24 : 0, a: -PI / 3 }]
   const tips = []
@@ -222,8 +222,9 @@ function bank(mode) {
   }
   // Cache the oldest layer of the print. Keep the paths in the middle of
   // their lives, where Nair's triangular opacity profile puts the most ink.
-  const plate = new OffscreenCanvas(size / 2, size / 2)
+  const plate = new OffscreenCanvas(pixels, pixels)
   const ctx = plate.getContext('2d', { willReadFrequently: true })
+  if (pixels !== size / 2) ctx.scale((2 * pixels) / size, (2 * pixels) / size)
   ctx.translate(size / 4, size / 4)
   const colours = inks[mode].map((ink) => css(ink, ink, 0))
   ctx.globalAlpha = [0.0, 0.45, 0.8, 0.68, 0.84, 0.7, 0.49, 0.84, 0.48][mode]
@@ -240,7 +241,7 @@ function bank(mode) {
     for (let j = k + 2; j < p.length - k; j += 2) ctx.lineTo(p[j], p[j + 1])
     ctx.stroke()
   }
-  const result = { points, plate }
+  const result = { points, plate, pixels }
   banks.set(mode, result)
   return result
 }
@@ -249,7 +250,7 @@ const size = 1152
 const liveLimit = 220
 const voiceLimit = 195
 const period = 22
-function garden(mode) {
+function garden(mode, pixels) {
   let serial = 0,
     tilt = 0,
     onset = 0
@@ -262,7 +263,7 @@ function garden(mode) {
     tips.push({ x, y, a, path, weight, steps, speed, age: 0, n: 0, id: ++serial })
   }
   function seed(id) {
-    const { points } = bank(id)
+    const { points } = bank(id, pixels)
     const { x, y, a } = points[floor(rand() * points.length)]
     start(x, y, a)
   }
@@ -342,18 +343,18 @@ function garden(mode) {
 
 const css = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(lerp(v, b[i], t))).join(',') + ')'
 const nib = [0, 0.72, 1.03, 1.1, 1.22, 0.83, 0.55, 0.76, 0.47]
-function draw(ctx, branches, from, to, mix, fraction, tint) {
+function draw(ctx, pixels, branches, from, to, mix, fraction, tint) {
   ctx.fillStyle = css(paper[from], paper[to], mix)
   ctx.fillRect(0, 0, size, size)
   ctx.save()
   ctx.translate(size / 2, size / 2)
   if (from !== to && mix > 0) {
     ctx.globalAlpha = mix * 0.86
-    ctx.drawImage(bank(to).plate, -size / 4, -size / 4)
+    ctx.drawImage(bank(to, pixels).plate, -size / 4, -size / 4, size / 2, size / 2)
   }
   if (from === to || mix < 1) {
     ctx.globalAlpha = (from === to ? 1 : 1 - mix) * 0.86
-    ctx.drawImage(bank(from).plate, -size / 4, -size / 4)
+    ctx.drawImage(bank(from, pixels).plate, -size / 4, -size / 4, size / 2, size / 2)
   }
   ctx.lineJoin = 'round'
   const colours = inks[from].map((a) => inks[to].map((b) => css(a, b, mix)))
@@ -400,6 +401,7 @@ const voices = ['bass', 'melody', 'chord', 'pluck', 'drum']
 const order = [5, 2, 8, 3, 6, 1, 4, 7]
 const index = (name) => patterns.indexOf(name) + 1
 function paint(ctx, reduced = false) {
+  const pixels = Math.ceil((ctx.canvas?.width ?? size) / 2)
   let bed, last, position, speed, tempo, clock, energy, since, choice, current, list
   let from, to, mix, manual, transitionAt
 
@@ -446,7 +448,7 @@ function paint(ctx, reduced = false) {
       current = 0
       from = manual ? index(pattern.from) : list[0]
       to = manual ? index(pattern.to) : from
-      bed = garden(manual && pattern.mix >= 0.5 ? to : from)
+      bed = garden(manual && pattern.mix >= 0.5 ? to : from, pixels)
       speed = drift
       clock = undefined
       since = last = resetAt ?? t
@@ -480,7 +482,7 @@ function paint(ctx, reduced = false) {
     }
     advance(t)
     speed = drift
-    draw(ctx, bed.strokes(), from, to, mix, fract(position), reduced ? 0.045 * energy : 0)
+    draw(ctx, pixels, bed.strokes(), from, to, mix, fract(position), reduced ? 0.045 * energy : 0)
     return pairLabel(patterns[from - 1], patterns[to - 1], mix, details)
   }
 }
@@ -501,7 +503,8 @@ export const studies = [
     width: size,
     height: size,
     paint,
-    patterns, rotation: order.map(i => patterns[i - 1]),
+    patterns,
+    rotation: order.map((i) => patterns[i - 1]),
     patternPlacards,
   },
 ]

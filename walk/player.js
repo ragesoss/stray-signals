@@ -4,16 +4,18 @@ import { readWalk, readTune, scoreOf, performanceOf } from './score.js'
 import { transport } from './audio.js'
 import { restore } from './listen.js'
 import { planFor } from './memory.js'
-import { prints } from './prints.js'
+import { prints, outside } from './prints.js'
+import { papers } from './paper.js'
+import rows from './gallery/pairs.js'
 import { mount } from './view.js'
 
 const $ = (id) => document.getElementById(id)
 const get = new URLSearchParams(location.search)
 const studies = {
   Kaleidoblot: [
-    'p3',
+    'By chord',
     'kaleidoblot',
-    'Follow the amber loops. One hinge opens, the circle slips off its axis and the two nets start threading through each other.',
+    'Watch the mirrors turn as one chord gives way to the next. The melody rewrites the ink inside each reflection.',
   ],
   Entropy: [
     'By chord',
@@ -21,9 +23,9 @@ const studies = {
     'Each chord has a print. Passing notes pull other prints into the blend. Each new take writes over the melody that shapes them.',
   ],
   Flow: [
-    'Prominence',
+    'By chord',
     'flow',
-    'Watch where the threads begin. Four eddies gather the loose ends into arcs. Each bass note tests the new current.',
+    'Follow a strand from one chord to the next. Each new take changes where the strands begin and the currents they meet.',
   ],
   Harmonium: [
     '',
@@ -43,6 +45,11 @@ const error = (e) => announce(e.message || 'Unable to open this performance.')
 let name = Object.hasOwn(studies, get.get('study')) ? get.get('study') : 'Kaleidoblot'
 let route = ['fork', 'takes', 'repeat'].includes(get.get('route')) ? get.get('route') : 'main'
 let solo = get.get('print') || ''
+$('live').checked = get.get('live') === '1'
+const gallery = $('gallery').href
+$('evolution').value = get.get('evolution') === 'phrases' ? 'phrases' : 'melody'
+const phrases = () => name === 'Kaleidoblot' && (!track.score || $('evolution').value === 'phrases')
+const eddies = () => name === 'Flow' && (!track.score || solo === 'eddies')
 let rule = reduced ? 'home' : 'walk'
 let track,
   view,
@@ -73,7 +80,7 @@ function display(t) {
       ? 'Original'
       : rule === 'hold'
         ? 'Held'
-        : name === 'Entropy' && track.score
+        : papers[name] && track.score && !eddies() && !phrases()
           ? Math.round(plan.at(time).reduce((s, r) => s + r.weight, 0) * 25) + '% apart'
           : 'Change ' + plan.count(time)
   const active = stops.findLast((s) => s.t <= time)
@@ -81,24 +88,56 @@ function display(t) {
 }
 
 function plateControls() {
-  const plates = [...prints(track.score).values()].slice(0, 10)
-  $('plates').hidden = name !== 'Entropy' || !plates.length
+  const paper = papers[name]
+  $('plates').hidden = !paper || !track.score?.chords.length
   $('reference').hidden = $('plates').hidden
+  const kaleido = name === 'Kaleidoblot'
+  $('rewrite').hidden = !kaleido || $('plates').hidden
+  $('binding').hidden = phrases()
   if ($('plates').hidden) return
-  if (solo !== 'set' && !plates.some((p) => p.name === solo)) solo = ''
+  const flow = name === 'Flow'
+  const book = prints(track.score, name)
+  const plates = [...book.values()].slice(0, paper.rotation.length)
+  const notes = kaleido ? outside(book) : []
+  if (kaleido)
+    for (const [i, entry] of [...book.values()].entries()) {
+      if (i >= plates.length) plates[i % plates.length].chord += ' / ' + entry.chord
+    }
+  const options = [
+    { name: '', label: 'Live blend' },
+    { name: 'set', label: 'Print set' },
+  ]
+  if (flow || kaleido) options.push({ name: 'cycle', label: 'Cycle all' })
+  if (flow) options.push({ name: 'eddies', label: 'Eddies' })
+  if (kaleido) options[1].label = 'All six'
+  options.push(...plates)
+  if (flow || kaleido)
+    for (const pattern of paper.rotation.slice(plates.length))
+      options.push({
+        name: pattern,
+        id: paper.patterns.indexOf(pattern) + 1,
+        chord: notes.find((entry) => entry.name === pattern)?.chord,
+      })
+  if (!options.some((p) => p.name === solo)) solo = ''
+  $('plates').setAttribute('aria-label', name + ' prints')
+  $('prints').classList.toggle('flow', flow)
+  $('prints').classList.toggle('mirrors', kaleido)
+  $('gallery').href = gallery + (name === 'Entropy' ? '' : '#' + name)
+  $('bind').disabled = rule !== 'walk' || eddies()
   $('prints').replaceChildren()
   const bars = new Map()
-  for (const p of [{ name: '' }, { name: 'set' }, ...plates]) {
+  for (const p of options) {
     const button = document.createElement('button')
     button.dataset.print = p.name
     if (p.chord) {
       const chord = document.createElement('span')
       chord.textContent = p.chord
       button.append(chord, p.name)
-      bars.set(p.id, button)
-    } else button.textContent = p.name ? 'Print set' : 'Live blend'
+    } else button.textContent = p.label ?? p.name
+    if (p.id) bars.set(p.id, button)
     button.onclick = () => {
       if (solo === p.name) return
+      if (rule === 'hold' && (eddies() || p.name === 'eddies')) setRule('walk')
       solo = p.name
       openStudy()
       $('prints').querySelector('[aria-pressed=true]').focus({ preventScroll: true })
@@ -106,12 +145,41 @@ function plateControls() {
     $('prints').append(button)
   }
   buttons('prints', 'print', solo)
-  $('hint').textContent = solo
-    ? 'Only the remembered melody can change the ink. Choose Live blend to follow the chords.'
-    : 'Gold lines show the blend. Choose a print to watch the melody rewrite it.'
+  const single = (flow || kaleido) && paper.patterns.includes(solo)
+  $('liveLabel').hidden = !single
+  const mode =
+    solo === 'cycle' || solo === 'eddies' || (single && $('live').checked) ? solo : undefined
+  const source = phrases() ? 'each phrase' : 'the melody'
+  let hint = 'Gold lines show the blend. Choose a print to watch ' + source + ' rewrite it.'
+  if (kaleido && notes.length)
+    hint =
+      'Gold lines show the blend. Notes outside the chart bring in ' +
+      notes.map((n) => n.name).join(', ') +
+      '.'
+  if (eddies()) hint = 'Four eddies follow groups of attacks, even on an exact repeat.'
+  else if (mode === 'cycle')
+    hint =
+      'The band moves through all ' +
+      (kaleido ? 'six' : 'eight') +
+      ' prints. Gold lines show the blend.'
+  else if (single)
+    hint = mode
+      ? 'The band plays this print as it evolves.'
+      : phrases()
+        ? 'Each new phrase revises the print.'
+        : 'Only changes to the remembered melody move this print.'
+  else if (solo)
+    hint = phrases()
+      ? 'Each phrase revises all six prints.'
+      : 'The melody alone rewrites the prints. Choose Live blend to follow the chords.'
+  $('hint').textContent = hint
   $('png').textContent = solo === 'set' ? 'Save set ↓' : 'Save print ↓'
-  if (solo) return { plates: solo === 'set' ? plates.map((p) => p.name) : [solo] }
+  if (solo && !mode)
+    return {
+      plates: solo === 'set' ? (kaleido ? paper.rotation : plates.map((p) => p.name)) : [solo],
+    }
   return {
+    mode,
     onBlend(layers) {
       for (const [id, bar] of bars) {
         const weight = layers.find((l) => l.id === id)?.weight ?? 0
@@ -123,23 +191,42 @@ function plateControls() {
 function openStudy() {
   const [pattern, path, watch] = studies[name]
   buttons('studies', 'study', name)
+  $('stage').classList.toggle('flow', name === 'Flow')
+  const controls = plateControls()
   const recording = name === 'Entropy' && !track.score
   $('watch').textContent = recording
     ? 'With no written melody, the detected attacks reshape Bloom. Choose a tune for chord blends and melody bindings.'
-    : watch
-  $('artist').textContent = path
-    ? (recording ? 'Bloom' : pattern) + ' · After Akshay Nair ↗'
-    : 'After Jeff Palmer ↗'
+    : eddies()
+      ? 'Four eddies gather the loose ends of Prominence into arcs. Each bass note tests the new current.'
+      : phrases()
+        ? 'The band revises a different part of the drawing with each phrase. Follow the shifting mirrors, the inks and the pole they turn around.'
+        : watch
+  let title = pattern
+  if (recording) title = 'Bloom'
+  else if (eddies()) title = 'Prominence'
+  else if (name === 'Kaleidoblot' && !track.score) title = 'p3'
+  else if (papers[name]?.patterns.includes(solo)) title = solo
+  else if (controls?.mode === 'cycle') title = 'Cycle'
+  $('artist').textContent = path ? title + ' · After Akshay Nair ↗' : 'After Jeff Palmer ↗'
   $('artist').href = path
     ? 'https://ediblemonad.dev/creative-coding/' + path
     : 'https://jpalmer.dev/2022/07/harmonium/'
   view?.dispose()
-  const controls = plateControls()
-  const binding = controls && $('bind').value ? scoreOf(pieces.get($('bind').value)) : undefined
-  plan = planFor(name, track.pulses, track.span, binding)
+  const binding =
+    controls && !phrases() && $('bind').value ? scoreOf(pieces.get($('bind').value)) : undefined
+  plan = planFor(name, track.pulses, track.span, binding, controls?.mode, phrases())
   view = mount(
     $('paper'),
-    { name, pulses: track.pulses, span: track.span, reduced, binding, plates: controls?.plates },
+    {
+      name,
+      pulses: track.pulses,
+      span: track.span,
+      reduced,
+      binding,
+      plates: controls?.plates,
+      mode: controls?.mode,
+      phrases: phrases(),
+    },
     error,
     controls?.onBlend,
   )
@@ -152,7 +239,8 @@ function setRule(next, saved) {
   held = next === 'hold' ? (saved ?? plan.at(time)) : undefined
   buttons('rules', 'rule', rule)
   $('pace').disabled = rule !== 'walk'
-  $('bind').disabled = rule !== 'walk'
+  $('evolution').disabled = rule !== 'walk'
+  $('bind').disabled = rule !== 'walk' || eddies()
   $('clue').textContent = {
     walk: 'The music rewrites the drawing. Hold a version to play it again.',
     hold: 'These rules stay with you, even if you return to the start or choose another performance.',
@@ -299,6 +387,13 @@ async function openFile(input) {
         if (!Object.hasOwn(studies, data.name)) throw Error('Unknown drawing.')
         const rules = restore(data.rules)
         name = data.name
+        if (papers[name])
+          solo = typeof data.print === 'string' ? data.print : name === 'Flow' ? 'eddies' : ''
+        const legacy = name === 'Kaleidoblot' && typeof data.print !== 'string'
+        if (name === 'Kaleidoblot')
+          $('evolution').value = legacy || data.phrases ? 'phrases' : 'melody'
+        if (legacy) solo = 'p3'
+        $('live').checked = legacy || data.live === true
         setRule('hold', rules)
         openStudy()
         announce('Restored ' + name + '. Choose a performance to play it.')
@@ -344,7 +439,8 @@ for (const title of Object.keys(studies)) {
   button.append(image, title)
   button.onclick = () => {
     if (name === title) return
-    if (rule === 'hold' && (title === 'Entropy' || name === 'Entropy')) setRule('walk')
+    if (rule === 'hold' && (papers[title] || papers[name])) setRule('walk')
+    if (papers[name] && papers[title] && solo !== 'set') solo = ''
     name = title
     openStudy()
   }
@@ -358,7 +454,17 @@ if (pieces.has(get.get('piece'))) menu.value = get.get('piece')
 if (pieces.has(get.get('bind'))) $('bind').value = get.get('bind')
 if (menu.value === 'slipway') $('pace').value = '1'
 load(false)
-setRule(rule)
+const pair = rows.find((row) => row.name === get.get('hold'))
+const column = rows.findIndex((row) => row.name === get.get('against'))
+if (papers[name] && pair && column >= 0) {
+  setRule('hold', pair.cells[column])
+  $('clue').textContent =
+    'Held prints from ' +
+    pair.name +
+    ' against ' +
+    rows[column].name +
+    '. The selected performance plays them. Choose Evolve to use its own melody.'
+} else setRule(rule)
 $('play').onclick = () => (playing ? pause() : play())
 $('restart').onclick = () => seek(0)
 $('seek').oninput = () => seek($('seek').valueAsNumber)
@@ -381,19 +487,40 @@ function download(blob, filename) {
 }
 $('save').onclick = () => {
   const rules = rule === 'hold' ? held : rule === 'home' ? plan.home : plan.at(time)
-  const json = JSON.stringify({ format: 'stray-signals/drawing/1', name, rules })
+  const json = JSON.stringify({
+    format: 'stray-signals/drawing/1',
+    name,
+    rules,
+    print:
+      name === 'Kaleidoblot'
+        ? track.score
+          ? solo
+          : 'p3'
+        : name === 'Flow'
+          ? eddies()
+            ? 'eddies'
+            : solo
+          : undefined,
+    phrases: phrases() || undefined,
+    live:
+      ((name === 'Flow' || name === 'Kaleidoblot') && (!track.score || $('live').checked)) ||
+      undefined,
+  })
   download(
     new Blob([json], { type: 'application/json' }),
     name + '-' + clock(time).replace(':', '-') + '.json',
   )
 }
 $('png').onclick = () => {
-  const file = (solo || 'Entropy') + '-' + clock(time).replace(':', '-') + '.png'
+  view.repaint?.()
+  const file = (solo || name) + '-' + clock(time).replace(':', '-') + '.png'
   $('paper')
     .querySelector('canvas')
     .toBlob((blob) => download(blob, file))
 }
+$('live').onchange = openStudy
 $('bind').onchange = openStudy
+$('evolution').onchange = openStudy
 $('audio').onchange = () => openFile($('audio'))
 $('json').onchange = () => openFile($('json'))
 menu.onchange = () => {

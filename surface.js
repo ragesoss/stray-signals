@@ -1,18 +1,18 @@
+import { brushes } from './studies/playback.js'
 import { mountFlowGL } from './flow-gl.js'
 import { mountEntropyGL } from './entropy-gl.js'
+import {
+  studies as mirrors,
+  kaleidoblotScore,
+  renderKaleidoblot,
+} from './studies/kaleidoblot/index.js'
 import { series } from './studies/series.js'
 import { mountSurface } from './canvas.js'
+import { combineCollection } from './patterns.js'
 import { parallel } from './parallel.js'
 import { reflections, size as reflectionSize } from './reflections.js'
 import { flow, renderFlow, flowScore, flowWidth, flowHeight } from './flow.js'
-import {
-  entropy,
-  renderEntropy,
-  entropyScore,
-  combineEntropy,
-  sheetWidth,
-  sheetHeight,
-} from './entropy.js'
+import { entropy, renderEntropy, entropyScore, sheetWidth, sheetHeight } from './entropy.js'
 import { plate } from './sf12.js'
 import { overtone } from './overtone.js'
 import { lagoon } from './lagoon.js'
@@ -27,14 +27,21 @@ const paintings = {
   Reflections: { paint: reflections, width: reflectionSize, height: reflectionSize },
   Flow: {
     paint: flow,
+    combine: combineCollection,
     score: flowScore,
     snapshot: renderFlow,
     width: flowWidth,
     height: flowHeight,
   },
+  Kaleidoblot: {
+    ...mirrors[0],
+    combine: combineCollection,
+    score: kaleidoblotScore,
+    snapshot: renderKaleidoblot,
+  },
   Entropy: {
     paint: entropy,
-    combine: combineEntropy,
+    combine: combineCollection,
     score: entropyScore,
     snapshot: renderEntropy,
     width: sheetWidth,
@@ -62,9 +69,9 @@ export function snapshotPainter(name) {
 }
 
 export function mountDynamic(root, name, reducedMotion, fail, quality, renderer) {
-  if (renderer === 'webgl2' && (name === 'Entropy' || name === 'Flow')) {
-    const mount = name === 'Flow' ? mountFlowGL : mountEntropyGL
-    const gpu = mount(root, reducedMotion, fail)
+  const mount = name === 'Flow' ? mountFlowGL : name === 'Entropy' ? mountEntropyGL : brushes[name]
+  if (renderer === 'webgl2' && mount) {
+    const gpu = mount(root, reducedMotion, fail, quality === 'playback')
     if (gpu) return gpu
   }
   const url = new URL('./stray-signals-worker.js', import.meta.url)
@@ -90,6 +97,7 @@ export function mountDynamic(root, name, reducedMotion, fail, quality, renderer)
     paintings[name].width,
     paintings[name].height,
     paintings[name].combine,
+    quality === 'playback',
   )
   if (paintings[name].photos) return withPhotos(surface, paintings[name].photos, fail)
   return name === 'Soundings' ? soundings(surface, root, url, reducedMotion, fail) : surface

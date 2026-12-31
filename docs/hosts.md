@@ -21,7 +21,7 @@ Check `studyInfo(name).inputs` for each work. For example, SF12 uses bass, melod
 
 ## Following a written melody
 
-The [melody input](../release/README.md#melody-input) lets a host give a drawing the tune before the first note sounds. Check `studyInfo(name).supportsMelody`. Entropy uses it to reshape the prints while the [chord map](../release/README.md#chords-as-print-choices) continues to blend them. The [other Far afield experiments](../walk/README.md#how-the-other-drawings-change) follow groups of attacks in that player.
+The [melody input](../release/README.md#melody-input) lets a host give a drawing the tune before the first note sounds. Check `studyInfo(name).supportsMelody`. Entropy uses it to reshape the prints while the [chord map](../release/README.md#chords-as-print-choices) continues to blend them. [Kaleidoblot](../release/README.md#kaleidoblot) accepts the same chord maps and changes the mirrors and inks before folding. [Flow](../release/README.md#flow) uses it to change the sources of ink and the currents on each print while the host steers the blend between two prints. The [other Far afield experiments](../walk/README.md#how-the-other-drawings-change) follow groups of attacks in that player.
 
 For a host such as Mode Collapse, keep the opening line even when the editor changes the score.
 

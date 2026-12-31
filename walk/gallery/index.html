@@ -17,7 +17,9 @@ header,footer,.title,.bar { justify-content:space-between }
 header { height:56px; border-bottom:1px solid var(--line); font-size:14px }
 .brand { text-decoration:none; font-size:17px; gap:9px; font-weight:550; letter-spacing:-.4px }
 .brand svg,.gold,.actions button:last-child { color:var(--gold) }
-.brand small { color:var(--grey); margin-left:4px; border-left:1px solid #575853; padding-left:13px; font-size:14px; font-weight:400 }
+.identity { display:flex;align-items:center;gap:10px }
+#study { color:var(--gold); background:#252620; border:1px solid #484943; border-radius:4px; width:auto; padding:5px 6px; font-size:14px }
+#study:hover { border-color:var(--gold) }
 .title { margin:15px 0 10px }
 h1,h2,h3 { font:normal 42px/1.05 Georgia,serif; letter-spacing:-.04em; margin:0 }
 h2 { font-size:32px }
@@ -34,12 +36,15 @@ main { display:grid; align-items:start; grid-template-columns:minmax(0,1fr) min(
 .top { padding:0; text-align:center; justify-content:center }
 .corner { color:var(--gold); font-weight:550 }
 .active { color:#ffdbac }
-.cell { background:#22241f; position:relative; display:block; aspect-ratio:4/3; width:100% }
+.cell { background:#22241f; position:relative; display:block; aspect-ratio:var(--ratio,4/3); width:100% }
 .cell:hover { outline:1px solid white; outline-offset:1px }
 .cell[aria-pressed=true] { outline:2px solid var(--gold); outline-offset:1px }
 canvas { display:block; width:100%; height:auto }
 aside { margin-top:59px; position:sticky; top:16px }
 #large { display:block; width:100%; cursor:zoom-in }
+#carry { display:flex; align-items:center; gap:12px 20px; flex-wrap:wrap; margin-top:15px; font-size:14px }
+#carry a { color:var(--gold) }
+#detail #carry { justify-content:center }
 .kicker { color:var(--gold); letter-spacing:.12em; font-size:12px; margin:18px 0 8px }
 .pair { justify-content:space-between; gap:10px; margin:14px 0 16px; border-top:1px solid var(--line); padding-top:16px }
 .line { display:grid; grid-template-columns:66px 1fr; align-items:baseline; color:var(--grey); font-size:13px; margin:4px 0 }
@@ -75,7 +80,12 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
   body { width:96% }
   header { font-size:12px; height:48px }
   .brand { font-size:14px; gap:5px }
-  .brand small { display:none }
+  .brand span { display:none }
+  .identity { gap:5px }
+  #study { font-size:13px }
+  .actions { flex-shrink:0 }
+  .switch { flex-wrap:wrap }
+  .switch select { flex:auto; min-width:89px }
   header,.actions { gap:12px }
   .switch { overflow:auto; max-width:100%; flex:1 0 100%; font-size:12px }
   .switch button, select { padding:7px 8px; flex:auto }
@@ -96,11 +106,13 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
 }
 </style>
 <header>
-  <a class="brand" href="../../audio.html"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
+  <div class="identity"><a class="brand" aria-label="Stray Signals" href="../../audio.html"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
     <ellipse id="leaf" cx="18" cy="18" rx="6" ry="16"/>
     <use href="#leaf" transform="rotate(36 18 18)"/><use href="#leaf" transform="rotate(72 18 18)"/>
     <use href="#leaf" transform="rotate(108 18 18)"/><use href="#leaf" transform="rotate(144 18 18)"/>
-  </svg>Stray Signals <small>Entropy</small></a>
+  </svg><span>Stray Signals</span></a>
+    <select id="study" aria-label="Collection"><option>Entropy</option><option>Flow</option><option>Kaleidoblot</option></select>
+  </div>
   <div class="actions"><button id="about">Notes &amp; credits</button><button id="save" disabled>Save grid ↓</button></div>
 </header>
 <div class="title">
@@ -119,12 +131,13 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
       <button id="swap" class="border" title="Reverse pairing" aria-label="Reverse pairing">⇅</button>
     </div>
     <div class="actions"><button id="open">See the set ↗</button><button id="single">Save print ↓</button></div>
+    <div id="carry"><button id="rules">Save rules ↓</button></div>
     <p>Read across for one melody in nine bindings. Read down for nine melodies measured against one tune. On the diagonal, every tune finds its original print.</p>
     <span id="message" role="status"></span>
   </aside>
 </main>
 <footer>
-  <span>Entropy after <a href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair</a> · Eight Mode Collapse melodies and Slipway</span>
+  <span><span id="collection">Entropy</span> after <a id="source" href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair</a> · Eight Mode Collapse melodies and Slipway</span>
   <span><a href="https://lessonswithmarcel.com/product/cedar-point-reel-marcel-ardans-intermediate/">Cedar Point Reel</a> uses an AI-generated melody chosen, arranged, harmonized, named and tabbed by Marcel Ardans. No licence was given.</span>
 </footer>
 <dialog id="detail">
@@ -140,11 +153,14 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
 </dialog>
 <dialog id="notes">
   <div class="bar"><h2>How to read the sheet</h2><button class="close" aria-label="Close">×</button></div>
-  <p>The row supplies the written melody. The column supplies the melody that would produce the original Entropy prints. The two tunes stretch to the same span. Pitch, placement and length leave different marks in each quarter of the tune. Switching the two reverses the comparison.</p>
+  <p>Choose <b>Save rules</b> to take a pairing into Far afield with <b>Open JSON</b>. The selected performance plays through the held designs. Choose <b>Evolve</b> to follow the performance’s own melody again. The file contains only the rules for drawing the prints.</p>
+  <p id="mirrorNotes" hidden>In Kaleidoblot the remembered melody moves the mirrors and changes what they reflect. Compare the two nets in p3, the islands in p1 and the fine edges in p5. Choose All six for the complete set. When a tune has more than six chords, the first print can answer another chord too.</p>
+  <p id="flowNotes" hidden>In Flow, the four sections of the melody move the sources of ink and reshape the currents. Follow a row in Spiral to see the arms split, then try Windblown to watch the sun and tide. The chord set shows the prints that play in Live blend. All eight shows the whole family.</p>
+  <p>The row supplies the written melody. The column supplies the melody that would produce the original prints. The two tunes stretch to the same span. Pitch, placement and length leave different marks in each quarter of the tune. Switching the two reverses the comparison.</p>
   <p>These are the prints at the start of a performance, before the first variation. Choose a cell and open its set to see each chord’s print. The comparison above the grid can also show prints that the selected tune’s chords never reach. Use the arrow keys to move between pairs.</p>
-  <p><a href="../index.html?study=Entropy">Play an evolving tune in Far afield</a> to see how each new note changes the prints while the chords blend them together.</p>
+  <p><a id="listen" href="../index.html?study=Entropy">Play an evolving tune in Far afield</a> to see how each new note changes the prints while the chords blend them together.</p>
   <h3>Credits</h3>
-  <p>Stray Signals adapted <a href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair’s Entropy</a> and made the melody bindings. The gallery contains visual parameters only. The repeating lines come from the eight tunes in <a href="https://github.com/ragesoss/mode-collapse/tree/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes">Mode Collapse</a> and the short Stray Signals study Slipway.</p>
+  <p>Stray Signals adapted <a href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair’s Entropy</a>, <a href="https://ediblemonad.dev/creative-coding/flow">Flow</a> and <a href="https://ediblemonad.dev/creative-coding/kaleidoblot">Kaleidoblot</a> and made the melody bindings. The gallery contains visual parameters only. The repeating lines come from the eight tunes in <a href="https://github.com/ragesoss/mode-collapse/tree/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes">Mode Collapse</a> and the short Stray Signals study Slipway.</p>
   <p>Sage Ross composed Mode Collapse, Cognitive Surrender, Solventless Hop and Perplexity Waltz, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p>Big Sciota is traditional. L. Wolfe Gilbert wrote Down Yonder in 1921 and Kerry Mills wrote Red Wing in 1907. All three transcriptions come from Sage Ross’s dobro playing, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
   <p><a href="https://lessonswithmarcel.com/product/cedar-point-reel-marcel-ardans-intermediate/">Cedar Point Reel</a> uses an AI-generated melody chosen, arranged, harmonized, named and tabbed by Marcel Ardans. No licence was given.</p>

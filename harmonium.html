@@ -120,7 +120,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const play = $('#play'),
   slider = $('#time')
 const views = [...document.querySelectorAll('.page')].map((el, i) => {
-  const work = mountStudy(el, 'Harmonium')
+  const work = mountStudy(el, 'Harmonium', { quality: 'playback' })
   work.canvas.setAttribute('aria-label', 'Harmonium with drum before ' + (i ? 'A' : 'D'))
   const notes = []
   const hit = (t, name, pitch) => notes.push({ t, name, pitch, amount: 1 })

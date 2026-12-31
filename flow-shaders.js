@@ -85,6 +85,7 @@ export const stroke =
   `
 uniform highp sampler2D paths;
 uniform vec2 size;
+uniform float zoom;
 uniform vec4 weights;  // spiral, thick, echo, mid-colour
 uniform vec2 light;    // saturation, accent
 uniform int first, copies, branches, dots;
@@ -120,8 +121,10 @@ void main() {
     vec2 p = pointAt(strand, 0);
     ink = vec4(unpackInk(pigment.x), style.z * weights.x * (.85 + .15 * cos(style.w * 6.2831853)));
     axis = 2;
-    edge = vec4(p, 1.8, 0.);
-    place(p + .5 + (side * 2. - 1.) * 1.81);
+    p *= zoom;
+    float reach = 1.3 * zoom + .5;
+    edge = vec4(p, reach, 0.);
+    place(p + .5 + (side * 2. - 1.) * (reach + .01));
     return;
   }
   int k = q / copies, kind = q % copies;
@@ -159,6 +162,11 @@ void main() {
     ink.a *= weights.z * (1. - h / 11.) * .93;
   }
   if (ink.a < 1.) return;
+  // Integration and collision limits stay in the original coordinates.
+  // Rasterize each segment, fork and fan directly on the display grid.
+  p *= zoom;
+  end *= zoom;
+  width *= zoom;
   // The major axis covers the half-open interval [ceil(start), ceil(end)).
   // Put integer brush samples at pixel centres, including on steep lines.
   axis = abs(end.x - p.x) < abs(end.y - p.y) ? 1 : 0;

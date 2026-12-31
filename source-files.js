@@ -72,12 +72,12 @@ export default {
       ["p9.fnl", "Fennel", 51, "https://git.ediblemonad.dev/art-playground-love/tree/art/entropy/p9.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["entropy.js", "JavaScript", 771],
-      ["entropy-melody.js", "JavaScript", 150],
+      ["entropy.js", "JavaScript", 743],
+      ["print-melody.js", "JavaScript", 150],
       ["entropy-prints.js", "JavaScript", 133],
-      ["entropy-gl.js", "JavaScript", 155],
-      ["entropy-shaders.js", "JavaScript", 314],
-      ["chords.js", "JavaScript", 141],
+      ["entropy-gl.js", "JavaScript", 148],
+      ["entropy-shaders.js", "JavaScript", 316],
+      ["chords.js", "JavaScript", 161],
     ],
   },
   "Harmonium": {
@@ -102,9 +102,11 @@ export default {
       ["flora.fnl", "Fennel", 116, "https://git.ediblemonad.dev/art-playground-love/tree/art/flow/flora.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["flow.js", "JavaScript", 703],
-      ["flow-gl.js", "JavaScript", 159],
-      ["flow-shaders.js", "JavaScript", 208],
+      ["flow.js", "JavaScript", 720],
+      ["flow-prints.js", "JavaScript", 350],
+      ["print-melody.js", "JavaScript", 150],
+      ["flow-gl.js", "JavaScript", 160],
+      ["flow-shaders.js", "JavaScript", 216],
     ],
   },
   "Reflections": {
@@ -160,7 +162,7 @@ export default {
       ["p8.fnl", "Fennel", 33, "https://git.ediblemonad.dev/art-playground-love/tree/art/constraints/p8.fnl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["studies/constraints/index.js", "JavaScript", 507],
+      ["studies/constraints/index.js", "JavaScript", 510],
     ],
   },
   "Kaleidoblot": {
@@ -180,8 +182,13 @@ export default {
       ["p6.glsl", "GLSL", 54, "https://git.ediblemonad.dev/art-playground-love/tree/art/kaleidoscope/p6.glsl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["studies/kaleidoblot/index.js", "JavaScript", 266],
-      ["studies/kaleidoblot/motifs.js", "JavaScript", 315],
+      ["studies/kaleidoblot/gl.js", "JavaScript", 167],
+      ["studies/kaleidoblot/shaders.js", "JavaScript", 256],
+      ["studies/kaleidoblot/index.js", "JavaScript", 259],
+      ["studies/kaleidoblot/motifs.js", "JavaScript", 426],
+      ["studies/kaleidoblot/mirrors.js", "JavaScript", 84],
+      ["chords.js", "JavaScript", 161],
+      ["print-melody.js", "JavaScript", 150],
     ],
   },
   "Fractals": {
@@ -194,7 +201,8 @@ export default {
       ["p4.glsl", "GLSL", 79, "https://git.ediblemonad.dev/art-playground-love/tree/art/fractal/p4.glsl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["studies/fractals/index.js", "JavaScript", 184],
+      ["studies/fractals/gl.js", "JavaScript", 90],
+      ["studies/fractals/index.js", "JavaScript", 196],
       ["studies/fractals/orbit.js", "JavaScript", 207],
     ],
   },
@@ -225,7 +233,8 @@ export default {
       ["CircleSet.kt", "Kotlin", 43, "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/palecircles/src/palecircles/CircleSet.kt"],
     ],
     adaptation: [
-      ["studies/pale-circles/index.js", "JavaScript", 262],
+      ["studies/pale-circles/gl.js", "JavaScript", 103],
+      ["studies/pale-circles/index.js", "JavaScript", 290],
     ],
   },
   "Rugae": {
@@ -250,6 +259,7 @@ export default {
       ["Orb2.kt", "Kotlin", 97, "https://github.com/igr/gart/blob/5ce5e32c4b71554bc7caf7dec7965dd1b4e0d7b5/arts/flowforce/src/flowforce/Orb2.kt"],
     ],
     adaptation: [
+      ["studies/orb2/gl.js", "JavaScript", 113],
       ["studies/orb2/index.js", "JavaScript", 395],
     ],
   },

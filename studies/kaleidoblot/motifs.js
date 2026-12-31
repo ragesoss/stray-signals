@@ -18,8 +18,33 @@ export function sample(data, stride, i, u, v) {
 }
 
 // Five octaves of 2D value noise seed the creases in p1, p2 and p3.
+const grainX = 12.9898,
+  grainY = 78.233,
+  amplitude = 43758.5453123
 function grain(x, y) {
-  return fract(sin(x * 12.9898 + y * 78.233) * 43758.5453123)
+  return fract(sin(x * grainX + y * grainY) * amplitude)
+}
+
+// The GPU needs a dense table of the same double-precision hash. Use
+// sin(a+b) to avoid millions of sine calls while mounting the drawing.
+// Near a wrap, use the original expression to resolve the last digits.
+export function grainRows(width) {
+  const sx = new Float64Array(width),
+    cx = new Float64Array(width)
+  for (let x = 0; x < width; x++) {
+    sx[x] = sin(x * grainX)
+    cx[x] = cos(x * grainX)
+  }
+  return (data, y) => {
+    for (let i = 0; i < data.length; y++) {
+      const sy = sin(y * grainY),
+        cy = cos(y * grainY)
+      for (let x = 0; x < width; x++) {
+        const v = fract((sx[x] * cy + cx[x] * sy) * amplitude)
+        data[i++] = v < 0.00001 || v > 0.99999 ? grain(x, y) : v
+      }
+    }
+  }
 }
 
 function fbm(x, y) {
@@ -35,6 +60,46 @@ function fbm(x, y) {
   }
   return sum
 }
+
+// Keep a distinct palette for each motif. The original ink reappears
+// exactly when the melody returns, even in the middle of a transition.
+function palette(original, cold, hot, linear = false) {
+  const source = colors(original),
+    a = colors(cold),
+    b = colors(hot)
+  return (rule) => {
+    if (!rule) return source
+    const strength = linear ? rule.colour : 1 - (1 - rule.colour) ** 2
+    return source.map((c, i) => dye(c, dye(a[i], b[i], rule.balance), strength))
+  }
+}
+
+export const palettes = [
+  null,
+  palette(
+    '21262b 1c2e33 0f4747 0e4040 4d263b 462336',
+    '060c2b 10204a 38baac 175d86 f3cd96 a06f56',
+    '210925 412057 f0704a bd315c f7c0b8 9a93c9',
+  ),
+  palette(
+    'dbad66 c99633 c97038 145c94 148f61',
+    'e4fdcf 70f0df 3aadc2 201149 784cb3',
+    'ffe6b8 f3a35b d23942 351334 9e346d',
+  ),
+  palette(
+    '000000 c99633 c97038 875991 61c9ab',
+    '050919 95f2ce 2454ad b02366 ffc972',
+    '200d26 ffafa3 f4464d 6644ba 6ee6f2',
+    true,
+  ),
+  palette(
+    '000000 6b269e 3805c7 265e8f faab0d fa590d bf2e00',
+    '030c20 a5ff89 3fcf8f 2b91db f7f5c8 7ddaf5 156391',
+    '10031c e7aaea bd6fea f633a2 ffe074 ff855a b22241',
+  ),
+  palette('ede6d1 b3b5b0 d6ab82', 'edffef 123863 058489', 'ffe7c2 501348 e23542'),
+  palette('f5e6db e65978 120308', 'caf9ea 1693ac 061338', 'ffe4a7 d81e50 281333'),
+]
 
 // A periodic table for the artist's permutation polynomial in noise.glsl.
 // Two copies leave space for y and z offsets. Time runs through the third axis.
@@ -87,15 +152,21 @@ function stains({ id, size, stride, density }) {
     if (dark) c[i] = crease(x * 20, y * 20, 5)
   }
   if (dark) {
-    const [ground, darkTeal, teal, deepTeal, wine, deepWine] = colors(
-      '21262b 1c2e33 0f4747 0e4040 4d263b 462336',
-    )
-    return (time) => {
+    const inks = palettes[1]
+    return (time, rule) => {
+      const [ground, darkTeal, teal, deepTeal, wine, deepWine] = inks(rule)
       const t = time / 2.2,
         spread = 2.5 - abs((time % 20) - 10) / 4
       return (x, y, i) => {
         prepare(i)
+        // Pull the pools into veins. The coarse cloud now cuts
+        // islands in the finer stain, with a thin border of lighter ink.
+        if (rule) {
+          x += 0.09 * rule.spread * sin(17 * y + rule.phase + rule.curl * c[i])
+          y += 0.06 * rule.weft * cos(27 * x + 3 * b[i])
+        }
         const r = cloud(x * 20 + c[i], y * 20 + c[i], t, true)
+        if (rule && abs(r - 0.39 - 0.07 * rule.lean) < 0.029 * rule.spread) return wine
         if (r < 0.3) return r < 0.25 ? deepWine : wine
         const g = cloud(x * 40 + 11 + b[i], y * 40 + 11 + b[i], t + 1.1, true)
         if (g < 0.34) return g < 0.24 ? deepTeal : teal
@@ -106,27 +177,35 @@ function stains({ id, size, stride, density }) {
       }
     }
   }
-  const [sand, ochre, orange, blue, green] = colors('dbad66 c99633 c97038 145c94 148f61')
-  return (time) => (x, y, i) => {
-    prepare(i)
-    const cool = cloud(x * 40 + PI + b[i], y * 40 + PI + b[i], time / 2)
-    const warm = cloud(x * 68 + a[i], y * 68 + a[i], time / 2)
-    const ochres = dye(dye(orange, ochre, smooth(0.29, 0.35, warm)), sand, smooth(0.59, 0.65, warm))
-    const blues = dye(green, blue, smooth(0.23, 0.27, cool))
-    return dye(blues, ochres, smooth(0.38, 0.42, cool))
+  const inks = palettes[2]
+  return (time, rule) => {
+    const [sand, ochre, orange, blue, green] = inks(rule)
+    const scale = 40 - 30 * (rule?.spread ?? 0)
+    return (x, y, i) => {
+      prepare(i)
+      const cool = cloud(x * scale + PI + b[i], y * scale + PI + b[i], time / 2)
+      const warm = cloud(x * 68 + a[i], y * 68 + a[i], time / 2)
+      const ochres = dye(
+        dye(orange, ochre, smooth(0.29, 0.35, warm)),
+        sand,
+        smooth(0.59, 0.65, warm),
+      )
+      const blues = dye(green, blue, smooth(0.23, 0.27, cool))
+      // The cool layer opens into nested bands, exposing the flecks beneath.
+      const band = rule
+        ? 0.26 * rule.spread * sin(38 * cool + rule.phase + 12 * (x * rule.curl + y * rule.weft))
+        : 0
+      return dye(blues, ochres, smooth(0.38, 0.42, cool + band))
+    }
   }
 }
 
 function tracery({ size, stride, density }) {
-  const source = colors('000000 c99633 c97038 875991 61c9ab')
-  const night = colors('050919 95f2ce 2454ad b02366 ffc972')
-  const day = colors('200d26 ffafa3 f4464d 6644ba 6ee6f2')
+  const inks = palettes[3]
   const rough = new Float32Array(size)
   return (time, rule) => {
     const crossed = rule?.colour ?? 0
-    const [ground, gold, copper, mauve, mint] = !rule
-      ? source
-      : source.map((c, i) => dye(c, dye(night[i], day[i], rule.balance), crossed))
+    const [ground, gold, copper, mauve, mint] = inks(rule)
     return (x, y, i) => {
       if (!rough[i]) {
         const a = fround((i % stride) / density),
@@ -158,19 +237,14 @@ function tracery({ size, stride, density }) {
 
 // In p4 each pass through the 4 × 4 antialiaser moves the random stream
 // on by another 160 ovals. Composite the exposures in the small cell.
-function lanterns() {
-  const [black, violet, indigo, blue, gold, orange, red] = colors(
-    '000000 6b269e 3805c7 265e8f faab0d fa590d bf2e00',
-  )
-  const edges = [gold, violet, orange, indigo],
-    cores = [orange, indigo, red, blue]
+const exposures = 16
+export function lanternDots() {
   let seed = 1
   const rand = () => {
     seed = fround(seed + fround(11.19))
     return fract(fround(fround(fround(sin(seed)) * fround(43758.5453)) + seed))
   }
-  const exposures = 16
-  const dots = Array.from({ length: 160 * exposures }, (_, j) => {
+  return Array.from({ length: 160 * exposures }, (_, j) => {
     const i = j % 160
     const a = rand(),
       b = rand(),
@@ -192,21 +266,37 @@ function lanterns() {
       color: i % 4,
     }
   })
+}
+
+function lanterns() {
+  const inks = palettes[4]
+  const dots = lanternDots()
   const size = 192,
     scale = 300,
     data = new Uint32Array(size * size)
   const layer = new Uint32Array(data.length)
-  const rims = cores.map((core, i) =>
-    Uint32Array.from({ length: 32 }, (_, j) => dye(core, edges[i], smooth(-6, 3, -j / 10))),
-  )
-  return (time) => {
+  return (time, rule) => {
+    const [black, violet, indigo, blue, gold, orange, red] = inks(rule)
+    const edges = [gold, violet, orange, indigo],
+      cores = [orange, indigo, red, blue]
+    const rims = cores.map((core, i) =>
+      Uint32Array.from({ length: 32 }, (_, j) => dye(core, edges[i], smooth(-6, 3, -j / 10))),
+    )
     for (let pass = 0; pass < exposures; ++pass) {
       layer.fill(black)
       for (let n = 160 * pass; n < 160 * (pass + 1); ++n) {
         const dot = dots[n]
-        const x = (dot.x + 0.2 * sin(dot.a * time * 0.3)) * scale
-        const y = (dot.y + 0.2 * cos(dot.b * time * 0.3)) * scale
-        const r = dot.r * scale,
+        let x = (dot.x + 0.2 * sin(dot.a * time * 0.3)) * scale
+        let y = (dot.y + 0.2 * cos(dot.b * time * 0.3)) * scale
+        if (rule) {
+          // Draw the many exposures into four separate chains of lights.
+          const a = 2 * PI * dot.a + rule.phase + time * 0.12
+          const orbit = 23 + dot.color * 14 + 15 * rule.curl * cos(3 * a)
+          const gather = 1 - (1 - rule.spread) ** 3
+          x += gather * (75 + orbit * cos(a) - x)
+          y += gather * (50 + 0.57 * orbit * sin(a * rule.harmonic + dot.color) - y)
+        }
+        const r = dot.r * scale * (1 - (rule?.spread ?? 0) * 0.66),
           dy = r / max(0.001, dot.sy)
         const y0 = max(0, floor(y - dy)),
           y1 = min(size, y + dy + 1)
@@ -244,10 +334,24 @@ function lanterns() {
 // Throughout the (7,3) cell, the long sides of each box extend past the
 // mirrors. Only the distance to a horizontal edge enters the stroke.
 function boxes() {
-  const [paper, grey, clay] = colors('ede6d1 b3b5b0 d6ab82')
-  return (time) => {
+  const inks = palettes[5]
+  return (time, rule) => {
+    const [paper, grey, clay] = inks(rule)
     const offset = 0.08 * (sin(time / 4) - 1)
     return (x, y) => {
+      // Braid the two families of box edges around a buckled spine.
+      if (rule) {
+        const phase = x * (19 + rule.harmonic * 5) + rule.phase
+        const centre = y - 0.1 + rule.spread * 0.057 * sin(phase)
+        const line = (abs(centre) - offset) * 50
+        const bow = rule.spread * 1.8 * cos(phase + 13 * centre * rule.curl)
+        const first = abs(line - bow - 2 * Math.round((line - bow) / 2))
+        const second = abs(line + bow - 1 - 2 * Math.round((line + bow - 1) / 2))
+        const edge = min(first, second)
+        const amount =
+          (1 - smooth(0.05, 0.15 + 0.16 * rule.spread, edge)) * (1 - smooth(9.2, 9.5, line))
+        return dye(paper, first < second ? clay : grey, amount)
+      }
       const line = (abs(y - 0.1) - offset) * 50,
         i = Math.round(line)
       return i > 9 ? paper : dye(i % 2 ? grey : clay, paper, smooth(0.05, 0.15, abs(line - i)))
@@ -259,7 +363,7 @@ function boxes() {
 // cutoffs all iterations after 90 give paper. Store results in the plane
 // of the rotated argument, so slow turns reveal stable, fine boundaries.
 function fractal() {
-  const [paper, rose, black] = colors('f5e6db e65978 120308')
+  const inks = palettes[6]
   function escape(x, y) {
     const inverse = 1 / (3 * (x * x + y * y)),
       a = x * inverse,
@@ -276,36 +380,43 @@ function fractal() {
       const p = c * ch + (s * c) / den + a
       const q = -s * sh + (sh * ch) / den + b
       if ((p - u) ** 2 + (q - v) ** 2 > 2500) {
-        if (i <= 6) return i === 4 ? rose : paper
-        return i <= 30 ? black : rose
+        if (i <= 6) return i === 4 ? 2 : 1
+        return i <= 30 ? 3 : 2
       }
       u = p
       v = q
     }
-    return paper
+    return 1
   }
   const scale = 800,
     stride = 2 * scale,
-    cache = new Uint32Array(stride * scale)
+    cache = new Uint8Array(stride * scale)
   function point(i, j) {
     i = max(0, min(stride - 1, i))
     j = min(scale - 1, j)
     const k = i + stride * j
     return cache[k] || (cache[k] = escape(i / scale - 1.8, j / scale))
   }
-  return (time) => {
+  return (time, rule) => {
+    // Cache escape classes, so the print can change ink without
+    // repeating the complex iteration for each point of the boundary.
+    const ink = [0, ...inks(rule)]
     const angle = 1.7 + 1.1 * sin(time * 0.125 - 0.96)
     const ca = cos(angle),
       sa = sin(angle)
     return (x, y) => {
+      if (rule) {
+        x += 0.08 * rule.spread * cos(17 * y + rule.phase) + 0.07 * rule.lean
+        y += 0.08 * rule.curl * sin(x * 3 * rule.harmonic) - 0.06 * rule.lift
+      }
       const u = (1 + (x + 0.4) * ca - y * sa) * scale
       const v = abs((x + 0.4) * sa + y * ca) * scale
       const i = floor(u),
         j = floor(v),
         f = (256 * fract(u)) | 0
       return mix(
-        mix(point(i, j), point(i + 1, j), f),
-        mix(point(i, j + 1), point(i + 1, j + 1), f),
+        mix(ink[point(i, j)], ink[point(i + 1, j)], f),
+        mix(ink[point(i, j + 1)], ink[point(i + 1, j + 1)], f),
         (256 * fract(v)) | 0,
       )
     }

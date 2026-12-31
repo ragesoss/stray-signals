@@ -36,6 +36,10 @@ In [Far afield](walk/README.md), play the written tune twice. A chord change sho
 
 Now change one note. Let the drawing remember it until the musician reaches that place again. As the variations accumulate, look for a print that could stand on its own beside the originals. Bring the written tune back and watch the old shapes return, note by note.
 
+For a future [Flow](walk/README.md#flow) experiment, imagine leaving one print out. Could the remaining drawing rules, played by a musician, find their way to something like it? Try leaving out Windblown. Could a shifting current and a change in where the particles begin suggest a horizon and a sun? Use the resemblance to judge how freely the rules can combine. An exact match is incidental.
+
+Revisit the four OpenRNDR works on [Nair’s Flow page](https://ediblemonad.dev/creative-coding/flow) alongside the [eight LÖVE studies](upstream/flow/README.md). Check their source and terms separately. Which choices about currents, starting points and marks could travel between the two systems? Even if a whole print needs a different renderer, one of its rules might lead the existing prints somewhere new.
+
 ## Celebrate the code
 
 A few lines can describe a whole family of drawings. Every bundled piece and collection has a [placard](release/README.md#placards) that explains the artist’s method and our musical interpretation separately. It links to the source, names the languages and counts the lines. When we know only the date of a code revision, we say so.

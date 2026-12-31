@@ -2,7 +2,7 @@
 // The caller owns time, event selection, controls and layout.
 import { patterns, rotation } from './entropy.js'
 import { bindMelody } from './melody.js'
-import { entropyMelody } from './entropy-melody.js'
+import { printMelody } from './print-melody.js'
 import { patterns as flowPatterns, rotation as flowRotation } from './flow.js'
 import { gartPrints, series } from './studies/series.js'
 import { pictureFor } from './frames.js'
@@ -28,7 +28,11 @@ const swirl = (work, path = '') => ({
 })
 const pair = ['bass', 'melody']
 const full = [...pair, 'chord', 'pluck', 'drum', 'clock']
-const melodyInputs = new Map([['Entropy', entropyMelody]])
+const melodyInputs = new Map([
+  ['Entropy', printMelody],
+  ['Flow', printMelody],
+  ['Kaleidoblot', printMelody],
+])
 const catalogue = new Map()
 const slider = (key, label) => Object.freeze({ key, label, min: 0, max: 1.5, initial: 1 })
 function register(name, inputs, credit, key, label, choices, extra = []) {
@@ -138,7 +142,9 @@ for (const entry of series) {
     credit.text = 'Photographs by Sage Ross · CC BY-SA 2.0'
     credit.photographs = Object.freeze({
       album: entry.source,
-      sources: Object.freeze(entry.photos.map((id) => 'https://www.flickr.com/photos/ragesoss/' + id)),
+      sources: Object.freeze(
+        entry.photos.map((id) => 'https://www.flickr.com/photos/ragesoss/' + id),
+      ),
     })
     credit.sourceLicense = Object.freeze({
       ...credit.sourceLicense,
@@ -265,8 +271,8 @@ export function mountStudy(
       : study(name).mount(root, { reducedMotion })
     const { canvas } = work
     canvas.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain'
-    // The fixed-resolution studies resize with CSS alone. The two responsive
-    // drawings need a fresh backing store and a repaint, even while paused.
+    // The print surfaces handle their own size. The two Swirl drawings
+    // need a fresh backing store and repaint here even while paused.
     if (!isDynamic(name)) {
       const resize = () => work.resize(root.clientWidth, root.clientHeight, devicePixelRatio || 1)
       resize()

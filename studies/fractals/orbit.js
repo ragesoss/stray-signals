@@ -4,7 +4,7 @@ import { packed, mix } from '../../ink.js'
 
 // n = 121 denotes the interior. All three palettes are constant from
 // 120 through 540, so every exterior count in that range can share a byte.
-const inside = 121
+export const inside = 121
 
 export function orbit(x, y) {
   const yy = y * y
@@ -179,7 +179,7 @@ function color(stops, n) {
 const inks = stops.map((row) => Uint32Array.from({ length: inside + 1 }, (_, n) => color(row, n)))
 const lights = ['ffed95', 'fff5ab', 'ff926b'].map((hex) => packed('#' + hex))
 
-export function palette({ id, from, progress, currents, accent }, reduced, table, boxes) {
+export function palette({ id, from, progress, currents, accent }, reduced, table, boxes = []) {
   const weight = Math.round(progress * 256)
   const base = inks[(from || id) - 1],
     next = inks[id - 1]

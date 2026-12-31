@@ -74,6 +74,37 @@ export function patternDisplay(canvas) {
   }
 }
 
+// These drawings use vector coordinates throughout. Size the paper once
+// for full screen, so moving into it preserves accumulated ink and doesn't
+// require replaying the performance in the worker.
+const vectorPrints = new Set([
+  'Harmonium',
+  'Overtone',
+  'Licium',
+  'Licium Waves',
+  'Rects Over',
+  'Constraints',
+  'Pale Circles',
+])
+
+export function paperSize(root, name, width, height) {
+  if (!vectorPrints.has(name)) return [width, height]
+  const screen = globalThis.screen
+  const side = Math.max(
+    Math.min(root.clientWidth || 0, root.clientHeight || 0),
+    Math.min(screen?.width || 0, screen?.height || 0),
+  )
+  const pixels = Math.ceil(side * (globalThis.devicePixelRatio || 1))
+  const size = Math.max(width, Math.min(2160, pixels))
+  return [size, size]
+}
+
+export function drawingContext(canvas, scale = 1) {
+  const ctx = canvas.getContext('2d')
+  if (scale !== 1) ctx.scale(scale, scale)
+  return ctx
+}
+
 export function mountSurface(
   root,
   name,
@@ -84,10 +115,13 @@ export function mountSurface(
   width = 1024,
   height = 1024,
   combine = combinePictures,
+  playback = false,
 ) {
   const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
+  const size = playback ? paperSize(root, name, width, height) : [width, height]
+  canvas.width = size[0]
+  canvas.height = size[1]
+  const scale = canvas.width / width
   const display = patternDisplay(canvas)
   let worker,
     render,
@@ -99,7 +133,7 @@ export function mountSurface(
     worker = createCanvasWorker(workerURL)
     try {
       const surface = canvas.transferControlToOffscreen()
-      worker.postMessage({ canvas: surface, name, reducedMotion }, [surface])
+      worker.postMessage({ canvas: surface, name, reducedMotion, scale }, [surface])
     } catch (error) {
       worker.terminate()
       throw error
@@ -129,7 +163,7 @@ export function mountSurface(
       }
     }
   } else {
-    const paint = renderPrint(canvas.getContext('2d'), name, reducedMotion)
+    const paint = renderPrint(drawingContext(canvas, scale), name, reducedMotion)
     release = paint.dispose
     prepare = (data) => paint.prepare(data)
     render = (frame) => {

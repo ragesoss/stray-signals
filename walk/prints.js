@@ -1,5 +1,6 @@
 import { chordScore } from '../chords.js'
-import { entropyScore, patterns, rotation } from '../entropy.js'
+import { papers } from './paper.js'
+import { layersOf } from '../patterns.js'
 
 const { min, max } = Math
 const noteNames = 'C D♭ D E♭ E F F♯ G A♭ A B♭ B'.split(' ')
@@ -23,7 +24,8 @@ function chordName(tones) {
 // Like Mode Collapse's ByChord with a repeatable first tonic. Equivalent
 // voicings have one address. A seventh and its triad have separate plates.
 const key = ([root, ...others]) => [root, ...others.sort((a, b) => a - b)].join()
-export function prints(score) {
+export function prints(score, study = 'Entropy') {
+  const { patterns, rotation } = papers[study]
   const book = new Map()
   for (const tones of score?.chords ?? []) {
     if (book.has(key(tones))) continue
@@ -33,13 +35,37 @@ export function prints(score) {
   return book
 }
 
+// A note outside the whole chart has no vote in a chord map. Give these
+// tones to spare mirrors, in turn from the first root. Keep at least two
+// pitch classes in each group so a host can use the same chord map.
+export function outside(book) {
+  const chords = [...book.values()]
+  const spare = papers.Kaleidoblot.rotation.slice(chords.length)
+  if (!spare.length || !chords.length) return []
+  const heard = new Set(chords.flatMap((entry) => entry.tones))
+  const other = Array.from({ length: 12 }, (_, i) => (chords[0].tones[0] + 100 * i) % 1200).filter(
+    (n) => !heard.has(n),
+  )
+  const names = spare.slice(0, Math.floor(other.length / 2))
+  return names.map((name, i) => {
+    const tones = other.filter((n, j) => j % names.length === i)
+    return { name, tones, chord: tones.map((n) => noteNames[n / 100]).join(' ') }
+  })
+}
+
 // Start the new chord with its own print. Let passing pitches pull toward
 // other chords, omitting subsets (E major would always dilute E7). Lean
 // toward the next known chord during the last half of the current one.
-export function harmony(score, reduced = false) {
-  const book = prints(score)
+export function harmony(score, reduced = false, study = 'Entropy', mode) {
+  const { patterns, rotation, score: advance } = papers[study]
+  const play = advance(reduced)
+  if (mode === 'cycle' || patterns.includes(mode)) {
+    const pattern = mode === 'cycle' ? undefined : mode
+    return (frame) => play({ ...frame, values: { pattern, drift: 0.36 } })
+  }
+  const book = prints(score, study)
+  const extra = study === 'Kaleidoblot' ? outside(book) : []
   const follow = chordScore(patterns)
-  const play = entropyScore(reduced)
   let current, chords, to
   return (frame) => {
     if (frame.reset) current = undefined
@@ -54,7 +80,7 @@ export function harmony(score, reduced = false) {
       if (!current || key(current.tones) !== key(p.tones)) {
         first = pulses.length
         chords = { [here.name]: here.tones }
-        for (const { name, tones } of book.values())
+        for (const { name, tones } of [...book.values(), ...extra])
           if (!chords[name] && !tones.every((n) => p.tones.includes(n))) chords[name] = tones
       }
       current = p
@@ -73,7 +99,35 @@ export function harmony(score, reduced = false) {
         pulses: pulses.slice(first),
         values: { pattern },
       })
+      state.id = state.layers.reduce((a, b) => (a.weight >= b.weight ? a : b)).id
     }
+    return state
+  }
+}
+
+// Flow can carry one trajectory through two fields. Land on the chord's
+// print at its attack and approach the next one over the tail of the chord.
+// The same chords take the same route regardless of melody or paint rate.
+export function flowHarmony(score, reduced = false, mode) {
+  const book = prints(score, 'Flow')
+  const play = papers.Flow.score(reduced)
+  let current
+  return (frame) => {
+    if (frame.reset) current = undefined
+    for (const p of frame.pulses) if (p.tones) current = p
+    const first = papers.Flow.rotation[0]
+    let pattern = first
+    if (papers.Flow.patterns.includes(mode)) pattern = mode
+    else if (!reduced && mode === 'cycle') pattern = undefined
+    else if (!reduced && current) {
+      const from = book.get(key(current.tones))?.name ?? first
+      const to = current.next && book.get(key(current.next))?.name
+      const span = min(4.8, current.duration * 0.75)
+      const x = span ? min(1, max(0, 1 - (current.t + current.duration - frame.t) / span)) : 0
+      pattern = to && from !== to ? { from, to, mix: x * x * (3 - 2 * x) } : from
+    }
+    const state = play({ ...frame, values: { pattern, drift: 0.36 } })
+    state.layers = layersOf(state)
     return state
   }
 }

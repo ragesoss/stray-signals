@@ -19,6 +19,7 @@
     "melody.js",
     "stray-signals-worker.js",
     "ink.js",
+    "studies/playback.js",
     "studies/series.js"
   ],
   "studies": {
@@ -172,7 +173,7 @@
       "changes": "Ten compute shaders reinterpreted as one study with Canvas and WebGL 2 renderers, seeded ink, independent circle packing, adjustable musical gestures, reduced motion and chord-tone blends. An optional melody input reshapes each print and its inks as the tune changes.",
       "files": [
         "entropy.js",
-        "entropy-melody.js",
+        "print-melody.js",
         "entropy-prints.js",
         "entropy-gl.js",
         "entropy-shaders.js",
@@ -215,9 +216,11 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Eight Fennel particle studies adapted to Canvas and WebGL 2 with interpolated fields, sampled trails, a moving current, pitch responses and transitions between any two patterns.",
+      "changes": "Eight Fennel particle studies adapted to Canvas and WebGL 2 with interpolated fields, sampled trails, a moving current, pitch responses and transitions between any two patterns. A remembered melody can rewrite the currents, launch sites and pigments of each print.",
       "files": [
         "flow.js",
+        "flow-prints.js",
+        "print-melody.js",
         "flow-gl.js",
         "flow-shaders.js"
       ],
@@ -369,10 +372,15 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Fold six animated patterns into mirrored wedges. Both inks follow one moving set of mirrors through a transition.",
+      "changes": "Canvas and WebGL 2 fold six animated patterns through one moving set of mirrors. Chord tones can blend several inks. Melody memory changes each motif, palette and fold.",
       "files": [
+        "studies/kaleidoblot/gl.js",
+        "studies/kaleidoblot/shaders.js",
         "studies/kaleidoblot/index.js",
-        "studies/kaleidoblot/motifs.js"
+        "studies/kaleidoblot/motifs.js",
+        "studies/kaleidoblot/mirrors.js",
+        "chords.js",
+        "print-melody.js"
       ],
       "assets": []
     },
@@ -395,8 +403,9 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "Three quadratic fractals share an orbit. Musical changes in projection and magnification carry a single bud between views.",
+      "changes": "Three quadratic fractals share an orbit. Musical changes in projection and magnification carry a single bud between views. WebGL 2 samples the orbits directly at display resolution.",
       "files": [
+        "studies/fractals/gl.js",
         "studies/fractals/index.js",
         "studies/fractals/orbit.js"
       ],
@@ -451,8 +460,9 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "A seeded 12 by 12 drawing assigns a semitone to each stack. Attacks travel through the rings in five distinct inks. Each neighbour receives a small delayed impulse.",
+      "changes": "A seeded 12 by 12 drawing assigns a semitone to each stack. Attacks travel through the rings in five distinct inks. Each neighbour receives a small delayed impulse. A WebGL 2 brush draws the same rings at display resolution.",
       "files": [
+        "studies/pale-circles/gl.js",
         "studies/pale-circles/index.js"
       ],
       "assets": []
@@ -515,8 +525,9 @@
         ]
       },
       "adapter": "Stray Signals",
-      "changes": "The browser follows 18,700 seeded trajectories through the five-term field. Pitched gestures bend the currents and carry the grains forward or back. Occluded grains are skipped.",
+      "changes": "The browser follows 18,700 seeded trajectories through the five-term field. Pitched gestures bend the currents and carry the grains forward or back. Occluded grains are skipped. WebGL 2 keeps the paths on the GPU and samples the same musical waves.",
       "files": [
+        "studies/orb2/gl.js",
         "studies/orb2/index.js"
       ],
       "assets": []

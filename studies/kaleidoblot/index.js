@@ -1,5 +1,7 @@
 // Kaleidoblot p1–p6, after Akshay Nair (MIT, see LICENSE).
-import { collectionScore, pairLabel } from '../../patterns.js'
+import { layersOf, paintCollection } from '../../patterns.js'
+import { chordCollection } from '../../chords.js'
+import { mirrors, sharedMirror } from './mirrors.js'
 import { mix, packed } from '../../ink.js'
 import { motifs, sample } from './motifs.js'
 
@@ -8,36 +10,9 @@ const width = 960,
   height = 720
 const patterns = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']
 const cycle = [3, 2, 6, 1, 4, 5]
-const orders = [null, [3, 3], [8, 3], [16, 3], [6, 4], [7, 3], [8, 3]]
-const densities = [0, 410, 820, 820, 510, 960, 670]
+export const densities = [0, 410, 820, 820, 510, 960, 670]
 
-// The two lines and circle move together. Interpolate the centre of the
-// inversion circle instead of n and m in the radical, which is imaginary
-// in p1. At c = 1 the circle shrinks to a point and only the lines remain.
-function geometry(id, w, h) {
-  const [n, m] = orders[id]
-  const a = cos(PI / m)
-  return {
-    angle: PI / n,
-    centre: id === 1 ? 1 : a / sqrt(a * a - sin(PI / n) ** 2),
-    tilt: id === 1 ? -PI / 6 : 0,
-    scale: id === 1 ? 1 / w : (id === 4 ? 1 : 1.2) / min(w, h),
-  }
-}
-
-function between(a, b, t) {
-  const arc = 4 * t * (1 - t)
-  return {
-    angle: a.angle + t * (b.angle - a.angle),
-    centre: a.centre + t * (b.centre - a.centre),
-    // Even p2 and p6, which have identical orders, acquire new folds.
-    tilt: a.tilt + t * (b.tilt - a.tilt),
-    scale: a.scale + t * (b.scale - a.scale),
-    offset: 0.06 * arc,
-  }
-}
-
-// Trace one address per pixel, shared by both inks. The fractional orders
+// Trace one address per pixel, shared by all inks. The fractional orders
 // between prints need not have either of the original axial symmetries.
 function fold(
   xy,
@@ -88,7 +63,7 @@ function fold(
 
 // A moving mirror can expose fresh portions of the ink. Compute each
 // lattice point at most once per paint and keep the static noise between
-// paints. Only the two current motifs need storage.
+// paints. A chord can bring the same ink back on the next attack.
 function cell(id) {
   const density = densities[id],
     stride = density + 2
@@ -122,8 +97,7 @@ function cell(id) {
 
 // Move ink inside the cell before reflecting it. Each copy inherits a
 // bend from its neighbours across every mirror, even the circular ones.
-function currents({ waves, currents, force, phase, harmony }, id) {
-  if (!currents.length && !harmony) return (color, x, y, i) => color(x, y, i)
+export function gestures({ waves, currents, force, phase, harmony }, id) {
   const bass = new Float32Array(1024),
     plucks = new Float32Array(1024)
   for (const { at, power } of waves) {
@@ -148,6 +122,12 @@ function currents({ waves, currents, force, phase, harmony }, id) {
   const tilt = 0.054 * harmony + 0.023 * tanh(phase[2])
   const twist = 0.014 * tanh(force[2])
   const bend = id === 3 ? 0.55 : 1
+  return { bass, plucks, a, b, kick, tilt, twist, bend }
+}
+
+function currents(state, id) {
+  if (!state.currents.length && !state.harmony) return (color, x, y, i) => color(x, y, i)
+  const { bass, plucks, a, b, kick, tilt, twist, bend } = gestures(state, id)
   return (color, x, y, i) => {
     const r = sqrt(x * x + y * y)
     const bow = 0.034 * tanh(bass[min(1023, floor(r * 1024))])
@@ -165,58 +145,71 @@ function currents({ waves, currents, force, phase, harmony }, id) {
   }
 }
 
+export function kaleidoblotScore(reduced = false) {
+  const advance = chordCollection(patterns, cycle, reduced)
+  return (frame) => {
+    if (frame.before) for (const boundary of frame.before) advance(boundary)
+    const state = advance(frame)
+    if (frame.variation) state.variation = frame.variation
+    return state
+  }
+}
+
 export function kaleidoblot(ctx, reduced = false) {
-  const score = collectionScore(patterns, cycle, reduced)
   const { width: w = width, height: h = height } = ctx.canvas ?? {}
-  const cells = new Map()
-  const image = ctx.createImageData(w, h)
-  const pixels = new Uint32Array(image.data.buffer)
+  return paintCollection(ctx, w, h, reduced, kaleidoblotScore(reduced), renderKaleidoblot(w, h))
+}
+
+export function mirrorsFor(state, w, h, details) {
+  const layers = layersOf(state)
+  if (details && layers.length > 1)
+    details.blend = layers.map(({ id, weight }) => ({ pattern: patterns[id - 1], weight }))
+  let total = 0
+  const inks = layers.map(({ id, weight }) => {
+    total += weight
+    const alpha = Math.round((256 * weight) / total)
+    return { id, weight, alpha, ...mirrors(id, w, h, state.variation, state.phrases) }
+  })
+  const title = patterns[(state.progress < 0.5 ? state.from : state.id) - 1]
+  return { inks, shape: sharedMirror(inks), title }
+}
+
+export function renderKaleidoblot(w = width, h = height) {
+  const cells = []
   const xy = new Float32Array(2 * w * h)
-  let last, down, across, previous
-  return (picture, details) => {
-    const state = score(picture)
-    const { from, id, progress } = state
-    const name = pairLabel(patterns[from - 1], patterns[id - 1], progress, details)
-    const a = from || id,
-      b = progress ? id : a
-    const rule = picture.mirrors
-    const moved =
-      id !== last?.id || from !== last.from || progress !== last.progress || rule !== previous
-    if (!picture.reset && reduced && !moved && state.accent === last.accent) return name
-    if (moved) {
-      const base = geometry(a, w, h)
-      const shape = a === b ? base : between(base, geometry(b, w, h), progress)
-      across = !rule && a === b && a !== 5 ? Math.ceil(w / 2) : w
-      down = fold(
-        xy,
-        w,
-        h,
-        across,
-        rule ? { ...shape, ...rule, scale: shape.scale * rule.zoom } : shape,
-      )
+  let down, across, previous
+  return (state, pixels, reduced, details) => {
+    const { inks, shape, title } = mirrorsFor(state, w, h, details)
+    for (const ink of inks) {
+      const draw = (cells[ink.id] ??= cell(ink.id))
+      ink.colour = draw(state, reduced, ink.ink)
     }
-    last = state
-    previous = rule
-    for (const key of cells.keys()) if (key !== a && key !== b) cells.delete(key)
-    for (const key of [a, b]) if (!cells.has(key)) cells.set(key, cell(key))
-    const first = cells.get(a)(state, reduced, rule)
-    const next = a !== b && cells.get(b)(state, reduced, rule)
-    const weight = Math.round(progress * 256)
+    const columns = !state.variation && inks.length === 1 && inks[0].id !== 5 ? Math.ceil(w / 2) : w
+    if (across !== columns || Object.keys(shape).some((key) => shape[key] !== previous[key])) {
+      across = columns
+      down = fold(xy, w, h, across, shape)
+      previous = shape
+    }
+    // Each new ink takes its share of the running mixture. For two
+    // contributors this is the original pair interpolation exactly.
+    const first = inks[0].colour
     for (let j = 0, k = 0; j < down; ++j) {
       const row = j * w
       for (let i = 0; i < across; ++i) {
         const x = xy[k++],
           y = xy[k++]
         let rgb = first(x, y)
-        if (next) rgb = mix(rgb, next(x, y), weight)
+        for (let n = 1; n < inks.length; n++) {
+          const ink = inks[n]
+          rgb = mix(rgb, ink.colour(x, y), ink.alpha)
+        }
         pixels[row + i] = rgb
         if (across < w) pixels[row + w - 1 - i] = rgb
       }
     }
     if (down < h)
       for (let j = 0; j < h - down; ++j) pixels.copyWithin((h - j - 1) * w, j * w, (j + 1) * w)
-    ctx.putImageData(image, 0, 0)
-    return name
+    return title
   }
 }
 
@@ -255,7 +248,7 @@ export const studies = [
     description:
       'Two straight mirrors fold the drawing into a wedge. In five of these six studies a third, circular mirror fits smaller and smaller copies around the rim of a disc.',
     response:
-      'Bass sends a crease across the mirrors. Melody curls the ink and chords leave the cell tilted. Plucks catch a narrow band chosen by pitch. Drums ruffle every edge. At a phrase change the mirrors turn and the two inks meet inside the same changing wedge.',
+      'Bass sends a crease across the mirrors. Melody curls the ink and chords leave the cell tilted. Plucks catch a narrow band chosen by pitch. Drums ruffle every edge. At a phrase change the mirrors turn. A chord map can fold several inks together in one wedge. With a written melody, each new take changes how the mirrors and inks are made.',
     width,
     height,
     paint: kaleidoblot,

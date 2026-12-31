@@ -118,7 +118,7 @@ const slider = $('#time')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 // This page demonstrates motion. With reduced motion, wait for an explicit
 // request to play, and let the visitor inspect the print as a still.
-const cloth = mountStudy($('#sheet'), 'Licium Waves', { reducedMotion: false })
+const cloth = mountStudy($('#sheet'), 'Licium Waves', { quality: 'playback', reducedMotion: false })
 cloth.canvas.setAttribute(
   'aria-label',
   '56 threads, one per pitch. Use the pitch slider and direction buttons to play.',

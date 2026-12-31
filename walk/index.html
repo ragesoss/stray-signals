@@ -42,7 +42,7 @@
     <nav id="stops" aria-label="Jump to a passage"></nav>
     <section id="plates" aria-label="Entropy prints" hidden>
       <div id="prints" role="group" aria-label="Live blend or individual print"></div>
-      <div class="caption"><span id="hint"></span><button id="png">Save print ↓</button></div>
+      <div class="caption"><label id="liveLabel" hidden><input type="checkbox" id="live"> Live gestures</label><span id="hint"></span><button id="png">Save print ↓</button></div>
     </section>
     <div id="status" role="status"></div>
   </section>
@@ -60,8 +60,14 @@
     </div>
     <div id="reference" hidden>
       <a id="gallery" href="gallery/index.html" target="_blank" rel="noopener">Gallery ↗</a>
-      <label for="bind">Bind original prints to</label>
-      <select id="bind"><option value="">This tune as written</option></select>
+      <div id="rewrite" hidden>
+        <label for="evolution">Rewrite from</label>
+        <select id="evolution"><option value="melody">Melody · note by note</option><option value="phrases">Phrases · the whole band</option></select>
+      </div>
+      <div id="binding">
+        <label for="bind">Bind original prints to</label>
+        <select id="bind"><option value="">This tune as written</option></select>
+      </div>
     </div>
     <div class="row"><span>Visual rules</span><output id="turn"></output></div>
     <div id="rules" class="group" role="group" aria-label="Visual rules">
@@ -85,11 +91,13 @@
   <p>Start with the opening. Then jump ahead a few passages and choose <b>Original</b>. You’ll see what the very same notes would do to the starting rules. Choose <b>Evolve</b> to bring the changes back.</p>
   <p>Try <b>Hold here</b> on a drawing you’d keep. The music can still play it. Go back to the start or open a recording to play those rules with a different phrase. Harmonium rebuilds the ink from the notes you’ve played so far.</p>
   <p>Paths A and B share their opening. Each follows a different set of <a href="https://github.com/ragesoss/mode-collapse" target="_blank" rel="noopener">Mode Collapse</a> edits after the fork. <b>Repeat tune</b> plays the written melody every time. <b>Takes</b> plays a little variation twice, then returns to the tune.</p>
+  <p>In <b>Kaleidoblot</b>, all the inks in a chord share one moving set of mirrors. Notes outside the chart can bring in extra prints. Choose <b>All six</b> to see the whole sheet, or <b>Cycle all</b> to let the band play every print. Select <b>Phrases</b> to let the whole band rewrite the drawing, even on an exact repeat. For the first Far afield experiment, choose Phrases, p3 and Live gestures.</p>
+  <p>In <b>Flow</b>, a new note changes where the ink starts, how the currents turn and which pigments meet. Choose <b>Print set</b> to see the prints assigned to this tune’s chords, or any of the eight prints to watch one grow. Enable <b>Live gestures</b> on a single print to let the band play it. <b>Live blend</b> follows the chart. <b>Cycle all</b> lets the band lead you through the whole collection. <b>Eddies</b> returns to the first experiment, where each phrase pulls on Prominence, even on a repeat.</p>
   <p>In <b>Entropy</b>, listen for the chord behind each print. A passing note can draw in another. Pick one print below the player to see only what the melody changes. Its memory starts with the written notes. Each new performance writes over the last one, note by note. An exact repeat leaves the print alone.</p>
   <p>Try binding the original prints to another tune. The two melodies line up from start to finish. “Apart” measures differences in onset, pitch and length across four sections. Short phrases let a change settle faster. Choose <b>Live blend</b> to hear the band play the new prints together.</p>
   <p>Save a drawing to keep its rules as a small JSON file. Open JSON restores it with Hold here selected. It contains no audio. Short phrases let fewer attacks make a change.</p>
   <p>The gold marks show the lead notes. The drawing receives the same timed attacks that play the music. Groups of attacks change its rules. Melody intervals turn them, bass helps place them and the gaps between notes shape their reach. A rest can let a change finish.</p>
-  <p>Open a Mode Collapse tune or fixed-chord <b>walk.json</b> to play its main line with a new accompaniment and use it as a binding. A recording is analysed once on your device. With no written score, Entropy follows the estimated attacks in Bloom.</p>
+  <p>Open a Mode Collapse tune or fixed-chord <b>walk.json</b> to play its main line with a new accompaniment and use it as a binding. A recording is analysed once on your device. With no written score, Entropy follows the estimated attacks in Bloom, Kaleidoblot follows phrases in p3 and Flow uses Eddies.</p>
   <p><a href="https://github.com/ragesoss/stray-signals" target="_blank" rel="noopener">Stray Signals</a> adapted three works by Akshay Nair and interpreted Jeff Palmer’s account of Harmonium. The evolving rules here are experiments by Stray Signals. The electric piano plays an arrangement of the selected score.</p>
 </dialog>
 <script type="module" src="player.js"></script>

@@ -28,6 +28,15 @@ export function patternChoice(value, patterns) {
 const voices = ['bass', 'melody', 'chord', 'pluck', 'drum']
 const life = [3.2, 2.6, 4, 1.4, 1.1]
 
+// Score the exact instants of host changes even when the worker can only
+// paint the last one. Earlier frames need notes and controls, not the
+// melody variation, which has already been accumulated on the host.
+export function combineCollection(pending, frame) {
+  if (!pending || frame.reset) return frame
+  const { before = [], variation, ...boundary } = pending
+  return { ...frame, before: [...before, boundary] }
+}
+
 export function collectionScore(patterns, cycle, reduced) {
   let start, last, clock, hits, serial, harmony, previousHarmony, change
   let rate, anchor, position, sign, origin, beatOffset
@@ -169,6 +178,19 @@ export function collectionScore(patterns, cycle, reduced) {
       harmony: reduced ? 0 : chord(t),
     }
   }
+}
+
+// Chord maps have explicit layers. A playlist or manual choice has at
+// most two, with a zero-weight endpoint omitted at the start of a turn.
+export function layersOf(state) {
+  if (state.layers) return state.layers
+  const { id, from, progress } = state
+  if (!from) return [{ id, weight: 1 }]
+  if (!progress) return [{ id: from, weight: 1 }]
+  return [
+    { id: from, weight: 1 - progress },
+    { id, weight: progress },
+  ]
 }
 
 // Keep the single title for callers that only need a label. Mounted views

@@ -1,11 +1,4 @@
-import {
-  entropyScore,
-  renderEntropy,
-  rotation,
-  sheetWidth as w,
-  sheetHeight as h,
-} from '../../entropy.js'
-
+import { papers, printStill } from '../paper.js'
 import rows from './pairs.js'
 const n = rows.length
 const $ = (id) => document.getElementById(id)
@@ -18,16 +11,14 @@ const element = (tag, parent, name, text) => {
 }
 const tile = 240
 const buffer = document.createElement('canvas')
-buffer.width = w
-buffer.height = h
 const ctx = buffer.getContext('2d', { alpha: false })
-const image = ctx.createImageData(w, h)
-const pixels = new Uint32Array(image.data.buffer)
-const paint = renderEntropy()
-const base = rotation.map((pattern) =>
-  entropyScore(true)({ t: 0, reset: true, pulses: [], values: { pattern } }),
-)
+let study, rotation, w, h, height, still
 const pairName = (r, c) => rows[r].name + ' against ' + rows[c].name
+const fullSet = () => (study === 'Kaleidoblot' ? 'All six' : 'All eight')
+const chordLabels = (r) =>
+  rotation
+    .map((_, i) => rows[r].chords.filter((c, j) => j % rotation.length === i).join(' / '))
+    .filter(Boolean)
 const title = (p) => (p === -1 ? 'Quartet' : rotation[p])
 const cuts = rows.map((row) =>
   row.cells.map((rules) => (rules.some((r) => r.weight) ? rules : undefined)),
@@ -39,15 +30,15 @@ function stamp(dest, r, c, p, x = 0, y = 0, width = w) {
   if (p === -1) {
     const half = width / 2
     for (let i = 0; i < 4; i++)
-      stamp(dest, r, c, i, x + (i % 2) * half, y + Math.floor(i / 2) * half * 0.75, half)
+      stamp(dest, r, c, i, x + (i % 2) * half, y + (Math.floor(i / 2) * half * h) / w, half)
     return
   }
-  paint({ ...base[p], variation: cuts[r][c] }, pixels, true)
+  const image = still(rotation[p], cuts[r][c])
   if (width === w) dest.putImageData(image, x, y)
   else {
     ctx.putImageData(image, 0, 0)
     dest.imageSmoothingQuality = 'high'
-    dest.drawImage(buffer, x, y, width, 0.75 * width)
+    dest.drawImage(buffer, x, y, width, (h / w) * width)
   }
 }
 
@@ -61,6 +52,32 @@ const tiles = [],
   labels = [],
   headers = []
 const matrix = $('matrix')
+const carry = $('carry')
+const place = carry.parentElement
+const play = $('listen') && element('a', carry, '', 'Play held set in Far afield ↗')
+if (play) {
+  play.target = '_blank'
+  play.rel = 'noopener'
+}
+function heldPrint() {
+  const selected = $('detail').open ? page : print
+  return study !== 'Entropy' && selected >= 0 ? title(selected) : ''
+}
+function carryLink() {
+  if (!play) return
+  const pair = new URLSearchParams({ study, hold: rows[row].name, against: rows[col].name })
+  const pattern = heldPrint()
+  if (pattern) {
+    pair.set('print', pattern)
+    pair.set('live', '1')
+  }
+  play.textContent = 'Play held ' + (pattern || 'set') + ' in Far afield ↗'
+  play.href = '../index.html?' + pair
+}
+$('detail').addEventListener('close', () => {
+  place.insertBefore(carry, place.querySelector('p'))
+  carryLink()
+})
 element('div', matrix, 'corner', 'Binding →\nMelody ↓').style.whiteSpace = 'pre-line'
 for (const r of rows) headers.push(element('div', matrix, 'head top', r.name))
 for (let i = 0; i < n; i++) {
@@ -71,7 +88,7 @@ for (let i = 0; i < n; i++) {
     button.setAttribute('aria-label', button.title)
     const small = element('canvas', button)
     small.width = tile
-    small.height = tile * 0.75
+
     tiles.push({ button, small, i, j })
     button.onclick = () => {
       const again = i === row && j === col
@@ -101,7 +118,8 @@ function select(i, j) {
   labels.forEach((item, i) => item.classList.toggle('active', i === row))
   $('played').textContent = rows[row].name
   $('bound').textContent = rows[col].name
-  const chord = rows[row].chords[print]
+  carryLink()
+  const chord = print >= 0 && chordLabels(row)[print]
   $('label').textContent =
     row === col
       ? 'ORIGINAL PRINT'
@@ -117,17 +135,36 @@ function select(i, j) {
   stamp($('preview').getContext('2d'), row, col, print)
 }
 
-const tabs = [0, 1, 2, 3, -1].map((p) => {
-  const b = element('button', $('switch'), '', title(p))
-  b.onclick = () => sheet(p)
-  return { b, p }
-})
-const more = element('select', $('switch'))
-more.setAttribute('aria-label', 'More prints')
-more.add(new Option('More', ''))
-more.options[0].disabled = true
-for (let p = 4; p < rotation.length; p++) more.add(new Option(rotation[p], p))
-more.onchange = () => sheet(Number(more.value))
+let tabs, more
+function collection(name) {
+  study = name
+  const paper = papers[name]
+  rotation = paper.rotation
+  w = buffer.width = $('preview').width = paper.width
+  h = buffer.height = $('preview').height = paper.height
+  height = (tile * h) / w
+  for (const { small } of tiles) small.height = height
+  matrix.style.setProperty('--ratio', w + '/' + h)
+  still = printStill(name, ctx)
+  document.title = 'Melody against melody · ' + name + ' · Stray Signals'
+  $('study').value = $('collection').textContent = name
+  $('source').href = 'https://ediblemonad.dev/creative-coding/' + name.toLowerCase()
+  if ($('listen')) $('listen').href = '../index.html?study=' + name
+  $('flowNotes').hidden = name !== 'Flow'
+  $('mirrorNotes').hidden = name !== 'Kaleidoblot'
+  $('switch').replaceChildren()
+  tabs = [0, 1, 2, 3, -1].map((p) => {
+    const b = element('button', $('switch'), '', title(p))
+    b.onclick = () => sheet(p)
+    return { b, p }
+  })
+  more = element('select', $('switch'))
+  more.setAttribute('aria-label', 'More prints')
+  more.add(new Option('More', ''))
+  more.options[0].disabled = true
+  for (let p = 4; p < rotation.length; p++) more.add(new Option(rotation[p], p))
+  more.onchange = () => sheet(Number(more.value))
+}
 
 // Yield between cells. Replacing the sheet cancels in-flight work and a
 // partial grid cannot be exported as the next print.
@@ -158,17 +195,17 @@ async function sheet(p) {
 
 function open(chosen) {
   page = chosen
-  const parts = rows[row].chords
+  const parts = chordLabels(row)
   $('names').textContent = pairName(row, col)
   $('choices').replaceChildren()
-  for (let p = -1; p < rotation.length; p++) {
+  for (let p = study === 'Entropy' ? -1 : -2; p < rotation.length; p++) {
     const b = element('button', $('choices'))
     if (parts[p]) element('span', b, '', parts[p])
-    b.append(p < 0 ? 'Chord set' : title(p))
+    b.append(p === -2 ? fullSet() : p < 0 ? 'Chord set' : title(p))
     b.setAttribute('aria-pressed', p === page)
     b.onclick = () => open(p)
   }
-  const count = page < 0 ? parts.length : 1
+  const count = page === -2 ? rotation.length : page < 0 ? parts.length : 1
   const cols = Math.ceil(Math.sqrt(count)),
     lines = Math.ceil(count / cols)
   const paper = $('proof')
@@ -184,21 +221,41 @@ function open(chosen) {
   }
   $('download').textContent = page < 0 ? 'Save set ↓' : 'Save print ↓'
   $('dialogCredit').textContent =
-    page < 0
-      ? 'In chord order, from left to right. Select a print below the sheet to enlarge it.'
-      : parts[page]
-        ? 'Played by ' + parts[page] + ' in ' + rows[row].name + '.'
-        : 'This print lies outside the chords of ' + rows[row].name + '.'
-  if (!$('detail').open) $('detail').showModal()
+    page === -2
+      ? fullSet() + ' prints in rotation order.'
+      : page < 0
+        ? 'In chord order, from left to right. Select a print below the sheet to enlarge it.'
+        : parts[page]
+          ? 'Played by ' + parts[page] + ' in ' + rows[row].name + '.'
+          : 'This print lies outside the chords of ' + rows[row].name + '.'
+  if (!$('detail').open) {
+    $('detail').append(carry)
+    $('detail').showModal()
+  }
+  carryLink()
+}
+function download(blob, name) {
+  const a = document.createElement('a')
+  a.download = name
+  a.href = URL.createObjectURL(blob)
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
 function save(canvas, name) {
-  canvas.toBlob((blob) => {
-    const a = document.createElement('a')
-    a.download = name + '.png'
-    a.href = URL.createObjectURL(blob)
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-  })
+  canvas.toBlob((blob) => download(blob, name + '.png'))
+}
+$('rules').onclick = () => {
+  const data = {
+    format: 'stray-signals/drawing/1',
+    name: study,
+    rules: rows[row].cells[col],
+    print: heldPrint(),
+    live: !!heldPrint(),
+  }
+  download(
+    new Blob([JSON.stringify(data)], { type: 'application/json' }),
+    study + ' - ' + pairName(row, col) + '.json',
+  )
 }
 $('large').onclick = () => open(print)
 $('open').onclick = () => open(-1)
@@ -209,7 +266,10 @@ $('reverse').onclick = () => {
 }
 $('single').onclick = () => save($('preview'), pairName(row, col) + ' - ' + title(print))
 $('download').onclick = () =>
-  save($('proof'), pairName(row, col) + ' - ' + (page < 0 ? 'Entropy' : title(page)))
+  save(
+    $('proof'),
+    pairName(row, col) + ' - ' + (page === -2 ? fullSet() : page < 0 ? study : title(page)),
+  )
 $('about').onclick = () => $('notes').showModal()
 for (const button of document.querySelectorAll('.close'))
   button.onclick = () => button.closest('dialog').close()
@@ -221,7 +281,7 @@ function poster() {
     x = 268,
     y = 208,
     dx = tile + gap,
-    dy = tile * 0.75 + gap
+    dy = height + gap
   paper.width = x + n * dx + 42
   paper.height = y + n * dy + 106
   const c = paper.getContext('2d')
@@ -233,7 +293,11 @@ function poster() {
   c.fillStyle = '#f6c484'
   c.font = '32px system-ui,sans-serif'
   c.textAlign = 'right'
-  c.fillText('Stray Signals     /     Entropy     /     ' + title(print), paper.width - 52, 89)
+  c.fillText(
+    'Stray Signals     /     ' + study + '     /     ' + title(print),
+    paper.width - 52,
+    89,
+  )
   c.font = '23px system-ui,sans-serif'
   c.fillText('Binding →', x - 28, y - 53)
   c.fillText('Melody ↓', x - 28, y - 22)
@@ -245,7 +309,7 @@ function poster() {
       c.textAlign = 'center'
       c.fillText(line, x + i * dx + tile / 2, y - 23 - (lines.length - j - 1) * 30)
       c.textAlign = 'right'
-      c.fillText(line, x - 28, y + i * dy + tile * 0.375 + 8 + (j - (lines.length - 1) / 2) * 31)
+      c.fillText(line, x - 28, y + i * dy + height / 2 + 8 + (j - (lines.length - 1) / 2) * 31)
     }
   }
   for (const t of tiles) c.drawImage(t.small, x + t.j * dx, y + t.i * dy)
@@ -253,7 +317,9 @@ function poster() {
   c.font = '20px system-ui,sans-serif'
   c.fillStyle = '#c0c0b7'
   c.fillText(
-    'After Akshay Nair’s Entropy   ·   Mode Collapse and Slipway   ·   Each row plays one melody against the nine column bindings. The diagonal holds the originals.',
+    'After Akshay Nair’s ' +
+      study +
+      '   ·   Mode Collapse and Slipway   ·   Each row plays one melody against the nine column bindings. The diagonal holds the originals.',
     52,
     paper.height - 62,
   )
@@ -264,6 +330,15 @@ function poster() {
   )
   return paper
 }
-$('save').onclick = () => save(poster(), 'Entropy - ' + title(print))
-const initial = rotation.indexOf(query.get('print'))
-sheet(query.get('print') === 'Quartet' ? -1 : Math.max(0, initial))
+$('save').onclick = () => save(poster(), study + ' - ' + title(print))
+function loadCollection() {
+  const requested = location.hash.slice(1) || query.get('study') || document.body.dataset.study
+  collection(Object.hasOwn(papers, requested) ? requested : 'Entropy')
+  const initial = rotation.indexOf(query.get('print'))
+  sheet(query.get('print') === 'Quartet' ? -1 : Math.max(0, initial))
+}
+$('study').onchange = () => {
+  location.hash = $('study').value
+}
+window.addEventListener('hashchange', loadCollection)
+loadCollection()

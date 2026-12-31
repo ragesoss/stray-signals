@@ -3,7 +3,7 @@ import { createCanvasWorker, patternDisplay } from './canvas.js'
 // The musical clock advances once. Each snapshot contains everything needed to
 // draw that instant, including all earlier attacks that are still travelling.
 // Keep at most one job per painter and one waiting snapshot for the whole view.
-export function parallel(root, { width, height, score }, name, url, fail) {
+export function parallel(root, { width, height, score }, name, url, fail, presented) {
   // Hosts can pin a worker URL to a cached copy during mount. Later
   // painters need the same constructor even after that scope has ended.
   const Painter = Worker
@@ -38,6 +38,7 @@ export function parallel(root, { width, height, score }, name, url, fail) {
     }
     buffers.push(bitmap.data.buffer)
     display.show(pattern, blend)
+    presented?.(display.blend)
     if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
     if (ready.length) request = requestAnimationFrame(present)
   }
@@ -96,4 +97,14 @@ export function parallel(root, { width, height, score }, name, url, fail) {
   }
   root.append(canvas)
   return { canvas, display, draw, dispose }
+}
+
+// Both the browser API and Far afield can send a fully scored frame.
+// The worker only needs the painter and a reusable output buffer.
+export function snapshotFrame(paint, width, height, data) {
+  const pixels = data.buffer ? new Uint32Array(data.buffer) : new Uint32Array(width * height)
+  const details = {}
+  const pattern = paint(data.state, pixels, false, details)
+  const bitmap = new ImageData(new Uint8ClampedArray(pixels.buffer), width, height)
+  self.postMessage({ id: data.id, pattern, blend: details.blend, bitmap }, [pixels.buffer])
 }

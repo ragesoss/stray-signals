@@ -2,13 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   entropyScore,
-  combineEntropy,
   patterns,
   entropy,
   renderEntropy,
   sheetWidth,
   sheetHeight,
 } from './entropy.js'
+import { combineCollection } from './patterns.js'
 import { combinePictures } from './surface.js'
 import { studyInfo, pictureFor } from './stray-signals.js'
 
@@ -420,7 +420,7 @@ test('an Entropy worker keeps control changes and chord maps across skipped pain
     frame(6, [], { ...shifted, drift: 0 }),
   ]
   const live = frames.map(entropyScore()).at(-1)
-  const batch = frames.reduce(combineEntropy)
+  const batch = frames.reduce(combineCollection)
   assert.deepEqual(entropyScore()(structuredClone(batch)), live)
-  assert.equal(combineEntropy(batch, start), start)
+  assert.equal(combineCollection(batch, start), start)
 })

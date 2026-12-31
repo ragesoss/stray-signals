@@ -4,7 +4,7 @@ import { analyse } from './analyse.js'
 import { memory, planFor } from './memory.js'
 import { listen, restore } from './listen.js'
 import { performanceOf, readTune, scoreOf, versions } from './score.js'
-import { prints, harmony } from './prints.js'
+import { prints, harmony, flowHarmony, outside } from './prints.js'
 import { view } from './view.js'
 import { reviser, sizes } from './drawings.js'
 import { plate } from '../harmonium.js'
@@ -248,34 +248,32 @@ test('chords, passing tones and anticipation conduct the same prints throughout'
   assert.deepEqual(layers(14, [start, passing, e, e7], true), [{ id: 6, weight: 1 }])
 })
 
-test('each isolated Entropy print is still for an exact repeat, and returns after a take', () => {
-  const track = performanceOf(piece, 'takes')
-  const plates = [...prints(track.events[0].score).values()].map((p) => p.name)
-  const sheet = new Map()
-  const ctx = {
-    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
-    putImageData: ({ data }, x, y) => sheet.set([x, y].join(), Buffer.from(data)),
-  }
-  const draw = view(
-    { getContext: () => ctx },
-    { name: 'Entropy', pulses: track.events, span: 1, plates },
-  )
-  const capture = (t, pin) => {
-    draw({ t, pin })
-    assert.equal(sheet.size, plates.length)
-    return [...sheet.values()]
-  }
-  const home = capture(0)
-  const take = capture(track.period * 6 + 1)
-  const again = capture(track.period * 7)
-  const written = capture(track.period * 8 + 1)
-  for (const [i, image] of home.entries()) {
-    assert.ok(!image.equals(take[i]), plates[i])
-    assert.ok(take[i].equals(again[i]))
-    assert.ok(image.equals(written[i]))
-    assert.ok(image.equals(capture(track.period * 6 + 1, 0)[i]))
-  }
-})
+for (const name of ['Entropy', 'Flow', 'Kaleidoblot'])
+  test(name + ' prints hold for exact repeats and return home after a take', () => {
+    const track = performanceOf(piece, 'takes')
+    const plates = [...prints(track.events[0].score, name).values()].map((p) => p.name)
+    const sheet = new Map()
+    const ctx = {
+      createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      putImageData: ({ data }, x, y) => sheet.set([x, y].join(), Buffer.from(data)),
+    }
+    const draw = view({ getContext: () => ctx }, { name, pulses: track.events, span: 1, plates })
+    const capture = (t, pin) => {
+      draw({ t, pin })
+      assert.equal(sheet.size, plates.length)
+      return [...sheet.values()]
+    }
+    const home = capture(0)
+    const take = capture(track.period * 6 + 1)
+    const again = capture(track.period * 7)
+    const written = capture(track.period * 8 + 1)
+    for (const [i, image] of home.entries()) {
+      assert.ok(!image.equals(take[i]), plates[i])
+      assert.ok(take[i].equals(again[i]))
+      assert.ok(image.equals(written[i]))
+      assert.ok(image.equals(capture(track.period * 6 + 1, 0)[i]))
+    }
+  })
 
 test('the gallery covers both directions for all eight shipped tunes and Slipway', async () => {
   const { default: rows } = await import('./gallery/pairs.js')
@@ -303,4 +301,112 @@ test('the gallery covers both directions for all eight shipped tunes and Slipway
     assert.deepEqual(rows[0].cells[8], memory(a, 1, b).at(0))
     assert.deepEqual(rows[8].cells[0], memory(b, 1, a).at(0))
   }
+})
+
+test('Flow follows the same chord route with any binding, with an independent cycle and Eddies', () => {
+  const chart = main.events[0].score
+  const book = [...prints(chart, 'Flow').values()]
+  assert.deepEqual(
+    book.map((p) => p.name),
+    ['Prominence', 'Spiral', 'Turbulence', 'Journey'],
+  )
+  const chord = main.events.find((p) => p.name === 'chord')
+  const play = flowHarmony(chart)
+  const frame = (t, pulses, reset = false) => ({ t, pulses, reset, resetAt: 0 })
+  const first = play(frame(0, [chord], true))
+  assert.equal(first.from, 3)
+  assert.equal(first.progress, 0)
+  const time = chord.duration * 0.625
+  const half = play(frame(time, []))
+  assert.deepEqual(
+    half.layers.map((p) => p.id),
+    [3, 5],
+  )
+  assert.ok(half.layers.every((layer) => Math.abs(layer.weight - 0.5) < 1e-8))
+  const all = frame(
+    time,
+    main.events.filter((e) => e.t <= time),
+    true,
+  )
+  assert.deepEqual(flowHarmony(chart)(all).layers, half.layers)
+  const next = frame(
+    chord.duration,
+    main.events.filter((e) => e.t <= chord.duration),
+    true,
+  )
+  assert.equal(play(next).layers[0].id, 5)
+  assert.equal(flowHarmony(chart, true)(next).id, 3)
+  assert.equal(flowHarmony(chart, false, 'cycle')(next).id, 3)
+  assert.equal(flowHarmony(chart, false, 'Flōra')(next).id, 8)
+  const repeat = performanceOf(piece, 'repeat').events
+  assert.equal(planFor('Flow', repeat, 1).changes.length, 0)
+  assert.ok(planFor('Flow', repeat, 1, undefined, 'eddies').changes.length > 0)
+  assert.deepEqual(
+    planFor('Flow', repeat, 1, undefined, 'eddies').changes,
+    listen(repeat, 1).changes,
+  )
+})
+
+test('Kaleidoblot folds the chart and unclaimed pitches through the same mirrors', () => {
+  const chart = {
+    chords: [
+      [900, 0, 400],
+      [400, 800, 1100],
+      [200, 500, 900],
+      [400, 800, 1100, 200],
+    ],
+  }
+  const book = prints(chart, 'Kaleidoblot')
+  assert.deepEqual(
+    [...book.values()].map((p) => p.name),
+    ['p3', 'p2', 'p6', 'p1'],
+  )
+  assert.deepEqual(
+    outside(book).map(({ name, tones }) => [name, tones]),
+    [
+      ['p4', [1000, 300, 700]],
+      ['p5', [100, 600]],
+    ],
+  )
+  const play = () => harmony(chart, false, 'Kaleidoblot')
+  const first = {
+    name: 'chord',
+    t: 0,
+    tones: chart.chords[0],
+    next: chart.chords[1],
+    duration: 6,
+    amount: 1,
+  }
+  const lead = [500, 1000, 600].map((pitch) => ({
+    name: 'melody',
+    t: 1,
+    pitch,
+    duration: 5,
+    amount: 1,
+  }))
+  const live = play()
+  assert.deepEqual(live({ t: 0, pulses: [first], reset: true }).layers, [{ id: 3, weight: 1 }])
+  live({ t: 1, pulses: lead })
+  const at = live({ t: 4.8, pulses: [] }).layers
+  const direct = play()({ t: 4.8, reset: true, resetAt: 0, pulses: [first, ...lead] }).layers
+  assert.deepEqual(at, direct)
+  assert.ok(Math.abs(at.reduce((sum, layer) => sum + layer.weight, 0) - 1) < 1e-8)
+  for (const id of [2, 3, 4, 5, 6])
+    assert.ok(at.some((layer) => layer.id === id && layer.weight > 0))
+  const next = { ...first, t: 6, tones: chart.chords[1], next: chart.chords[3] }
+  assert.deepEqual(live({ t: 6, pulses: [next] }).layers, [{ id: 2, weight: 1 }])
+  assert.equal(
+    harmony(chart, false, 'Kaleidoblot', 'p5')({ t: 0, reset: true, pulses: [first] }).id,
+    5,
+  )
+})
+
+test('Kaleidoblot can rewrite the same six prints by phrase or by melody', () => {
+  const repeat = performanceOf(piece, 'repeat').events
+  assert.equal(planFor('Kaleidoblot', repeat, 1).changes.length, 0)
+  const phrases = planFor('Kaleidoblot', repeat, 1, undefined, 'p3', true)
+  assert.deepEqual(phrases.changes, listen(repeat).changes)
+  assert.ok(phrases.changes.length)
+  const recording = repeat.map(({ score, ...pulse }) => pulse)
+  assert.deepEqual(planFor('Kaleidoblot', recording, 1).changes, phrases.changes)
 })

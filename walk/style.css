@@ -92,9 +92,12 @@ dialog p { color:#d9d7cc }
 #routes button:last-child { flex:1.5 }
 #reference { font-size:14px; font-weight:550; margin:14px 0 0 }
 #gallery { color:var(--gold); float:right; font-weight:400; font-size:13px; text-decoration:none }
-#bind { display:block; margin:7px 0 0; font-weight:400 }
+#bind,#evolution { display:block; margin:7px 0 0; font-weight:400 }
+#evolution { margin-bottom:12px }
 #plates { padding-top:10px; border-top:1px solid var(--line) }
 #prints { display:flex; flex-wrap:wrap; gap:6px }
+#prints.flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) }
+#prints.flow button { padding:7px 2px 10px; font-size:13px }
 #prints button { position:relative; font-size:14px; padding:7px 12px 10px; border:1px solid var(--line); flex:1 0 auto; border-radius:4px; overflow:hidden }
 #prints button::after { content:""; position:absolute; bottom:0; left:0; height:3px; width:var(--weight,0); background:var(--gold) }
 #prints button[aria-pressed=true] { color:var(--gold); background:#272823; border-color:#8c714d }
@@ -102,7 +105,7 @@ dialog p { color:#d9d7cc }
 .caption { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:13px; color:var(--muted); margin:9px 0 }
 #png { white-space:nowrap; color:var(--gold) }
 @media(min-width:951px) {
-  .player:has(#plates:not([hidden])) #stage { height:min(66vh,49vw) }
+  .player:has(#plates:not([hidden])) #stage:not(:fullscreen) { height:min(66vh,49vw) }
 }
 @media(max-width:1100px) {
   #prints button { font-size:12px; padding:8px 6px }
@@ -113,4 +116,34 @@ dialog p { color:#d9d7cc }
   #prints button { flex:1 0 auto; min-width:56px }
   #prints span { margin-right:5px }
   .caption { font-size:12px }
+}
+
+@media(max-width:600px) {
+  #prints.flow button { font-size:12px }
+  #prints.flow span { display:block; margin:0 0 1px; font-size:11px }
+}
+@media(max-width:365px) {
+  #prints.flow button { font-size:11px }
+}
+#stage.flow:not(:fullscreen) { aspect-ratio:16/9; height:auto; min-height:0; max-height:65vh; width:100% }
+
+#liveLabel { white-space:nowrap; cursor:pointer; color:var(--ink) }
+#live { margin:0 4px 0 0; accent-color:var(--gold); vertical-align:middle }
+#hint { flex:1 }
+@media(max-width:760px) {
+  .caption { flex-wrap:wrap }
+  #liveLabel:not([hidden]) + #hint { order:3; flex:1 0 100% }
+}
+
+#prints.mirrors { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)) }
+#prints.mirrors button:nth-child(-n+3) { grid-column:span 2 }
+#prints.mirrors button { padding:7px 2px 10px; font-size:13px }
+#prints.mirrors span { font-size:12px; margin-right:6px }
+@media(max-width:1050px) {
+  #prints.mirrors span { display:block; margin:0 0 1px; font-size:11px }
+}
+@media(max-width:560px) {
+  #prints.mirrors { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #prints.mirrors button:nth-child(-n+3) { grid-column:auto }
+  #prints.mirrors span { display:inline; margin-right:5px }
 }

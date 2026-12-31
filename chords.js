@@ -1,3 +1,5 @@
+import { collectionScore } from './patterns.js'
+
 // Chord membership is octave equivalent. The host supplies cents, as for a
 // pitched pulse. Store a set of semitones per print, independent of voicing.
 const tone = (cents) => ((Math.round(cents / 100) % 12) + 12) % 12
@@ -137,5 +139,23 @@ export function chordScore(patterns) {
     const total = layers.reduce((s, l) => s + l.weight, 0)
     for (const layer of layers) layer.weight /= total
     return layers
+  }
+}
+
+// A chord map steers the same ink and gestures as a manual morph. Retain
+// the usual clock, but pause the automatic cycle while following chords.
+export function chordCollection(patterns, cycle, reduced) {
+  const advance = collectionScore(patterns, cycle, reduced)
+  const follow = chordScore(patterns)
+  return (frame) => {
+    const layers = follow(frame, reduced)
+    const state = advance(
+      layers ? { ...frame, values: { ...frame.values, pattern: patterns[0] } } : frame,
+    )
+    if (layers) {
+      state.layers = layers
+      state.id = layers.reduce((a, b) => (a.weight >= b.weight ? a : b)).id
+    }
+    return state
   }
 }

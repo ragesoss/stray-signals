@@ -45,7 +45,7 @@ Read `studyInfo(name).inputs` before choosing a mapping. A simple host can send 
 ## Where to look in the code
 
 1. [The release entry point](../release/index.js) lists the public exports. [The browser module](../stray-signals.js) registers the studies, checks inputs and translates the calls into drawing instructions. The API and [TypeScript declarations](../release/stray-signals.d.ts) describe the supported interface.
-2. [The surface](../surface.js) gives each fixed-size study and Soundings a canvas. With worker support it can skip intermediate paints while retaining all pending attacks and their times. Otherwise it draws on the main thread. [Soundings](../soundings/index.js) and [the two Swirl views](../art.js) resize to the host element.
+2. [The surface](../surface.js) chooses a [WebGL 2 brush](../collection-gl.js) or a [Canvas surface](../canvas.js) for each print. See [playback quality](../release/README.md#playback-quality) for sizing and fallback. With worker support it can skip intermediate paints while retaining all pending attacks and their times. Otherwise it draws on the main thread. [Soundings](../soundings/index.js) and [the two Swirl views](../art.js) resize to the host element.
 3. [Placards](../placards.js) and [code credits](../code-credits.js) can be read without mounting a canvas. For a running view, [`view.blend`](../release/README.md#collections-and-blends) lists every `{ pattern, weight }` in the displayed frame. Use `placardFor(name, pattern)` for each entry or `view.canvas.dataset.pattern` for the dominant name.
 4. The [gallery player](../player.js) and [two host previews](hosts.md) also use internal adapters. [signals.js](../signals.js) handles overlapping cue batches and two-part mappings. [voices.js](../voices.js) maps five parts and a separate clock. Apps using the browser library can choose their own mappings.
 
@@ -105,7 +105,7 @@ The [melody API](../release/README.md#melody-input) lets a host send a written l
 
 ### Entropy
 
-[Entropy's melody interpreter](../entropy-melody.js) measures differences of pitch, timing and length in four sections. Its [print variations](../entropy-prints.js) alter individual contours and inks before blending. [Far afield](../walk/README.md) uses the same calculations for the extended Mode Collapse trial and for comparing melody pairs.
+The [melody comparison shared by Entropy, Flow and Kaleidoblot](../print-melody.js) measures differences of pitch, timing and length in four sections. Its [print variations](../entropy-prints.js) alter individual contours and inks before blending. [Far afield](../walk/README.md) uses the same calculations for the extended Mode Collapse trial and for comparing melody pairs.
 
 With [WebGL 2 enabled](../release/README.md#entropy-renderer), the [GPU painter](../entropy-gl.js) shares Entropy’s musical state and ink with Canvas. Its [two shaders](../entropy-shaders.js) preserve the order of each wash and the contour interpolation. [Compare a frozen phrase](entropy-check.html) in both renderers and run the pixel checks.
 
@@ -118,6 +118,8 @@ With a [chord map](../release/README.md#chords-as-print-choices), [shared notes]
 Cycle waits at least six seconds. It prefers a chord after seven beats or eight seconds, then a bass attack after twelve beats or eleven seconds. Any attack after fifteen seconds can start a change. A rest alone never advances the selection. Over 4.8 seconds, each field supplies a coordinate for the ink. Folding coordinates into the same 16-band range limits motion near singularities. Interpolating those levels produces new curves before the renderer applies the combined palette. Both fields hear the same gestures. The host can override the order or control the interpolation directly through the [API](../release/README.md#entropy). In Bloom the layers advance from a central source or recede into a sink. Reversing direction preserves the current phase. Reduced motion holds the geometry and allows gentle ink changes and manual selection.
 
 ### Flow
+
+The [eight variations](../flow-prints.js) read the four sections of [melody memory](#melody-input). Each print has its own rules for placing the sources, changing the acceleration grid and choosing inks. The two renderers share those calculations. Each endpoint of a blend changes independently, then the renderer mixes the revised fields and launches before tracing each strand. At zero difference the renderer uses the original seeded plates. The [Far afield player](../walk/README.md#flow) steers a pair from the current chord towards the next.
 
 [WebGL 2 playback](../release/README.md#flow-renderer) uses the same launch points, ribbon limits and musical currents as Canvas. A [vertex shader](../flow-shaders.js) integrates each trajectory, then the [GPU brush](../flow-gl.js) reads it back on the device to paint the strands in order. [Compare the two renderers](flow-check.html) or [steer a silent morph](../example.html?study=Flow&blend&renderer=webgl2).
 
@@ -143,7 +145,7 @@ In [Glider](https://protonk.github.io/swirl/glider/) each slip replaces its smal
 
 [Harmongraph](../studies/harmongraph/README.md) pairs pencils by phase. [Licium](../studies/licium/README.md) uses a comb sort to give every thread a route. In Licium Waves, each semitone owns a straight thread. The moves of the sort guide an evolving wave. The voice, `amount`, `duration`, tempo and time since the last attack on that pitch shape its folds. The host can put `direction: 'up'` or `direction: 'down'` on individual attacks.
 
-Four other series follow different rules for a change of pattern. [Constraints](../studies/constraints/README.md) changes how branches turn. [Kaleidoblot](../studies/kaleidoblot/README.md) moves the mirrors and draws both inks in a single wedge. [Fractals](../studies/fractals/README.md) changes a projection. [Systems](../studies/systems/README.md) moves the change along paths. All six use the [same browser API](../release/README.md#collections-and-blends).
+Four other series follow different rules for a change of pattern. [Constraints](../studies/constraints/README.md) changes how branches turn. [Kaleidoblot](../studies/kaleidoblot/README.md) moves the mirrors and draws all contributing inks in a single wedge. Its [mirror rules](../studies/kaleidoblot/mirrors.js) apply melody changes to each print before combining them with [chord weights](../chords.js). [Compare the two Kaleidoblot renderers](kaleidoblot-check.html) at the same musical instant. [Fractals](../studies/fractals/README.md) changes a projection. [Systems](../studies/systems/README.md) moves the change along paths. All six use the [same browser API](../release/README.md#collections-and-blends).
 
 ### Six prints from Gȧrt
 

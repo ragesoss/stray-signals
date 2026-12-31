@@ -1,6 +1,6 @@
 // Full-resolution GPU brush for Akshay Nair's Flow. Transform feedback
 // keeps the integrated trajectories on the device between the two passes.
-import { mountCollectionGL, program } from './collection-gl.js'
+import { mountCollectionGL, program, texture } from './collection-gl.js'
 import { flowMaterials, bassTrails, flowScore, flowWidth, flowHeight, flowGrid } from './flow.js'
 import { perRow, pathSize, outputs, trace, discard, stroke, brush } from './flow-shaders.js'
 
@@ -11,24 +11,16 @@ const pathWidth = pathSize * perRow
 function printer(gl, prepare, reduced) {
   const integrate = program(gl, trace, discard, { launches: 0, field: 1, currentMap: 2 }, outputs)
   const paint = program(gl, stroke, brush, { launches: 0, paths: 3 })
-  gl.uniform2f(paint.size, flowWidth, flowHeight)
   gl.disable(gl.DITHER)
   gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE)
-  function texture(unit, width, height, format = gl.RG32F) {
-    gl.activeTexture(gl.TEXTURE0 + unit)
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-    gl.texStorage2D(gl.TEXTURE_2D, 1, format, width, height)
-    for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
-      gl.texParameteri(gl.TEXTURE_2D, key, gl.NEAREST)
-  }
   function upload(unit, width, height, data, format = gl.RG) {
     gl.activeTexture(gl.TEXTURE0 + unit)
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, format, gl.FLOAT, data)
   }
-  texture(0, perRow * 4, capacity / perRow, gl.RGBA32F)
-  texture(1, cols, rows)
-  texture(2, stride, flowHeight / mesh + 1)
-  texture(3, pathWidth, capacity / perRow)
+  texture(gl, 0, gl.RGBA32F, perRow * 4, capacity / perRow)
+  texture(gl, 1, gl.RG32F, cols, rows)
+  texture(gl, 2, gl.RG32F, stride, flowHeight / mesh + 1)
+  texture(gl, 3, gl.RG32F, pathWidth, capacity / perRow)
   const buffer = gl.createBuffer()
   gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, buffer)
   gl.bufferData(gl.TRANSFORM_FEEDBACK_BUFFER, capacity * pathSize * 8, gl.DYNAMIC_COPY)
@@ -79,6 +71,8 @@ function printer(gl, prepare, reduced) {
     upload(3, pathWidth, height, 0)
     gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null)
     gl.useProgram(paint.handle)
+    gl.uniform2f(paint.size, gl.drawingBufferWidth, gl.drawingBufferHeight)
+    gl.uniform1f(paint.zoom, gl.drawingBufferWidth / flowWidth)
   }
   function strokes(first, n, branches, hairs, dots) {
     if (!n) return
@@ -151,9 +145,16 @@ function printer(gl, prepare, reduced) {
   }
 }
 
-export function mountFlowGL(root, reduced, fail) {
+export function mountFlowGL(root, reduced, fail, fit = false, advance = flowScore(reduced)) {
   let prepare
-  return mountCollectionGL(root, reduced, fail, flowWidth, flowHeight, flowScore(reduced), (gl) =>
-    printer(gl, (prepare ??= flowMaterials(false)), reduced),
+  return mountCollectionGL(
+    root,
+    reduced,
+    fail,
+    flowWidth,
+    flowHeight,
+    advance,
+    (gl) => printer(gl, (prepare ??= flowMaterials(false)), reduced),
+    fit,
   )
 }

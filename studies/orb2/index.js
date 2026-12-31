@@ -34,7 +34,7 @@ function field() {
   return v
 }
 
-const count = 18700
+export const count = 18700
 function source() {
   let seed = 20260419
   const random = () => {
@@ -96,7 +96,7 @@ function brush() {
 
 // Interleave the tracers in drawing order, as in Orb2.kt. Leave an extra
 // eight steps on each line so individual grains can run ahead of the print.
-function runs(v) {
+export function runs(v = field()) {
   const points = source()
   const steps = 63
   const n = count * steps
@@ -357,7 +357,7 @@ function mount(c) {
 }
 
 function paint(c, reduced = false) {
-  const points = runs(field())
+  const points = runs()
   const dots = brush()
   const image = c.createImageData(width, width)
   const pixels = new Uint32Array(image.data.buffer)

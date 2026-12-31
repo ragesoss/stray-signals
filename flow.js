@@ -1,6 +1,7 @@
 // After Akshay Nair's Flow (MIT, upstream/flow/LICENSE). Coordinates and
 // accelerations below are in the original 3840 × 2160 plate's units.
 import { collectionScore, paintCollection, pairLabel } from './patterns.js'
+import { varyFlow } from './flow-prints.js'
 import { packed, mix } from './ink.js'
 
 export const patterns = Object.freeze([
@@ -15,7 +16,15 @@ export const patterns = Object.freeze([
 ])
 const cycle = [3, 5, 1, 2, 6, 4, 8, 7]
 export const rotation = Object.freeze(cycle.map((id) => patterns[id - 1]))
-export const flowScore = (reduced = false) => collectionScore(patterns, cycle, reduced)
+export function flowScore(reduced = false) {
+  const advance = collectionScore(patterns, cycle, reduced)
+  return (frame) => {
+    if (frame.before) for (const boundary of frame.before) advance(boundary)
+    const state = advance(frame)
+    if (frame.variation) state.variation = frame.variation
+    return state
+  }
+}
 export const flowWidth = 1152,
   flowHeight = 648
 const W = 3840,
@@ -295,7 +304,7 @@ function* plate(id) {
   const grid = yield* field(id)
   const points = yield* seeds(id, max(...counts))
   if (ribbon(id)) yield* spaceRibbons(id, points, grid)
-  return { id, grid, points }
+  return { id, grid, points, paper: paper[id] }
 }
 const blend = (a, b, f) => mix(a, b, Math.round(f * 256))
 const white = packed('#fff8dc')
@@ -304,13 +313,15 @@ const segments = 48
 // Interpolate forces, launches, drag limits, trail lengths and pigments.
 // A particle has one trajectory, even at a half-way setting.
 function paths(cpu) {
-  let previous, lastField
+  let previous, lastField, lastA, lastB
   const strands = []
   const grid = new Float32Array(cols * rows * 2)
   const bundle = { grid, strands }
   return (a, b, f, field) => {
     const key = [a.id, b.id, f].join('/')
-    if (key === previous && field === lastField) return bundle
+    if (key === previous && field === lastField && a === lastA && b === lastB) return bundle
+    lastA = a
+    lastB = b
     lastField = field
     previous = key
     for (let i = 0; i < grid.length; i++) grid[i] = lerp(a.grid[i], b.grid[i], f)
@@ -501,9 +512,11 @@ export function flowMaterials(cpu = true) {
       waiting.delete(id)
     }
   }
-  function get(id) {
+  const vary = varyFlow(cols, rows, W, H)
+  function get(id, variation) {
     while (waiting.has(id)) advance(id)
-    return plates.get(id)
+    const base = plates.get(id)
+    return variation ? vary(base, variation) : base
   }
   function prepareAhead() {
     if (!waiting.size) return
@@ -568,12 +581,15 @@ export function flowMaterials(cpu = true) {
       b = state.progress === 0 ? a : state.id,
       f = state.progress
     const map = currentMap(state)
-    const paperColour = blend(paper[a], paper[b], f)
+    const first = get(a, state.variation)
+    const second = a === b ? first : get(b, state.variation)
+    const paperColour = blend(first.paper, second.paper, f)
     const layers = []
-    if (a === 8 || b === 8)
+    if (a === 8 || b === 8) {
+      const leaves = get(9, state.variation)
       layers.push(
         layer(
-          vines(get(9), get(9), 1),
+          vines(leaves, leaves, 1),
           map,
           state,
           9,
@@ -583,7 +599,8 @@ export function flowMaterials(cpu = true) {
           reduced,
         ),
       )
-    layers.push(layer(routes(get(a), get(b), f, state.field), map, state, a, b, f, 1, reduced))
+    }
+    layers.push(layer(routes(first, second, f, state.field), map, state, a, b, f, 1, reduced))
     const title = pairLabel(patterns[a - 1], patterns[b - 1], f, details)
     if (!cpu && !reduced) prepareAhead()
     return { title, paperColour, layers }
