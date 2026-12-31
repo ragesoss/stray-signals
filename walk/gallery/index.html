@@ -17,7 +17,9 @@ header,footer,.title,.bar { justify-content:space-between }
 header { height:56px; border-bottom:1px solid var(--line); font-size:14px }
 .brand { text-decoration:none; font-size:17px; gap:9px; font-weight:550; letter-spacing:-.4px }
 .brand svg,.gold,.actions button:last-child { color:var(--gold) }
-.brand small { color:var(--grey); margin-left:4px; border-left:1px solid #575853; padding-left:13px; font-size:14px; font-weight:400 }
+.identity { display:flex;align-items:center;gap:10px }
+#study { color:var(--gold); background:#252620; border:1px solid #484943; border-radius:4px; width:auto; padding:5px 6px; font-size:14px }
+#study:hover { border-color:var(--gold) }
 .title { margin:15px 0 10px }
 h1,h2,h3 { font:normal 42px/1.05 Georgia,serif; letter-spacing:-.04em; margin:0 }
 h2 { font-size:32px }
@@ -34,12 +36,15 @@ main { display:grid; align-items:start; grid-template-columns:minmax(0,1fr) min(
 .top { padding:0; text-align:center; justify-content:center }
 .corner { color:var(--gold); font-weight:550 }
 .active { color:#ffdbac }
-.cell { background:#22241f; position:relative; display:block; aspect-ratio:4/3; width:100% }
+.cell { background:#22241f; position:relative; display:block; aspect-ratio:var(--ratio,4/3); width:100% }
 .cell:hover { outline:1px solid white; outline-offset:1px }
 .cell[aria-pressed=true] { outline:2px solid var(--gold); outline-offset:1px }
 canvas { display:block; width:100%; height:auto }
 aside { margin-top:59px; position:sticky; top:16px }
 #large { display:block; width:100%; cursor:zoom-in }
+#carry { display:flex; align-items:center; gap:12px 20px; flex-wrap:wrap; margin-top:15px; font-size:14px }
+#carry a { color:var(--gold) }
+#detail #carry { justify-content:center }
 .kicker { color:var(--gold); letter-spacing:.12em; font-size:12px; margin:18px 0 8px }
 .pair { justify-content:space-between; gap:10px; margin:14px 0 16px; border-top:1px solid var(--line); padding-top:16px }
 .line { display:grid; grid-template-columns:66px 1fr; align-items:baseline; color:var(--grey); font-size:13px; margin:4px 0 }
@@ -75,7 +80,12 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
   body { width:96% }
   header { font-size:12px; height:48px }
   .brand { font-size:14px; gap:5px }
-  .brand small { display:none }
+  .brand span { display:none }
+  .identity { gap:5px }
+  #study { font-size:13px }
+  .actions { flex-shrink:0 }
+  .switch { flex-wrap:wrap }
+  .switch select { flex:auto; min-width:89px }
   header,.actions { gap:12px }
   .switch { overflow:auto; max-width:100%; flex:1 0 100%; font-size:12px }
   .switch button, select { padding:7px 8px; flex:auto }
@@ -96,11 +106,13 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
 }
 </style>
 <header>
-  <a class="brand" href="../../index.html"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
+  <div class="identity"><a class="brand" aria-label="Stray Signals" href="../../index.html"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
     <ellipse id="leaf" cx="18" cy="18" rx="6" ry="16"/>
     <use href="#leaf" transform="rotate(36 18 18)"/><use href="#leaf" transform="rotate(72 18 18)"/>
     <use href="#leaf" transform="rotate(108 18 18)"/><use href="#leaf" transform="rotate(144 18 18)"/>
-  </svg>Stray Signals <small>Entropy</small></a>
+  </svg><span>Stray Signals</span></a>
+    <select id="study" aria-label="Collection"><option>Entropy</option><option>Flow</option><option>Kaleidoblot</option></select>
+  </div>
   <div class="actions"><button id="about">Notes &amp; credits</button><button id="save" disabled>Save grid ↓</button></div>
 </header>
 <div class="title">
@@ -119,12 +131,13 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
       <button id="swap" class="border" title="Reverse pairing" aria-label="Reverse pairing">⇅</button>
     </div>
     <div class="actions"><button id="open">See the set ↗</button><button id="single">Save print ↓</button></div>
+    <div id="carry"><button id="rules">Save rules ↓</button></div>
     <p>Read across for one melody in nine bindings. Read down for nine melodies measured against one tune. On the diagonal, every tune finds its original print.</p>
     <span id="message" role="status"></span>
   </aside>
 </main>
 <footer>
-  <span>Entropy after <a href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair</a> · Eight Mode Collapse melodies and Slipway</span>
+  <span><span id="collection">Entropy</span> after <a id="source" href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair</a> · Eight Mode Collapse melodies and Slipway</span>
   <span><a href="https://lessonswithmarcel.com/product/cedar-point-reel-marcel-ardans-intermediate/">Cedar Point Reel</a> uses an AI-generated melody chosen, arranged, harmonized, named and tabbed by Marcel Ardans. No licence was given.</span>
 </footer>
 <dialog id="detail">
@@ -140,11 +153,14 @@ dialog .bar h2 { font-size:28px; margin-right:auto }
 </dialog>
 <dialog id="notes">
   <div class="bar"><h2>How to read the sheet</h2><button class="close" aria-label="Close">×</button></div>
-  <p>The row supplies the written melody. The column supplies the melody that would produce the original Entropy prints. The two tunes stretch to the same span. Pitch, placement and length leave different marks in each quarter of the tune. Switching the two reverses the comparison.</p>
+  <p>Choose <b>Save rules</b> to take a pairing into Far afield with <b>Open JSON</b>. The selected performance plays through the held designs. Choose <b>Evolve</b> to follow the performance’s own melody again. The file contains only the rules for drawing the prints.</p>
+  <p id="mirrorNotes" hidden>In Kaleidoblot the remembered melody moves the mirrors and changes what they reflect. Compare the two nets in p3, the islands in p1 and the fine edges in p5. Choose All six for the complete set. When a tune has more than six chords, the first print can answer another chord too.</p>
+  <p id="flowNotes" hidden>In Flow, the four sections of the melody move the sources of ink and reshape the currents. Follow a row in Spiral to see the arms split, then try Windblown to watch the sun and tide. The chord set shows the prints that play in Live blend. All eight shows the whole family.</p>
+  <p>The row supplies the written melody. The column supplies the melody that would produce the original prints. The two tunes stretch to the same span. Pitch, placement and length leave different marks in each quarter of the tune. Switching the two reverses the comparison.</p>
   <p>These are the prints at the start of a performance, before the first variation. Choose a cell and open its set to see each chord’s print. The comparison above the grid can also show prints that the selected tune’s chords never reach. Use the arrow keys to move between pairs.</p>
-  <p><a href="../index.html?study=Entropy">Play an evolving tune in Far afield</a> to see how each new note changes the prints while the chords blend them together.</p>
+  <p><a id="listen" href="../index.html?study=Entropy">Play an evolving tune in Far afield</a> to see how each new note changes the prints while the chords blend them together.</p>
   <h3>Credits</h3>
-  <p>Stray Signals adapted <a href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair’s Entropy</a> and made the melody bindings. The gallery contains visual parameters only. The repeating lines come from the eight tunes in <a href="https://github.com/ragesoss/mode-collapse/tree/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes">Mode Collapse</a> and the short Stray Signals study Slipway.</p>
+  <p>Stray Signals adapted <a href="https://ediblemonad.dev/creative-coding/entropy">Akshay Nair’s Entropy</a>, <a href="https://ediblemonad.dev/creative-coding/flow">Flow</a> and <a href="https://ediblemonad.dev/creative-coding/kaleidoblot">Kaleidoblot</a> and made the melody bindings. The gallery contains visual parameters only. The repeating lines come from the eight tunes in <a href="https://github.com/ragesoss/mode-collapse/tree/b2855ab0c621e55b631e653df6cafc2d43fc1075/tunes">Mode Collapse</a> and the short Stray Signals study Slipway.</p>
   <p>Sage Ross composed Mode Collapse, Cognitive Surrender, Solventless Hop and Perplexity Waltz, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p>Big Sciota is traditional. L. Wolfe Gilbert wrote Down Yonder in 1921 and Kerry Mills wrote Red Wing in 1907. All three transcriptions come from Sage Ross’s dobro playing, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
   <p><a href="https://lessonswithmarcel.com/product/cedar-point-reel-marcel-ardans-intermediate/">Cedar Point Reel</a> uses an AI-generated melody chosen, arranged, harmonized, named and tabbed by Marcel Ardans. No licence was given.</p>
@@ -175,6 +191,22 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Copyright 2026 Akshay Nair
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Copyright 2026 Akshay Nair
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Copyright 2026 Akshay Nair
 
@@ -218,12 +250,12 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   var fract = (x) => x - floor(x);
   var voices = ["bass", "melody", "chord", "pluck", "drum"];
   var life = [3.2, 2.6, 4, 1.4, 1.1];
-  function collectionScore(patterns2, cycle2, reduced) {
+  function collectionScore(patterns4, cycle4, reduced) {
     let start, last, clock, hits, serial, harmony, previousHarmony, change;
     let rate, anchor, position, sign, origin, beatOffset;
     let selection, playlist, index, since, beatAt, from;
     return ({ t, reset, resetAt, pulses, values }) => {
-      const direction = values?.direction === "in" ? -1 : 1;
+      const direction2 = values?.direction === "in" ? -1 : 1;
       const drift = min(1.5, max(0, values?.drift ?? 1));
       if (reset || last == null || t < last) {
         start = resetAt ?? t;
@@ -234,7 +266,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         change = start;
         rate = drift;
         anchor = position = origin = beatOffset = 0;
-        sign = direction;
+        sign = direction2;
       }
       last = t;
       const choice = values?.pattern;
@@ -243,7 +275,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       const key = Array.isArray(requested) ? requested.join(",") : requested;
       if (!playlist || selection !== key || reset) {
         selection = key;
-        playlist = Array.isArray(requested) ? requested.map((name) => patterns2.indexOf(name) + 1) : patterns2.includes(requested) ? [patterns2.indexOf(requested) + 1] : cycle2;
+        playlist = Array.isArray(requested) ? requested.map((name) => patterns4.indexOf(name) + 1) : patterns4.includes(requested) ? [patterns4.indexOf(requested) + 1] : cycle4;
         since = reset ? start : t;
         beatAt = clock(since, []);
         index = 0;
@@ -274,20 +306,20 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           change = p.t;
           harmony = (pitch - 0.5) * 2 * p.amount;
         }
-        hits.push({ part, t: p.t, pitch, amount: p.amount, direction });
+        hits.push({ part, t: p.t, pitch, amount: p.amount, direction: direction2 });
       }
       const beat = clock(t, []);
       const time = t - start;
       const force = new Float64Array(5);
       const phase = new Float64Array(5);
       const waves = [];
-      const currents = [];
-      hits = hits.filter((h) => t - h.t < life[h.part]);
+      const currents2 = [];
+      hits = hits.filter((h2) => t - h2.t < life[h2.part]);
       for (const hit of hits) {
         const part = hit.part, age = t - hit.t;
         const rise = ease(clamp(age / (part > 2 ? 0.145 : 0.28)));
         const power = hit.amount * rise * (1 - ease(age / life[part]));
-        if (!reduced) currents.push({ part, pitch: hit.pitch, age, power });
+        if (!reduced) currents2.push({ part, pitch: hit.pitch, age, power });
         const angle = hit.pitch * tau + age * (part > 2 ? 3.4 : 1.4);
         if (!reduced && part === 0)
           waves.push({
@@ -305,8 +337,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         rate = drift;
       }
       const flow = origin + sign * travel;
-      if (sign !== direction) {
-        sign = direction;
+      if (sign !== direction2) {
+        sign = direction2;
         origin = flow - sign * travel;
       }
       const amount = force.reduce((sum, f, i) => sum + length(f, phase[i]), 0);
@@ -315,7 +347,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         phase.fill(0);
       }
       const next = playlist[index];
-      const source = manual ? patterns2.indexOf(manual.from) + 1 : from;
+      const source = manual ? patterns4.indexOf(manual.from) + 1 : from;
       const progress = source === next ? 1 : manual ? manual.mix : source ? ease(clamp((t - since) / 4.8)) : 1;
       return {
         id: next,
@@ -324,12 +356,44 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         travel,
         flow,
         waves,
-        currents,
+        currents: currents2,
         force,
         phase,
         accent: clamp(amount) * (reduced ? 0.07 : 0.1),
         harmony: reduced ? 0 : chord(t)
       };
+    };
+  }
+  function layersOf(state) {
+    if (state.layers) return state.layers;
+    const { id, from, progress } = state;
+    if (!from) return [{ id, weight: 1 }];
+    if (!progress) return [{ id: from, weight: 1 }];
+    return [
+      { id: from, weight: 1 - progress },
+      { id, weight: progress }
+    ];
+  }
+  function pairLabel(from, to, mix2, details) {
+    if (details && from && from !== to && mix2 > 0 && mix2 < 1)
+      details.blend = [
+        { pattern: from, weight: 1 - mix2 },
+        { pattern: to, weight: mix2 }
+      ];
+    return mix2 < 0.5 ? from : to;
+  }
+  function paintCollection(context, width2, height3, reduced, score, paint) {
+    const image = context.createImageData(width2, height3);
+    const pixels = new Uint32Array(image.data.buffer);
+    let last;
+    return (picture, details) => {
+      const state = score(picture);
+      if (!picture.reset && reduced && state.id === last?.id && state.from === last.from && state.progress === last.progress && state.variation === last.variation && state.accent === last.accent)
+        return;
+      last = state;
+      const pattern = paint(state, pixels, reduced, details);
+      context.putImageData(image, 0, 0);
+      return pattern;
     };
   }
 
@@ -349,17 +413,17 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   function tint(colour, angle) {
     const c = cos2(angle), s = sin2(angle) / sqrt2(3);
     const r = colour & 255, g = colour >> 8 & 255, b = colour >> 16 & 255;
-    const white = (1 - c) * (r + g + b) / 3;
-    const channel = (v, d) => min2(255, max2(0, round(white + c * v + s * d)));
+    const white2 = (1 - c) * (r + g + b) / 3;
+    const channel = (v, d) => min2(255, max2(0, round(white2 + c * v + s * d)));
     return (4278190080 | channel(r, b - g) | channel(g, r - b) << 8 | channel(b, g - r) << 16) >>> 0;
   }
-  function recut(rules, cycle2) {
+  function recut(rules, cycle4) {
     const cuts2 = /* @__PURE__ */ new Map();
     const distance = rules.reduce((s, r) => s + r.weight, 0) / 4;
     const amount = min2(1, 1.35 * distance);
-    return (id, palette) => {
+    return (id, palette3) => {
       if (cuts2.has(id)) return cuts2.get(id);
-      const i = cycle2.indexOf(id);
+      const i = cycle4.indexOf(id);
       const a = rules[i % 4], b = rules[(i + 1) % 4], c = rules[(i + 2) % 4], d = rules[(i + 3) % 4];
       const angle = amount * (0.6 * a.tilt + 0.56 * b.curl + 0.4 * d.y);
       const ca = cos2(angle), sa = sin2(angle);
@@ -387,8 +451,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         b,
         c,
         d,
-        palette: palette.map((ink2, j) => {
-          if (id === 6 && j === 1) ink2 = mix(ink2, palette[2], round(124 * depth));
+        palette: palette3.map((ink2, j) => {
+          if (id === 6 && j === 1) ink2 = mix(ink2, palette3[2], round(124 * depth));
           return tint(
             ink2,
             amount * (1.7 * a.curl + 1.15 * b.pitch + 0.5 * c.y + 0.17 * (j - 1) * d.tilt)
@@ -433,8 +497,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         },
         // New creases cut through Butterfly's bilateral fold.
         fold(x, y) {
-          const crease = abs(x + 0.25 * a.curl * y) - 0.14 - 0.075 * cos2(y * (9 + 7 * d.reach) + c.tilt);
-          return lerp(abs(x), abs(crease) * 1.5, depth);
+          const crease2 = abs(x + 0.25 * a.curl * y) - 0.14 - 0.075 * cos2(y * (9 + 7 * d.reach) + c.tilt);
+          return lerp(abs(x), abs(crease2) * 1.5, depth);
         }
       };
       cuts2.set(id, cut);
@@ -476,7 +540,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     }
     return sum ? votes.map(({ weight }) => weight / sum) : null;
   }
-  function chordScore(patterns2) {
+  function chordScore(patterns4) {
     let key, anchors, held, passing, lastChord, turns, last;
     return ({ t, pulses, reset, values }, reduced) => {
       const chords = values?.pattern?.chords;
@@ -488,7 +552,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       if (reset || key !== next || t < last) {
         key = next;
         anchors = Object.entries(chords).map(([name, pitches]) => ({
-          id: patterns2.indexOf(name) + 1,
+          id: patterns4.indexOf(name) + 1,
           tones: pitches.map(tone)
         }));
         held = [];
@@ -531,7 +595,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       const span = 1.8;
       while (turns.length > 1 && t - turns[1].at >= span) turns.shift();
       const { to, mix: mix2 = 0 } = values.pattern;
-      const targetId = patterns2.indexOf(to) + 1;
+      const targetId = patterns4.indexOf(to) + 1;
       if (mix2 === 1) return [{ id: targetId, weight: 1 }];
       const weights = new Float64Array(anchors.length);
       let previous = 0;
@@ -542,16 +606,31 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         for (let j = 0; j < weights.length; j++) weights[j] += (amount - previous) * target.weights[j];
         previous = amount;
       }
-      const blend = anchors.map(({ id }, i) => ({ id, weight: weights[i] * (1 - mix2) }));
+      const blend2 = anchors.map(({ id }, i) => ({ id, weight: weights[i] * (1 - mix2) }));
       if (mix2) {
-        const target = blend.find((layer) => layer.id === targetId);
+        const target = blend2.find((layer) => layer.id === targetId);
         if (target) target.weight += mix2;
-        else blend.push({ id: targetId, weight: mix2 });
+        else blend2.push({ id: targetId, weight: mix2 });
       }
-      const layers = blend.filter(({ weight }) => weight > 1e-5);
+      const layers = blend2.filter(({ weight }) => weight > 1e-5);
       const total = layers.reduce((s, l) => s + l.weight, 0);
       for (const layer of layers) layer.weight /= total;
       return layers;
+    };
+  }
+  function chordCollection(patterns4, cycle4, reduced) {
+    const advance = collectionScore(patterns4, cycle4, reduced);
+    const follow = chordScore(patterns4);
+    return (frame) => {
+      const layers = follow(frame, reduced);
+      const state = advance(
+        layers ? { ...frame, values: { ...frame.values, pattern: patterns4[0] } } : frame
+      );
+      if (layers) {
+        state.layers = layers;
+        state.id = layers.reduce((a, b) => a.weight >= b.weight ? a : b).id;
+      }
+      return state;
     };
   }
 
@@ -577,31 +656,23 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   var cycle = [7, 3, 9, 6, 4, 8, 10, 2, 5, 1];
   var rotation = Object.freeze(cycle.map((id) => patterns[id - 1]));
   function entropyScore(reduced = false) {
-    const advance = collectionScore(patterns, cycle, reduced);
-    const follow = chordScore(patterns);
+    const advance = chordCollection(patterns, cycle, reduced);
     const melody = melodyScore();
     return function score(frame) {
       if (frame.before) for (const boundary of frame.before) score(boundary);
-      const layers = follow(frame, reduced);
-      const state = advance(
-        layers ? { ...frame, values: { ...frame.values, pattern: patterns[0] } } : frame
-      );
-      if (layers) {
-        state.layers = layers;
-        state.id = layers.reduce((a, b) => a.weight >= b.weight ? a : b).id;
-      }
+      const state = advance(frame);
       const response = frame.values?.response ?? 1;
       const gain = response * (0.52 + 0.27 * response);
       for (let i = 0; i < 5; i++) {
-        const scale = gain / sqrt3(1 + state.force[i] ** 2 + state.phase[i] ** 2);
-        state.force[i] *= scale;
-        state.phase[i] *= scale;
+        const scale2 = gain / sqrt3(1 + state.force[i] ** 2 + state.phase[i] ** 2);
+        state.force[i] *= scale2;
+        state.phase[i] *= scale2;
       }
       state.accent *= response;
       state.harmony *= response;
       for (const wave of state.waves) wave.power *= gain;
-      const { currents, ...snapshot } = state;
-      snapshot.shape = gestures(currents, gain);
+      const { currents: currents2, ...snapshot } = state;
+      snapshot.shape = gestures(currents2, gain);
       snapshot.bows = reduced ? [] : melody(frame, gain * (frame.values?.melodyDepth ?? 1));
       if (frame.variation) snapshot.variation = frame.variation;
       return snapshot;
@@ -639,9 +710,9 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   }
   var attack = [0.92, 0.84, 1.35, 0.58, 0.43];
   var frequency = [0.82, 1.28, 0.54, 2.1, 2.6];
-  function gestures(currents, gain) {
+  function gestures(currents2, gain) {
     const modes = new Float64Array(15);
-    for (const { part, pitch, age, power } of currents) {
+    for (const { part, pitch, age, power } of currents2) {
       const k = 3 * part;
       const f = power * ease2(clamp2(age / attack[part]));
       const angle = pitch * tau2 + age * frequency[part];
@@ -650,15 +721,15 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       modes[k + 2] += f;
     }
     for (let k = 0; k < modes.length; k += 3) {
-      const scale = gain / sqrt3(0.55 + modes[k + 2] ** 2);
-      modes[k] *= scale;
-      modes[k + 1] *= scale;
-      modes[k + 2] *= scale;
+      const scale2 = gain / sqrt3(0.55 + modes[k + 2] ** 2);
+      modes[k] *= scale2;
+      modes[k + 1] *= scale2;
+      modes[k + 2] *= scale2;
     }
     return modes;
   }
-  function random(seed) {
-    return () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
+  function random(seed2) {
+    return () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
   }
   var samples = Float32Array.from({ length: 4096 }, random(121));
   function noise(x) {
@@ -680,21 +751,21 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     ["901b3d", "be3659", "e994a1", "ffd6d7"]
   ].map((row2) => row2?.map((c) => packed("#" + c)));
   var inks = /* @__PURE__ */ new WeakMap();
-  function ink(id, palette = colors[id]) {
-    if (inks.has(palette)) return inks.get(palette);
+  function ink(id, palette3 = colors[id]) {
+    if (inks.has(palette3)) return inks.get(palette3);
     const table = new Uint32Array(2048);
     for (let i = 0; i < table.length; i++) {
       const x = i / 64;
-      const grain = texture(x * 1.7 + id * 69);
+      const grain2 = texture(x * 1.7 + id * 69);
       const stripe = abs2(fract2(x + 0.58 * texture(x * 0.65)) - 0.5);
-      let value = 1.3 * grain + 0.29 * noise(x * 9) + (0.19 - stripe) * 0.95;
-      if (id === 3) value = (grain - 0.5) * 3.6 + 0.45;
+      let value = 1.3 * grain2 + 0.29 * noise(x * 9) + (0.19 - stripe) * 0.95;
+      if (id === 3) value = (grain2 - 0.5) * 3.6 + 0.45;
       if (id === 8) value -= 0.15;
       if (id === 6) value -= 0.07;
       if (id === 7) value += 0.035;
       const v = clamp2((value - 0.47) * 1.4) * 2.999;
       const k = floor2(v);
-      table[i] = mix(palette[k], palette[k + 1], floor2(256 * (v - k)));
+      table[i] = mix(palette3[k], palette3[k + 1], floor2(256 * (v - k)));
     }
     const soft = new Uint32Array(table.length);
     for (let i = 0; i < soft.length; i++) {
@@ -709,7 +780,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       haze[i] = mix(soft[i], mix(left, right, 128), 184);
     }
     const result = { table, soft, haze };
-    inks.set(palette, result);
+    inks.set(palette3, result);
     return result;
   }
   function pack() {
@@ -773,32 +844,32 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     }
     return terms;
   }
-  function bowField(field2, bows) {
+  function bowField(field3, bows) {
     if (!bows.length) return null;
-    field2.fill(0);
-    for (const { height, angle, progress: p, power } of bows) {
+    field3.fill(0);
+    for (const { height: height3, angle, progress: p, power } of bows) {
       const front = 0.61 * p * (2 - p);
-      const width = 0.125 + 0.085 * p;
+      const width2 = 0.125 + 0.085 * p;
       for (let i = 0; i < cols; i++) {
         const x = (i * step - sheetWidth / 2) / sheetWidth;
         const along = (abs2(x) - front) / (0.24 + 0.19 * p);
         if (abs2(along) >= 1) continue;
-        const center = height + 0.068 * sin3(angle + 13 * abs2(x) - 4 * p) + 0.085 * x * cos3(angle);
+        const center = height3 + 0.068 * sin3(angle + 13 * abs2(x) - 4 * p) + 0.085 * x * cos3(angle);
         const strength = power * (1 - along * along) ** 2;
-        const low = max3(0, floor2(((center - width) * sheetWidth + sheetHeight / 2) / step));
-        const high = min3(rows, ((center + width) * sheetWidth + sheetHeight / 2) / step);
+        const low = max3(0, floor2(((center - width2) * sheetWidth + sheetHeight / 2) / step));
+        const high = min3(rows, ((center + width2) * sheetWidth + sheetHeight / 2) / step);
         for (let j = low; j < high; j++) {
-          const v = ((j * step - sheetHeight / 2) / sheetWidth - center) / width;
+          const v = ((j * step - sheetHeight / 2) / sheetWidth - center) / width2;
           const edge = 1 - v * v;
-          if (edge > 0) field2[j * cols + i] += strength * v * (edge * edge * edge);
+          if (edge > 0) field3[j * cols + i] += strength * v * (edge * edge * edge);
         }
       }
     }
-    for (let k = 0; k < field2.length; k++) {
-      const f = field2[k] * 3.7;
-      field2[k] = 405 * f / sqrt3(1 + f * f);
+    for (let k = 0; k < field3.length; k++) {
+      const f = field3[k] * 3.7;
+      field3[k] = 405 * f / sqrt3(1 + f * f);
     }
-    return field2;
+    return field3;
   }
   function movingDiscs(shape, u) {
     const [bass, roll, , lead, lift, , chord, tilt, , pluck, , tug, , , beat] = shape;
@@ -809,20 +880,20 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       r: d.r * (0.89 + 0.1 * cos3(i + u) + 0.23 * roll + 0.15 * beat + 0.32 * (chord * cos3(i * 1.7) + tilt * sin3(i * 1.7)) + 0.19 * tug * sin3(i * 3))
     }));
   }
-  function trace({ line, tint: tint2 }, id, { travel: u, flow, waves, harmony: h, force: a, phase: b, shape }, cut) {
+  function trace({ line, tint: tint2 }, id, { travel: u, flow, waves, harmony: h2, force: a, phase: b, shape }, cut) {
     const [bass, roll, depth, lead, lift, song, chord, tilt, span, pluck, flick, tug, , , beat] = shape;
     const fixed = geometry ??= spatialTerms();
     const band = id === 7 ? pressure(waves) : null;
-    const w = sin3(u * 0.63), sway = sin3(u * 0.46), bend2 = 0.18 * w + 0.09 * h;
-    const lobes = max3(-1, min3(1, 0.14 * sin3(u * 0.42) + 0.4 * h + 0.38 * tilt));
-    const fold = 0.08 + 0.048 * depth + 0.028 * chord + 0.018 * lead;
+    const w2 = sin3(u * 0.63), sway = sin3(u * 0.46), bend2 = 0.18 * w2 + 0.09 * h2;
+    const lobes = max3(-1, min3(1, 0.14 * sin3(u * 0.42) + 0.4 * h2 + 0.38 * tilt));
+    const fold2 = 0.08 + 0.048 * depth + 0.028 * chord + 0.018 * lead;
     const wing = 0.04 + 0.055 * span + 0.038 * bass + 0.023 * lift;
     const slant = 0.16 * lead + 0.11 * tilt + 0.04 * pluck;
     const stretch = 0.23 * bass - 0.19 * span + 0.11 * lift;
     const axis = id === 7 ? 0 : [1, 3, 5, 6, 8, 10].includes(id) ? 0.16 : 0.65;
     const cx = axis * (0.018 * sin3(u * 0.61) + 25e-4 * a[1] + 2e-3 * b[2]), cy = axis * (0.014 * sin3(u * 0.84) + 2e-3 * b[1]);
-    const rotation2 = axis * (0.035 * sin3(u * 0.53) + 0.026 * h);
-    const ca = cos3(rotation2), sa = sin3(rotation2);
+    const rotation4 = axis * (0.035 * sin3(u * 0.53) + 0.026 * h2);
+    const ca = cos3(rotation4), sa = sin3(rotation4);
     let bubbles = id === 9 ? movingDiscs(shape, u) : null;
     if (bubbles && cut) bubbles = cut.discs(bubbles);
     for (let j = 0, k = 0; j < rows; j++) {
@@ -832,8 +903,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       const weave = (lead * sin3(Y * 10) + lift * cos3(Y * 10)) * 0.048 + 0.022 * (pluck * sin3(Y * 24) + flick * cos3(Y * 24)) + 0.017 * beat * sin3(Y * 39);
       for (let i = 0; i < cols; i++, k++) {
         const X = (i * step - sheetWidth / 2) / sheetWidth;
-        const base2 = 10 * k;
-        const radius = fixed[base2];
+        const base = 10 * k;
+        const radius = fixed[base];
         const dx = X - cx, dy = Y - cy;
         let x = dx * ca - dy * sa + cross, y = dy * ca + dx * sa;
         if (cut?.axes) {
@@ -842,27 +913,27 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           y = point.y;
         }
         const r = (id === 7 ? radius : length2(x, y)) + 1e-6;
-        const motion = (id === 7 ? 0 : 0.58 * (a[0] * fixed[base2 + 8] + b[0] * fixed[base2 + 9])) + (a[1] * fixed[base2 + 2] + b[1] * fixed[base2 + 3]) * 0.46 + (a[2] * x + b[2] * y) * 1.3 + 0.24 * (a[3] * fixed[base2 + 4] + b[3] * fixed[base2 + 5]) + 0.19 * (a[4] * fixed[base2 + 6] + b[4] * fixed[base2 + 7]);
-        let s, shade = 0;
+        const motion = (id === 7 ? 0 : 0.58 * (a[0] * fixed[base + 8] + b[0] * fixed[base + 9])) + (a[1] * fixed[base + 2] + b[1] * fixed[base + 3]) * 0.46 + (a[2] * x + b[2] * y) * 1.3 + 0.24 * (a[3] * fixed[base + 4] + b[3] * fixed[base + 5]) + 0.19 * (a[4] * fixed[base + 6] + b[4] * fixed[base + 7]);
+        let s, shade2 = 0;
         switch (id) {
           case 1: {
-            const px = abs2(x + 0.27 * weave) - fold;
+            const px = abs2(x + 0.27 * weave) - fold2;
             const angle = atan2(y, px) + sin3(y * (3 + bend2 + 0.48 * roll + 0.22 * lift)) * (2 + 0.24 * span + 0.085 * beat);
             const den = cos3(angle);
             s = 89 * px * den / (den * den + 5e-4) - 1.65 * noise(y * 13) - 0.5 * sin3(y * 65);
-            shade = -0.66 * radius;
+            shade2 = -0.66 * radius;
             break;
           }
           case 2: {
-            const warp = x + 0.01 * sin3(y * 5 + u) + 0.01 * h * sin3(x * 13) + weave + 0.042 * span * sin3(x * 8 + y * 4) + 0.04 * bass * cos3(y * 9);
+            const warp = x + 0.01 * sin3(y * 5 + u) + 0.01 * h2 * sin3(x * 13) + weave + 0.042 * span * sin3(x * 8 + y * 4) + 0.04 * bass * cos3(y * 9);
             const weft = y + 8e-3 * cos3(x * 10 + u) + 0.048 * roll * sin3(x * 12) + x * slant;
             s = 239 * warp + 2 * noise(warp * 55);
-            shade = weft * 130 + noise(x * 9 + y * 5) * 0.7;
+            shade2 = weft * 130 + noise(x * 9 + y * 5) * 0.7;
             break;
           }
           case 3: {
             const py = y + 0.31 + 9e-3 * sway - 0.085 * depth - 0.047 * chord;
-            let f = (y + 0.31 + 9e-3 * sway) * (20 + 0.34 * h) + 0.1 * w + 2.9 * stretch * y + 0.34 * roll + 0.82 * (lead * cos3(x * 9) + lift * sin3(x * 9)) + 0.31 * pluck * cos3(x * 24) + 0.19 * beat * sin3(x * 16);
+            let f = (y + 0.31 + 9e-3 * sway) * (20 + 0.34 * h2) + 0.1 * w2 + 2.9 * stretch * y + 0.34 * roll + 0.82 * (lead * cos3(x * 9) + lift * sin3(x * 9)) + 0.31 * pluck * cos3(x * 24) + 0.19 * beat * sin3(x * 16);
             if (cut) f = cut.split(x, y, f);
             const den = cos3(f);
             s = 70 * length2(x + slant * y, py) - 4 * texture(abs2(x) * 8) - 2.4 * sin3(f) * den / (den * den + 4e-3);
@@ -871,16 +942,16 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           case 4: {
             const py = y - 0.16 + 0.098 * depth - 0.044 * lift + 0.014 * beat, px = x + slant * 0.57 + 0.2 * weave, d = length2(px * (1 + stretch * 0.55), py) + 1e-5;
             s = 71 * (2 * d + (py + px * (0.09 * lead + 0.07 * chord)) / d * (1 + bend2 * 0.27 + 0.11 * roll + 0.033 * tug)) - 0.57 * noise(py * 37);
-            shade = radius;
+            shade2 = radius;
             break;
           }
           case 5: {
             const th = atan2(y, x);
-            const ring = r - 0.238 - 0.014 * w - 0.051 * bass - 5e-3 * cos3(3 * th + u) * h - 0.042 * (lead * cos3(3 * th) + lift * sin3(3 * th)) - 0.021 * pluck * sin3(7 * th + u) - 0.033 * (tilt * cos3(2 * th) + chord * sin3(2 * th));
-            const width = ring / (1 + 0.36 * roll + 0.22 * beat);
-            const v = abs2(width) < 0.06 ? x : y;
+            const ring = r - 0.238 - 0.014 * w2 - 0.051 * bass - 5e-3 * cos3(3 * th + u) * h2 - 0.042 * (lead * cos3(3 * th) + lift * sin3(3 * th)) - 0.021 * pluck * sin3(7 * th + u) - 0.033 * (tilt * cos3(2 * th) + chord * sin3(2 * th));
+            const width2 = ring / (1 + 0.36 * roll + 0.22 * beat);
+            const v = abs2(width2) < 0.06 ? x : y;
             s = v * 140 + 10 * texture(x * 37 + 3 * noise(y * 49)) + 4 * sin3(y * 88 + x * 19);
-            shade = width;
+            shade2 = width2;
             break;
           }
           case 6: {
@@ -888,11 +959,11 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
             const turns = atan2(py, px) + 1 / cos3(px * (3 + bend2 + 0.27 * lead + 0.2 * tilt));
             const den = cos3(turns);
             s = 56 * (px + 0.4) * den / (den * den + 8e-4) - 0.9 * noise(py * 13) - 0.44 * sin3(py * 65);
-            shade = -0.67 * radius;
+            shade2 = -0.67 * radius;
             break;
           }
           case 7: {
-            const th = fixed[base2 + 1];
+            const th = fixed[base + 1];
             const open2 = r / (r + 0.1);
             const theta = 8 * th + u * 0.34 + 0.12 * sin3(3 * th - u) + (2.3 * lead + 1.7 * tilt) * open2 + 1.38 * lift * sin3(r * 13) + 0.55 * flick * sin3(4 * th);
             const petals = sin3(theta) * (1 - abs2(lobes)) + max3(lobes, 0) * sin3(11 * th - u) + max3(-lobes, 0) * sin3(5 * th + u);
@@ -901,35 +972,35 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
             const at = d * 1024, n2 = floor2(at);
             const push = n2 >= 0 && n2 + 1 < band.length ? band[n2] + (band[n2 + 1] - band[n2]) * (at - n2) : 0;
             s = (d - flow * 0.155) * 96 + open2 * (fiber * 0.48 - 0.22 * cos3(y * 107) - 1.55 * push);
-            shade = -0.69 * radius + 0.21 * abs2(push);
+            shade2 = -0.69 * radius + 0.21 * abs2(push);
             break;
           }
           case 8: {
             const px = x * 10, py = y * 10;
-            const d = length2(px - 2 - sway * 0.34 + 1.15 * lead + 0.88 * span, py + 1 + 1.1 * lift) - 2.4 - 0.14 * h - 0.78 * bass - 0.29 * beat;
+            const d = length2(px - 2 - sway * 0.34 + 1.15 * lead + 0.88 * span, py + 1 + 1.1 * lift) - 2.4 - 0.14 * h2 - 0.78 * bass - 0.29 * beat;
             const l = px - py * py * py * (0.05 + 0.036 * tilt) + 0.8 + roll;
             const m = py + exp(min3(5, px + 3 + chord)) * 0.1 - sin3(px * 2) * (0.2 + 0.46 * tug) - 0.5;
             const n2 = py - px * px * (0.1 + 0.06 * chord) + 0.4 * pluck;
             s = (d < 0 ? d : l < 0 ? l : m < 0 ? m : n2) * 17;
-            shade = -0.54 * clamp2(1 - abs2(min3(abs2(l), abs2(m), abs2(d))) * 2.6);
+            shade2 = -0.54 * clamp2(1 - abs2(min3(abs2(l), abs2(m), abs2(d))) * 2.6);
             break;
           }
           case 9: {
             let d = 2;
             for (const disc of bubbles) d = min3(d, length2(x - disc.x, y - disc.y) - disc.r);
             s = d * 137;
-            shade = d;
+            shade2 = d;
             break;
           }
           case 10: {
-            const grid = sin3((15 + bend2 + 3.9 * roll) * x + u * 0.27 + 1.1 * lead + weave * 9) * sin3((15 + 4.2 * chord) * y + lift + x * 1.9 * pluck) - cos3((31.25 + 2 * h + 14 * tilt) * x * y + u * 0.22 + 1.4 * bass + 0.43 * beat);
+            const grid = sin3((15 + bend2 + 3.9 * roll) * x + u * 0.27 + 1.1 * lead + weave * 9) * sin3((15 + 4.2 * chord) * y + lift + x * 1.9 * pluck) - cos3((31.25 + 2 * h2 + 14 * tilt) * x * y + u * 0.22 + 1.4 * bass + 0.43 * beat);
             s = (r * 0.25 - grid) * 12 + 0.2 * noise(x * 37 + y * 96);
             break;
           }
         }
         const shift = id === 7 ? motion * min3(1, r * 13) : motion + u * 0.82;
         line[k] = (s + shift) * 64;
-        tint2[k] = shade;
+        tint2[k] = shade2;
       }
     }
   }
@@ -991,10 +1062,10 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       for (const name of ["table", "soft", "haze"]) {
         let r = 0, g = 0, b = 0;
         for (let j = 0; j < layers.length; j++) {
-          const c = layers[j].ink[name][i], w = strength[j] / sum;
-          r += (c & 255) * w;
-          g += (c >> 8 & 255) * w;
-          b += (c >> 16 & 255) * w;
+          const c = layers[j].ink[name][i], w2 = strength[j] / sum;
+          r += (c & 255) * w2;
+          g += (c >> 8 & 255) * w2;
+          b += (c >> 16 & 255) * w2;
         }
         const grey = (r + g + b) / 3;
         const shift = overlap * (grey * 0.43 + 28);
@@ -1004,7 +1075,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     }
     return blended;
   }
-  function applyWash({ id, wash, ink: ink2, alpha }, row2, grain, offset) {
+  function applyWash({ id, wash, ink: ink2, alpha }, row2, grain2, offset) {
     if (!alpha) return;
     if (id === 2) {
       for (let x = 0; x < sheetWidth; x++) {
@@ -1012,7 +1083,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         const clothColor = mix(cloth, mix(row2[x], weft, 125), 110);
         row2[x] = mix(
           row2[x],
-          (weft & 255) > 85 && grain[offset + x] > 195 ? mix(clothColor, scarlet, 76) : clothColor,
+          (weft & 255) > 85 && grain2[offset + x] > 195 ? mix(clothColor, scarlet, 76) : clothColor,
           alpha
         );
       }
@@ -1022,25 +1093,25 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     } else if (id === 5) {
       for (let x = 0; x < sheetWidth; x++) {
         const m = wash[x];
-        if (abs2(m) < 0.06) row2[x] = mix(row2[x], mix(stone, cloth, grain[offset + x] >> 2), alpha);
+        if (abs2(m) < 0.06) row2[x] = mix(row2[x], mix(stone, cloth, grain2[offset + x] >> 2), alpha);
         else if (m < 0) row2[x] = mix(row2[x], mix(stone, scarlet, min3(256, (row2[x] & 255) * 2)), alpha);
       }
     } else if (id === 9) {
       for (let x = 0; x < sheetWidth; x++) {
         if (wash[x] > 0) row2[x] = mix(row2[x], stone, alpha >> 2);
-        else if (wash[x] < 0 && (row2[x] & 255) > 32 && grain[offset + x] > 210)
+        else if (wash[x] < 0 && (row2[x] & 255) > 32 && grain2[offset + x] > 210)
           row2[x] = mix(row2[x], rust, alpha * 0.40625 | 0);
       }
     }
   }
-  function bend(row2, field2, y) {
+  function bend(row2, field3, y) {
     const q = y % step / step;
     let k = floor2(y / step) * cols;
-    let edge = field2[k] + (field2[k + cols] - field2[k]) * q;
+    let edge = field3[k] + (field3[k + cols] - field3[k]) * q;
     for (let x = 0; x < sheetWidth; ) {
       k++;
       let v = edge;
-      edge = field2[k] + (field2[k + cols] - field2[k]) * q;
+      edge = field3[k] + (field3[k + cols] - field3[k]) * q;
       const dv = (edge - v) / step;
       for (let z = 0; z < step; z++, x++, v += dv) {
         row2.level[x] = abs2(row2.level[x] + v);
@@ -1048,8 +1119,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       }
     }
   }
-  function develop(pixels2, { active: layers, palette, roughness, baseLight, bow }, row2, grain) {
-    const { table, soft, haze } = palette;
+  function develop(pixels, { active: layers, palette: palette3, roughness, baseLight, bow }, row2, grain2) {
+    const { table, soft, haze } = palette3;
     const washes = layers.filter((l) => l.wash);
     for (let y = 0, k = 0; y < sheetHeight; y++) {
       row2.filter.fill(0);
@@ -1058,17 +1129,17 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       for (let i = 0; i < layers.length; i++) sample(row2, layers[i], y);
       if (bow) bend(row2, bow, y);
       for (let x = 0; x < sheetWidth; x++) {
-        const level = row2.level[x], filter = row2.filter[floor2(x / step)], fleck = grain[k + x] - 128;
+        const level = row2.level[x], filter = row2.filter[floor2(x / step)], fleck = grain2[k + x] - 128;
         const n2 = level + 128 + fleck * roughness | 0;
         let rgb = filter > 115 ? haze[n2] : filter > 30 ? soft[n2] : table[n2];
         if (filter > 140) rgb = mix(rgb, haze[n2 + 65], filter - 140 | 0);
         row2.rgb[x] = rgb;
       }
-      for (const l of washes) applyWash(l, row2.rgb, grain, k);
+      for (const l of washes) applyWash(l, row2.rgb, grain2, k);
       for (let x = 0; x < sheetWidth; x++, k++) {
-        const brightness = row2.light[x], fleck = grain[k] - 128;
+        const brightness = row2.light[x], fleck = grain2[k] - 128;
         const exposure = min3(256, max3(0, baseLight + brightness * 235 + fleck * 0.28 | 0));
-        pixels2[k] = mix(black, row2.rgb[x], exposure);
+        pixels[k] = mix(black, row2.rgb[x], exposure);
       }
     }
   }
@@ -1079,9 +1150,9 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       soft: new Uint32Array(2048),
       haze: new Uint32Array(2048)
     };
-    const grain = new Uint8Array(size);
+    const grain2 = new Uint8Array(size);
     const rand = random(90210);
-    for (let i = 0; i < size; i++) grain[i] = rand() * 256;
+    for (let i = 0; i < size; i++) grain2[i] = rand() * 256;
     let previous, cutPrint;
     function prepare(state, details) {
       if (state.variation !== previous) {
@@ -1089,11 +1160,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         cutPrint = previous && recut(previous, cycle);
       }
       const bow = bowField(bends, state.bows);
-      const layers = state.layers ?? (state.from ? [
-        { id: state.from, weight: 1 - state.progress },
-        { id: state.id, weight: state.progress }
-      ] : [{ id: state.id, weight: 1 }]);
-      const active = layers.filter((l) => l.weight > 0).map(({ id, weight }) => {
+      const active = layersOf(state).map(({ id, weight }) => {
         const cut = cutPrint?.(id, colors[id]);
         return { id, weight, alpha: Math.round(weight * 256), ink: ink(id, cut?.palette), cut };
       });
@@ -1102,15 +1169,15 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       const pattern = patterns[(state.progress < 0.5 ? state.from : state.id) - 1];
       const roughness = 0.049 + 0.171 * (active.find((l) => l.id === 5)?.weight ?? 0);
       const baseLight = 235 + state.accent * 117;
-      const palette = paletteFor(active, blended, state.travel);
-      return { pattern, active, palette, roughness, baseLight, bow };
+      const palette3 = paletteFor(active, blended, state.travel);
+      return { pattern, active, palette: palette3, roughness, baseLight, bow };
     }
-    return { prepare, grain, samples, pressure, movingDiscs };
+    return { prepare, grain: grain2, samples, pressure, movingDiscs };
   }
   function renderEntropy() {
     const pool = [], row2 = scanline();
-    const { prepare, grain } = entropyMaterials();
-    return (state, pixels2, reduced, details) => {
+    const { prepare, grain: grain2 } = entropyMaterials();
+    return (state, pixels, reduced, details) => {
       const frame = prepare(state, details);
       frame.active.forEach((layer, i) => {
         const slot = pool[i] ??= { grid: field(), tint: new Float32Array(sheetWidth) };
@@ -1118,8 +1185,1766 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         layer.grid = slot.grid;
         layer.wash = [2, 4, 5, 9].includes(layer.id) ? slot.tint : null;
       });
-      develop(pixels2, frame, row2, grain);
+      develop(pixels, frame, row2, grain2);
       return frame.pattern;
+    };
+  }
+
+  // flow-prints.js
+  var { PI: PI4, sin: sin4, cos: cos4, sqrt: sqrt4, atan2: atan22, min: min4, max: max4, tanh, floor: floor3 } = Math;
+  var tau3 = 2 * PI4;
+  var lerp2 = (a, b, k) => a + (b - a) * k;
+  var dye = (a, b, k) => mix(a, b, Math.round(256 * k));
+  var fract3 = (a) => a - floor3(a);
+  var vermilion = packed("#d44430");
+  var leaf = packed("#75c955");
+  var forest = packed("#164538");
+  var palette = (inks2) => inks2.split(" ").map((s) => packed("#" + s));
+  var colours = [
+    null,
+    ["071c28 2bc8ad 1d6bac f7df91", "20152e c24e62 9452ba edd4fb"],
+    ["ede8ce 186469 0a2545 b58e4a", "f3d7ba 9d262c 472142 1f938d"],
+    ["071828 3cecbf 1a72ca fdeca9", "260d23 ff536f e28b38 ffefa1"],
+    ["102538 189697 80afe9 fff5ca", "3c1432 ff8665 c566ab ffedb4"],
+    ["0a1526 84e6f1 5b6be1 fde7ae", "210d1b f58348 b93668 fff1ba"],
+    ["a2c3d0 095479 1c7572 fce270", "f9c9a1 4f3269 b4445d ffe986"],
+    ["091725 34bbc6 1e45bd c7f494", "240c1b ff3662 8e43dd ffc449"],
+    ["071115 af4cc8 3479cc f7e5ac", "1a0a15 f74139 ca1c6f ffbe54"],
+    ["071115 124638 203355 329453", "1a0a15 363618 561828 838d41"]
+  ].map((pair) => pair?.map(palette));
+  var twilight = palette("100c28 ff906e 7350e6 f9dce9");
+  var lakeside = palette("e4ebc9 14765e 3d2774 e69514");
+  var pollen = palette("110b1a f90074 9c62df ffc790");
+  function design(id, [a, b, c, d], inks2) {
+    const [, one, two, light] = inks2;
+    const turn = b.tilt + 1.4 * c.curl;
+    const ca = cos4(turn), sa = sin4(turn);
+    const cx = 0.29 * a.x, cy = 0.135 * a.y;
+    const r1 = 0.21 + 0.1 * c.pitch, r2 = 0.21 + 0.18 * d.reach;
+    switch (id) {
+      case 1: {
+        const eyes = [a, b, c, d].map((r, i) => {
+          const phi = i * PI4 / 2 + turn;
+          return {
+            x: 0.49 * r.x + 0.26 * cos4(phi),
+            y: 0.25 * r.y + 0.16 * sin4(phi),
+            spin: (i % 2 ? -1 : 1) * (1 + 0.38 * r.curl),
+            pull: 0.48 * r.pitch,
+            size: 0.65 + 0.6 * r.reach
+          };
+        });
+        return {
+          angle(x, y) {
+            let u = 0, v = 0;
+            for (const e of eyes) {
+              const dx = x - e.x, dy = y - e.y, f = e.size / (4e-3 + dx * dx + dy * dy);
+              u += (-dy * e.spin - dx * e.pull) * f;
+              v += (dx * e.spin - dy * e.pull) * f;
+            }
+            return atan22(v, u) + 0.24 * sin4(13 * (ca * x + sa * y) + c.tilt);
+          },
+          launch(p, i, u, v) {
+            const e = eyes[i % 4], t = tau3 * u, r = (0.06 + 0.55 * v) * e.size;
+            p.x = e.x + r * cos4(t);
+            p.y = e.y + r * sin4(t);
+            p.a = i % 2 ? two : one;
+            p.b = i % 7 ? light : one;
+            p.width = 0.75 + 0.85 * (1 - v);
+          }
+        };
+      }
+      case 2: {
+        const bend2 = 4 + 4 * b.reach, freq = 6 + 6 * d.reach;
+        return {
+          angle(x, y) {
+            const s = ca * x + sa * y, t = ca * y - sa * x;
+            return turn + 1.35 * sin4(bend2 * s + c.tilt) + 1.1 * cos4(freq * t + 3 * b.curl * sin4(5 * s)) + 0.45 * a.pitch;
+          },
+          launch(p, i, u, v) {
+            const band = (i % 5 - 2) * 0.19;
+            p.x = 1.8 * (u - 0.5);
+            p.y = band + 0.16 * sin4(bend2 * p.x + c.tilt) + 0.14 * (v - 0.5);
+            p.a = p.b = i % 7 === 0 ? light : i % 3 === 0 ? two : one;
+            p.width = 0.65 + 0.75 * v;
+          }
+        };
+      }
+      case 3: {
+        const lobe = 1.6 + 2.4 * d.reach;
+        return {
+          angle(x, y) {
+            x -= cx;
+            y -= cy;
+            const u = x * ca + y * sa, v = y * ca - x * sa;
+            return turn + 1.35 * sin4(lobe * PI4 * v + 1.75 * sin4(4 * u + c.tilt)) + 1.42 * cos4(4 * u - 3 * v + d.tilt) + 2.3 * a.curl;
+          },
+          launch(p, i, u, v) {
+            const t = (u - 0.5) * (3.2 + 2.7 * a.reach) + c.tilt;
+            const r = (0.19 + 0.7 * r2) * (1 + 0.46 * cos4(3 * t + b.tilt)) + 0.12 * (v - 0.5);
+            const f = i % 2 ? 1 : -1;
+            p.x = 0.45 * cx + f * (1.26 * r * cos4(t) + 0.26 * ca);
+            p.y = 0.45 * cy + f * (0.84 * r * sin4(t) + 0.18 * sa);
+            p.a = f > 0 ? one : two;
+            p.b = i % 6 < 2 ? light : f > 0 ? one : two;
+            p.width = 0.45 + v * 0.51;
+            p.length = 0.76 + 0.74 * v;
+          }
+        };
+      }
+      case 4: {
+        return {
+          angle(x, y, u, v) {
+            const dx = x - cx, dy = y - cy, phi = atan22(dy, dx), r = sqrt4(dx * dx + dy * dy);
+            return phi + turn + 0.94 * sin4(3 * phi + 9 * r * c.curl) + 0.6 * sin4(7 * phi + d.tilt) + 0.45 * (u * sa + v * ca);
+          },
+          launch(p, i, u, v) {
+            const t = u * tau3, r = (r1 + 0.15 * v) * (1 + 0.34 * sin4(t * 5 + c.tilt) + 0.26 * cos4(t * 3 + d.tilt));
+            p.x = cx + 1.48 * r * cos4(t);
+            p.y = cy + r * sin4(t);
+            p.a = i % 2 ? one : two;
+            p.b = i % 5 ? two : light;
+            p.width = 0.55 + 0.53 * v;
+            p.length = 0.4 + 1.2 * v;
+          }
+        };
+      }
+      case 5: {
+        const twist = 4 + 10 * c.reach;
+        return {
+          angle(x, y) {
+            const dx = x - cx, dy = y - cy, r = sqrt4(dx * dx + dy * dy), t = atan22(dy, dx);
+            return t + PI4 / 2 + 1.1 * d.curl + 0.78 * sin4(t * 3 + b.tilt + twist * r) + 0.35 * sin4(5 * t - turn);
+          },
+          launch(p, i, u, v) {
+            const f = i / 1150;
+            const t = turn + tau3 * (i % 5) / 5 + twist * f * (0.4 + a.curl) + 0.6 * sin4(tau3 * (i % 3) / 3) * d.pitch;
+            const r = (0.055 + 0.63 * f) * (1 + 0.28 * cos4(4 * t + d.tilt)) + 0.014 * (u - 0.5);
+            p.x = cx + r * cos4(t);
+            p.y = cy + r * sin4(t);
+            p.a = i % 5 === 0 ? light : i % 2 ? one : two;
+            p.b = i % 5 === 0 ? one : light;
+            p.width = 1.1 + 1.7 * v;
+            p.length = 0.6 + 0.95 * v;
+          }
+        };
+      }
+      case 6: {
+        const sunX = 0.54 * a.x, sunY = -0.215 + 0.086 * a.y;
+        const swell = 4 + 4 * c.reach;
+        const horizon = (x) => 0.11 + 0.12 * sin4(swell * x + b.tilt) + 0.12 * d.x * x;
+        return {
+          angle(x, y) {
+            const dx = x - sunX, dy = y - sunY, r = sqrt4(dx * dx + dy * dy);
+            const waves = 0.6 * cos4(swell * x + b.tilt + 1.7 * y) + 0.2 * sin4(11 * x + d.tilt);
+            const h2 = max4(0, min4(1, 0.5 + 10 * (horizon(x) - y)));
+            const k = h2 * min4(1, (0.065 + 0.18 * a.reach) / (r * r + 0.028));
+            const wind = lerp2(waves, 0.45 * sin4(5 * x + c.tilt) + 0.32 * d.curl, h2);
+            return atan22(lerp2(sin4(wind), dx / (r + 0.01), k), lerp2(cos4(wind), -dy / (r + 0.01), k));
+          },
+          launch(p, i, u, v) {
+            const sun = i < 319;
+            if (sun) {
+              p.x = sunX + (u - 0.5) * 0.39;
+              p.y = sunY + (v - 0.5) * 0.31;
+            } else {
+              p.x = 1.8 * (u - 0.5);
+              p.y = horizon(p.x) + 0.4 * v;
+            }
+            p.a = sun ? light : one;
+            p.b = sun ? vermilion : two;
+            p.width = 0.64 + 0.4 * v;
+          }
+        };
+      }
+      case 7: {
+        const freq = 5 + 10 * c.reach;
+        return {
+          angle(x, y) {
+            const u = x * ca + y * sa, v = y * ca - x * sa;
+            return turn + PI4 * sin4(freq * u + 2.5 * sin4(v * 7 + d.tilt)) + 1.54 * cos4(6 * v + 4 * u + b.tilt);
+          },
+          launch(p, i, u, v) {
+            p.x = (u - 0.5) * 1.68;
+            p.y = 0.27 * sin4(5 * p.x + turn) + (v - 0.5) * 0.55;
+            p.a = i % 2 ? one : two;
+            p.b = light;
+            p.length = 0.64 + 0.78 * v;
+          }
+        };
+      }
+      case 8: {
+        const axis = 0.64 * b.x;
+        return {
+          angle(x, y) {
+            const dx = x - cx, dy = y - cy, t = atan22(dy, dx), r = sqrt4(dx * dx + dy * dy);
+            return t + 0.86 * sin4(5 * t + turn + 8 * r * c.curl) + 0.55 * sin4(3 * t + d.tilt) + 0.77 * b.pitch;
+          },
+          launch(p, i, u, v) {
+            if (i < 240) {
+              p.x = cx + axis * v * 0.24 + 0.05 * sin4(v * 5) + (u - 0.5) * 0.03;
+              p.y = cy + 0.44 * v;
+              p.a = leaf;
+              p.b = forest;
+            } else {
+              const t = tau3 * (i % 8) / 8 + turn + (0.17 + 0.64 * d.reach) * (v - 0.5);
+              const r = (0.015 + u * 0.19) * (1 + 0.44 * sin4(3 * t + d.tilt));
+              p.x = cx + r * cos4(t);
+              p.y = cy + r * sin4(t);
+              p.a = i % 7 === 0 ? light : i % 2 ? one : two;
+              p.b = i % 4 ? one : light;
+            }
+            p.width = 0.8 + 0.67 * u;
+            p.length = i < 240 ? 0.46 : 0.62 + 0.58 * v;
+          }
+        };
+      }
+      case 9:
+        return {
+          angle(x, y) {
+            return PI4 / 2 + 0.8 * sin4(8 * x + turn + sin4(5 * y)) + 0.55 * cos4(11 * y + c.tilt);
+          },
+          launch(p, i) {
+            p.a = i % 11 ? one : two;
+            p.b = inks2[0];
+          }
+        };
+    }
+  }
+  function varyFlow(cols3, rows3, width2, height3) {
+    const cache = /* @__PURE__ */ new Map();
+    return (base, rules) => {
+      const { id, points, grid } = base;
+      let copy = cache.get(id);
+      if (copy?.rules === rules) return copy;
+      const [a, b, c, d] = rules;
+      const apart = (a.weight + b.weight + c.weight + d.weight) / 4;
+      if (!apart) return base;
+      const k = 1 - max4(0, 1 - apart) ** 1.7;
+      const tint2 = 0.5 + 0.5 * tanh(1.55 * sin4(a.tilt + b.curl + 2 * c.pitch - d.x + min4(8, id) * 0.72));
+      const [cool, warm] = colours[id];
+      const middle = id === 2 || id === 6 ? lakeside : id === 8 ? pollen : id === 9 ? warm : twilight;
+      const inks2 = cool.map(
+        (ink2, i) => tint2 < 0.5 ? dye(ink2, middle[i], tint2 * 2) : dye(middle[i], warm[i], tint2 * 2 - 1)
+      );
+      const { angle, launch } = design(id, rules, inks2);
+      const field3 = copy?.grid ?? new Float32Array(grid.length);
+      for (let i = 0; i < grid.length; i += 2) {
+        const x = (i / 2 % cols3 + 0.5 - cols3 / 2) / rows3, y = (floor3(i / (2 * cols3)) + 0.5) / rows3 - 0.5;
+        const u = grid[i], v = grid[i + 1];
+        const t = angle(x, y, u, v);
+        field3[i] = lerp2(u, cos4(t), k);
+        field3[i + 1] = lerp2(v, sin4(t), k);
+      }
+      const launches = copy?.points ?? [];
+      const p = {};
+      for (let i = 0; i < points.length; i++) {
+        const seed2 = points[i], q = launches[i] ??= {};
+        p.x = (seed2.x - width2 / 2) / height3;
+        p.y = seed2.y / height3 - 0.5;
+        p.width = p.length = 1;
+        p.a = seed2.a;
+        p.b = seed2.b;
+        launch(p, i, fract3((i + 1) * 0.61803399), fract3((i + 1) * 0.75487767));
+        q.x = lerp2(seed2.x, width2 / 2 + height3 * p.x, k);
+        q.y = lerp2(seed2.y, height3 * (p.y + 0.5), k);
+        q.limit = seed2.limit * lerp2(1, p.length, k);
+        q.width = seed2.width * lerp2(1, p.width, k);
+        q.a = dye(seed2.a, p.a, k);
+        q.b = dye(seed2.b, p.b, k);
+      }
+      copy = { id, grid: field3, points: launches, paper: dye(base.paper, inks2[0], k), rules };
+      cache.set(id, copy);
+      return copy;
+    };
+  }
+
+  // flow.js
+  var patterns2 = Object.freeze([
+    "Turbulence",
+    "Journey",
+    "Prominence",
+    "Spill",
+    "Spiral",
+    "Windblown",
+    "Echoes",
+    "Flōra"
+  ]);
+  var cycle2 = [3, 5, 1, 2, 6, 4, 8, 7];
+  var rotation2 = Object.freeze(cycle2.map((id) => patterns2[id - 1]));
+  function flowScore(reduced = false) {
+    const advance = collectionScore(patterns2, cycle2, reduced);
+    return (frame) => {
+      if (frame.before) for (const boundary of frame.before) advance(boundary);
+      const state = advance(frame);
+      if (frame.variation) state.variation = frame.variation;
+      return state;
+    };
+  }
+  var flowWidth = 1152;
+  var flowHeight = 648;
+  var W = 3840;
+  var H = 2160;
+  var scale = flowWidth / W;
+  var cols2 = 192;
+  var rows2 = 108;
+  var { floor: floor4, ceil, min: min5, max: max5, sin: sin5, cos: cos5, abs: abs3, sqrt: sqrt5, atan2: atan23, hypot, PI: PI5 } = Math;
+  var tau4 = 2 * PI5;
+  var clamp3 = (x) => max5(0, min5(1, x));
+  var lerp3 = (a, b, f) => a + f * (b - a);
+  var smooth = (x) => {
+    x = clamp3(x);
+    return x * x * (3 - 2 * x);
+  };
+  var fract4 = (x) => x - floor4(x);
+  var permutation = new Uint8Array([
+    151,
+    160,
+    137,
+    91,
+    90,
+    15,
+    131,
+    13,
+    201,
+    95,
+    96,
+    53,
+    194,
+    233,
+    7,
+    225,
+    140,
+    36,
+    103,
+    30,
+    69,
+    142,
+    8,
+    99,
+    37,
+    240,
+    21,
+    10,
+    23,
+    190,
+    6,
+    148,
+    247,
+    120,
+    234,
+    75,
+    0,
+    26,
+    197,
+    62,
+    94,
+    252,
+    219,
+    203,
+    117,
+    35,
+    11,
+    32,
+    57,
+    177,
+    33,
+    88,
+    237,
+    149,
+    56,
+    87,
+    174,
+    20,
+    125,
+    136,
+    171,
+    168,
+    68,
+    175,
+    74,
+    165,
+    71,
+    134,
+    139,
+    48,
+    27,
+    166,
+    77,
+    146,
+    158,
+    231,
+    83,
+    111,
+    229,
+    122,
+    60,
+    211,
+    133,
+    230,
+    220,
+    105,
+    92,
+    41,
+    55,
+    46,
+    245,
+    40,
+    244,
+    102,
+    143,
+    54,
+    65,
+    25,
+    63,
+    161,
+    1,
+    216,
+    80,
+    73,
+    209,
+    76,
+    132,
+    187,
+    208,
+    89,
+    18,
+    169,
+    200,
+    196,
+    135,
+    130,
+    116,
+    188,
+    159,
+    86,
+    164,
+    100,
+    109,
+    198,
+    173,
+    186,
+    3,
+    64,
+    52,
+    217,
+    226,
+    250,
+    124,
+    123,
+    5,
+    202,
+    38,
+    147,
+    118,
+    126,
+    255,
+    82,
+    85,
+    212,
+    207,
+    206,
+    59,
+    227,
+    47,
+    16,
+    58,
+    17,
+    182,
+    189,
+    28,
+    42,
+    223,
+    183,
+    170,
+    213,
+    119,
+    248,
+    152,
+    2,
+    44,
+    154,
+    163,
+    70,
+    221,
+    153,
+    101,
+    155,
+    167,
+    43,
+    172,
+    9,
+    129,
+    22,
+    39,
+    253,
+    19,
+    98,
+    108,
+    110,
+    79,
+    113,
+    224,
+    232,
+    178,
+    185,
+    112,
+    104,
+    218,
+    246,
+    97,
+    228,
+    251,
+    34,
+    242,
+    193,
+    238,
+    210,
+    144,
+    12,
+    191,
+    179,
+    162,
+    241,
+    81,
+    51,
+    145,
+    235,
+    249,
+    14,
+    239,
+    107,
+    49,
+    192,
+    214,
+    31,
+    181,
+    199,
+    106,
+    157,
+    184,
+    84,
+    204,
+    176,
+    115,
+    121,
+    50,
+    45,
+    127,
+    4,
+    150,
+    254,
+    138,
+    236,
+    205,
+    93,
+    222,
+    114,
+    67,
+    29,
+    24,
+    72,
+    243,
+    141,
+    128,
+    195,
+    78,
+    66,
+    215,
+    61,
+    156,
+    180
+  ]);
+  function gradient(i, j, x, y) {
+    const h2 = permutation[i + permutation[j & 255] & 255] & 7;
+    const u = h2 < 4 ? x : y, v = h2 < 4 ? y : x;
+    return (h2 & 1 ? -u : u) + (h2 & 2 ? -2 * v : 2 * v);
+  }
+  var fade = (x) => x * x * x * (10 + x * (6 * x - 15));
+  function perlin(x, y) {
+    const i = floor4(x), j = floor4(y);
+    x -= i;
+    y -= j;
+    const a = lerp3(gradient(i, j, x, y), gradient(i + 1, j, x - 1, y), fade(x));
+    const b = lerp3(gradient(i, j + 1, x, y - 1), gradient(i + 1, j + 1, x - 1, y - 1), fade(x));
+    return 0.5 + 0.2535 * lerp3(a, b, fade(y));
+  }
+  var skew = (sqrt5(3) - 1) / 2;
+  var unskew = (3 - sqrt5(3)) / 6;
+  function corner(i, j, x, y) {
+    const r = max5(0, 0.5 - x * x - y * y);
+    return r * r * r * r * gradient(i, j, x, y);
+  }
+  function simplex(x, y) {
+    const s = (x + y) * skew;
+    const i = floor4(x + s), j = floor4(y + s);
+    x -= i - (i + j) * unskew;
+    y -= j - (i + j) * unskew;
+    const u = x > y ? 1 : 0, v = 1 - u;
+    return 0.5 + 22.615325 * (corner(i, j, x, y) + corner(i + u, j + v, x - u + unskew, y - v + unskew) + corner(i + 1, j + 1, x - 1 + 2 * unskew, y - 1 + 2 * unskew));
+  }
+  function direction(id, x, y) {
+    const u = x / cols2, v = y / rows2, dx = 96 - x, dy = 54 - y;
+    switch (id) {
+      case 1: {
+        const a = atan23(86.4 - y, 38.4 - x) + PI5 / 2, b = atan23(21.6 - y, 153.6 - x) + PI5 / 2;
+        const d = hypot(38.4 - x, 86.4 - y) - hypot(153.6 - x, 21.6 - y);
+        const h2 = hypot(dx, dy) - hypot(134.4 - x, 86.4 - y);
+        return lerp3(lerp3(a, b, smooth((d + 70) / 70)), b, smooth((h2 + 30) / 40));
+      }
+      case 2:
+        return tau4 * simplex(0.5 * u, 0.5 * v);
+      case 3:
+        return tau4 * simplex((x + 2100) / cols2, v);
+      case 4:
+        return atan23(dy, dx) + atan23(dy + sin5(y), dx + sin5(y)) * simplex(x * 8, y * 8);
+      case 5:
+        return atan23(dy, dx) + 1.9 * perlin(u * 5, v * 5);
+      case 6: {
+        if (hypot(x - 142, y - 20) < 20) return atan23(y - 20, x - 142) + PI5 / 2;
+        const n2 = perlin((u + 1) * 2, (v + 1) * 2);
+        return v > 0.6 ? (n2 - 0.5) * PI5 * 0.5 : tau4 * n2;
+      }
+      case 7:
+        return tau4 * simplex(u * 2, v * 2);
+      case 8: {
+        const n2 = (simplex(abs3(u - 0.5) * 5, (v - 0.5) * 5) - 0.5) * PI5;
+        return u <= 0.5 ? PI5 - n2 : n2;
+      }
+      case 9:
+        return tau4 * simplex(u * 8, v * 8);
+    }
+  }
+  function* field2(id) {
+    const grid = new Float32Array(cols2 * rows2 * 2);
+    for (let i = 0; i < cols2 * rows2; i++) {
+      if (i && i % 1024 === 0) yield;
+      const angle = direction(id, 1 + i % cols2, 1 + floor4(i / cols2));
+      grid[2 * i] = cos5(angle);
+      grid[2 * i + 1] = sin5(angle);
+    }
+    return grid;
+  }
+  var counts = [0, 1200, 1e3, 2e3, 3800, 1150, 1200, 300, 1600, 2400];
+  var steps = [0, 700, 500, 700, 800, 800, 3600, 800, 500, 360];
+  var paper = [
+    "#000000",
+    "#242b36",
+    "#e6e3e0",
+    "#141f29",
+    "#856b91",
+    "#1c1c14",
+    "#cce6f2",
+    "#30293d",
+    "#130a05",
+    "#130a05"
+  ].map(packed);
+  var colours2 = [
+    "000000",
+    "a366cc 8ac7e0",
+    "de292b 00599c 29171f e8d16b",
+    "e34252 ccad4f",
+    "6bb5b8 7d819d",
+    "e6cc80 80cc4d",
+    "ccb333 db3357 33b3cc 4780bd",
+    "33b3cc 4780bd c22942 e0b33d",
+    "9c1926 ad6206 751536 410c07 28a129 83dbbf 0b2614",
+    "092004 6a2c20"
+  ].map((s) => s.split(" ").map((c) => packed("#" + c)));
+  var ribbon = (id) => id === 2 || id === 6;
+  function seed(id, i, u, v) {
+    let x = W * u, y = H * v;
+    const c = colours2[id];
+    const odd = i % 2;
+    let a = c[odd], b = a, width2 = 1;
+    if (id === 1) {
+      a = c[0];
+      b = c[1];
+    }
+    if (id === 2) {
+      a = b = c[i % 4];
+      width2 = [28, 16, 8, 20][i % 4];
+    }
+    if (id === 5) {
+      x = W / 2 + 2 * i * cos5(i * 0.1);
+      y = H / 2 + 2 * i * sin5(i * 0.1);
+    }
+    if (id === 6) {
+      const sun = i < 320;
+      if (sun) {
+        x = i < 270 ? 2600 + 480 * u : 2400 + 200 * u;
+        y = 160 + 480 * v;
+      } else y = H * (0.66 + 0.34 * v);
+      a = c[sun ? 0 : 2];
+      b = c[sun ? 1 : 3];
+      width2 = 28;
+    }
+    if (id === 7) {
+      a = c[2 * odd];
+      b = c[2 * odd + 1];
+    }
+    if (id === 8) {
+      const sepal = i <= counts[id] * 0.1, stem = !sepal && i <= counts[id] * 0.15;
+      x = W * (0.5 + (u - 0.5) * (stem ? 0.02 : 0.3));
+      y = H * ((sepal ? 0.6 : stem ? 0.68 : 0.48) + (v - 0.5) * (sepal ? 0.05 : stem ? 0.4 : 0.2));
+      a = sepal || stem ? c[sepal && i % 11 === 0 ? 5 : 4] : c[i % 13 === 0 ? 2 : i % 8 === 0 ? 1 : 0];
+      b = c[sepal || stem ? 6 : 3];
+    }
+    if (id === 9) {
+      a = c[i % 13 === 0 ? 1 : 0];
+      b = paper[id];
+    }
+    return { x, y, a, b, width: width2, limit: 1 };
+  }
+  function* seeds(id, n2) {
+    let state = 131;
+    const random2 = () => (state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 4294967296;
+    const points = [];
+    for (let i = 0; i < n2; i++) {
+      if (i % 512 === 0) yield;
+      points.push(seed(id, i + 1, random2(), random2()));
+    }
+    return points;
+  }
+  function trace2(grid, path, startX, startY, ticks, speed, force, vx, vy) {
+    let x = startX, y = startY;
+    const interval = ticks / (path.length / 2 - 1);
+    for (let k = 0; k < path.length; k += 2) {
+      path[k] = x * scale;
+      path[k + 1] = y * scale;
+      if (k + 2 === path.length) break;
+      for (let left = interval; left > 0; left -= 12) {
+        const dt = min5(left, 12);
+        const u = max5(0, min5(cols2 - 1.001, x / 20 - 0.5)), v = max5(0, min5(rows2 - 1.001, y / 20 - 0.5));
+        const i = 2 * (floor4(u) + cols2 * floor4(v)), j = i + 2 * cols2;
+        const a = fract4(u), b = fract4(v);
+        vx += force * dt * lerp3(lerp3(grid[i], grid[i + 2], a), lerp3(grid[j], grid[j + 2], a), b);
+        vy += force * dt * lerp3(lerp3(grid[i + 1], grid[i + 3], a), lerp3(grid[j + 1], grid[j + 3], a), b);
+        const m = vx * vx + vy * vy;
+        if (m > speed * speed) {
+          const cap = speed / sqrt5(m);
+          vx *= cap;
+          vy *= cap;
+        }
+        x += vx * dt;
+        y += vy * dt;
+      }
+    }
+  }
+  function* spaceRibbons(id, points, grid) {
+    const cell2 = 6, stride2 = W / cell2, mask = new Uint8Array(stride2 * H / cell2);
+    const path = new Float32Array((steps[id] / 5 + 1) * 2);
+    for (let index = 0; index < counts[id]; index++) {
+      if (index % 8 === 0) yield;
+      const p = points[index];
+      trace2(grid, path, p.x, p.y, steps[id], 1, 0.06, 0, 0);
+      const r = (p.width + (id === 2 ? 10 : 6)) / cell2, d = ceil(r);
+      let k = 0;
+      outer: for (; k < path.length; k += 2) {
+        const x = floor4(path[k] / (cell2 * scale)), y = floor4(path[k + 1] / (cell2 * scale));
+        if (x < 0 || x >= stride2 || y < 0 || y >= H / cell2) break;
+        for (let j = -d; j <= d; j++)
+          for (let i = max5(-x, -d); i <= min5(stride2 - 1 - x, d); i++) {
+            if (i * i + j * j < r * r && mask[x + i + (y + j) * stride2]) break outer;
+          }
+      }
+      p.limit = clamp3((k - 2) / (path.length - 2));
+      for (let j = 0; j < k; j += 2)
+        mask[floor4(path[j] / (cell2 * scale)) + stride2 * floor4(path[j + 1] / (cell2 * scale))] = 1;
+    }
+  }
+  function* plate(id) {
+    const grid = yield* field2(id);
+    const points = yield* seeds(id, max5(...counts));
+    if (ribbon(id)) yield* spaceRibbons(id, points, grid);
+    return { id, grid, points, paper: paper[id] };
+  }
+  var blend = (a, b, f) => mix(a, b, Math.round(f * 256));
+  var white = packed("#fff8dc");
+  var segments = 48;
+  function paths(cpu) {
+    let previous, lastField, lastA, lastB;
+    const strands = [];
+    const grid = new Float32Array(cols2 * rows2 * 2);
+    const bundle = { grid, strands };
+    return (a, b, f, field3) => {
+      const key = [a.id, b.id, f].join("/");
+      if (key === previous && field3 === lastField && a === lastA && b === lastB) return bundle;
+      lastA = a;
+      lastB = b;
+      lastField = field3;
+      previous = key;
+      for (let i = 0; i < grid.length; i++) grid[i] = lerp3(a.grid[i], b.grid[i], f);
+      if (field3) field3.steer(grid, cols2, rows2);
+      const weight = (id) => (a.id === id ? 1 - f : 0) + (b.id === id ? f : 0);
+      const thick = weight(2) + weight(6);
+      const thin = 1.9 + weight(3) * 5.6 + weight(4) * 0.6 + weight(8) * 1.7 + weight(9) * 3.4;
+      const speed = 1 + weight(3), force = 0.06 + 0.04 * weight(3);
+      const count = max5(counts[a.id], counts[b.id]);
+      bundle.speed = speed;
+      bundle.force = force;
+      strands.length = count;
+      for (let i = 0; i < count; i++) {
+        const p = a.points[i], q = b.points[i];
+        const s = strands[i] ??= {};
+        const lengthA = steps[a.id] * p.limit, lengthB = steps[b.id] * q.limit;
+        const length3 = lerp3(lengthA, lengthB, f);
+        const x = lerp3(p.x, q.x, f), y = lerp3(p.y, q.y, f);
+        const phase = fract4((i + 1) * 0.61803399);
+        s.strength = lerp3(+(i < counts[a.id]), +(i < counts[b.id]), f) * clamp3(length3 * 0.04);
+        s.strength *= clamp3(1 + min5(x, W - x, y, H - y) / 60);
+        s.strength *= s.strength;
+        if (i >= counts[7] && weight(7)) s.strength *= 1 - weight(7);
+        s.phase = phase;
+        s.a = blend(p.a, q.a, f);
+        s.b = blend(p.b, q.b, f);
+        s.width = (lerp3(p.width, q.width, f) + (1 - thick) * (thin - 1)) * scale;
+        s.x = x;
+        s.y = y;
+        s.length = length3;
+        s.vx = weight(9) * phase;
+        s.vy = (weight(8) + weight(9)) * fract4(phase * 71);
+        if (field3) field3.launch(s, i, W, H);
+        if (cpu && s.strength > 0) {
+          s.path ??= new Float32Array(2 * segments + 2);
+          trace2(grid, s.path, s.x, s.y, s.length, speed, force, s.vx, s.vy);
+        }
+      }
+      return bundle;
+    };
+  }
+  var mesh = 18;
+  var stride = flowWidth / mesh + 1;
+  function current() {
+    const map = new Float32Array(stride * (flowHeight / mesh + 1) * 2);
+    return ({ travel, harmony, currents: currents2 }) => {
+      for (let k = 0; k < map.length; k += 2) {
+        const x = k / 2 % stride * mesh, y = floor4(k / 2 / stride) * mesh;
+        let dx = 8 * sin5(y * 0.012 + travel * 1.6) + 5 * cos5(x * 7e-3 - travel * 0.9) + harmony * 54 * sin5(y * 8e-3);
+        let dy = 9 * cos5(x * 9e-3 + travel * 1.2) + 4 * sin5(y * 0.01 - travel * 1.3) + harmony * 34 * cos5(x * 6e-3);
+        for (const { part, pitch, age, power } of currents2) {
+          const px = x - (0.14 + 0.72 * pitch) * flowWidth, py = y - (0.5 + 0.27 * sin5(tau4 * pitch)) * flowHeight;
+          const r = sqrt5(px * px + py * py);
+          if (part === 0 || part === 4) {
+            const d = (r - age * (part === 0 ? 180 : 480)) / (part === 0 ? 130 : 65);
+            const wave = power * (part === 0 ? 17 : 12) / ((1 + d * d) * (r + 20));
+            dx += px * wave;
+            dy += py * wave;
+          } else if (part === 1) {
+            const a = power * 0.36 * clamp3(1 - r / 340) ** 2;
+            dx -= py * a;
+            dy += px * a;
+          } else if (part === 3) {
+            const dist = (px + 0.38 * py - 90 * age) / 85;
+            dy += power * 13 * sin5(2 * dist) / (1 + dist * dist);
+          }
+        }
+        map[k] = dx;
+        map[k + 1] = dy;
+      }
+      return map;
+    };
+  }
+  function move(path, out, map) {
+    for (let k = 0; k < path.length; k += 2) {
+      const x = path[k], y = path[k + 1];
+      const u = max5(0, min5(stride - 1.001, x / mesh)), v = max5(0, min5(flowHeight / mesh - 1e-3, y / mesh));
+      const i = 2 * (floor4(u) + floor4(v) * stride), j = i + stride * 2;
+      const a = fract4(u), b = fract4(v);
+      out[k] = x + lerp3(lerp3(map[i], map[i + 2], a), lerp3(map[j], map[j + 2], a), b);
+      out[k + 1] = y + lerp3(lerp3(map[i + 1], map[i + 3], a), lerp3(map[j + 1], map[j + 3], a), b);
+    }
+  }
+  function brush() {
+    let pixels;
+    function dot(x, y, r, c, a) {
+      for (let v = max5(0, ceil(y - r)); v <= min5(flowHeight - 1, y + r); v++) {
+        for (let u = max5(0, ceil(x - r)); u <= min5(flowWidth - 1, x + r); u++) {
+          const coverage = clamp3(r - sqrt5((x - u) ** 2 + (y - v) ** 2));
+          const i = v * flowWidth + u;
+          pixels[i] = mix(pixels[i], c, floor4(a * coverage));
+        }
+      }
+    }
+    function line(x, y, X, Y, width2, c, a) {
+      const vertical = abs3(X - x) < abs3(Y - y);
+      let u = vertical ? y : x, v = vertical ? x : y, U = vertical ? Y : X, V = vertical ? X : Y;
+      if (u > U) {
+        const t = u;
+        u = U;
+        U = t;
+        const h2 = v;
+        v = V;
+        V = h2;
+      }
+      if (U - u < 1e-3 || a < 1) return;
+      const slope = (V - v) / (U - u), r = 0.5 * width2 * sqrt5(1 + slope * slope);
+      const limit = vertical ? flowWidth : flowHeight, advance = vertical ? 1 : flowWidth;
+      const end = min5(vertical ? flowHeight : flowWidth, ceil(U));
+      for (let j = max5(0, ceil(u)); j < end; j++) {
+        const center = v + slope * (j - u);
+        let i = vertical ? j * flowWidth : j;
+        if (r < 0.5) {
+          const l = floor4(center);
+          if (l < 0 || l + 1 >= limit) continue;
+          i += l * advance;
+          const ink2 = a * 2 * r;
+          pixels[i] = mix(pixels[i], c, floor4(ink2 * (1 - center + l)));
+          pixels[i + advance] = mix(pixels[i + advance], c, floor4(ink2 * (center - l)));
+        } else {
+          const lo = max5(0, ceil(center - r - 0.5)), hi = min5(limit - 1, center + r + 0.5);
+          i += lo * advance;
+          for (let k = lo; k <= hi; k++, i += advance)
+            pixels[i] = mix(pixels[i], c, floor4(a * min5(1, r + 0.5 - abs3(k - center))));
+        }
+      }
+    }
+    return {
+      line,
+      dot,
+      target(buffer2) {
+        pixels = buffer2;
+      }
+    };
+  }
+  var flowGrid = { cols: cols2, rows: rows2, segments, scale, mesh, stride, echoes: counts[7] };
+  function flowMaterials(cpu = true) {
+    const currentMap = current();
+    const plates = /* @__PURE__ */ new Map(), routes = paths(cpu), vines = paths(cpu);
+    const waiting = new Map([...cycle2, 9].map((id) => [id, plate(id)]));
+    function advance(id) {
+      const step2 = waiting.get(id).next();
+      if (step2.done) {
+        plates.set(id, step2.value);
+        waiting.delete(id);
+      }
+    }
+    const vary = varyFlow(cols2, rows2, W, H);
+    function get(id, variation) {
+      while (waiting.has(id)) advance(id);
+      const base = plates.get(id);
+      return variation ? vary(base, variation) : base;
+    }
+    function prepareAhead() {
+      if (!waiting.size) return;
+      const stop = performance.now() + 0.7;
+      const id = waiting.keys().next().value;
+      do {
+        advance(id);
+      } while (waiting.has(id) && performance.now() < stop);
+    }
+    function layer(bundle, map, state, a, b, f, strength, reduced) {
+      const weight = (id) => (id === a ? 1 - f : 0) + (id === b ? f : 0);
+      const spiral = weight(5), silk = weight(3), echo = weight(7), thick = weight(2) + weight(6);
+      const midColour = weight(6) + echo;
+      const saturation = 1.3 + 0.32 * silk + 0.34 * spiral + 0.62 * echo + 0.6 * weight(8);
+      const bass = state.currents.filter((h2) => h2.part === 0);
+      const drum = state.currents.filter((h2) => h2.part === 4);
+      const light = state.accent * (reduced ? 1 : 0.29);
+      const { strands } = bundle;
+      for (let index = 0; index < strands.length; index++) {
+        const s = strands[index];
+        if (!s.strength) continue;
+        s.t = fract4(s.phase + state.travel * 0.32);
+        s.alpha = 256 * strength * s.strength;
+        let burst = 0, front = 0, split = 0;
+        for (const h2 of bass) {
+          const distance = abs3(s.phase - h2.pitch);
+          const power = h2.power * clamp3(1 - min5(distance, 1 - distance) * 7);
+          if (power > burst) {
+            burst = power;
+            front = h2.age * 0.44;
+          }
+        }
+        for (const h2 of drum) {
+          const distance = abs3(s.phase - h2.pitch);
+          split += h2.power * clamp3(1 - 12 * min5(distance, 1 - distance));
+        }
+        s.burst = burst;
+        s.front = front;
+        s.split = min5(1, split);
+      }
+      return {
+        ...bundle,
+        map,
+        spiral,
+        silk,
+        echo,
+        thick,
+        midColour,
+        saturation,
+        light,
+        weight,
+        bass: a === 9 ? [] : bass
+      };
+    }
+    return (state, reduced, details) => {
+      const a = state.from || state.id, b = state.progress === 0 ? a : state.id, f = state.progress;
+      const map = currentMap(state);
+      const first = get(a, state.variation);
+      const second = a === b ? first : get(b, state.variation);
+      const paperColour = blend(first.paper, second.paper, f);
+      const layers = [];
+      if (a === 8 || b === 8) {
+        const leaves = get(9, state.variation);
+        layers.push(
+          layer(
+            vines(leaves, leaves, 1),
+            map,
+            state,
+            9,
+            9,
+            1,
+            (a === 8 ? 1 - f : 0) + (b === 8 ? f : 0),
+            reduced
+          )
+        );
+      }
+      layers.push(layer(routes(first, second, f, state.field), map, state, a, b, f, 1, reduced));
+      const title2 = pairLabel(patterns2[a - 1], patterns2[b - 1], f, details);
+      if (!cpu && !reduced) prepareAhead();
+      return { title: title2, paperColour, layers };
+    };
+  }
+  function bassTrails({ bass, strands, weight }, launch) {
+    for (const { age, power, pitch } of bass) {
+      const u = 0.14 + 0.72 * pitch, v = 0.5 + 0.27 * sin5(tau4 * pitch);
+      const sx = W * lerp3(u, 0.5 + 0.3 * (u - 0.5), weight(8));
+      const sy = H * (v + weight(8) * (0.48 - 0.8 * v) + weight(6) * (0.78 - 0.7 * v));
+      for (let i = 0; i < 18; i++) {
+        const theta = i * 2.4;
+        const colour = blend(strands[i].a, white, 0.25);
+        launch(
+          sx + cos5(theta) * i * 6,
+          sy + sin5(theta) * i * 6,
+          cos5(theta),
+          sin5(theta),
+          colour,
+          age * (0.42 + 5e-3 * i),
+          power
+        );
+      }
+    }
+  }
+  function renderFlow() {
+    const prepare = flowMaterials();
+    const { line, dot, target } = brush();
+    const moved = new Float32Array(2 * segments + 2);
+    const jet = new Float32Array(moved.length);
+    function draw(layer) {
+      const { grid, strands, map, spiral, silk, echo, thick, midColour, saturation } = layer;
+      for (let index = 0; index < strands.length; index++) {
+        const s = strands[index];
+        if (!s.strength) continue;
+        const { t, alpha, burst, front, split } = s;
+        const n2 = s.path.length - 2;
+        move(s.path, moved, map);
+        let x = moved[0], y = moved[1];
+        if (spiral) dot(x, y, 1.8, s.a, alpha * spiral * (0.85 + 0.15 * cos5(t * tau4)));
+        let lastX = 0, lastY = 0, branchX = x, branchY = y;
+        for (let k = 2; k <= n2; k += 2) {
+          const X = moved[k], Y = moved[k + 1], u = (k - 1) / n2;
+          const mid = 1 - abs3(2 * u - 1);
+          const crest = clamp3(1 - abs3(u - front) * 4) * burst;
+          const wave = clamp3(1.25 - abs3(fract4(t - u * 0.68 + 0.5) - 0.5) * 2.5);
+          const light = layer.light + 0.4 * crest;
+          const c = blend(blend(s.a, s.b, lerp3(u, mid, midColour)), white, clamp3(light));
+          const taper = mid * (1 - spiral - thick - echo) + spiral * (1 - u) * 0.65 + thick + echo * 0.85;
+          const opacity = alpha * min5(1, taper * saturation * (0.2 + wave + crest + thick * 0.36));
+          line(x, y, X, Y, s.width, c, opacity);
+          if (split > 0) {
+            const branch = sin5(u * PI5) * split * (index % 2 ? 1 : -1);
+            const sx = X + branch * 10, sy = Y - branch * 7;
+            line(branchX, branchY, sx, sy, 0.84, c, opacity * split * 0.7);
+            branchX = sx;
+            branchY = sy;
+          }
+          if (echo && index < counts[7]) {
+            const length3 = sqrt5((X - x) ** 2 + (Y - y) ** 2) || 1, dx = (X - x) / length3, dy = (Y - y) / length3;
+            if (k > 2) {
+              for (let h2 = 1; h2 <= 10; h2++) {
+                const d = 0.13 * (h2 * 4.7) ** 2 * scale;
+                line(
+                  x + lastX * d,
+                  y + lastY * d,
+                  X + dx * d,
+                  Y + dy * d,
+                  0.86,
+                  c,
+                  opacity * echo * (1 - h2 / 11) * 0.93
+                );
+              }
+            }
+            lastX = dx;
+            lastY = dy;
+          }
+          x = X;
+          y = Y;
+        }
+      }
+      bassTrails(layer, (x, y, vx, vy, colour, front, power) => {
+        trace2(grid, jet, x, y, 820, 1 + silk, 0.06, vx, vy);
+        move(jet, moved, map);
+        for (let k = 2; k < moved.length; k += 2) {
+          const d = front - (k - 1) / (2 * segments);
+          if (d < 0 || d > 0.55) continue;
+          const opacity = power * clamp3(d * 60) * (1 - d / 0.55);
+          line(moved[k - 2], moved[k - 1], moved[k], moved[k + 1], 1.1, colour, 256 * opacity);
+        }
+      });
+    }
+    return (state, pixels, reduced = false, details) => {
+      target(pixels);
+      const { title: title2, paperColour, layers } = prepare(state, reduced, details);
+      pixels.fill(paperColour);
+      for (const layer of layers) draw(layer);
+      return title2;
+    };
+  }
+
+  // studies/kaleidoblot/mirrors.js
+  var { sin: sin6, cos: cos6, PI: PI6, sqrt: sqrt6, min: min6 } = Math;
+  var orders = [null, [3, 3], [8, 3], [16, 3], [6, 4], [7, 3], [8, 3]];
+  var lerp4 = (a, b, t) => a + (b - a) * t;
+  function geometry2(id, w2, h2) {
+    const [n2, m] = orders[id];
+    const a = cos6(PI6 / m);
+    return {
+      angle: PI6 / n2,
+      centre: id === 1 ? 1 : a / sqrt6(a * a - sin6(PI6 / n2) ** 2),
+      tilt: id === 1 ? -PI6 / 6 : 0,
+      scale: id === 1 ? 1 / w2 : (id === 4 ? 1 : 1.2) / min6(w2, h2),
+      offset: 0,
+      dx: 0,
+      dy: 0,
+      twist: 0
+    };
+  }
+  var parts = [
+    null,
+    [2, 3, 0, 1],
+    [1, 2, 3, 0],
+    [0, 1, 2, 3],
+    [3, 1, 0, 2],
+    [2, 0, 1, 3],
+    [1, 3, 2, 0]
+  ];
+  function mirrors(id, w2, h2, rules, phrases) {
+    const shape = geometry2(id, w2, h2);
+    if (!rules) return { shape };
+    const [a, b, c, d] = parts[id].map((j) => rules[j]);
+    const [n2] = orders[id];
+    const target = [
+      0,
+      9 + 5 * a.pitch,
+      6 + 3 * a.pitch,
+      6 - 2.7 * a.pitch,
+      11 + 5 * a.pitch,
+      8 - 4 * a.pitch,
+      5 + 2 * a.pitch
+    ][id];
+    const direction2 = id % 2 ? 1 : -1;
+    shape.angle = PI6 / (n2 + a.weight * (target - n2));
+    shape.centre = lerp4(shape.centre, 1.35 + 0.27 * b.x, b.weight);
+    shape.offset = 0.23 * b.weight * sin6(b.tilt);
+    shape.scale *= 1 - 0.24 * b.weight * b.reach;
+    shape.tilt += 0.22 * a.tilt * (phrases ? 1 : a.weight);
+    shape.twist = direction2 * (2 + 2.5 * sin6(d.tilt)) * d.weight ** 2;
+    shape.dx = d.weight * 0.42 * d.x;
+    shape.dy = d.weight * 0.36 * d.y;
+    const ink2 = {
+      colour: c.weight * d.weight,
+      balance: 0.5 + 0.5 * sin6(c.tilt + d.pitch),
+      harmonic: 3 + 2.6 * c.weight * sin6(c.tilt),
+      curl: 1.45 * c.weight * c.curl,
+      weft: c.weight * (c.pitch + c.reach),
+      spread: c.weight,
+      phase: d.tilt,
+      lean: c.weight * c.x,
+      lift: c.weight * c.y
+    };
+    return { shape, ink: ink2 };
+  }
+  function sharedMirror(layers) {
+    if (layers.length === 1) return layers[0].shape;
+    const shape = { ...layers[0].shape };
+    let total = layers[0].weight, arc = 0;
+    for (const { shape: next, weight } of layers.slice(1)) {
+      arc += total * weight;
+      total += weight;
+      for (const key in shape) shape[key] = lerp4(shape[key], next[key], weight / total);
+    }
+    shape.offset += 0.24 * arc;
+    return shape;
+  }
+
+  // studies/kaleidoblot/motifs.js
+  var { abs: abs4, floor: floor5, sin: sin7, cos: cos7, exp: exp2, min: min7, max: max6, sqrt: sqrt7, PI: PI7, fround } = Math;
+  var fract5 = (x) => x - floor5(x);
+  var ease3 = (x) => x * x * (3 - 2 * x);
+  var clamp4 = (x) => min7(1, max6(0, x));
+  var smooth2 = (a, b, x) => ease3(clamp4((x - a) / (b - a)));
+  var dye2 = (a, b, value) => mix(a, b, Math.round(value * 256));
+  var colors2 = (s) => s.split(" ").map((hex) => packed("#" + hex));
+  function sample2(data, stride2, i, u, v) {
+    const a = mix(data[i], data[i + 1], u);
+    const b = mix(data[i + stride2], data[i + stride2 + 1], u);
+    return mix(a, b, v);
+  }
+  var grainX = 12.9898;
+  var grainY = 78.233;
+  var amplitude = 43758.5453123;
+  function grain(x, y) {
+    return fract5(sin7(x * grainX + y * grainY) * amplitude);
+  }
+  function fbm(x, y) {
+    let sum = 0;
+    for (let i = 0; i < 5; i++, x *= 2, y *= 2) {
+      const a = floor5(x), b = floor5(y), u = ease3(x - a), v = ease3(y - b);
+      const bottom = grain(a, b) * (1 - u) + grain(a + 1, b) * u;
+      const top = grain(a, b + 1) * (1 - u) + grain(a + 1, b + 1) * u;
+      sum += (bottom * (1 - v) + top * v) / (2 << i);
+    }
+    return sum;
+  }
+  function palette2(original, cold, hot, linear = false) {
+    const source = colors2(original), a = colors2(cold), b = colors2(hot);
+    return (rule) => {
+      if (!rule) return source;
+      const strength = linear ? rule.colour : 1 - (1 - rule.colour) ** 2;
+      return source.map((c, i) => dye2(c, dye2(a[i], b[i], rule.balance), strength));
+    };
+  }
+  var palettes = [
+    null,
+    palette2(
+      "21262b 1c2e33 0f4747 0e4040 4d263b 462336",
+      "060c2b 10204a 38baac 175d86 f3cd96 a06f56",
+      "210925 412057 f0704a bd315c f7c0b8 9a93c9"
+    ),
+    palette2(
+      "dbad66 c99633 c97038 145c94 148f61",
+      "e4fdcf 70f0df 3aadc2 201149 784cb3",
+      "ffe6b8 f3a35b d23942 351334 9e346d"
+    ),
+    palette2(
+      "000000 c99633 c97038 875991 61c9ab",
+      "050919 95f2ce 2454ad b02366 ffc972",
+      "200d26 ffafa3 f4464d 6644ba 6ee6f2",
+      true
+    ),
+    palette2(
+      "000000 6b269e 3805c7 265e8f faab0d fa590d bf2e00",
+      "030c20 a5ff89 3fcf8f 2b91db f7f5c8 7ddaf5 156391",
+      "10031c e7aaea bd6fea f633a2 ffe074 ff855a b22241"
+    ),
+    palette2("ede6d1 b3b5b0 d6ab82", "edffef 123863 058489", "ffe7c2 501348 e23542"),
+    palette2("f5e6db e65978 120308", "caf9ea 1693ac 061338", "ffe4a7 d81e50 281333")
+  ];
+  var perm = Uint16Array.from({ length: 578 }, (_, i) => (34 * i + 1) * i % 289);
+  var shade = Float32Array.from(perm, (i) => i % 41 / 41);
+  function noise2(x, y, z) {
+    const i = floor5(x), j = floor5(y), k = floor5(z);
+    const u = ease3(x - i), v = ease3(y - j), w2 = ease3(z - k);
+    const left = perm[(i + 289) % 289] + j;
+    const right = perm[(i + 290) % 289] + j;
+    const layer = (k % 289 + 289) % 289;
+    const a = perm[(left + 289) % 289] + layer, b = perm[(right + 289) % 289] + layer;
+    const c = perm[(left + 290) % 289] + layer, d = perm[(right + 290) % 289] + layer;
+    const bottom = (shade[a] * (1 - w2) + shade[a + 1] * w2) * (1 - u) + (shade[b] * (1 - w2) + shade[b + 1] * w2) * u;
+    const top = (shade[c] * (1 - w2) + shade[c + 1] * w2) * (1 - u) + (shade[d] * (1 - w2) + shade[d + 1] * w2) * u;
+    return bottom * (1 - v) + top * v;
+  }
+  function cloud(x, y, t, third = false) {
+    const a = noise2(x, y, t) / 2 + noise2(x * 2 + 100, y * 2 + 100, t * 2 + 100) / 4;
+    return third ? a + noise2(x * 4 + 300, y * 4 + 300, t * 4 + 300) / 8 : a;
+  }
+  function crease(x, y, scale2) {
+    const warp = fbm(x / scale2, y / scale2);
+    return fbm(x * warp, y * warp);
+  }
+  function stains({ id, size: size2, stride: stride2, density }) {
+    const dark = id === 1;
+    const a = new Float32Array(size2), b = new Float32Array(size2);
+    const c = dark && new Float32Array(size2);
+    function prepare(i) {
+      if (a[i]) return;
+      const x = fround(i % stride2 / density), y = fround(floor5(i / stride2) / density);
+      a[i] = dark ? crease(x * 60 + 100, y * 60 + 100, 5) : crease(x * 68, y * 68, 202);
+      b[i] = dark ? crease(x * 40 + 11, y * 40 + 11, 5) : fbm((x * 40 + PI7) / 100, (y * 40 + PI7) / 100);
+      if (dark) c[i] = crease(x * 20, y * 20, 5);
+    }
+    if (dark) {
+      const inks3 = palettes[1];
+      return (time, rule) => {
+        const [ground, darkTeal, teal, deepTeal, wine, deepWine] = inks3(rule);
+        const t = time / 2.2, spread = 2.5 - abs4(time % 20 - 10) / 4;
+        return (x, y, i) => {
+          prepare(i);
+          if (rule) {
+            x += 0.09 * rule.spread * sin7(17 * y + rule.phase + rule.curl * c[i]);
+            y += 0.06 * rule.weft * cos7(27 * x + 3 * b[i]);
+          }
+          const r = cloud(x * 20 + c[i], y * 20 + c[i], t, true);
+          if (rule && abs4(r - 0.39 - 0.07 * rule.lean) < 0.029 * rule.spread) return wine;
+          if (r < 0.3) return r < 0.25 ? deepWine : wine;
+          const g = cloud(x * 40 + 11 + b[i], y * 40 + 11 + b[i], t + 1.1, true);
+          if (g < 0.34) return g < 0.24 ? deepTeal : teal;
+          const u = (x - 0.2) * 20, v = (y - 0.2) * 20;
+          if (sin7(u * u) - sin7(v * v) < cos7(spread * u * v) * sin7(v)) return darkTeal;
+          return cloud(x * 60 + 100 + a[i], y * 60 + 100 + a[i], t, true) < 0.3 ? darkTeal : ground;
+        };
+      };
+    }
+    const inks2 = palettes[2];
+    return (time, rule) => {
+      const [sand, ochre, orange, blue, green] = inks2(rule);
+      const scale2 = 40 - 30 * (rule?.spread ?? 0);
+      return (x, y, i) => {
+        prepare(i);
+        const cool = cloud(x * scale2 + PI7 + b[i], y * scale2 + PI7 + b[i], time / 2);
+        const warm = cloud(x * 68 + a[i], y * 68 + a[i], time / 2);
+        const ochres = dye2(
+          dye2(orange, ochre, smooth2(0.29, 0.35, warm)),
+          sand,
+          smooth2(0.59, 0.65, warm)
+        );
+        const blues = dye2(green, blue, smooth2(0.23, 0.27, cool));
+        const band = rule ? 0.26 * rule.spread * sin7(38 * cool + rule.phase + 12 * (x * rule.curl + y * rule.weft)) : 0;
+        return dye2(blues, ochres, smooth2(0.38, 0.42, cool + band));
+      };
+    };
+  }
+  function tracery({ size: size2, stride: stride2, density }) {
+    const inks2 = palettes[3];
+    const rough = new Float32Array(size2);
+    return (time, rule) => {
+      const crossed = rule?.colour ?? 0;
+      const [ground, gold, copper, mauve, mint] = inks2(rule);
+      return (x, y, i) => {
+        if (!rough[i]) {
+          const a = fround(i % stride2 / density), b = fround(floor5(i / stride2) / density);
+          rough[i] = 1 / max6(0.05, fbm(16 * a, 16 * b));
+        }
+        const t = time / 2;
+        let u = x * 16, v = y * 16;
+        if (rule) {
+          u += rule.curl * sin7(v + t * 0.35);
+          v += rule.weft * sin7(0.5 * u - t * 0.27);
+        }
+        const harmonic = rule?.harmonic ?? 3;
+        const r = 1 - smooth2(0, 0.76, sqrt7(x * x + y * y));
+        const lace = abs4(sin7(u * u) - sin7(v * v) - sin7(t - 10 + u * v * rough[i]));
+        let rays = abs4(
+          sin7(u - 1.57) - cos7(v - t) - sin7(harmonic * (u - 1.57)) + cos7(harmonic * v * rough[i])
+        );
+        rays += crossed * 1.6 * (1 - smooth2(0, 0.46, lace));
+        let color = dye2(ground, mauve, r * (1 - smooth2(-0.3, 1, lace)));
+        color = dye2(color, mint, r * (1 - smooth2(-0.2, 0.4, lace)));
+        color = dye2(color, copper, 1 - smooth2(-1.6, 2.4, rays));
+        return dye2(color, gold, 1 - smooth2(-0.2, 0.4, rays));
+      };
+    };
+  }
+  var exposures = 16;
+  function lanternDots() {
+    let seed2 = 1;
+    const rand = () => {
+      seed2 = fround(seed2 + fround(11.19));
+      return fract5(fround(fround(fround(sin7(seed2)) * fround(43758.5453)) + seed2));
+    };
+    return Array.from({ length: 160 * exposures }, (_, j) => {
+      const i = j % 160;
+      const a = rand(), b = rand(), x = rand() * 0.5, y = rand() * 0.5;
+      const small = rand() * 0.03, large = rand() * 0.1;
+      const sx = rand(), sy = rand(), oval = i % 17 < 2;
+      return {
+        a,
+        b,
+        x,
+        y,
+        r: i <= 20 ? large : small,
+        sx: oval ? sx : 1,
+        sy: oval ? sy : 1,
+        color: i % 4
+      };
+    });
+  }
+  function lanterns() {
+    const inks2 = palettes[4];
+    const dots = lanternDots();
+    const size2 = 192, scale2 = 300, data = new Uint32Array(size2 * size2);
+    const layer = new Uint32Array(data.length);
+    return (time, rule) => {
+      const [black2, violet, indigo, blue, gold, orange, red] = inks2(rule);
+      const edges = [gold, violet, orange, indigo], cores = [orange, indigo, red, blue];
+      const rims = cores.map(
+        (core, i) => Uint32Array.from({ length: 32 }, (_, j) => dye2(core, edges[i], smooth2(-6, 3, -j / 10)))
+      );
+      for (let pass = 0; pass < exposures; ++pass) {
+        layer.fill(black2);
+        for (let n2 = 160 * pass; n2 < 160 * (pass + 1); ++n2) {
+          const dot = dots[n2];
+          let x = (dot.x + 0.2 * sin7(dot.a * time * 0.3)) * scale2;
+          let y = (dot.y + 0.2 * cos7(dot.b * time * 0.3)) * scale2;
+          if (rule) {
+            const a = 2 * PI7 * dot.a + rule.phase + time * 0.12;
+            const orbit = 23 + dot.color * 14 + 15 * rule.curl * cos7(3 * a);
+            const gather = 1 - (1 - rule.spread) ** 3;
+            x += gather * (75 + orbit * cos7(a) - x);
+            y += gather * (50 + 0.57 * orbit * sin7(a * rule.harmonic + dot.color) - y);
+          }
+          const r = dot.r * scale2 * (1 - (rule?.spread ?? 0) * 0.66), dy = r / max6(1e-3, dot.sy);
+          const y0 = max6(0, floor5(y - dy)), y1 = min7(size2, y + dy + 1);
+          const rim = rims[dot.color];
+          for (let j = y0; j < y1; j++) {
+            const v = (j - y) * dot.sy;
+            if (v * v >= r * r) continue;
+            const dx = sqrt7(r * r - v * v) / max6(1e-3, dot.sx);
+            const x0 = max6(0, Math.ceil(x - dx)), x1 = min7(size2, x + dx);
+            for (let i = x0; i < x1; i++) {
+              const u = (i - x) * dot.sx;
+              const d = r - sqrt7(u * u + v * v);
+              layer[j * size2 + i] = rim[min7(31, d * 10 | 0)];
+            }
+          }
+        }
+        const weight = Math.round(256 / (pass + 1));
+        for (let i = 0; i < data.length; i++) data[i] = mix(data[i], layer[i], weight);
+      }
+      return (x, y) => {
+        const u = min7(size2 - 2, abs4(x + 0.1) * scale2), v = min7(size2 - 2, abs4(y + 0.1) * scale2);
+        return sample2(
+          data,
+          size2,
+          floor5(v) * size2 + floor5(u),
+          256 * fract5(u) | 0,
+          256 * fract5(v) | 0
+        );
+      };
+    };
+  }
+  function boxes() {
+    const inks2 = palettes[5];
+    return (time, rule) => {
+      const [paper2, grey, clay] = inks2(rule);
+      const offset = 0.08 * (sin7(time / 4) - 1);
+      return (x, y) => {
+        if (rule) {
+          const phase = x * (19 + rule.harmonic * 5) + rule.phase;
+          const centre = y - 0.1 + rule.spread * 0.057 * sin7(phase);
+          const line2 = (abs4(centre) - offset) * 50;
+          const bow = rule.spread * 1.8 * cos7(phase + 13 * centre * rule.curl);
+          const first = abs4(line2 - bow - 2 * Math.round((line2 - bow) / 2));
+          const second = abs4(line2 + bow - 1 - 2 * Math.round((line2 + bow - 1) / 2));
+          const edge = min7(first, second);
+          const amount = (1 - smooth2(0.05, 0.15 + 0.16 * rule.spread, edge)) * (1 - smooth2(9.2, 9.5, line2));
+          return dye2(paper2, first < second ? clay : grey, amount);
+        }
+        const line = (abs4(y - 0.1) - offset) * 50, i = Math.round(line);
+        return i > 9 ? paper2 : dye2(i % 2 ? grey : clay, paper2, smooth2(0.05, 0.15, abs4(line - i)));
+      };
+    };
+  }
+  function fractal() {
+    const inks2 = palettes[6];
+    function escape(x, y) {
+      const inverse = 1 / (3 * (x * x + y * y)), a = x * inverse, b = -y * inverse;
+      let u = 0, v = 0;
+      for (let i = 1; i <= 90; ++i) {
+        const s = sin7(u), c = cos7(u), h2 = exp2(v);
+        const sh = (h2 - 1 / h2) / 2, ch = (h2 + 1 / h2) / 2;
+        const den = c * c + sh * sh;
+        const p = c * ch + s * c / den + a;
+        const q = -s * sh + sh * ch / den + b;
+        if ((p - u) ** 2 + (q - v) ** 2 > 2500) {
+          if (i <= 6) return i === 4 ? 2 : 1;
+          return i <= 30 ? 3 : 2;
+        }
+        u = p;
+        v = q;
+      }
+      return 1;
+    }
+    const scale2 = 800, stride2 = 2 * scale2, cache = new Uint8Array(stride2 * scale2);
+    function point(i, j) {
+      i = max6(0, min7(stride2 - 1, i));
+      j = min7(scale2 - 1, j);
+      const k = i + stride2 * j;
+      return cache[k] || (cache[k] = escape(i / scale2 - 1.8, j / scale2));
+    }
+    return (time, rule) => {
+      const ink2 = [0, ...inks2(rule)];
+      const angle = 1.7 + 1.1 * sin7(time * 0.125 - 0.96);
+      const ca = cos7(angle), sa = sin7(angle);
+      return (x, y) => {
+        if (rule) {
+          x += 0.08 * rule.spread * cos7(17 * y + rule.phase) + 0.07 * rule.lean;
+          y += 0.08 * rule.curl * sin7(x * 3 * rule.harmonic) - 0.06 * rule.lift;
+        }
+        const u = (1 + (x + 0.4) * ca - y * sa) * scale2;
+        const v = abs4((x + 0.4) * sa + y * ca) * scale2;
+        const i = floor5(u), j = floor5(v), f = 256 * fract5(u) | 0;
+        return mix(
+          mix(ink2[point(i, j)], ink2[point(i + 1, j)], f),
+          mix(ink2[point(i, j + 1)], ink2[point(i + 1, j + 1)], f),
+          256 * fract5(v) | 0
+        );
+      };
+    };
+  }
+  var motifs = [null, stains, stains, tracery, lanterns, boxes, fractal];
+
+  // studies/kaleidoblot/index.js
+  var { sin: sin8, cos: cos8, PI: PI8, sqrt: sqrt8, abs: abs5, floor: floor6, max: max7, min: min8, tanh: tanh2 } = Math;
+  var width = 960;
+  var height = 720;
+  var patterns3 = ["p1", "p2", "p3", "p4", "p5", "p6"];
+  var cycle3 = [3, 2, 6, 1, 4, 5];
+  var densities = [0, 410, 820, 820, 510, 960, 670];
+  function fold(xy, w2, h2, across, { angle, centre: c, tilt, scale: scale2, offset = 0, dx = 0, dy = 0, twist = 0 }) {
+    const nx = -sin8(angle), ny = cos8(angle);
+    const radius2 = c * c - 1;
+    const ca = cos8(tilt), sa = sin8(tilt);
+    const down = tilt || dy || twist ? h2 : Math.ceil(h2 / 2);
+    for (let j = 0, k = 0; j < down; ++j) {
+      const v = (j + 0.5 - h2 / 2) * scale2 - dy;
+      for (let i = 0; i < across; i++) {
+        const u = (i + 0.5 - w2 / 2) * scale2 - dx;
+        let x = u * ca - v * sa, y = v * ca + u * sa;
+        if (twist) {
+          const a = twist * (x * x + y * y);
+          const X = x * cos8(a) - y * sin8(a);
+          y = x * sin8(a) + y * cos8(a);
+          x = X;
+        }
+        for (let pass = 0; pass < 16; ++pass) {
+          y = abs5(y);
+          const d = x * nx + y * ny;
+          if (d > 0) {
+            x -= 2 * d * nx;
+            y -= 2 * d * ny;
+          }
+          const r2 = (x - c) * (x - c) + (y - offset) * (y - offset);
+          if (r2 < radius2 && r2 > 1e-12) {
+            x = c + (x - c) * radius2 / r2;
+            y = offset + (y - offset) * radius2 / r2;
+          } else if (d <= 0) break;
+        }
+        xy[k++] = min8(1, abs5(x));
+        xy[k++] = min8(1, abs5(y));
+      }
+    }
+    return down;
+  }
+  function cell(id) {
+    const density = densities[id], stride2 = density + 2;
+    const ink2 = new Uint32Array(stride2 * stride2);
+    const motif = motifs[id]({ id, size: ink2.length, stride: stride2, density });
+    const light = packed("#ffce8d");
+    return (score, reduced, rule) => {
+      ink2.fill(0);
+      const colour = motif(score.flow * 3.8, rule);
+      const displace = currents(score, id);
+      const accent = Math.round(180 * score.accent);
+      function point(i) {
+        if (ink2[i]) return;
+        const x = Math.fround(i % stride2 / density);
+        const y = Math.fround(floor6(i / stride2) / density);
+        const rgb = displace(colour, x, y, i);
+        ink2[i] = reduced ? mix(rgb, light, accent) : rgb;
+      }
+      return (x, y) => {
+        const u = x * density, v = y * density;
+        const i = floor6(u) + floor6(v) * stride2;
+        point(i);
+        point(i + 1);
+        point(i + stride2);
+        point(i + stride2 + 1);
+        return sample2(ink2, stride2, i, (u - floor6(u)) * 256 | 0, (v - floor6(v)) * 256 | 0);
+      };
+    };
+  }
+  function gestures2({ waves, currents: currents2, force, phase, harmony }, id) {
+    const bass = new Float32Array(1024), plucks = new Float32Array(1024);
+    for (const { at, power } of waves) {
+      const centre = at * 1024;
+      for (let j = max7(0, floor6(centre - 96)); j < min8(1024, centre + 96); j++) {
+        const d = (j - centre) / 44;
+        bass[j] += power * d * Math.exp(-d * d);
+      }
+    }
+    for (const hit of currents2) {
+      if (hit.part !== 3) continue;
+      const reach = [0, 0.42, 0.26, 0.53, 0.32, 0.18, 0.26][id];
+      const centre = (0.06 + hit.pitch * reach) * 1024;
+      for (let j = max7(0, floor6(centre - 80)); j < centre + 80; ++j) {
+        const d = (j - centre) / 35;
+        plucks[j] += hit.power * cos8(5 * d - 10 * hit.age) * Math.exp(-d * d);
+      }
+    }
+    const a = tanh2(force[1]), b = tanh2(phase[1]), kick = tanh2(Math.hypot(force[4], phase[4]));
+    const tilt = 0.054 * harmony + 0.023 * tanh2(phase[2]);
+    const twist = 0.014 * tanh2(force[2]);
+    const bend2 = id === 3 ? 0.55 : 1;
+    return { bass, plucks, a, b, kick, tilt, twist, bend: bend2 };
+  }
+  function currents(state, id) {
+    if (!state.currents.length && !state.harmony) return (color, x, y, i) => color(x, y, i);
+    const { bass, plucks, a, b, kick, tilt, twist, bend: bend2 } = gestures2(state, id);
+    return (color, x, y, i) => {
+      const r = sqrt8(x * x + y * y);
+      const bow = 0.034 * tanh2(bass[min8(1023, floor6(r * 1024))]);
+      const curl = 0.012 * (a * sin8(20 * x) + b * cos8(20 * x));
+      const ripple = 6e-3 * tanh2(plucks[min8(1023, floor6(x * 1024))]);
+      const dx = bow + curl * sin8(y * 26) - y * tilt + kick * 6e-3 * sin8(76 * r);
+      const dy = 0.5 * bow + curl + ripple + (x - 0.09) * tilt + twist * sin8(12 * x) + 6e-3 * kick * cos8(69 * x);
+      return color(x + bend2 * dx, y + bend2 * dy, i);
+    };
+  }
+  function kaleidoblotScore(reduced = false) {
+    const advance = chordCollection(patterns3, cycle3, reduced);
+    return (frame) => {
+      if (frame.before) for (const boundary of frame.before) advance(boundary);
+      const state = advance(frame);
+      if (frame.variation) state.variation = frame.variation;
+      return state;
+    };
+  }
+  function kaleidoblot(ctx2, reduced = false) {
+    const { width: w2 = width, height: h2 = height } = ctx2.canvas ?? {};
+    return paintCollection(ctx2, w2, h2, reduced, kaleidoblotScore(reduced), renderKaleidoblot(w2, h2));
+  }
+  function mirrorsFor(state, w2, h2, details) {
+    const layers = layersOf(state);
+    if (details && layers.length > 1)
+      details.blend = layers.map(({ id, weight }) => ({ pattern: patterns3[id - 1], weight }));
+    let total = 0;
+    const inks2 = layers.map(({ id, weight }) => {
+      total += weight;
+      const alpha = Math.round(256 * weight / total);
+      return { id, weight, alpha, ...mirrors(id, w2, h2, state.variation, state.phrases) };
+    });
+    const title2 = patterns3[(state.progress < 0.5 ? state.from : state.id) - 1];
+    return { inks: inks2, shape: sharedMirror(inks2), title: title2 };
+  }
+  function renderKaleidoblot(w2 = width, h2 = height) {
+    const cells = [];
+    const xy = new Float32Array(2 * w2 * h2);
+    let down, across, previous;
+    return (state, pixels, reduced, details) => {
+      const { inks: inks2, shape, title: title2 } = mirrorsFor(state, w2, h2, details);
+      for (const ink2 of inks2) {
+        const draw = cells[ink2.id] ??= cell(ink2.id);
+        ink2.colour = draw(state, reduced, ink2.ink);
+      }
+      const columns = !state.variation && inks2.length === 1 && inks2[0].id !== 5 ? Math.ceil(w2 / 2) : w2;
+      if (across !== columns || Object.keys(shape).some((key) => shape[key] !== previous[key])) {
+        across = columns;
+        down = fold(xy, w2, h2, across, shape);
+        previous = shape;
+      }
+      const first = inks2[0].colour;
+      for (let j = 0, k = 0; j < down; ++j) {
+        const row2 = j * w2;
+        for (let i = 0; i < across; ++i) {
+          const x = xy[k++], y = xy[k++];
+          let rgb = first(x, y);
+          for (let n2 = 1; n2 < inks2.length; n2++) {
+            const ink2 = inks2[n2];
+            rgb = mix(rgb, ink2.colour(x, y), ink2.alpha);
+          }
+          pixels[row2 + i] = rgb;
+          if (across < w2) pixels[row2 + w2 - 1 - i] = rgb;
+        }
+      }
+      if (down < h2)
+        for (let j = 0; j < h2 - down; ++j) pixels.copyWithin((h2 - j - 1) * w2, j * w2, (j + 1) * w2);
+      return title2;
+    };
+  }
+  var tree = "https://git.ediblemonad.dev/art-playground-love/tree/art/kaleidoscope";
+  var pin = "?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f";
+  var descriptions = [
+    "Three scales of noise stain a dark ground. The two straight mirrors meet at sixty degrees, repeating each pool of green or wine six times.",
+    "A coarse layer of blue and green covers a finer layer of ochre. An eighth of a turn takes each pair of mirrored wedges to the next pair. Circle inversion shrinks them towards the corners.",
+    "Sixteen spokes carry two nets of light. Sines of squared coordinates draw the pale net, while a third harmonic pulls the amber lines into loops. Noise bends both.",
+    "Each of 160 spots follows its own pair of sine and cosine tracks. The shader lays sixteen exposures over one another, then the sixfold pattern fills with moving embers.",
+    "Ten nested rectangles change height together. Only their long edges reach the mirrored cell. The straight lines return as curved triangles around seven-pointed stars.",
+    "The reciprocal of a moving point sets the constant in a complex iteration of cosine and tangent. How long the orbit takes to escape divides the paper into rose, black and cream."
+  ];
+  var patternPlacards = Object.fromEntries(
+    patterns3.map((name, i) => [
+      name,
+      {
+        description: descriptions[i],
+        source: tree + "/" + name + ".glsl" + pin,
+        code: [90, 45, 46, 50, 37, 54][i] + " lines of GLSL and " + (i === 3 ? 34 : 35) + " of Fennel",
+        date: i < 2 ? "2026-12-04" : "2026-12-05"
+      }
+    ])
+  );
+  var studies = [
+    {
+      name: "Kaleidoblot",
+      artist: "Akshay Nair",
+      href: "https://ediblemonad.dev/creative-coding/kaleidoblot",
+      source: tree + pin,
+      code: "414 lines of GLSL and 209 of Fennel",
+      license: "MIT",
+      date: "2026-12-04",
+      description: "Two straight mirrors fold the drawing into a wedge. In five of these six studies a third, circular mirror fits smaller and smaller copies around the rim of a disc.",
+      response: "Bass sends a crease across the mirrors. Melody curls the ink and chords leave the cell tilted. Plucks catch a narrow band chosen by pitch. Drums ruffle every edge. At a phrase change the mirrors turn. A chord map can fold several inks together in one wedge. With a written melody, each new take changes how the mirrors and inks are made.",
+      width,
+      height,
+      paint: kaleidoblot,
+      patterns: patterns3,
+      rotation: cycle3.map((i) => patterns3[i - 1]),
+      patternPlacards
+    }
+  ];
+
+  // walk/paper.js
+  var [kaleido] = studies;
+  var papers = {
+    Kaleidoblot: {
+      patterns: kaleido.patterns,
+      rotation: kaleido.rotation,
+      width: kaleido.width,
+      height: kaleido.height,
+      score: kaleidoblotScore,
+      paint: renderKaleidoblot
+    },
+    Entropy: {
+      patterns,
+      rotation,
+      width: sheetWidth,
+      height: sheetHeight,
+      score: entropyScore,
+      paint: renderEntropy
+    },
+    Flow: {
+      patterns: patterns2,
+      rotation: rotation2,
+      width: flowWidth,
+      height: flowHeight,
+      score: flowScore,
+      paint: renderFlow
+    }
+  };
+  function printStill(name, context) {
+    const { width: width2, height: height3, rotation: rotation4, score, paint } = papers[name];
+    const image = context.createImageData(width2, height3);
+    const pixels = new Uint32Array(image.data.buffer);
+    const painter = paint();
+    const states = new Map(
+      rotation4.map((pattern) => [
+        pattern,
+        score(true)({ t: 0, reset: true, pulses: [], values: { pattern } })
+      ])
+    );
+    return (pattern, variation, phrases) => {
+      painter({ ...states.get(pattern), variation, phrases }, pixels, true);
+      return image;
     };
   }
 
@@ -1238,33 +3063,33 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   };
   var tile = 240;
   var buffer = document.createElement("canvas");
-  buffer.width = sheetWidth;
-  buffer.height = sheetHeight;
   var ctx = buffer.getContext("2d", { alpha: false });
-  var image = ctx.createImageData(sheetWidth, sheetHeight);
-  var pixels = new Uint32Array(image.data.buffer);
-  var paint = renderEntropy();
-  var base = rotation.map(
-    (pattern) => entropyScore(true)({ t: 0, reset: true, pulses: [], values: { pattern } })
-  );
+  var study;
+  var rotation3;
+  var w;
+  var h;
+  var height2;
+  var still;
   var pairName = (r, c) => pairs_default[r].name + " against " + pairs_default[c].name;
-  var title = (p) => p === -1 ? "Quartet" : rotation[p];
+  var fullSet = () => study === "Kaleidoblot" ? "All six" : "All eight";
+  var chordLabels = (r) => rotation3.map((_, i) => pairs_default[r].chords.filter((c, j) => j % rotation3.length === i).join(" / ")).filter(Boolean);
+  var title = (p) => p === -1 ? "Quartet" : rotation3[p];
   var cuts = pairs_default.map(
     (row2) => row2.cells.map((rules) => rules.some((r) => r.weight) ? rules : void 0)
   );
-  function stamp(dest, r, c, p, x = 0, y = 0, width = sheetWidth) {
+  function stamp(dest, r, c, p, x = 0, y = 0, width2 = w) {
     if (p === -1) {
-      const half = width / 2;
+      const half = width2 / 2;
       for (let i = 0; i < 4; i++)
-        stamp(dest, r, c, i, x + i % 2 * half, y + Math.floor(i / 2) * half * 0.75, half);
+        stamp(dest, r, c, i, x + i % 2 * half, y + Math.floor(i / 2) * half * h / w, half);
       return;
     }
-    paint({ ...base[p], variation: cuts[r][c] }, pixels, true);
-    if (width === sheetWidth) dest.putImageData(image, x, y);
+    const image = still(rotation3[p], cuts[r][c]);
+    if (width2 === w) dest.putImageData(image, x, y);
     else {
       ctx.putImageData(image, 0, 0);
       dest.imageSmoothingQuality = "high";
-      dest.drawImage(buffer, x, y, width, 0.75 * width);
+      dest.drawImage(buffer, x, y, width2, h / w * width2);
     }
   }
   var query = new URLSearchParams(location.search);
@@ -1277,6 +3102,32 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
   var labels = [];
   var headers = [];
   var matrix = $("matrix");
+  var carry = $("carry");
+  var place = carry.parentElement;
+  var play = $("listen") && element("a", carry, "", "Play held set in Far afield ↗");
+  if (play) {
+    play.target = "_blank";
+    play.rel = "noopener";
+  }
+  function heldPrint() {
+    const selected = $("detail").open ? page : print;
+    return study !== "Entropy" && selected >= 0 ? title(selected) : "";
+  }
+  function carryLink() {
+    if (!play) return;
+    const pair = new URLSearchParams({ study, hold: pairs_default[row].name, against: pairs_default[col].name });
+    const pattern = heldPrint();
+    if (pattern) {
+      pair.set("print", pattern);
+      pair.set("live", "1");
+    }
+    play.textContent = "Play held " + (pattern || "set") + " in Far afield ↗";
+    play.href = "../index.html?" + pair;
+  }
+  $("detail").addEventListener("close", () => {
+    place.insertBefore(carry, place.querySelector("p"));
+    carryLink();
+  });
   element("div", matrix, "corner", "Binding →\nMelody ↓").style.whiteSpace = "pre-line";
   for (const r of pairs_default) headers.push(element("div", matrix, "head top", r.name));
   for (let i = 0; i < n; i++) {
@@ -1287,7 +3138,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       button.setAttribute("aria-label", button.title);
       const small = element("canvas", button);
       small.width = tile;
-      small.height = tile * 0.75;
       tiles.push({ button, small, i, j });
       button.onclick = () => {
         const again = i === row && j === col;
@@ -1315,7 +3165,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     labels.forEach((item, i2) => item.classList.toggle("active", i2 === row));
     $("played").textContent = pairs_default[row].name;
     $("bound").textContent = pairs_default[col].name;
-    const chord = pairs_default[row].chords[print];
+    carryLink();
+    const chord = print >= 0 && chordLabels(row)[print];
     $("label").textContent = row === col ? "ORIGINAL PRINT" : print === -1 ? "FIRST FOUR PRINTS" : chord ? "CHORD · " + chord : "OUTSIDE THE CHORD CHART";
     $("print").textContent = title(print);
     $("single").textContent = print === -1 ? "Save quartet ↓" : "Save print ↓";
@@ -1323,20 +3174,40 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     $("reverse").disabled = row === col;
     stamp($("preview").getContext("2d"), row, col, print);
   }
-  var tabs = [0, 1, 2, 3, -1].map((p) => {
-    const b = element("button", $("switch"), "", title(p));
-    b.onclick = () => sheet(p);
-    return { b, p };
-  });
-  var more = element("select", $("switch"));
-  more.setAttribute("aria-label", "More prints");
-  more.add(new Option("More", ""));
-  more.options[0].disabled = true;
-  for (let p = 4; p < rotation.length; p++) more.add(new Option(rotation[p], p));
-  more.onchange = () => sheet(Number(more.value));
+  var tabs;
+  var more;
+  function collection(name) {
+    study = name;
+    const paper2 = papers[name];
+    rotation3 = paper2.rotation;
+    w = buffer.width = $("preview").width = paper2.width;
+    h = buffer.height = $("preview").height = paper2.height;
+    height2 = tile * h / w;
+    for (const { small } of tiles) small.height = height2;
+    matrix.style.setProperty("--ratio", w + "/" + h);
+    still = printStill(name, ctx);
+    document.title = "Melody against melody · " + name + " · Stray Signals";
+    $("study").value = $("collection").textContent = name;
+    $("source").href = "https://ediblemonad.dev/creative-coding/" + name.toLowerCase();
+    if ($("listen")) $("listen").href = "../index.html?study=" + name;
+    $("flowNotes").hidden = name !== "Flow";
+    $("mirrorNotes").hidden = name !== "Kaleidoblot";
+    $("switch").replaceChildren();
+    tabs = [0, 1, 2, 3, -1].map((p) => {
+      const b = element("button", $("switch"), "", title(p));
+      b.onclick = () => sheet(p);
+      return { b, p };
+    });
+    more = element("select", $("switch"));
+    more.setAttribute("aria-label", "More prints");
+    more.add(new Option("More", ""));
+    more.options[0].disabled = true;
+    for (let p = 4; p < rotation3.length; p++) more.add(new Option(rotation3[p], p));
+    more.onchange = () => sheet(Number(more.value));
+  }
   async function sheet(p) {
     print = p;
-    const current = ++revision;
+    const current2 = ++revision;
     $("save").disabled = true;
     for (const tab of tabs) tab.b.setAttribute("aria-pressed", tab.p === p);
     more.value = p > 3 ? String(p) : "";
@@ -1345,7 +3216,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     const home = tiles[0].small;
     for (const t of tiles) t.small.style.visibility = "hidden";
     for (const [k, t] of tiles.entries()) {
-      if (current !== revision) return;
+      if (current2 !== revision) return;
       const dest = t.small.getContext("2d");
       if (t.i === t.j && k > 0) dest.drawImage(home, 0, 0);
       else stamp(dest, t.i, t.j, p, 0, 0, tile);
@@ -1354,48 +3225,66 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       if (globalThis.scheduler?.yield) await scheduler.yield();
       else await new Promise((resolve2) => setTimeout(resolve2, 0));
     }
-    if (current !== revision) return;
+    if (current2 !== revision) return;
     $("message").textContent = "";
     $("save").disabled = false;
   }
   function open(chosen) {
     page = chosen;
-    const parts = pairs_default[row].chords;
+    const parts2 = chordLabels(row);
     $("names").textContent = pairName(row, col);
     $("choices").replaceChildren();
-    for (let p = -1; p < rotation.length; p++) {
+    for (let p = study === "Entropy" ? -1 : -2; p < rotation3.length; p++) {
       const b = element("button", $("choices"));
-      if (parts[p]) element("span", b, "", parts[p]);
-      b.append(p < 0 ? "Chord set" : title(p));
+      if (parts2[p]) element("span", b, "", parts2[p]);
+      b.append(p === -2 ? fullSet() : p < 0 ? "Chord set" : title(p));
       b.setAttribute("aria-pressed", p === page);
       b.onclick = () => open(p);
     }
-    const count = page < 0 ? parts.length : 1;
-    const cols2 = Math.ceil(Math.sqrt(count)), lines = Math.ceil(count / cols2);
-    const paper = $("proof");
-    paper.width = cols2 * (sheetWidth + 14) - 14;
-    paper.height = lines * (sheetHeight + 14) - 14;
-    const dest = paper.getContext("2d");
+    const count = page === -2 ? rotation3.length : page < 0 ? parts2.length : 1;
+    const cols3 = Math.ceil(Math.sqrt(count)), lines = Math.ceil(count / cols3);
+    const paper2 = $("proof");
+    paper2.width = cols3 * (w + 14) - 14;
+    paper2.height = lines * (h + 14) - 14;
+    const dest = paper2.getContext("2d");
     dest.fillStyle = "#131412";
-    dest.fillRect(0, 0, paper.width, paper.height);
+    dest.fillRect(0, 0, paper2.width, paper2.height);
     for (let i = 0; i < count; i++) {
-      const y = Math.floor(i / cols2);
-      const pad = Math.max(0, (y + 1) * cols2 - count) / 2;
-      stamp(dest, row, col, page < 0 ? i : page, (i % cols2 + pad) * (sheetWidth + 14), y * (sheetHeight + 14));
+      const y = Math.floor(i / cols3);
+      const pad = Math.max(0, (y + 1) * cols3 - count) / 2;
+      stamp(dest, row, col, page < 0 ? i : page, (i % cols3 + pad) * (w + 14), y * (h + 14));
     }
     $("download").textContent = page < 0 ? "Save set ↓" : "Save print ↓";
-    $("dialogCredit").textContent = page < 0 ? "In chord order, from left to right. Select a print below the sheet to enlarge it." : parts[page] ? "Played by " + parts[page] + " in " + pairs_default[row].name + "." : "This print lies outside the chords of " + pairs_default[row].name + ".";
-    if (!$("detail").open) $("detail").showModal();
+    $("dialogCredit").textContent = page === -2 ? fullSet() + " prints in rotation order." : page < 0 ? "In chord order, from left to right. Select a print below the sheet to enlarge it." : parts2[page] ? "Played by " + parts2[page] + " in " + pairs_default[row].name + "." : "This print lies outside the chords of " + pairs_default[row].name + ".";
+    if (!$("detail").open) {
+      $("detail").append(carry);
+      $("detail").showModal();
+    }
+    carryLink();
+  }
+  function download(blob, name) {
+    const a = document.createElement("a");
+    a.download = name;
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
   }
   function save(canvas, name) {
-    canvas.toBlob((blob) => {
-      const a = document.createElement("a");
-      a.download = name + ".png";
-      a.href = URL.createObjectURL(blob);
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
-    });
+    canvas.toBlob((blob) => download(blob, name + ".png"));
   }
+  $("rules").onclick = () => {
+    const data = {
+      format: "stray-signals/drawing/1",
+      name: study,
+      rules: pairs_default[row].cells[col],
+      print: heldPrint(),
+      live: !!heldPrint()
+    };
+    download(
+      new Blob([JSON.stringify(data)], { type: "application/json" }),
+      study + " - " + pairName(row, col) + ".json"
+    );
+  };
   $("large").onclick = () => open(print);
   $("open").onclick = () => open(-1);
   $("swap").onclick = () => select(col, row);
@@ -1404,25 +3293,32 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     open(page);
   };
   $("single").onclick = () => save($("preview"), pairName(row, col) + " - " + title(print));
-  $("download").onclick = () => save($("proof"), pairName(row, col) + " - " + (page < 0 ? "Entropy" : title(page)));
+  $("download").onclick = () => save(
+    $("proof"),
+    pairName(row, col) + " - " + (page === -2 ? fullSet() : page < 0 ? study : title(page))
+  );
   $("about").onclick = () => $("notes").showModal();
   for (const button of document.querySelectorAll(".close"))
     button.onclick = () => button.closest("dialog").close();
   function poster() {
-    const paper = document.createElement("canvas");
-    const gap = 10, x = 268, y = 208, dx = tile + gap, dy = tile * 0.75 + gap;
-    paper.width = x + n * dx + 42;
-    paper.height = y + n * dy + 106;
-    const c = paper.getContext("2d");
+    const paper2 = document.createElement("canvas");
+    const gap = 10, x = 268, y = 208, dx = tile + gap, dy = height2 + gap;
+    paper2.width = x + n * dx + 42;
+    paper2.height = y + n * dy + 106;
+    const c = paper2.getContext("2d");
     c.fillStyle = "#131412";
-    c.fillRect(0, 0, paper.width, paper.height);
+    c.fillRect(0, 0, paper2.width, paper2.height);
     c.fillStyle = "#f4f0e5";
     c.font = "64px Georgia,serif";
     c.fillText("Melody against melody", 52, 91);
     c.fillStyle = "#f6c484";
     c.font = "32px system-ui,sans-serif";
     c.textAlign = "right";
-    c.fillText("Stray Signals     /     Entropy     /     " + title(print), paper.width - 52, 89);
+    c.fillText(
+      "Stray Signals     /     " + study + "     /     " + title(print),
+      paper2.width - 52,
+      89
+    );
     c.font = "23px system-ui,sans-serif";
     c.fillText("Binding →", x - 28, y - 53);
     c.fillText("Melody ↓", x - 28, y - 22);
@@ -1434,7 +3330,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         c.textAlign = "center";
         c.fillText(line, x + i * dx + tile / 2, y - 23 - (lines.length - j - 1) * 30);
         c.textAlign = "right";
-        c.fillText(line, x - 28, y + i * dy + tile * 0.375 + 8 + (j - (lines.length - 1) / 2) * 31);
+        c.fillText(line, x - 28, y + i * dy + height2 / 2 + 8 + (j - (lines.length - 1) / 2) * 31);
       }
     }
     for (const t of tiles) c.drawImage(t.small, x + t.j * dx, y + t.i * dy);
@@ -1442,20 +3338,29 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
     c.font = "20px system-ui,sans-serif";
     c.fillStyle = "#c0c0b7";
     c.fillText(
-      "After Akshay Nair’s Entropy   ·   Mode Collapse and Slipway   ·   Each row plays one melody against the nine column bindings. The diagonal holds the originals.",
+      "After Akshay Nair’s " + study + "   ·   Mode Collapse and Slipway   ·   Each row plays one melody against the nine column bindings. The diagonal holds the originals.",
       52,
-      paper.height - 62
+      paper2.height - 62
     );
     c.fillText(
       "Cedar Point Reel uses an AI-generated melody chosen, arranged, harmonized, named and tabbed by Marcel Ardans. No licence was given.",
       52,
-      paper.height - 30
+      paper2.height - 30
     );
-    return paper;
+    return paper2;
   }
-  $("save").onclick = () => save(poster(), "Entropy - " + title(print));
-  var initial = rotation.indexOf(query.get("print"));
-  sheet(query.get("print") === "Quartet" ? -1 : Math.max(0, initial));
+  $("save").onclick = () => save(poster(), study + " - " + title(print));
+  function loadCollection() {
+    const requested = location.hash.slice(1) || query.get("study") || document.body.dataset.study;
+    collection(Object.hasOwn(papers, requested) ? requested : "Entropy");
+    const initial = rotation3.indexOf(query.get("print"));
+    sheet(query.get("print") === "Quartet" ? -1 : Math.max(0, initial));
+  }
+  $("study").onchange = () => {
+    location.hash = $("study").value;
+  };
+  window.addEventListener("hashchange", loadCollection);
+  loadCollection();
 })();
 </script>
 </html>
