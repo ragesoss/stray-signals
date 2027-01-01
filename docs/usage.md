@@ -30,7 +30,7 @@ If you have npm, `npm start` runs the same command. The gallery needs no depende
 
 **[Play six Gȧrt prints](http://127.0.0.1:8000/studies/?gart).** Choose **Manual only**. In Pale Circles, touch a stack and drag across the page. Switch to Rugae, select Bass and C2, and play a strong note. Use **Compare** to watch the same note open the threads of Awaking.
 
-**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.18.3/stray-signals-0.18.3.zip) includes `kaleidoblot-check.html`, `flow-check.html`, `entropy-check.html`, `autumn-leaves.html`, `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All eleven open directly from disk after extraction.
+**[Visit the study room](http://127.0.0.1:8000/studies/)** to compare two drawings on a shared phrase. The [study room guide](../studies/README.md) explains the blend grids and the playable threads. The [release ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.19.0/stray-signals-0.19.0.zip) includes `kaleidoblot-check.html`, `flow-check.html`, `entropy-check.html`, `autumn-leaves.html`, `soundings.html`, `gart.html`, `entropy.html`, `licium.html`, `harmonium.html`, `study-room.html` and `swirl-preview.html`. All eleven open directly from disk after extraction.
 
 ### Things to try
 
@@ -83,6 +83,7 @@ Any browser app can drive the drawings. Your app decides which musical events ma
 
 | Edition | What it contains |
 | --- | --- |
+| [v0.19.0 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.19.0) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.19.0/release/README.md#unravel) | [Unravel](../covers/README.md) adds a separate research and evaluation download for evolving covers. Loading one model increased desktop browser memory by roughly 550–620 MiB. Hosts can render stills in advance. |
 | [v0.18.3 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.18.3) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.18.3/release/README.md#harmonium) | [Harmonium](https://ragesoss.github.io/stray-signals/walk/?study=Harmonium&t=60) keeps earlier strokes through busy passages. New lines grow gradually as the curves and colours evolve over several phrases. |
 | [v0.18.2 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.18.2) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.18.2/release/README.md#drive-a-mount) | Touch screens use smaller drawing buffers during playback. Kaleidoblot reuses its ink textures where supported and The painted scroll keeps moving between brush passes. |
 | [v0.18.1 download](https://github.com/ragesoss/stray-signals/releases/tag/v0.18.1) · [Browser API](https://github.com/ragesoss/stray-signals/blob/v0.18.1/release/README.md#the-painted-scroll) | [The painted scroll](https://ragesoss.github.io/stray-signals/#study=The+painted+scroll) moves smoothly as the brush sweeps down and up the paper. Melody adds tapered strokes and bass drags the wet oil sideways. |

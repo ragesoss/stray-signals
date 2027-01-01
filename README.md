@@ -24,6 +24,8 @@ In [The painted scroll](https://ragesoss.github.io/stray-signals/#study=The+pain
 
 The small S in the player listens too. In [Light & Ink](https://ragesoss.github.io/stray-signals/#study=Light+%26+Ink), three lines trace the opening chords of *Mode Collapse*. Read their pitches across the page and they draw an M. Read the intervals backwards along a pair of arcs and they draw an S. [Watch them play alongside Harmonium](https://ragesoss.github.io/stray-signals/walk/?study=Harmonium&t=12), [print the marks](https://ragesoss.github.io/stray-signals/unison/) or [use them in another player](release/README.md#light--ink).
 
+[Unravel](covers/README.md) gives a tune a cover that can come apart as a performance strays from the written line. The [separate evaluation download](https://github.com/ragesoss/stray-signals/releases/tag/v0.19.0) lets a host render an opening in advance or follow the tune during playback.
+
 We want listeners to hear a little more by seeing what each voice sets in motion. We also want to celebrate creative coding. Each study credits the artist, links to their code or account of the work and explains what we changed to make the drawing playable.
 
 [Download the collection](https://github.com/ragesoss/stray-signals/releases/latest) · [Using Stray Signals](docs/usage.md) · [Our approach](BRIEF.md) · [Suggest a work](CURATING.md) · [Credits and licences](LICENSING.md)

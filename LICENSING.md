@@ -29,6 +29,10 @@ Keep each upstream notice in full. When the upstream terms require a different l
 
 The [v0.1.0 Mode Collapse patches](https://github.com/ragesoss/stray-signals/tree/v0.1.0/release) use [GPL-3.0-or-later](legacy/v0.1.0/GPL-3.0.txt). The browser library has excluded those patches since v0.2.0. Hosts handle the terms and distribution of their own integrations.
 
+## Unravel
+
+The optional [Unravel archive](covers/README.md) has separate terms. The regular browser kit contains none of its model files. The split generator graphs, exposed weights and their layout come from [Far afield at 1,000 kimg](https://github.com/ragesoss/stray-signals-collection/releases/tag/far-afield-1000). Keep the complete [NVIDIA StyleGAN3 licence](https://github.com/NVlabs/stylegan3/blob/c233a919a6faee6e36a316ddd4eddababad1adf9/LICENSE.txt) in `unravel/runtime/nvidia-license.txt` with them. Section 3 limits use to noncommercial research or evaluation. This applies even if inference runs only at build time. The archive includes ONNX Runtime Web 1.22.0 with its MIT licence and third-party notices. The original Stray Signals host code uses BSD-2-Clause. See the [credits](covers/README.md#credits-and-terms) for the seed bank, studies and musical sources.
+
 ## Far afield and the melody gallery
 
 The [site build](docs/audio.md#building-the-site) includes two pages outside the browser library. Far afield carries the notices for Akshay Nair’s [Kaleidoblot](studies/kaleidoblot/LICENSE), [Entropy](upstream/entropy/LICENSE) and [Flow](upstream/flow/LICENSE). Harmonium follows [Jeff Palmer’s description](https://jpalmer.dev/2022/07/harmonium/).

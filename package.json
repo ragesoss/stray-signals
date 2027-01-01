@@ -1,11 +1,11 @@
 {
   "name": "stray-signals",
-  "version": "0.18.3",
+  "version": "0.19.0",
   "license": "BSD-2-Clause",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node signals.test.js && node preview.test.js && node walk/walk.test.js && node release/test.js",
+    "test": "node signals.test.js && node preview.test.js && node walk/walk.test.js && node covers/unravel.test.js && node release/test.js",
     "test:redsky": "node redsky/river.test.js && node redsky/mount.test.js",
     "build:gallery": "python3 walk/build.py --gallery",
     "build:walk": "python3 walk/build.py",
@@ -13,7 +13,8 @@
     "build:site": "python3 release/audio.py --site",
     "mode": "python3 -m http.server 8013 --bind 127.0.0.1 --directory .mode-collapse",
     "start": "python3 -m http.server 8000 --bind 127.0.0.1",
-    "release": "python3 release/build.py"
+    "release": "python3 release/build.py",
+    "release:unravel": "python3 covers/build.py"
   },
   "devDependencies": {
     "esbuild": "0.28.1"

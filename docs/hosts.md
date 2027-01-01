@@ -4,6 +4,10 @@
 
 A player can use Stray Signals anywhere it can provide a sized element, an audible clock and a list of events. The player owns the transport, the choice of studies, and which voices reach the drawing. It can keep the same music running when a listener changes views.
 
+## Album covers
+
+[Unravel](../covers/README.md) is an optional download for noncommercial research and evaluation. A host can generate a still before deployment and show it without shipping the model. For live experiments, wait for an explicit choice, keep the still visible during setup and dispose of the worker on close. One model added about **550–620 MiB of browser memory** in desktop measurements, even with seconds between changes. The model and runtime download is about 61 MB. Avoid preloading and concurrent mounts. Check sustained audio and memory on physical phones and tablets before offering live rendering there.
+
 ## Choosing a mapping
 
 The two development previews make different choices for the same five visual parts. These are examples from [voices.js](../voices.js). A host could choose to send only the fiddle, or map two different instruments to the same part.
