@@ -2,13 +2,16 @@ import { snapshotFrame } from './parallel.js'
 import { renderDynamic, snapshotPainter } from './surface.js'
 import { drawingContext, paintWorkerFrame } from './canvas.js'
 import { mapBuffers, relief } from './soundings/relief.js'
-
+import { paperWorker } from './redsky/display.js'
 import { stripPainter } from './redsky/mount.js'
 
 const strip = stripPainter((tile, transfer) => self.postMessage(tile, transfer))
-let render, paint, width, height
+let render, paint, width, height, paper
 self.onmessage = ({ data }) => {
-  if (data.scroll) strip(data.scroll)
+  if (paper) paper(data)
+  else if (data.paper)
+    paper = paperWorker(data.paper, (frame, transfer) => self.postMessage(frame, transfer))
+  else if (data.scroll) strip(data.scroll)
   else if (data.raise) {
     const map = relief(data.raise)
     self.postMessage(map, mapBuffers(map))

@@ -36,7 +36,7 @@ A pattern menu offers **Cycle** and individual works. Choose a starting pattern 
 
 ## Browser API
 
-For an app, import from `stray-signals.js` in the release’s `web/` directory. Use `studyInfo(name).patterns` for the available titles and `collectionInfo(name).pieces` for the pieces and their placards. The room’s eight individual Harmongraph shortcuts correspond to `Harmongraph` with `values.pattern` set to `HA` through `HH`. The [API guide](https://github.com/ragesoss/stray-signals/blob/v0.18.0/release/README.md) lists all controls.
+For an app, import from `stray-signals.js` in the release’s `web/` directory. Use `studyInfo(name).patterns` for the available titles and `collectionInfo(name).pieces` for the pieces and their placards. The room’s eight individual Harmongraph shortcuts correspond to `Harmongraph` with `values.pattern` set to `HA` through `HH`. The [API guide](https://github.com/ragesoss/stray-signals/blob/v0.18.1/release/README.md) lists all controls.
 
 ```js
 import { mountStudy, placardFor } from './stray-signals.js'

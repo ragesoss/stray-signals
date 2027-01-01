@@ -10,7 +10,15 @@ Run `npm start` from the project root and open [The painted scroll](http://127.0
 
 The [generator](../shan-shui/README.md) takes a numeric seed. The same seed gives the same landscape as the music changes. The scroll opens at horizontal offsets of 845, 365 and 172 pixels for seeds 2018, 61 and 221 respectively. Other seeds start at zero.
 
-The [drawing worker](../../redsky/landscape.js) builds overlapping strips 320 pixels wide. The same paths yield an ink image, a layer map and a timing map for the contours and finer marks. These are prepared ahead. The bare paper enters at the right of the 960 × 420 view. The marks appear as that paper moves left. The [paint worker](../../redsky/river.js) keeps the left 640 columns in one circular Red Sky oil film. A site receives its first wash along a staggered edge following the terrain. New palettes overlap for 32 pixels of travel. Red Sky mixes the two eight-pigment recipes before contact. Each site remembers its section for subsequent melody strokes. Bass can pull mobile paint across a boundary. Set paint stays with its paper. Sites that leave the view are recycled and the departed pigment is accounted for separately.
+The [drawing worker](../../redsky/landscape.js) builds overlapping strips 320 pixels wide. The same paths yield an ink image, a layer map and a timing map for the contours and finer marks. Each strip includes the first 30 columns of blank paper for the next one. The bare paper enters at the right of the 960 × 420 view. The marks appear as that paper moves left.
+
+The [brush](../../redsky/strokes.js) alternates downstrokes and upstrokes. A pass takes 52 pixels of travel, about 1.6 seconds at the usual pace. Each bristle has its own reach and load. The [paint worker](../../redsky/river.js) schedules contact every quarter pixel and keeps the left 640 columns in one circular Red Sky oil film. New palettes overlap for 32 pixels of travel. Red Sky mixes the two eight-pigment recipes before contact.
+
+Melody notes start smaller, tapered strokes. Each site remembers its section’s colours. A bass note sweeps across a recent melody stroke or the edge of the wash, picking up paint that is still mobile. The light on fresh oil lasts about a fifth of a second. Set paint stays with its paper. Sites that leave the view are recycled and the departed pigment is accounted for separately.
+
+The [display](../../redsky/display.js) follows the host clock between finished paintings. Each painting includes twelve extra columns of blank paper at the right edge. The display samples that painting at a fractional offset on each refresh. It always uses the last complete painting as the source, so fine marks stay sharp.
+
+In playback mode several workers can paint horizontal bands. Every brush lifts at the end of a row. Each band uses its own rows of the original paper texture and follows the same sequence of random draws for strokes. The display waits for all bands before showing new paint. Oil binds during rests without changing colour, so the renderer evaluates Red Sky’s drying rule at the next brush contact or film inspection.
 
 ## What the music controls
 

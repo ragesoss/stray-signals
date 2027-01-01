@@ -1,5 +1,5 @@
 import { combinePictures, createCanvasWorker } from '../canvas.js'
-import { illustrator, span, strip } from './landscape.js'
+import { illustrator, span, strip, unmarked } from './landscape.js'
 import { presets } from './palettes.js'
 import { conductor } from './current.js'
 
@@ -38,7 +38,7 @@ export function scrollScore(reduced) {
     }
     choose()
     if (pace !== speed) {
-      send('speed')
+      send('speed', { stationary: !speed })
       pace = speed
     }
     for (const p of pulses) {
@@ -46,7 +46,7 @@ export function scrollScore(reduced) {
       advance(p.t ?? t)
       music.hear(p)
       choose()
-      if (p.name === 'melody' || p.name === 'bass')
+      if ((p.name === 'melody' || p.name === 'bass') && p.amount !== 0)
         send(p.name, { pitch: p.pitch, amount: p.amount })
     }
     advance(t)
@@ -54,13 +54,27 @@ export function scrollScore(reduced) {
   }
 }
 
-// Both workers use the kit's one worker URL, including in the offline player.
+// Split the raster in the terrain worker, then transfer the buffers through
+// the host unchanged. A painter never needs another band's strip.
+export function splitTile({ washes, ...layers }, count) {
+  return Array.from({ length: count }, (_, band) => {
+    const part = (a) => a.slice((a.length * band) / count, (a.length * (band + 1)) / count)
+    const tile = { washes: washes.map(part) }
+    for (const [key, array] of Object.entries(layers)) tile[key] = part(array)
+    return tile
+  })
+}
+
+// All workers use the kit's one worker URL, including in the offline player.
 export function stripPainter(post) {
   let make
-  return ({ seed, offset, keys }) => {
+  return ({ seed, offset, keys, bands }) => {
     if (seed != null) make = illustrator(seed)
     const tile = make(offset, keys)
-    post(tile, tileBuffers(tile))
+    if (bands > 1) {
+      const pieces = splitTile(tile, bands)
+      post(pieces, pieces.flatMap(tileBuffers))
+    } else post(tile, tileBuffers(tile))
   }
 }
 function tileBuffers({ washes, ...rest }) {
@@ -92,20 +106,25 @@ function generator(url, receive, fail) {
 
 export function mountScroll(surface, url, reduced, fail) {
   const score = scrollScore(reduced)
-  let source, identity, offset, keys, pending, ink, lastColumn, lastTime, dirty
+  let source, identity, offset, keys, pending, ink, lastPosition, lastTime, dirty
   let take = 0,
     available = 0,
     requested = 0,
     column = 0,
     disposed = false
   function flush() {
-    if (pending && available >= column + span) {
+    if (pending && available + unmarked >= column + span) {
       surface.draw(pending)
       pending = undefined
     }
     if (available === requested && available < column + span + strip) {
       requested += strip
-      source.next({ seed: available ? null : identity.seed, offset: offset + available, keys })
+      source.next({
+        seed: available ? null : identity.seed,
+        offset: offset + available,
+        keys,
+        bands: surface.bands,
+      })
     }
   }
 
@@ -116,7 +135,7 @@ export function mountScroll(surface, url, reduced, fail) {
     keys = colors
     offset = { 2018: 845, 61: 365, 221: 172 }[seed] ?? 0
     available = requested = column = 0
-    lastColumn = pending = undefined
+    lastPosition = pending = undefined
     dirty = false
     surface.canvas.dataset.scrollLoading = 'true'
     surface.prepare({ keys, take })
@@ -124,7 +143,10 @@ export function mountScroll(surface, url, reduced, fail) {
       url,
       (tile) => {
         if (disposed || take !== id) return
-        surface.prepare({ tile, start: available }, tileBuffers(tile))
+        const pieces = Array.isArray(tile) ? tile : [tile]
+        pieces.forEach((piece, band) =>
+          surface.prepare({ tile: piece, start: available }, tileBuffers(piece), band),
+        )
         available += strip
         flush()
       },
@@ -146,9 +168,10 @@ export function mountScroll(surface, url, reduced, fail) {
     if (changed || (reset && dirty)) start(seed, scrollPalettes)
     const next = score({ ...frame, reset })
     lastTime = frame.t
+    surface.move(next.x)
     column = Math.floor(next.x)
-    if (!reset && column === lastColumn && !next.pulses.length) return
-    lastColumn = column
+    if (!reset && next.x === lastPosition && !next.pulses.length) return
+    lastPosition = next.x
     dirty ||= next.x > 0 || next.pulses.some((p) => p.name === 'melody' || p.name === 'bass')
     next.take = take
     next.ink = ink = next.color

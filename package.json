@@ -1,6 +1,6 @@
 {
   "name": "stray-signals",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "license": "BSD-2-Clause",
   "private": true,
   "type": "module",

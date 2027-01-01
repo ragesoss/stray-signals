@@ -3,6 +3,7 @@
 import { landscape } from '../upstream/shan-shui/landscape.js'
 import { noise, clamp } from '../upstream/redsky/site/lib/base/math.js'
 import { wash } from './wash.js'
+import { washPath } from './strokes.js'
 
 export const strip = 320
 export const height = 420
@@ -11,6 +12,8 @@ const scale = (1.142 * height) / 800
 // The widest average in wash() has a nine-site radius.
 export const margin = 12
 export const stride = strip + 2 * margin
+// No line can appear in the first thirty columns of new paper.
+export const unmarked = 30
 
 function surface(w, h) {
   const canvas =
@@ -113,10 +116,11 @@ export function illustrator(seed) {
   extend(MEM.windx)
   const paper = stock(artist)
   const grain = noise(2018)
+  const brush = washPath(height, span - strip, grain)
   const ink = surface(stride, height)
   const mask = surface(stride, height)
   const timing = surface(stride, height)
-  const texture = surface(stride, height)
+  const texture = surface(stride + unmarked, height)
   const pattern = texture.createPattern(paper, 'repeat')
 
   function draw(offset, keys) {
@@ -130,7 +134,7 @@ export function illustrator(seed) {
 
     texture.setTransform(height / 800, 0, 0, height / 800, -start, 0)
     texture.fillStyle = pattern
-    texture.fillRect((start * 800) / height, 0, (stride * 800) / height, 800)
+    texture.fillRect((start * 800) / height, 0, ((stride + unmarked) * 800) / height, 800)
     for (const ctx of [ink, mask, timing]) {
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.globalAlpha = 1
@@ -196,6 +200,7 @@ export function illustrator(seed) {
     }
     const order = timing.getImageData(0, 0, stride, height).data
     const blank = texture.getImageData(0, 0, stride, height).data
+    const ahead = texture.getImageData(margin + strip, 0, unmarked + margin, height).data
     ink.setTransform(1, 0, 0, 1, 0, 0)
     ink.globalCompositeOperation = 'multiply'
     ink.drawImage(texture.canvas, 0, 0)
@@ -204,24 +209,21 @@ export function illustrator(seed) {
     const layers = mask.getImageData(0, 0, stride, height).data
     const washes = keys.map((key) => wash(opening, layers, stride, key, start))
     const lineAt = new Uint8Array(stride * height)
-    const paintAt = new Uint8Array(stride * height)
+    const paintAt = new Float32Array(stride * height)
+    const load = new Uint8Array(stride * height)
     for (let i = 0; i < lineAt.length; i++) {
       const x = start + (i % stride),
         y = Math.floor(i / stride)
       const rough = grain(x / 45, y / 42),
         bristle = grain(x / 22, y / 4)
       const density = clamp((blank[4 * i] - opening[4 * i]) / 75)
-      const ridge = layers[4 * i] / 255
       // Dark contours arrive first. Hatching, foliage and pale hills take
       // longer. The next hand tracks the same slopes with a broader brush.
-      lineAt[i] = clamp(order[4 * i] + 25 - density * 30 + rough * 16 + bristle * 4, 30, 187)
-      paintAt[i] = clamp(
-        98 - 48 * ridge - 24 * density + 43 * grain(x / 85, y / 67) + 9 * bristle,
-        1,
-        156,
-      )
+      lineAt[i] = clamp(order[4 * i] + 25 - density * 30 + rough * 16 + bristle * 4, unmarked, 187)
     }
-    return { blank, opening, layers, washes, lineAt, paintAt }
+    for (let y = 0; y < height; y++)
+      brush(y, start, start + stride, paintAt, load, layers, blank, opening, y * stride)
+    return { blank, ahead, opening, layers, washes, lineAt, paintAt, load }
   }
   return draw
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mountStudy, pictureFor, placardFor, studyInfo } from '../stray-signals.js'
 import { scrollScore } from './mount.js'
+import { paperSurface } from './display.js'
 import { groups, palettes, presets } from './palettes.js'
 import { libraries } from '../upstream/palettes/colors.js'
 
@@ -95,7 +96,10 @@ test('attaching late does not queue strips or paint from before a seek', () => {
   ]
   const late = read(frame(3600.5, events, {}, true))
   assert.equal(late.x, 16)
-  assert.deepEqual(late.pulses.map((p) => p.name), ['well', 'speed', 'melody'])
+  assert.deepEqual(
+    late.pulses.map((p) => p.name),
+    ['well', 'speed', 'melody'],
+  )
 })
 
 test('motion starts at the host clock and resolves palette changes at their onsets', () => {
@@ -128,7 +132,7 @@ test('motion starts at the host clock and resolves palette changes at their onse
   assert.ok(still(frame(69, [{ name: 'melody' }])).pulses.some((p) => p.name === 'melody'))
 })
 
-test('a pending strip cannot cross a seed change or revive a disposed player', (t) => {
+function mockWorkers(t, drawImage) {
   const workers = []
   for (const key of ['document', 'Worker', 'OffscreenCanvas']) {
     const old = Object.getOwnPropertyDescriptor(globalThis, key)
@@ -137,14 +141,14 @@ test('a pending strip cannot cross a seed change or revive a disposed player', (
       else delete globalThis[key]
     })
   }
-  globalThis.OffscreenCanvas = class {}
+  globalThis.OffscreenCanvas = class {
+    transferToImageBitmap() {}
+  }
   globalThis.document = {
     createElement: () => ({
       style: {},
       dataset: {},
-      transferControlToOffscreen() {
-        return {}
-      },
+      getContext: () => ({ drawImage }),
       remove() {
         this.removed = true
       },
@@ -162,6 +166,11 @@ test('a pending strip cannot cross a seed change or revive a disposed player', (
       this.closed = true
     }
   }
+  return workers
+}
+
+test('a pending strip cannot cross a seed change or revive a disposed player', (t) => {
+  const workers = mockWorkers(t)
   const view = mountStudy({ append() {} }, name, { reducedMotion: false, onError: assert.fail })
   const [painter, first] = workers
   const tile = { washes: [] }
@@ -192,4 +201,72 @@ test('a pending strip cannot cross a seed change or revive a disposed player', (
   assert.ok(workers.every((w) => w.closed))
   assert.ok(view.canvas.removed)
   assert.equal(painter.messages.length, size)
+})
+
+test('fractional travel continues during a brush pass and only complete paintings replace the paper', (t) => {
+  const draws = []
+  const workers = mockWorkers(t, (image, x, y) => draws.push([image.id, x, y]))
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { hardwareConcurrency: 4 },
+  })
+  t.after(() => {
+    if (old) Object.defineProperty(globalThis, 'navigator', old)
+    else delete globalThis.navigator
+  })
+  const paper = paperSurface({ append() {} }, 'worker', assert.fail, true)
+  assert.equal(workers.length, 2)
+  const closed = []
+  function reply(band, id, at, take = '1') {
+    const bitmap = { id, close: () => closed.push(id) }
+    workers[band].onmessage({ data: { bitmap, dataset: { take, at: String(at), scrollInk: '0' } } })
+  }
+  paper.prepare({ keys: presets.mixed, take: 1 })
+  paper.move(0)
+  paper.draw({ x: 0, pulses: [], reset: true })
+  reply(1, 'bottom', 0)
+  assert.equal(draws.length, 0)
+  reply(0, 'top', 0)
+  paper.move(0.5)
+  assert.deepEqual(draws.slice(-2), [
+    ['top', -0.5, 0],
+    ['bottom', -0.5, 210],
+  ])
+  paper.move(1)
+  paper.draw({ x: 1, pulses: [{ name: 'bass' }] })
+  reply(0, 'new top', 1)
+  for (const x of [2, 3]) {
+    paper.move(x)
+    paper.draw({ x, pulses: [{ name: 'melody', x }] })
+  }
+  paper.move(3.25)
+  assert.deepEqual(draws.slice(-2), [
+    ['top', -3.25, 0],
+    ['bottom', -3.25, 210],
+  ])
+  reply(1, 'new bottom', 1)
+  assert.deepEqual(draws.slice(-2), [
+    ['new top', -2.25, 0],
+    ['new bottom', -2.25, 210],
+  ])
+  assert.deepEqual(closed, ['top', 'bottom'])
+  for (const w of workers)
+    assert.deepEqual(
+      w.messages.at(-1).pulses.map((p) => p.x),
+      [2, 3],
+    )
+  const count = draws.length
+  paper.move(3.25)
+  paper.prepare({ keys: presets.prints, take: 2 })
+  paper.move(0)
+  reply(0, 'stale top', 3)
+  reply(1, 'stale bottom', 3)
+  assert.equal(draws.length, count)
+  assert.deepEqual(closed.slice(-2), ['stale top', 'stale bottom'])
+  paper.draw({ x: 0, pulses: [], reset: true })
+  reply(1, 'partial', 0, '2')
+  paper.dispose()
+  assert.equal(closed.at(-1), 'partial')
+  assert.ok(workers.every((w) => w.closed))
 })

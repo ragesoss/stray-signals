@@ -20,7 +20,7 @@ import { harmonium, side as harmoniumSize } from './harmonium.js'
 import { substrate, paperWidth } from './substrate.js'
 import { mountScroll } from './redsky/mount.js'
 import { movingPaint } from './redsky/river.js'
-import { span, height as scrollHeight } from './redsky/landscape.js'
+import { paperSurface } from './redsky/display.js'
 import { soundings } from './soundings/index.js'
 import { print as islandPrint } from './soundings/print.js'
 import { withPhotos } from './studies/autumn-leaves/photos.js'
@@ -55,7 +55,7 @@ const paintings = {
   Harmonium: { paint: harmonium, width: harmoniumSize, height: harmoniumSize },
   Substrate: { paint: substrate, width: paperWidth },
   Soundings: { paint: islandPrint },
-  'The painted scroll': { paint: movingPaint, width: span, height: scrollHeight },
+  'The painted scroll': { paint: movingPaint },
   'Aestus Lagoon': { paint: lagoon, width: 1656 },
 }
 
@@ -79,6 +79,13 @@ export function mountDynamic(root, name, reducedMotion, fail, quality, renderer)
     if (gpu) return gpu
   }
   const url = new URL('./stray-signals-worker.js', import.meta.url)
+  if (name === 'The painted scroll')
+    return mountScroll(
+      paperSurface(root, url, fail, quality === 'playback'),
+      url,
+      reducedMotion,
+      fail,
+    )
   if (
     quality === 'playback' &&
     paintings[name].score &&
@@ -103,7 +110,6 @@ export function mountDynamic(root, name, reducedMotion, fail, quality, renderer)
     paintings[name].combine,
     quality === 'playback',
   )
-  if (name === 'The painted scroll') return mountScroll(surface, url, reducedMotion, fail)
   if (paintings[name].photos) return withPhotos(surface, paintings[name].photos, fail)
   return name === 'Soundings' ? soundings(surface, root, url, reducedMotion, fail) : surface
 }

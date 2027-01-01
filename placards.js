@@ -178,7 +178,7 @@ const pieces = {
   'The painted scroll': [
     source('2018-12-11', 'https://github.com/LingDong-/shan-shui-inf/commit/9f754d2b2e73495db7883d4d4055a7b0903b0454'),
     'Follow one ridge from the bare paper on the right. Lingdong Huang’s {Shan, Shui}* draws the mountains, trees and tiny boats from a seed. Colour reaches them a little later. In Adam Hyland’s Red Sky, a brush can lift wet oil and carry it to a neighbouring slope.',
-    'Stray Signals listens for phrases with Far afield, or brings back a palette when the harmony returns. Melody revisits the ink using each stretch’s own colours. Bass pulls wet paint sideways. Once the oil sets, the marks travel with the paper.',
+    'Follow the broad brush down the paper and back up. Far afield listens for a new phrase to change the palette, or you can follow the harmony. Melody adds finer strokes in each stretch’s own colours. Bass pulls wet paint sideways.',
   ],
   SF12: [
     gartDate('2026-08-25', '73f777650a6930bb323d18dab44033744c76d272'),

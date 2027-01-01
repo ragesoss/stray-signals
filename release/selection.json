@@ -776,6 +776,8 @@
       "changes": "Huang’s landscape draws into moving strips with a new implementation of the Processing / p5.js noise method. Far afield listens for phrases. Four palettes supply washes, melody brushes and bass pickup in Hyland’s oil film.",
       "files": [
         "redsky/mount.js",
+        "redsky/display.js",
+        "redsky/strokes.js",
         "redsky/current.js",
         "redsky/landscape.js",
         "redsky/field.js",

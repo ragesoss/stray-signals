@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.18.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [The painted scroll](#the-painted-scroll) · [Light & Ink](#light--ink) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.18.1** · [Try it](#try-it) · [Studies](#choose-a-study) · [The painted scroll](#the-painted-scroll) · [Light & Ink](#light--ink) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 27 study names give you 79 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
+
+**Upgrading from 0.18.0** — [The painted scroll](#the-painted-scroll) moves on each display refresh while the brushes lay down colour. Keep calling `view.frame` during rests. Update the module, worker and `web/source/` together. The host API is unchanged.
 
 **Upgrading from 0.17.0** — [The painted scroll](#the-painted-scroll) accepts the existing voices. Send `chord.tones` for chord recognition. Show the optional `placard.sources` links to credit each contributor. Update the module, worker, declarations and `web/source/` together.
 
@@ -176,6 +178,7 @@ Pass `{ quality: 'playback' }` to `mountStudy` for a live drawing. The audio pla
 | --- | --- |
 | Kaleidoblot, Entropy, Flow, Fractals, Pale Circles, Orb2 | Prefer WebGL 2. Fit the drawing inside its container in device pixels, from the original size up to a 3840 × 2160 frame. Preserve the aspect ratio and repaint the same instant when the container changes size. |
 | Harmonium, Overtone, Licium, Licium Waves, Rects Over, Constraints and the Canvas version of Pale Circles | Draw vector paths at the screen’s shorter dimension in device pixels, up to 2160 pixels. Allocate once when mounting so accumulated strokes survive a switch to fullscreen. |
+| The painted scroll | Keep the 960 × 420 painting. Move the paper on every host frame while the brushes work. With worker and OffscreenCanvas support, four to seven logical processors use two painters and eight or more use three. |
 | Canvas versions of Kaleidoblot, Entropy and Flow | Keep the original resolution. On browsers with the necessary worker support and at least four logical processors, spread independent frames over up to two workers, or four with eight or more processors. Reduced motion uses one painter. |
 
 For example, a 2560 × 1440 fullscreen view gives Flow 2560 × 1440 pixels, Kaleidoblot 1920 × 1440 and Orb2 1440 × 1440. A window resize or a change of renderer does not change the musical controls. For reproducible pixel comparisons, use the same renderer and size.
@@ -253,7 +256,7 @@ Both inputs share these methods.
 - `levels` sets the sensitivity and strength of each voice from 0 to 2, for example `{ bass: 0.6, drum: 0 }`. The default is 1. Use `clock: 0` to withhold beats.
 - `dispose()` releases everything. Create a new adapter to listen again.
 
-The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.18.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
+The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.18.1/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
 
 ## Six prints from Gȧrt
 
@@ -385,7 +388,7 @@ A pitched `bass` attack colours the low line, `melody` and `pluck` the high one.
 
 Colour takes 1.6 seconds per mark. An independent S starts at its dot immediately. In the pair, it receives the note from M. Each point fades back over 0.75 seconds. For a seek, send `frame(null)`, then one frame at the target time with the preceding 3.95 seconds of attacks and their original timestamps. A palette change through the third argument of `frame` preserves the notes in flight. As with all views, frame values override mount defaults for that call. Dispose each view when its element goes away.
 
-[Explore the score, compare keys and export SVG or PDF](https://ragesoss.github.io/stray-signals/unison/) · [Drawing rules and source](https://github.com/ragesoss/stray-signals/tree/v0.18.0/design/unison)
+[Explore the score, compare keys and export SVG or PDF](https://ragesoss.github.io/stray-signals/unison/) · [Drawing rules and source](https://github.com/ragesoss/stray-signals/tree/v0.18.1/design/unison)
 
 ### Collections and blends
 
@@ -506,7 +509,7 @@ The module fetches about 2.8 MiB from `./autumn-leaves/` relative to its own URL
 
 ### The painted scroll
 
-Huang’s drawing arrives from the right on blank paper. The contours appear first, then the detail. Red Sky applies the wash farther to the left. Each section keeps its palette as it travels. Melody attacks revisit the ink and bass can carry wet paint across a boundary.
+Huang’s drawing arrives from the right on blank paper. The contours appear first, then the detail. A broad brush sweeps down and up the paper, laying down a wash of Red Sky oil. Each section keeps its palette as it travels. Melody notes start finer strokes that follow the ink. Bass can pick up wet paint and carry it across a boundary.
 
 ```js
 const view = mountStudy(element, 'The painted scroll', {
@@ -520,7 +523,7 @@ const view = mountStudy(element, 'The painted scroll', {
 
 - Set `seed` to a string of one to nine digits. The default is `'2018'`. Changing the seed or the four palette names starts a new scroll. The default set is `['Hokusai2', 'Hokusai1', 'VanGogh', 'Sunset']`. See `upstream/palettes/colors.js` in the source archive for all 105 names.
 - `colorBy: 'phrase'` follows Far afield’s phrase changes by default. All five voices contribute. The clock alone never changes the palette. In `'chord'` mode, send a chord pulse with `tones` in cents, root first, up to twelve pitches. The same chord recalls its colour. With only `pitch`, the recording adapter follows a prominent pitch class and allows at least 2.5 seconds between changes. A number from 0 to 3 holds one of the four palettes for new paint.
-- `drift: 1` advances the 960 × 420 canvas by 32 pixels per second of host time. Zero or reduced motion holds the paper still. Attacks can still paint. A backwards seek or a gap over twelve seconds starts a fresh drawing. The visible palette index is `view.canvas.dataset.scrollInk` after each completed frame.
+- `drift: 1` advances the 960 × 420 canvas by 32 pixels per second of host time. Call `view.frame` on each display refresh, including during rests, to move the paper by fractional pixels. Zero or reduced motion holds the paper still. Attacks can still paint. A backwards seek or a gap over twelve seconds starts a fresh drawing. The visible palette index is `view.canvas.dataset.scrollInk` after each completed frame.
 
 ### Soundings
 

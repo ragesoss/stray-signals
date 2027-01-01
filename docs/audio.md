@@ -15,7 +15,7 @@ For offline use, [download the site](https://github.com/ragesoss/stray-signals/a
 
 ## The painted scroll
 
-[Open The painted scroll](https://ragesoss.github.io/stray-signals/#study=The+painted+scroll) and start a recording. Follow a ridge from the blank right edge through the ink drawing and into colour. Melody picks out details in the ink. Bass pulls wet paint across the paper. Pause to see where one palette gives way to the next.
+[Open The painted scroll](https://ragesoss.github.io/stray-signals/#study=The+painted+scroll) and start a recording. Follow a ridge from the blank right edge through the ink drawing and into colour. Watch the broad brush sweep down the paper and back up. Melody adds tapered strokes to the hills and trees. Listen for a bass note just after a melody note to see the wet paint pulled sideways.
 
 **By phrase** uses [Far afield](../walk/README.md) to follow the rhythm and contour of the playing. **By chord** associates palettes with the strongest pitch class when the recorded harmony changes. A return to that pitch class can bring back the same palette. Tap a swatch to hold it for new paint. Earlier sections keep their colours.
 
