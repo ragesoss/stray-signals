@@ -7,7 +7,7 @@ import {
   renderKaleidoblot,
 } from './studies/kaleidoblot/index.js'
 import { series } from './studies/series.js'
-import { mountSurface } from './canvas.js'
+import { mountSurface, touchDisplay } from './canvas.js'
 import { combineCollection } from './patterns.js'
 import { parallel } from './parallel.js'
 import { reflections, size as reflectionSize } from './reflections.js'
@@ -68,8 +68,8 @@ export function renderDynamic(context, name, reducedMotion) {
   return paintings[name].paint(context, reducedMotion)
 }
 
-export function snapshotPainter(name) {
-  return paintings[name].snapshot()
+export function snapshotPainter(name, width, height) {
+  return paintings[name].snapshot(width, height)
 }
 
 export function mountDynamic(root, name, reducedMotion, fail, quality, renderer) {
@@ -86,16 +86,22 @@ export function mountDynamic(root, name, reducedMotion, fail, quality, renderer)
       reducedMotion,
       fail,
     )
+  // Without WebGL, every pixel of Kaleidoblot needs a chain of mirror
+  // inversions in JS. Scale both the worker's grid and its output buffer.
+  const painting =
+    name === 'Kaleidoblot' && quality === 'playback' && !reducedMotion && touchDisplay()
+      ? { ...paintings[name], width: 480, height: 360 }
+      : paintings[name]
   if (
     quality === 'playback' &&
-    paintings[name].score &&
+    painting.score &&
     !reducedMotion &&
     typeof Worker !== 'undefined' &&
     typeof ImageData !== 'undefined' &&
     typeof requestAnimationFrame === 'function' &&
     globalThis.navigator?.hardwareConcurrency >= 4
   ) {
-    const work = parallel(root, paintings[name], name, url, fail)
+    const work = parallel(root, painting, name, url, fail)
     if (work) return work
   }
   const surface = mountSurface(
@@ -105,12 +111,12 @@ export function mountDynamic(root, name, reducedMotion, fail, quality, renderer)
     fail,
     renderDynamic,
     url,
-    paintings[name].width,
-    paintings[name].height,
-    paintings[name].combine,
+    painting.width,
+    painting.height,
+    painting.combine,
     quality === 'playback',
   )
-  if (paintings[name].photos) return withPhotos(surface, paintings[name].photos, fail)
+  if (painting.photos) return withPhotos(surface, painting.photos, fail)
   return name === 'Soundings' ? soundings(surface, root, url, reducedMotion, fail) : surface
 }
 

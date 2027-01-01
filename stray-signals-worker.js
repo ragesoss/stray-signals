@@ -22,7 +22,7 @@ self.onmessage = ({ data }) => {
   } else if (!render && data.width) {
     width = data.width
     height = data.height
-    paint = snapshotPainter(data.name)
+    paint = snapshotPainter(data.name, width, height)
   } else if (paint) {
     snapshotFrame(paint, width, height, data)
   } else {

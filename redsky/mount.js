@@ -170,8 +170,12 @@ export function mountScroll(surface, url, reduced, fail) {
     lastTime = frame.t
     surface.move(next.x)
     column = Math.floor(next.x)
-    if (!reset && next.x === lastPosition && !next.pulses.length) return
-    lastPosition = next.x
+    // Keep fractional scrolling on the display clock. During sustained
+    // touch playback, combine quiet brush updates but send every attack,
+    // palette change and speed edit immediately, even on stationary paper.
+    const position = surface.paintRate ? Math.floor(next.t * surface.paintRate) : next.x
+    if (!reset && !next.pulses.length && (next.stationary || position === lastPosition)) return
+    lastPosition = position
     dirty ||= next.x > 0 || next.pulses.some((p) => p.name === 'melody' || p.name === 'bass')
     next.take = take
     next.ink = ink = next.color

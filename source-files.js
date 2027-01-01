@@ -185,9 +185,9 @@ export default {
       ["p6.glsl", "GLSL", 54, "https://git.ediblemonad.dev/art-playground-love/tree/art/kaleidoscope/p6.glsl?id=0b30f1d0e66e3019f94b929cf1a2f54d788e108f"],
     ],
     adaptation: [
-      ["studies/kaleidoblot/gl.js", "JavaScript", 170],
-      ["studies/kaleidoblot/shaders.js", "JavaScript", 269],
-      ["studies/kaleidoblot/index.js", "JavaScript", 272],
+      ["studies/kaleidoblot/gl.js", "JavaScript", 209],
+      ["studies/kaleidoblot/shaders.js", "JavaScript", 298],
+      ["studies/kaleidoblot/index.js", "JavaScript", 273],
       ["studies/kaleidoblot/motifs.js", "JavaScript", 426],
       ["studies/kaleidoblot/mirrors.js", "JavaScript", 144],
       ["studies/kaleidoblot/turns.js", "JavaScript", 68],
@@ -342,8 +342,8 @@ export default {
       ["PNWColors.R", "R", 121, "https://github.com/jakelawlor/PNWColors/blob/f16a14fcb0a1f93741e1acec221ce6391d93f0fa/R/PNWColors.R"],
     ],
     adaptation: [
-      ["redsky/mount.js", "JavaScript", 192],
-      ["redsky/display.js", "JavaScript", 150],
+      ["redsky/mount.js", "JavaScript", 196],
+      ["redsky/display.js", "JavaScript", 153],
       ["redsky/strokes.js", "JavaScript", 86],
       ["redsky/current.js", "JavaScript", 51],
       ["redsky/landscape.js", "JavaScript", 229],

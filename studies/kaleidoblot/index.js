@@ -62,8 +62,8 @@ function fold(xy, w, h, across, { angle, centre: c, tilt, scale, offset, dx, dy,
 // A moving mirror can expose fresh portions of the ink. Compute each
 // lattice point at most once per paint and keep the static noise between
 // paints. A chord can bring the same ink back on the next attack.
-function cell(id) {
-  const density = densities[id],
+function cell(id, scale) {
+  const density = Math.round(densities[id] * scale),
     stride = density + 2
   const ink = new Uint32Array(stride * stride)
   const motif = motifs[id]({ id, size: ink.length, stride, density })
@@ -183,12 +183,13 @@ export function mirrorsFor(state, w, h, details) {
 
 export function renderKaleidoblot(w = width, h = height) {
   const cells = []
+  const scale = Math.max(0.5, Math.min(1, h / height))
   const xy = new Float32Array(2 * w * h)
   let down, across, previous, lastFolds
   return (state, pixels, reduced, details) => {
     const { inks, shape, folds, title } = mirrorsFor(state, w, h, details)
     for (const ink of inks) {
-      const draw = (cells[ink.id] ??= cell(ink.id))
+      const draw = (cells[ink.id] ??= cell(ink.id, scale))
       ink.colour = draw(state, reduced, ink.ink)
     }
     const columns = !state.variation && inks.length === 1 && inks[0].id !== 5 ? Math.ceil(w / 2) : w

@@ -203,6 +203,49 @@ test('a pending strip cannot cross a seed change or revive a disposed player', (
   assert.equal(painter.messages.length, size)
 })
 
+test('tablet playback moves at display speed, batches quiet paints and sends every attack', (t) => {
+  const workers = mockWorkers(t, () => {})
+  const media = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia')
+  globalThis.matchMedia = (q) => ({ matches: q === '(any-pointer: coarse)' })
+  t.after(() => {
+    if (media) Object.defineProperty(globalThis, 'matchMedia', media)
+    else delete globalThis.matchMedia
+  })
+  const view = mountStudy({ append() {} }, name, {
+    quality: 'playback',
+    reducedMotion: false,
+    onError: assert.fail,
+  })
+  const source = workers.at(-1),
+    painters = workers.slice(0, -1)
+  for (let i = 0; i < 4; i++) source.onmessage({ data: painters.map(() => ({ washes: [] })) })
+  function finish() {
+    for (const w of painters) {
+      const frame = w.messages.findLast((m) => m.pulses)
+      w.onmessage({
+        data: {
+          bitmap: { close() {} },
+          dataset: { take: String(frame.take), at: String(Math.floor(frame.x)), scrollInk: '0' },
+        },
+      })
+    }
+  }
+  finish()
+  view.frame(0)
+  finish()
+  const frames = () => painters[0].messages.filter((m) => m.pulses)
+  const start = frames().length
+  for (let i = 1; i <= 120; i++) {
+    const before = frames().length
+    view.frame(i / 120, i === 1 ? [{ name: 'melody', pitch: 300 }] : [])
+    if (frames().length > before) finish()
+    assert.ok(Math.abs(Number(view.canvas.dataset.at) - (32 * i) / 120) < 1e-7)
+  }
+  assert.equal(frames().length - start, 31)
+  assert.equal(frames()[start].pulses[0].name, 'melody')
+  view.dispose()
+})
+
 test('fractional travel continues during a brush pass and only complete paintings replace the paper', (t) => {
   const draws = []
   const workers = mockWorkers(t, (image, x, y) => draws.push([image.id, x, y]))

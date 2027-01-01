@@ -648,6 +648,37 @@ test('scaled vector playback keeps the original coordinates and leaves pixel stu
   }
 })
 
+test('tablet playback keeps the whole print and scales only the moving Canvas fallback', (t) => {
+  const root = withCanvas(t)
+  root.clientWidth = 1194
+  root.clientHeight = 834
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia')
+  globalThis.matchMedia = (q) => ({ matches: q === '(any-pointer: coarse)' })
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, 'matchMedia', saved)
+    else delete globalThis.matchMedia
+  })
+  const options = { renderer: 'canvas', reducedMotion: false, onError: assert.fail }
+  const full = mountStudy(root, 'Kaleidoblot', options)
+  const live = mountStudy(root, 'Kaleidoblot', { ...options, quality: 'playback' })
+  const still = mountStudy(root, 'Kaleidoblot', {
+    ...options,
+    quality: 'playback',
+    reducedMotion: true,
+  })
+  for (const view of [full, live, still]) {
+    const { width, height } = view.canvas
+    assert.deepEqual([width, height], view === live ? [480, 360] : [960, 720])
+    assert.equal(view.canvas.pixels.length, width * height * 4)
+    view.frame(1, [{ name: 'melody', t: 0.7, pitch: 500 }], {
+      pattern: { from: 'p3', to: 'p6', mix: 0.6 },
+    })
+  }
+  assert.deepEqual(live.blend, full.blend)
+  assert.equal(live.canvas.dataset.pattern, full.canvas.dataset.pattern)
+  for (const view of [full, live, still]) view.dispose()
+})
+
 for (const [name, from, to = 'Echoes'] of [
   ['Entropy', 'Bloom'],
   ['Flow', 'Windblown'],

@@ -1,5 +1,5 @@
 // Shared WebGL 2 setup for full-resolution collection playback.
-import { patternDisplay } from './canvas.js'
+import { patternDisplay, touchDisplay } from './canvas.js'
 
 export const triangle = `#version 300 es
 void main() {
@@ -71,11 +71,12 @@ export function mountCollectionGL(root, reduced, fail, width, height, score, pri
     return null
   }
   if (!gl) return null
+  const compact = fit && touchDisplay()
   const display = patternDisplay(canvas)
   const release = () => gl.getExtension('WEBGL_lose_context')?.loseContext()
   let paint, last, observer
   try {
-    paint = printer(gl)
+    paint = printer(gl, compact)
     if (gl.getError() !== gl.NO_ERROR) throw Error('Could not create the drawing buffers')
   } catch (error) {
     release()
@@ -97,7 +98,7 @@ export function mountCollectionGL(root, reduced, fail, width, height, score, pri
       height,
       root.clientWidth,
       root.clientHeight,
-      globalThis.devicePixelRatio || 1,
+      compact ? 1 : globalThis.devicePixelRatio || 1,
     )
     if (canvas.width === w && canvas.height === h) return
     canvas.width = w
@@ -111,7 +112,7 @@ export function mountCollectionGL(root, reduced, fail, width, height, score, pri
   }
   function restore() {
     try {
-      paint = printer(gl)
+      paint = printer(gl, compact)
       show()
     } catch (error) {
       fail(error)

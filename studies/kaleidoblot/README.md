@@ -23,6 +23,8 @@ The count excludes the general [shader library](https://git.ediblemonad.dev/art-
 
 ## WebGL 2 playback
 
+In touch playback, the six ink layers keep their original sampling densities as the screen rotates. Where floating-point render targets are available, p1–p3 sample their static noise fields once and release the source table. The changing ink, notes and folds still draw on each frame. A browser without floating-point render targets calculates the fields while painting. The moving Canvas fallback on touch screens uses a 480 × 360 grid with half-density cells.
+
 [The brush](gl.js) and [shaders](shaders.js) draw the active cells separately, then trace one reflected address per display pixel for the entire chord. The two renderers share the music, mirrors, palettes and seeds. The GPU draws all sixteen p4 exposures into a grid before combining them. It computes the escape classes in p6 once, so a turn or a change in colour can reuse them.
 
 [Compare Canvas and WebGL 2](../../docs/kaleidoblot-check.html) with the same note held. The check covers six single prints, all fifteen pairs, both directions between G and D and all six inks together. It compares titles, blend weights and pixels. It allows greater pixel differences in mixtures containing p6 because single-precision iterations can change the escape class close to a fractal boundary.

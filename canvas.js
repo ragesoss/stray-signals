@@ -17,6 +17,12 @@ export function createCanvasWorker(url, Painter = Worker) {
   return new Painter(url, { type: bundled ? 'classic' : 'module' })
 }
 
+// A touch screen can have several device pixels per CSS pixel. Budget
+// sustained playback separately from a still print or a full-size export.
+export function touchDisplay() {
+  return globalThis.matchMedia?.('(any-pointer: coarse)').matches === true
+}
+
 // A study can show the construction of its opening print while it grows.
 // Keep the first frame pending so the host still batches notes in order.
 export function paintWorkerFrame(paint, frame) {
@@ -94,7 +100,7 @@ export function paperSize(root, name, width, height) {
     Math.min(root.clientWidth || 0, root.clientHeight || 0),
     Math.min(screen?.width || 0, screen?.height || 0),
   )
-  const pixels = Math.ceil(side * (globalThis.devicePixelRatio || 1))
+  const pixels = Math.ceil(side * (touchDisplay() ? 1 : globalThis.devicePixelRatio || 1))
   const size = Math.max(width, Math.min(2160, pixels))
   return [size, size]
 }

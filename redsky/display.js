@@ -1,4 +1,4 @@
-import { combinePictures, createCanvasWorker } from '../canvas.js'
+import { combinePictures, createCanvasWorker, touchDisplay } from '../canvas.js'
 import { span, height, margin } from './landscape.js'
 import { movingPaint } from './river.js'
 
@@ -129,6 +129,9 @@ export function paperSurface(root, url, fail, playback) {
   return {
     canvas,
     bands,
+    // Moving the view costs a blit. Rendering a new wash also has to
+    // transfer a complete set of bitmaps from the painting workers.
+    paintRate: playback && touchDisplay() ? 30 : undefined,
     draw,
     move(x) {
       target = x

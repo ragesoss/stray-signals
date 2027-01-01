@@ -2,7 +2,7 @@
 import { mountCollectionGL, program, texture, triangle } from '../../collection-gl.js'
 import { mirrorsFor, gestures, densities, kaleidoblotScore } from './index.js'
 import { palettes, grainRows, lanternDots } from './motifs.js'
-import { orbit, cell, reflect, lantern, spot, expose } from './shaders.js'
+import { orbit, cell, prepareGrain, reflect, lantern, spot, expose } from './shaders.js'
 
 function palette(id, ink, colours) {
   let j = 0
@@ -54,9 +54,43 @@ function illuminations(gl) {
   }
 }
 
-function printer(gl, reduced) {
+// At a fixed lattice density the noise in p1–p3 is identical for the
+// lifetime of a print. Keep just the sampled fields, releasing the large
+// source table. The moving ink uses the same coordinates and precision.
+function storeGrain(gl, table) {
+  const pass = program(gl, triangle, prepareGrain, { randomTable: 0 })
+  const fields = []
+  for (const [id, format] of [
+    [1, gl.RGBA32F],
+    [2, gl.RG32F],
+    [3, gl.R32F],
+  ]) {
+    const size = densities[id] + 2
+    const field = texture(gl, 6, format, size, size)
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, field, 0)
+    gl.viewport(0, 0, size, size)
+    gl.uniform1i(pass.id, id)
+    gl.uniform1f(pass.density, densities[id])
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+    fields[id] = field
+  }
+  gl.deleteProgram(pass.handle)
+  gl.deleteTexture(table)
+  // Keep the sampler complete even when the first frame uses only p4–p6.
+  gl.activeTexture(gl.TEXTURE0)
+  gl.bindTexture(gl.TEXTURE_2D, fields[1])
+  return fields
+}
+
+function printer(gl, reduced, compact) {
+  const stored = compact && gl.getExtension('EXT_color_buffer_float')
   const escape = program(gl, triangle, orbit, {})
-  const print = program(gl, triangle, cell, { randomTable: 0, currents: 1, lights: 2, escape: 3 })
+  const print = program(gl, triangle, cell(stored), {
+    randomTable: 0,
+    currents: 1,
+    lights: 2,
+    escape: 3,
+  })
   const fold = program(gl, triangle, reflect, { cells: 4 })
   const target = gl.createFramebuffer()
   gl.disable(gl.DITHER)
@@ -64,22 +98,23 @@ function printer(gl, reduced) {
   // The noise hash depends on double-precision sine. Generate the lattice
   // once with Canvas's hash instead of choosing new stains on every GPU.
   const limit = Math.min(2496, gl.getParameter(gl.MAX_TEXTURE_SIZE))
-  texture(gl, 0, gl.R32F, limit, limit)
+  const table = texture(gl, 0, gl.R32F, limit, limit)
   const rows = new Float32Array(limit * 32)
   const fill = grainRows(limit)
   for (let y = 0; y < limit; y += 32) {
     fill(rows, y)
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, limit, Math.min(limit - y, 32), gl.RED, gl.FLOAT, rows)
   }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target)
+  const fields = stored && storeGrain(gl, table)
   texture(gl, 1, gl.R32F, 1024, 2)
   const light = illuminations(gl)
   const classes = texture(gl, 3, gl.R8, 1600, 800)
-  gl.bindFramebuffer(gl.FRAMEBUFFER, target)
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, classes, 0)
   gl.useProgram(escape.handle)
   gl.viewport(0, 0, 1600, 800)
   gl.drawArrays(gl.TRIANGLES, 0, 3)
-  const side = 1442
+  const side = Math.max(...densities) * (compact ? 1 : 1.5) + 2
   gl.activeTexture(gl.TEXTURE4)
   const sheets = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, sheets)
@@ -106,7 +141,7 @@ function printer(gl, reduced) {
     gl.uniform1f(print.accent, reduced ? Math.round(180 * state.accent) / 256 : 0)
     for (let k = 0; k < inks.length; k++) {
       const { id, ink, alpha } = inks[k]
-      const density = Math.round(densities[id] * Math.min(1.5, h / 720))
+      const density = compact ? densities[id] : Math.round(densities[id] * Math.min(1.5, h / 720))
       layers[k * 2] = density
       layers[k * 2 + 1] = alpha / 256
       gl.viewport(0, 0, density + 2, density + 2)
@@ -124,6 +159,10 @@ function printer(gl, reduced) {
       const { bass, plucks, a, b, kick, tilt, twist } = gestures(state, id)
       gl.uniform4f(print.voice, a, b, kick, tilt)
       gl.uniform1f(print.twist, twist)
+      if (fields && id <= 3) {
+        gl.activeTexture(gl.TEXTURE0)
+        gl.bindTexture(gl.TEXTURE_2D, fields[id])
+      }
       gl.activeTexture(gl.TEXTURE1)
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, 1, gl.RED, gl.FLOAT, bass)
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 1, 1024, 1, gl.RED, gl.FLOAT, plucks)
@@ -164,7 +203,7 @@ export function mountKaleidoblotGL(
     960,
     720,
     advance,
-    (gl) => printer(gl, reduced),
+    (gl, compact) => printer(gl, reduced, compact),
     fit,
   )
 }

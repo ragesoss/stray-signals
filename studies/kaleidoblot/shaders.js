@@ -29,18 +29,8 @@ void main() {
   colour=vec4(key/255.,0.,0.,1.);
 }`
 
-export const cell =
-  header +
-  `
-uniform int id;
-uniform bool changed;
-uniform float density, time, accent;
-uniform vec4 voice; // melody curl in quadrature, kick, chord tilt
-uniform vec4 detail; // harmonic, curl, weft, crossed
-uniform vec4 print; // spread, phase, lean, lift
-uniform float twist;
-uniform vec3 palette[6];
-uniform highp sampler2D randomTable, currents, lights, escape;
+const grainField = `
+uniform highp sampler2D randomTable;
 const float pi=3.14159265359;
 float grain(ivec2 at){
   return texelFetch(randomTable,at % textureSize(randomTable,0),0).r;
@@ -58,6 +48,44 @@ float fbm(vec2 p){
   return sum;
 }
 float crease(vec2 p,float scale) {return fbm(p*fbm(p/scale));}
+// These coordinates belong to the paper. All musical displacement
+// happens after sampling them, even when a chord moves the mirrors.
+vec3 field(int id, vec2 at) {
+  if(id==1) return vec3(crease(at*60.+100.,5.),crease(at*40.+11.,5.),crease(at*20.,5.));
+  if(id==2) return vec3(crease(at*68.,202.),fbm((at*40.+pi)/100.),0.);
+  return vec3(1./max(.05,fbm(16.*at)),0.,0.);
+}`
+
+export const prepareGrain =
+  header +
+  grainField +
+  `
+uniform int id;
+uniform float density;
+void main() {
+  colour=vec4(field(id,floor(gl_FragCoord.xy)/density),1.);
+}`
+
+const storedField = `
+uniform highp sampler2D randomTable;
+const float pi=3.14159265359;
+vec3 field(int id, vec2 at) {
+  return texelFetch(randomTable,ivec2(gl_FragCoord.xy),0).rgb;
+}`
+
+export const cell = (stored) =>
+  header +
+  (stored ? storedField : grainField) +
+  `
+uniform int id;
+uniform bool changed;
+uniform float density, time, accent;
+uniform vec4 voice; // melody curl in quadrature, kick, chord tilt
+uniform vec4 detail; // harmonic, curl, weft, crossed
+uniform vec4 print; // spread, phase, lean, lift
+uniform float twist;
+uniform vec3 palette[6];
+uniform highp sampler2D currents, lights, escape;
 ivec4 perm(ivec4 i) { i=(i+289)%289; return ((34*i+1)*i)%289; }
 float noise3(vec2 p,float t) {
   ivec2 q=ivec2(floor(p));
@@ -76,9 +104,10 @@ vec3 dye(vec3 a, vec3 b, float t) {
   return floor(mix(a,b,floor(t*256.+.5)/256.));
 }
 vec3 stains(vec2 p,vec2 at){
+  vec3 fixedInk=field(id,at);
   if(id==1){
     float t=time/2.2;
-    float b=crease(at*40.+11.,5.), c=crease(at*20.,5.);
+    float b=fixedInk.y, c=fixedInk.z;
     p.x+=.09*print.x*sin(17.*p.y+print.y+detail.y*c);
     p.y+=.06*detail.z*cos(27.*p.x+3.*b);
     float red=cloud(p*20.+c,t);
@@ -89,17 +118,17 @@ vec3 stains(vec2 p,vec2 at){
     vec2 q=(p-.2)*20.;
     float spread=2.5-abs(mod(time,20.)-10.)*.25;
     if(sin(q.x*q.x)-sin(q.y*q.y)<cos(spread*q.x*q.y)*sin(q.y)) return palette[1];
-    return cloud(p*60.+100.+crease(at*60.+100.,5.),t)<.3?palette[1]:palette[0];
+    return cloud(p*60.+100.+fixedInk.x,t)<.3?palette[1]:palette[0];
   }
-  float cool=cloud(p*(40.-30.*print.x)+pi+fbm((at*40.+pi)/100.),time*.5);
-  float warm=cloud(p*68.+crease(at*68.,202.),time*.5);
+  float cool=cloud(p*(40.-30.*print.x)+pi+fixedInk.y,time*.5);
+  float warm=cloud(p*68.+fixedInk.x,time*.5);
   vec3 ochre=dye(dye(palette[2],palette[1],smoothstep(.29,.35,warm)),palette[0],smoothstep(.59,.65,warm));
   vec3 blue=dye(palette[4],palette[3],smoothstep(.23,.27,cool));
   float band=.26*print.x*sin(38.*cool+print.y+12.*dot(p,detail.yz));
   return dye(blue,ochre,smoothstep(.38,.42,cool+band));
 }
 vec3 lace(vec2 p,vec2 at){
-  float rough=1./max(.05,fbm(16.*at));
+  float rough=field(id,at).x;
   float t=time*.5;
   float u=p.x*16., v=p.y*16.;
   u+=detail.y*sin(v+t*.35);
