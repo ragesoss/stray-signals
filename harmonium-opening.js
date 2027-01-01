@@ -112,21 +112,31 @@ function opening() {
       quarters += sin(2 * PI * at) ** 2
     } else if (p.name === 'drum') drums++
   }
-  function read(old, next) {
+  function read(old, next, elapsed) {
     const beats = max(12, span)
+    // Once the four voices of the drawing are established, a succession
+    // of short phrases shares the turn a single long phrase could make.
+    // The note still draws immediately. A rest starts no movement.
+    const turn = old.weight ? clamp(elapsed / 9) : 1
+    const move = (key) => (turn === 1 ? next[key] : old[key] + turn * (next[key] - old[key]))
+    const distance =
+      0.44 * abs(next.pitch - old.pitch) +
+      0.64 * abs(next.curl - old.curl) +
+      0.52 * abs(next.tilt - old.tilt) +
+      0.28 * abs(next.y - old.y) +
+      0.22 * next.reach
     return {
       ...(melody ??= contour(notes)),
       sample: 1,
+      x: move('x'),
+      y: move('y'),
+      tilt: move('tilt'),
+      pitch: move('pitch'),
+      curl: move('curl'),
+      reach: move('reach'),
       // Distance through changing phrases, even when successive turns
       // cancel. Keep the first revision at the opening field.
-      arc: old?.weight
-        ? old.arc +
-          0.44 * abs(next.pitch - old.pitch) +
-          0.64 * abs(next.curl - old.curl) +
-          0.52 * abs(next.tilt - old.tilt) +
-          0.28 * abs(next.y - old.y) +
-          0.22 * next.reach
-        : 0,
+      arc: old.weight ? old.arc + turn * distance : 0,
       sustain: durationCount ? length / durationCount : 0.5,
       bassRate: clamp(bass / (3 * beats)),
       chordRate: clamp(chords / (3 * beats)),

@@ -84,9 +84,9 @@ export default {
     original: [
     ],
     adaptation: [
-      ["harmonium.js", "JavaScript", 458],
-      ["harmonium-fields.js", "JavaScript", 387],
-      ["harmonium-opening.js", "JavaScript", 146],
+      ["harmonium.js", "JavaScript", 560],
+      ["harmonium-fields.js", "JavaScript", 403],
+      ["harmonium-opening.js", "JavaScript", 156],
       ["walk/listen.js", "JavaScript", 161],
     ],
   },

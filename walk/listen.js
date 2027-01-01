@@ -71,7 +71,7 @@ export function listen(pulses = [], span = 1, opening) {
       const i = changes.length % home.length
       const next = rules.slice()
       next[i] = revise(rules[i], notes)
-      if (opening) Object.assign(next[i], opening.read(rules[i], next[i]))
+      if (opening) Object.assign(next[i], opening.read(rules[i], next[i], p.t - previous))
       changes.push({ t: p.t, i, from: rules[i], rules: next })
       previous = p.t
       rules = next

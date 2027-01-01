@@ -127,7 +127,7 @@ function page(reduced = false, rewrite) {
         (Math.imul(path, 31) + Math.round(1000 * x) + Math.imul(7919, Math.round(1000 * y))) | 0
     },
     fill() {
-      strokes.push(this.fillStyle + path)
+      strokes.push((this.globalAlpha ?? 1) + ':' + this.fillStyle + path)
     },
   }
   const draw = harmonium(ctx, reduced, rewrite)
@@ -173,6 +173,68 @@ test('a busy sheet makes room in order, keeps responding and bounds its working 
   }
   assert.ok(lifted > 0)
   assert.equal(sheet.count, 420 - lifted)
+})
+
+test('lifting ink fades through a rest and replays identically across skipped paints', () => {
+  const rewrite = () => ({
+    amount: 0,
+    colour: (point, index, ink) => ink,
+    forget: () => true,
+  })
+  const opening = hit('bass')
+  const answer = hit('melody', 4, 700)
+  const draw = page(false, rewrite)
+  const old = draw(frame(3, [opening], true))
+  const first = draw(frame(4, [answer]))
+  assert.ok(old.every((mark) => first.includes(mark)))
+  const middle = draw(frame(5))
+  // Fresh tips also start translucent. Track the outlines of the old fan.
+  const outline = (mark) => mark.slice(mark.indexOf(':'))
+  const fading = new Set(middle.filter((mark) => parseFloat(mark) < 1).map(outline))
+  assert.ok(old.length && old.every((mark) => fading.has(outline(mark))))
+  assert.deepEqual(draw(frame(5)), middle)
+  const seek = page(false, rewrite)
+  assert.deepEqual(seek(frame(5, [opening, answer], true)), middle)
+  const still = page(true, rewrite)
+  assert.deepEqual(draw(frame(8)), still(frame(4, [opening, answer], true)))
+  assert.deepEqual(draw(frame(0, [], true)), [])
+})
+
+test('the same fast run leaves more individual notes and less ink per note', () => {
+  const rules = listen(arrangement()).at(70)
+  function run(interval) {
+    const sheet = plate(reviser(() => rules))
+    let length = 0
+    for (let i = 0; i < 80; i++) {
+      const p = hit('melody', i * interval, (i * 500) % 1200)
+      const { group } = sheet.strike(p)
+      assert.ok(group.lines.length > 0)
+      for (const line of group.lines) length += line.points.length
+    }
+    return { count: sheet.count, length }
+  }
+  const fast = run(0.1)
+  const slow = run(0.5)
+  assert.ok(fast.count > slow.count)
+  assert.ok(fast.length < slow.length)
+})
+
+test('phrase travel moves both pigment and contours even if the local turns cancel', () => {
+  const rules = listen(arrangement()).at(70)
+  const base = { cx: 0, cy: 0, radius: 1, angle: () => 0 }
+  function sample(arc) {
+    const plan = rules.map((r) => ({ ...r, arc }))
+    const { field, colour } = reviser(() => plan)(base, hit('melody'), 0)
+    return {
+      colour: colour({ x: 320, y: 800 }, 0, '#ffcc88'),
+      angles: [200, 640, 980].map((x) => field.angle(x, 540)),
+    }
+  }
+  const start = sample(0)
+  const later = sample(4)
+  assert.notDeepEqual(later.angles, start.angles)
+  assert.notEqual(later.colour, start.colour)
+  assert.deepEqual(sample(0), start)
 })
 
 test('the placard distinguishes Palmer’s method from the JavaScript interpretation', () => {
@@ -223,9 +285,15 @@ test('the same chord and note can trace different contours across phrases', () =
   assert.deepEqual(mark(notes(200).concat(hit('bass', 25, 900))), climb)
 })
 
-function arrangement({ off = false, wide = false, pedal = false, transpose = 0 } = {}) {
+function arrangement({
+  off = false,
+  wide = false,
+  pedal = false,
+  transpose = 0,
+  beats = 128,
+} = {}) {
   const pulses = []
-  for (let i = 0; i < 128; i++) {
+  for (let i = 0; i < beats; i++) {
     const t = i / 2
     const d = off ? 0.125 : 0
     pulses.push({ name: 'clock', t, beats: 1 })
@@ -237,6 +305,34 @@ function arrangement({ off = false, wide = false, pedal = false, transpose = 0 }
   }
   return pulses.sort((a, b) => a.t - b.t)
 }
+
+test('most ink survives a busy eight seconds but later passages still replace it', () => {
+  const pulses = arrangement({ off: true, beats: 192 })
+  const sheet = plate(reviser(listen(pulses).at))
+  const ink = new Map()
+  let cursor = 0
+  function playTo(t) {
+    while (pulses[cursor]?.t < t) {
+      const result = sheet.strike(pulses[cursor++])
+      if (!result) continue
+      for (const group of result.retired) ink.delete(group)
+      const { group } = result
+      ink.set(
+        group,
+        group.lines.reduce((sum, line) => sum + line.points.length, 0),
+      )
+    }
+  }
+  playTo(60)
+  const earlier = [...ink.keys()]
+  const remaining = () => earlier.reduce((sum, group) => sum + (ink.get(group) ?? 0), 0)
+  const start = remaining()
+  playTo(68)
+  assert.ok(remaining() > start / 2)
+  playTo(96)
+  assert.ok(remaining() < start / 4)
+  assert.ok(sheet.coverage > 0.15)
+})
 
 test('a different arrangement changes the spacing while the melody keeps its proportions', () => {
   const straight = listen(arrangement()).at(70)
@@ -310,18 +406,21 @@ test('strokes stop at the gaps in the current phrase', () => {
   assert.ok(Array.from({ length: 50 }, (_, i) => field.margin(i * 25, 550)).some(Boolean))
 })
 
-test('later melody notes can close and reopen gaps under the same accompaniment', () => {
-  const performance = arrangement({ off: true })
-  function gaps(pitch) {
+test('later melody notes gradually close and reopen gaps under the same accompaniment', () => {
+  const performance = arrangement({ off: true, beats: 256 })
+  function gaps(pitch, t) {
     const line = performance.map((p) => (p.name === 'melody' && p.t > 40 ? { ...p, pitch } : p))
-    const { field } = reviser(listen(line).at)({ cx: 0, cy: 0, radius: 1 }, hit('bass', 70), 0)
+    const { field } = reviser(listen(line).at)({ cx: 0, cy: 0, radius: 1 }, hit('bass', t), 0)
     return Array.from({ length: 32 * 32 }, (_, i) =>
       field.margin((((i % 32) + 0.5) * side) / 32, ((Math.floor(i / 32) + 0.5) * side) / 32),
     )
   }
-  const one = gaps(0)
-  const other = gaps(900)
-  const quiet = gaps(300)
+  const one = gaps(0, 128)
+  const other = gaps(900, 128)
+  const quiet = gaps(300, 128)
+  const opening = gaps(300, 40).filter(Boolean).length
+  const halfway = gaps(300, 64).filter(Boolean).length
+  assert.ok(halfway < opening && halfway > opening / 3)
   // Merely sliding a narrow slit across the page can't explain the change.
   assert.ok(one.filter((v, i) => v && !other[i]).length > one.length / 5)
   assert.ok(other.filter((v, i) => v && !one[i]).length > one.length / 5)

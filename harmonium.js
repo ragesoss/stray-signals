@@ -182,7 +182,6 @@ function dress(line, part, group, i, strength, revision) {
   const shade = fract(group * 0.3819 + i * 0.066)
   const tone = 0.5 - 0.49 * cos(tau * shade)
   line.ink = inksForPart[round(tone * (inksForPart.length - 1))]
-  line.chunk = revision ? 16 : 6
   if (revision) line.ink = revision.colour(pts[floor(n / 2)], i, line.ink)
   for (let j = 0; j < n; j++) {
     const p = pts[j]
@@ -210,7 +209,9 @@ export function plate(rewrite) {
     lastBass,
     beat = 0.53,
     tick
-  let unpitched = 0
+  let unpitched = 0,
+    rate = 0,
+    lastStrike
   function retire(index = 0) {
     const [old] = groups.splice(index, 1)
     if (lastBass === old) lastBass = null
@@ -256,23 +257,31 @@ export function plate(rewrite) {
     }
     const { lines } = group
     const mix = revision?.amount ?? 0
-    // Broad new contours need room before the next field takes over.
-    // Ease from the original store of fine strokes to 27 wider groups.
-    const limit = 240 + (27 - 15 * (revision?.drift ?? 0) - 240) * mix
-    while (groups.length && (space.coverage > 0.695 + mix * 0.09 || groups.length >= limit))
+    // Keep several phrases on the sheet. Give each returning voice a
+    // smaller patch so a run of notes cannot replace a whole composition.
+    // Count attacks over the last few seconds, including simultaneous
+    // voices. In a fast run, trade neighbours for more time on the page.
+    rate = 0.25 + rate * Math.exp(-max(0, t - (lastStrike ?? t)) / 4)
+    lastStrike = t
+    const share = min(1, 1.2 / rate)
+    const limit = 240 + (55 - 8 * (revision?.drift ?? 0) - 240) * mix
+    // Ease out of a burst without clearing the whole backlog on the next note.
+    while (groups.length >= limit && t - groups[0].t >= 36 * mix && retired.length < 2)
       retired.push(retire())
+    while (groups.length && (space.coverage > 0.695 || groups.length >= 240)) retired.push(retire())
     const strength = clamp(amount, 0, 1)
     const count =
       1 + round((bass ? 34 : melody ? (turn ? 17 : 10) : 20) * breadth * (0.6 + 0.4 * strength))
-    // On short, tightly folded paths allow up to seven times the neighbours.
-    // On a sweep across the page stop when this attack has filled its share.
+    // Let the first contour run all the way to its natural boundary.
+    // Limit the neighbours by their total length as well as their count.
     const goal = mix
       ? min(
           0.8,
-          space.coverage + (0.04 + 0.028 * strength + 0.05 * (revision?.drift ?? 0)) * breadth,
+          space.coverage +
+            (bass ? 0.029 : melody ? 0.014 : 0.01) * (0.6 + 0.4 * strength) * breadth * share,
         )
       : Infinity
-    const wanted = count + round((count - 1) * mix * 6)
+    const wanted = 1 + round((count - 1) * (1 - mix + mix * 4 * share))
     const start = tau * (fraction + 0.11 + root / 12)
     const r = f.radius * (0.59 + 0.19 * sin(tau * fraction))
     const target = [f.cx + cos(start) * r, f.cy + sin(start) * r]
@@ -369,12 +378,14 @@ export function plate(rewrite) {
   }
 }
 
-// Ink is opaque. Each small section is filled once as the two tips pass it,
-// with a one-step overlap to hide joins. The gaps protect adjacent strokes
-// when the oldest group is lifted from the page.
+const spread = 1.9
+const longest = 3.7
+const brushBeat = (beat) => clamp(beat, 0.5, 0.9)
+
+// One tapered outline per stroke. Keep the finished path for when a
+// neighbour lifts and the ink underneath needs to be restored.
 function section(ctx, pts, a, b) {
   const p = pts[a]
-  ctx.beginPath()
   ctx.moveTo(p.x + p.nx, p.y + p.ny)
   for (let i = a + 1; i <= b; i++) {
     const p = pts[i]
@@ -384,75 +395,166 @@ function section(ctx, pts, a, b) {
     const p = pts[i]
     ctx.lineTo(p.x - p.nx, p.y - p.ny)
   }
-  ctx.fill()
 }
 
-function expose(ctx, line, age) {
-  const { points, seed, ink } = line
-  const end = points.length - 1
-  const length = max(seed, end - seed)
-  // Fixed seams keep the same antialiasing when a worker misses a frame.
-  const chunk = line.chunk,
-    target = min(length, chunk + floor((age * length) / chunk) * chunk)
-  let old = line.drawn ?? 0
-  if (target > old) ctx.fillStyle = ink
-  while (old < target) {
-    const tip = min(length, old + chunk)
-    if (!old) section(ctx, points, max(0, seed - tip), min(end, seed + tip))
-    else {
-      if (seed > old) section(ctx, points, max(0, seed - tip), seed - old + 1)
-      if (end - seed > old) section(ctx, points, seed + old - 1, min(end, seed + tip))
+function drawGroup(ctx, group, t, tile) {
+  const { lines, beat } = group
+  const elapsed = (t - group.t) / brushBeat(beat)
+  const opacity = ctx.globalAlpha ?? 1
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (tile && !(line.tiles & tile)) continue
+    const { points, seed } = line
+    const delay = (spread * i) / lines.length
+    const time = 1.8 + min(1, points.length / 450) * (longest - 1.8)
+    const age = (elapsed - delay) / time
+    if (age < 0) break
+    const end = points.length - 1
+    ctx.fillStyle = line.ink
+    if (age < 1) ctx.globalAlpha = opacity * min(1, 0.16 + 0.84 * (elapsed - delay))
+    if (age >= 1 && typeof Path2D === 'function') {
+      if (!line.path) {
+        line.path = new Path2D()
+        section(line.path, points, 0, end)
+      }
+      ctx.fill(line.path)
+    } else {
+      const tip = age >= 1 ? end : 1 + floor(age * max(seed, end - seed))
+      ctx.beginPath()
+      section(ctx, points, max(0, seed - tip), min(end, seed + tip))
+      ctx.fill()
     }
-    old = tip
+    if (age < 1) ctx.globalAlpha = opacity
   }
-  line.drawn = old
-  return old === length
 }
+
+// Repaint a fixed set of tiles. Erasing a stroke directly would also
+// erase the antialiased edge of its neighbour. Always clipping at the
+// same whole pixels keeps a seek and a live drawing in agreement.
+const grid = 5 // one bit per tile in a 25-bit mask
+function tilesFor(group) {
+  let tiles = 0
+  const cell = (x) => clamp(floor((x * grid) / side), 0, grid - 1)
+  for (const line of group.lines) {
+    let left = side,
+      top = side,
+      right = 0,
+      bottom = 0
+    for (const { x, y } of line.points) {
+      left = min(left, x)
+      right = max(right, x)
+      top = min(top, y)
+      bottom = max(bottom, y)
+    }
+    let mask = 0
+    for (let row = cell(top - gap); row <= cell(bottom + gap); row++)
+      for (let col = cell(left - gap); col <= cell(right + gap); col++)
+        mask |= 1 << (row * grid + col)
+    line.tiles = mask
+    tiles |= mask
+  }
+  group.tiles = tiles
+  return tiles
+}
+function cacheInk(layer, settled, added, erased) {
+  let touched = erased
+  for (const group of added) touched |= tilesFor(group)
+  const edge = (n) => round((n * layer.canvas.width) / grid)
+  for (let i = 0; touched; i++, touched >>>= 1) {
+    if (!(touched & 1)) continue
+    const tile = 1 << i
+    const col = i % grid,
+      row = floor(i / grid)
+    const x = edge(col),
+      y = edge(row)
+    layer.save()
+    layer.beginPath()
+    layer.rect(x, y, edge(col + 1) - x, edge(row + 1) - y)
+    layer.clip()
+    layer.scale(layer.canvas.width / side, layer.canvas.width / side)
+    if (erased & tile) layer.clearRect(0, 0, side, side)
+    for (const group of erased & tile ? settled : added)
+      if (group.tiles & tile) drawGroup(layer, group, Infinity, tile)
+    layer.restore()
+  }
+}
+
+// Keep the finished ink on one transparent sheet while lifted groups
+// disappear underneath and fresh strokes grow over it.
+function inkLayer(ctx) {
+  if (!ctx.canvas || !ctx.drawImage) return
+  const size = ctx.canvas.width
+  const canvas =
+    typeof OffscreenCanvas === 'function'
+      ? new OffscreenCanvas(size, size)
+      : ctx.canvas.ownerDocument?.createElement('canvas')
+  if (!canvas) return
+  if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size
+  return canvas.getContext('2d')
+}
+
 export function harmonium(ctx, reduced = false, rewrite) {
-  let sheet, active, retained, music
+  let sheet, music, layer, settled, active, fading, previous
   return ({ t, pulses = [], reset, values = {} }) => {
-    if (reset || !sheet) {
+    let erased = 0
+    const start = reset || !sheet
+    if (start) {
       if (!rewrite) music = listenHarmonium()
       sheet = plate(rewrite ?? reviser(music.at))
+      settled = new Set()
       active = new Set()
-      retained = new Set()
-      ctx.fillStyle = paper
-      ctx.fillRect(0, 0, side, side)
+      fading = []
+      if (layer) layer.clearRect(0, 0, layer.canvas.width, layer.canvas.height)
     }
+    if (!start && !pulses.length && (previous === t || (!active.size && !fading.length))) return
+    previous = t
     music?.hear(pulses)
-    let rebuild = false
+    let changed = start || active.size > 0 || fading.length > 0
     for (const event of pulses) {
       const added = sheet.strike(event, values.breadth)
       if (!added) continue
+      changed = true
       for (const old of added.retired) {
         active.delete(old)
-        retained.delete(old)
-        if (old.spine.drawn) rebuild = true
+        if (settled.delete(old) && layer) erased |= old.tiles
+        if (!reduced && old.t < event.t) {
+          old.lifted = event.t
+          old.fade = clamp(old.beat * 7, 2.8, 5)
+          if (t < old.lifted + old.fade) fading.push(old)
+        }
       }
       active.add(added.group)
-      retained.add(added.group)
     }
     music?.discardPast()
-    // Selective erasure can touch the antialiased fringe of a neighbour.
-    // Restore surviving strokes in their original order on those frames.
-    if (rebuild) {
-      ctx.fillStyle = paper
-      ctx.fillRect(0, 0, side, side)
-      active = new Set(retained)
-      for (const group of active) for (const line of group.lines) line.drawn = 0
-    }
-    for (const group of active) {
-      let complete = true
-      const { lines, beat } = group
-      const elapsed = t - group.t
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i]
-        const delay = (beat * 0.54 * i) / lines.length
-        const time = beat * (0.47 + min(1, line.points.length / 450) * 1.32)
-        const age = reduced ? 1 : (elapsed - delay) / time
-        if (age < 0 || !expose(ctx, line, age)) complete = false
+    if (!changed) return
+
+    // Freeze the two tips at the musical instant the group was lifted.
+    // A worker may skip that frame or seek here through a whole phrase.
+    ctx.fillStyle = paper
+    ctx.fillRect(0, 0, side, side)
+    if (fading.length) {
+      fading = fading.filter((group) => t < group.lifted + group.fade)
+      for (const group of fading) {
+        const age = (t - group.lifted) / group.fade
+        ctx.globalAlpha = 1 - age * age * (3 - 2 * age)
+        drawGroup(ctx, group, group.lifted)
       }
-      if (complete) active.delete(group)
+      ctx.globalAlpha = 1
     }
+    // Only cache a finished prefix. Even across changes in tempo the
+    // order of the ink is identical on a direct seek and during playback.
+    const finished = []
+    for (const group of active) {
+      if (!reduced && t - group.t < (spread + longest) * brushBeat(group.beat)) break
+      if (!reduced && !settled.size && !layer) layer = inkLayer(ctx)
+      settled.add(group)
+      active.delete(group)
+      if (layer) finished.push(group)
+    }
+    if (layer) {
+      if (finished.length || erased) cacheInk(layer, settled, finished, erased)
+      ctx.drawImage(layer.canvas, 0, 0, side, side)
+    } else for (const group of settled) drawGroup(ctx, group, Infinity)
+    for (const group of active) drawGroup(ctx, group, t)
   }
 }

@@ -103,33 +103,32 @@ function facets(x, y, r) {
 const fields = [moons, silk, tiles, poles, relief, tracks, shell, scales, facets]
 const palettes = [
   ['163940', '397178', '8bb5ad', 'e3dac1', 'da583d', 'ffb862'],
-  ['192944', '455b7c', '95a8b5', 'f4e8ca', 'ba815c', 'ffe1a0'],
-  ['2b2e34', '53423e', 'bd8059', 'f9ca8d', '549c92', 'cee4b1'],
-  ['222b44', '434d76', '9b99ab', 'efdebf', 'df6e54', 'ffd497'],
-  ['123341', '266b82', '60bdb1', 'b8d5b3', 'e69630', 'ffdc7a'],
-  ['261c33', '754457', 'cc6a55', 'fdd397', '749998', 'e8e1ca'],
-  ['163241', '28606a', '62ada8', 'e1e4be', 'd77d36', 'ffdb76'],
+  ['152c56', '3658ab', '829ae5', 'b8e6f2', 'f28578', 'ffebba'],
+  ['351f4a', '874379', 'dc8294', 'ffdbca', '65bcb8', 'c7ffe0'],
+  ['481f28', 'ae4730', 'ef8d48', 'ffdb81', '618ba6', 'fceac6'],
+  ['263627', '647938', 'b6ba54', 'fce7a3', 'c35941', 'ffba78'],
+  ['0f3644', '177b84', '50c1bb', 'c5ead5', 'e9a32c', 'ffdf7a'],
+  ['292852', '584595', 'aa9edf', 'f3d6de', 'e66264', 'ffd8a0'],
 ]
 function between(list, position, callback) {
   const i = floor(position),
     k = ((i % list.length) + list.length) % list.length
-  const t = ease((fract(position) - 0.22) / 0.56)
+  const t = ease(fract(position))
   return callback(list[k], list[(k + 1) % list.length], t)
 }
+function blendInk(a, b, t) {
+  let colour = '#'
+  for (let j = 0; j < 6; j += 2) {
+    const from = parseInt(a.slice(j, j + 2), 16),
+      to = parseInt(b.slice(j, j + 2), 16)
+    colour += Math.round(mix(from, to, t))
+      .toString(16)
+      .padStart(2, '0')
+  }
+  return colour
+}
 function palette(position) {
-  return between(palettes, position, (a, b, t) =>
-    a.map((hex, i) => {
-      let colour = '#'
-      for (let j = 0; j < 6; j += 2) {
-        const from = parseInt(hex.slice(j, j + 2), 16),
-          to = parseInt(b[i].slice(j, j + 2), 16)
-        colour += Math.round(mix(from, to, t))
-          .toString(16)
-          .padStart(2, '0')
-      }
-      return colour
-    }),
-  )
+  return between(palettes, position, (a, b, t) => a.map((hex, i) => blendInk(hex, b[i], t)))
 }
 
 // Keep the two memories legible together. The line chooses a family of
@@ -183,7 +182,7 @@ function layout(average, tilt, pitch, curl, reach) {
       2.15 * broad +
       1.35 * strides +
       2 * (bass - chords) +
-      arc * (0.34 + 1.86 * drift - 0.18 * back) +
+      arc * (0.09 + 0.16 * drift - 0.06 * back) +
       0.48 * sin(phase))
   const direction =
     open * (0.75 * (thirds - climb) + 0.31 * sin(phase)) +
@@ -195,7 +194,18 @@ function layout(average, tilt, pitch, curl, reach) {
   const pleat = (0.44 + 0.13 * pitch) * (1 + 0.24 * curl)
   // Long gaps and leaps make room for a wider sweep, even in a fast arrangement.
   const release = open * ease((reach - 0.36 * pulse - 0.35) / 0.54) * (1 - still)
-  const scale = 1 + 0.12 * open * (walking - broad) - 0.34 * drift - 0.14 * echoes - 0.36 * release
+  // Make a long sweep possible even in a very busy arrangement. The
+  // spacing of the accompaniment survives as the smaller folds subside.
+  const sweepSize = ease((arc - 2) / 3) * ease(0.5 - 0.5 * cos(0.94 * arc + 0.55 * tilt))
+  const scale = max(
+    0.46,
+    1 +
+      0.12 * open * (walking - broad) -
+      0.34 * drift -
+      0.14 * echoes -
+      0.36 * release -
+      0.36 * sweepSize,
+  )
   const aspect = 1 + 0.51 * march + 0.22 * waves + 0.43 * open * walking
   const band = 1 + 0.68 * rotor + 0.43 * facets - 0.43 * drift + 0.54 * concertina
   const step = tau / (5 + Math.round(4 * thirds))
@@ -240,8 +250,8 @@ function layout(average, tilt, pitch, curl, reach) {
     if (facets > 0 || blocks > 0) {
       const row = floor(v / pleat),
         col = floor(u / pleat)
-      u += (row % 2 ? -1 : 1) * (0.12 * facets + 0.2 * blocks)
-      v += (col % 2 ? 1 : -1) * 0.16 * blocks
+      u += (row % 2 ? -1 : 1) * (0.12 * facets + 0.2 * blocks) * (1 - sweepSize)
+      v += (col % 2 ? 1 : -1) * 0.16 * blocks * (1 - sweepSize)
     }
     return [u, v, turn]
   }
@@ -281,7 +291,7 @@ function dye(ink, layout, phase) {
     ink: [a, b, c, d],
   } = layout
   if (!open) return ink
-  const strength = open * (0.69 + 0.19 * sin(phase))
+  const strength = open * (0.34 + 0.11 * sin(phase))
   return ink.map((hex, i) => {
     const base = parseInt(hex.slice(1), 16)
     let result = '#'
@@ -307,7 +317,7 @@ export function reviser(at, size) {
     const mean = (key) => (rules[0][key] + rules[1][key] + rules[2][key] + rules[3][key]) / 4
     const weight = mean('weight')
     if (!weight) return
-    const amount = ease(weight * 5)
+    const amount = ease(weight * 2.4)
     const tilt = mean('tilt'),
       pitch = mean('pitch'),
       curl = mean('curl')
@@ -319,8 +329,12 @@ export function reviser(at, size) {
     // Moving back through the same pair of fields doesn't restore its scale,
     // its orientation, the bands, or the old marks in the way of the pen.
     const branch = mean('sample') ? layout(mean, tilt, pitch, curl, reach) : undefined
-    const travel = (branch?.travel ?? 0) + 0.6 * tilt + 0.95 * pitch + 0.5 * curl + 0.65 * (x - y)
-    const direction = (branch?.direction ?? 0) + 0.73 * tilt + 0.55 * y
+    // Distance accumulates even when an answering phrase undoes the
+    // previous turn. Keep it separate from the signed, local inflections.
+    const arc = branch ? mean('arc') : 0
+    const travel =
+      (branch?.travel ?? 0) + 0.4 * arc + 0.23 * tilt + 0.45 * pitch + 0.3 * curl + 0.32 * (x - y)
+    const direction = (branch?.direction ?? 0) + 0.34 * tilt + 0.4 * y + 0.12 * arc
     const ca = cos(direction),
       sa = sin(direction)
     const focus = rules[root % 4]
@@ -352,7 +366,7 @@ export function reviser(at, size) {
       return bandOnly ? mix(da, db, t) : axis(aa, ab, t)
     })
     const bandAt = (x, y) => sample(x, y, true)
-    const phase = 0.49 * tilt - 1.5 * curl + 1.35 * pitch
+    const phase = 0.58 * arc + 0.12 * tilt - 0.48 * curl + 0.6 * pitch
     const colours = palette(phase)
     const ink = branch ? dye(colours, branch, phase) : colours
     return {
@@ -371,14 +385,16 @@ export function reviser(at, size) {
         },
       },
       colour(p, i, fallback) {
-        if (amount < fract(i * 0.618 + 0.1)) return fallback
         const stripe = fract(bandAt(p.x, p.y) + 0.28 * y)
-        if (stripe < 0.048 || (pulse.name === 'melody' && i === 0)) return ink[5]
-        if (stripe < 0.21) return ink[4]
-        return ink[floor(3.99 * (0.5 - 0.5 * cos(6.8 * (stripe - 0.15))))]
+        let band
+        if (stripe < 0.048 || (pulse.name === 'melody' && i === 0)) band = 5
+        else if (stripe < 0.21) band = 4
+        else band = floor(3.99 * (0.5 - 0.5 * cos(6.8 * (stripe - 0.15))))
+        return amount === 1 ? ink[band] : blendInk(fallback.slice(1), ink[band].slice(1), amount)
       },
       forget(old, fraction) {
-        if (old.root !== root || old.name !== pulse.name || pulse.t - old.t < 1.5) return false
+        if (old.root !== root || old.name !== pulse.name || pulse.t - old.t < (branch ? 20 : 1.5))
+          return false
         const d = abs(old.fraction - fraction)
         return focus.weight > 0.35 && min(d, 1 - d) < 0.048 * focus.weight ** 2
       },
