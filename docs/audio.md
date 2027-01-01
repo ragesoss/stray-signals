@@ -13,6 +13,14 @@ For offline use, [download the site](https://github.com/ragesoss/stray-signals/a
 - Each slider sets both sensitivity and strength. Try muting everything except Melody in Substrate, then add Bass. Reset restores the signal controls. Sound volume and mute are independent.
 - Pause freezes the drawing. Seeking or repeating a track starts a fresh drawing at the new time. There is no attempt to reconstruct the picture that would have accumulated earlier in the recording.
 
+## The painted scroll
+
+[Open The painted scroll](https://ragesoss.github.io/stray-signals/#study=The+painted+scroll) and start a recording. Follow a ridge from the blank right edge through the ink drawing and into colour. Melody picks out details in the ink. Bass pulls wet paint across the paper. Pause to see where one palette gives way to the next.
+
+**By phrase** uses [Far afield](../walk/README.md) to follow the rhythm and contour of the playing. **By chord** associates palettes with the strongest pitch class when the recorded harmony changes. A return to that pitch class can bring back the same palette. Tap a swatch to hold it for new paint. Earlier sections keep their colours.
+
+**New scroll** starts a landscape from a numeric seed and four palettes. Try seed `61` with **Ukiyo-e**. The four swatches come from three Hokusai prints and one by Hiroshige. Each slot can take any of [105 palettes](../upstream/palettes/README.md). Copy the page address to share the settings. The recording stays on your device.
+
 ## Playing the logo
 
 The S in the header follows the same pitched attacks as the drawing. Open [Light & Ink](https://ragesoss.github.io/stray-signals/#study=Light+%26+Ink) to make the marks the main work. In **Placard**, choose M, S or the pair. Try **Quarter turns** and set the tonic to the key of the recording. The player starts in A. Select **Custom** to set the root, third and fifth independently. The address keeps the colours and mark. **Copy API settings** copies the options for [a host player](hosts.md#the-mode-collapse-mark). Neither includes the audio.

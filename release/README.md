@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.17.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [Light & Ink](#light--ink) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.18.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [The painted scroll](#the-painted-scroll) · [Light & Ink](#light--ink) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
-The 26 study names give you 78 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
+The 27 study names give you 79 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
+
+**Upgrading from 0.17.0** — [The painted scroll](#the-painted-scroll) accepts the existing voices. Send `chord.tones` for chord recognition. Show the optional `placard.sources` links to credit each contributor. Update the module, worker, declarations and `web/source/` together.
 
 **Upgrading from 0.16.1** — [Light & Ink](#light--ink) adds a new study and the `original` credit relation. Update the module, worker, declarations and `web/source/` together. Hosts using just the marks can take `web/stray-signals-logo.js` alone. Existing drawings and their inputs are unchanged.
 
@@ -92,6 +94,7 @@ For a byline, display `credit.text` linked to `credit.href`. The structured fiel
 | [Harmonium](#harmonium) | all five voices and clock | `breadth` adjusts the number of neighbouring lines |
 | [Autumn leaves composite](#autumn-leaves-composite) | all five voices | `drift`, `pattern` (seven choices), `tune` |
 | [Light & Ink](#light--ink) | bass, melody, chord, pluck | `mark`, `palette`, `medium`, `tonic`, `relativePitch`, `transparent`, `holdVoices` |
+| [The painted scroll](#the-painted-scroll) | all five voices and clock | `drift` sets the pace, `seed` draws the landscape, `colorBy` and `scrollPalettes` control the paint |
 | [Soundings](#soundings) | all five voices and clock | `drift` sets the pace, `seed` names the first island, `hold` and `position` pin a stage |
 | [Flow](#flow) | all five voices and clock | `drift`, `pattern` (eight choices) |
 | [Reflections](#reflections) | all five voices and clock | `drift` sets the speed of the light source |
@@ -167,7 +170,7 @@ Entropy changes the geometry and inks of each print as the remembered melody dep
 
 ### Playback quality
 
-Pass `{ quality: 'playback' }` to `mountStudy` for a live drawing. The audio player and the example use this setting. The API default, `quality: 'full'`, keeps the original print sizes and uses at most one drawing worker per view. Soundings also uses a worker to generate terrain.
+Pass `{ quality: 'playback' }` to `mountStudy` for a live drawing. The audio player and the example use this setting. The API default, `quality: 'full'`, keeps the original print sizes and uses at most one drawing worker per view. Soundings and The painted scroll each use an additional worker to generate terrain.
 
 | Study | Playback |
 | --- | --- |
@@ -250,7 +253,7 @@ Both inputs share these methods.
 - `levels` sets the sensitivity and strength of each voice from 0 to 2, for example `{ bass: 0.6, drum: 0 }`. The default is 1. Use `clock: 0` to withhold beats.
 - `dispose()` releases everything. Create a new adapter to listen again.
 
-The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.17.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
+The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.18.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
 
 ## Six prints from Gȧrt
 
@@ -279,7 +282,7 @@ Continue calling `view.frame` on your clock. In a performance, feed the pulses o
 
 ## Placards
 
-This build includes short, plain-text labels for 78 playable selections and 12 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
+This build includes short, plain-text labels for 79 playable selections and 12 collections. Read them without mounting a canvas or making a network request. In the silent example, expand **About this work** to follow the current pattern.
 
 ```js
 import { collections, collectionInfo, placardFor, studyInfo } from './stray-signals.js'
@@ -299,8 +302,9 @@ for (const name of collections) {
 ```
 
 - Each placard has a `title`, `artist`, `href` to the work or its source, and a parent `collection` name when applicable. `description` explains the drawing rule. `response` describes how Stray Signals connects it to music. Keep using `studyInfo(name).credit` for attribution and licensing.
+- A placard can also carry a `sources` array. Show each `role` with a link from `name` to `href`. The painted scroll credits the landscape, oil, noise method, palette curators, printmakers and musical adaptation this way.
 - `date` is either null or an object with `value`, `kind` and an evidence link in `href`. An `artwork` date keeps the precision supplied by the artist, for example 2003-06 for June 2003. Label a `source` date “Revision” and keep its YYYY-MM-DD string intact. It dates a documented upstream revision. The artwork may be older.
-- `collectionInfo(name).pieces` lists only the bundled selections. Gȧrt, Swirl, Circles and Licium group separately mountable studies. The other eight collections each have a pattern menu. Their study placard is the collection placard and each pattern has its own. Substrate, Harmonium and Soundings stand alone.
+- `collectionInfo(name).pieces` lists only the bundled selections. Gȧrt, Swirl, Circles and Licium group separately mountable studies. The other eight collections each have a pattern menu. Their study placard is the collection placard and each pattern has its own. Substrate, Harmonium, Soundings and The painted scroll stand alone.
 - For one placard use `placardFor(name, view.canvas.dataset.pattern)`. This follows the dominant pattern, switching halfway through a two-print morph. Before a pattern is available, the result is the study placard. Use the study name to distinguish Flow’s Echoes from Entropy’s Echoes. Unknown names and invalid study and pattern pairs return `undefined`.
 
 ### Code credits
@@ -381,7 +385,7 @@ A pitched `bass` attack colours the low line, `melody` and `pluck` the high one.
 
 Colour takes 1.6 seconds per mark. An independent S starts at its dot immediately. In the pair, it receives the note from M. Each point fades back over 0.75 seconds. For a seek, send `frame(null)`, then one frame at the target time with the preceding 3.95 seconds of attacks and their original timestamps. A palette change through the third argument of `frame` preserves the notes in flight. As with all views, frame values override mount defaults for that call. Dispose each view when its element goes away.
 
-[Explore the score, compare keys and export SVG or PDF](https://ragesoss.github.io/stray-signals/unison/) · [Drawing rules and source](https://github.com/ragesoss/stray-signals/tree/v0.17.0/design/unison)
+[Explore the score, compare keys and export SVG or PDF](https://ragesoss.github.io/stray-signals/unison/) · [Drawing rules and source](https://github.com/ragesoss/stray-signals/tree/v0.18.0/design/unison)
 
 ### Collections and blends
 
@@ -499,6 +503,24 @@ Send **bass**, **melody** and **pluck** with pitch in cents, strength in `amount
 - For finer control read `studyInfo(name).tuning`. The `dial` names the main setting. Each entry in `knobs` has a label, maximum and explanation. The seven `presets` give the starting values. Pass any of `hang`, `lean`, `key`, `thin`, `focus`, `every` and `soft` in `values.tune` from 0 to 1. Overrides apply before the dial. Omitted keys follow the blend.
 
 The module fetches about 2.8 MiB from `./autumn-leaves/` relative to its own URL when mounted. Send frames immediately. The first paint includes attacks received during loading. `view.canvas.dataset.ready` becomes `'true'` after paint. Handle a missing file or unavailable WebGL 2 with `onError`. Disposing cancels outstanding requests. The standalone HTML embeds all exposures.
+
+### The painted scroll
+
+Huang’s drawing arrives from the right on blank paper. The contours appear first, then the detail. Red Sky applies the wash farther to the left. Each section keeps its palette as it travels. Melody attacks revisit the ink and bass can carry wet paint across a boundary.
+
+```js
+const view = mountStudy(element, 'The painted scroll', {
+  values: {
+    seed: '61',
+    scrollPalettes: ['Hokusai2', 'Hokusai3', 'Hokusai1', 'Hiroshige'],
+    colorBy: 'chord',
+  },
+})
+```
+
+- Set `seed` to a string of one to nine digits. The default is `'2018'`. Changing the seed or the four palette names starts a new scroll. The default set is `['Hokusai2', 'Hokusai1', 'VanGogh', 'Sunset']`. See `upstream/palettes/colors.js` in the source archive for all 105 names.
+- `colorBy: 'phrase'` follows Far afield’s phrase changes by default. All five voices contribute. The clock alone never changes the palette. In `'chord'` mode, send a chord pulse with `tones` in cents, root first, up to twelve pitches. The same chord recalls its colour. With only `pitch`, the recording adapter follows a prominent pitch class and allows at least 2.5 seconds between changes. A number from 0 to 3 holds one of the four palettes for new paint.
+- `drift: 1` advances the 960 × 420 canvas by 32 pixels per second of host time. Zero or reduced motion holds the paper still. Attacks can still paint. A backwards seek or a gap over twelve seconds starts a fresh drawing. The visible palette index is `view.canvas.dataset.scrollInk` after each completed frame.
 
 ### Soundings
 
@@ -675,6 +697,8 @@ This is a breaking change. The [0.1.0 kit](https://github.com/ragesoss/stray-sig
 ## Source and credits
 
 **Autumn leaves composite** and the sixteen [photographs](https://www.flickr.com/photos/ragesoss/albums/72157603050156971) are © 2008 Sage Ross. The pictures and adapted imagery carry [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Stray Signals crops and resizes the exposures and animates their positions, colour, focus and weights. Credit the photographer with `credit.text`, link the print with `credit.href` and the licence with `credit.sourceLicense.href`. Read the album and individual frame URLs from `credit.photographs.album` and `credit.photographs.sources`. The links also appear in `licences/stray-signals.txt`. The new code uses BSD-2-Clause.
+
+The painted scroll adapts [Lingdong Huang’s {Shan, Shui}*](https://github.com/LingDong-/shan-shui-inf/) and uses [Adam Hyland’s Red Sky oil](https://github.com/Protonk/redsky). Keep both MIT notices and the MIT notice for Blake Robert Mills’s [MoMAColors](https://github.com/BlakeRMills/MoMAColors). Mills’s [MetBrewer](https://github.com/BlakeRMills/MetBrewer) and Jake Lawlor’s [PNWColors](https://github.com/jakelawlor/PNWColors) provide CC0 palettes.
 
 Soundings draws on [Sage Ross’s 2019 Ruby experiment](https://github.com/ragesoss/therubytrader/blob/1115cf5d52c6b97abdadfc1bd257fab5dc0f195f/utilities/map_fetcher.rb) for The Ruby Trader and [Amit Patel’s polygonal map method](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/). The executable [generator](https://github.com/ragesoss/therubytrader/tree/2a4ea713b028cc258b68865d6c16561a7d2ece54/docs/js) comes from the game’s 2026 rewrite. Keep Ross’s MIT notice for the included generator files, Mapbox’s ISC notice for Delaunator and the Unlicense for robust-predicates.
 

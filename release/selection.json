@@ -698,6 +698,102 @@
         "design/unison/palette.js"
       ],
       "assets": []
+    },
+    "The painted scroll": {
+      "kind": "adaptation",
+      "artist": "Lingdong Huang and Adam Hyland",
+      "work": "{Shan, Shui}* and Red Sky",
+      "upstream": {
+        "license": "MIT",
+        "notice": "upstream/shan-shui/LICENSE",
+        "checksums": "upstream/scroll-SHA256SUMS",
+        "source": "https://github.com/LingDong-/shan-shui-inf/blob/9f754d2b2e73495db7883d4d4055a7b0903b0454/index.html",
+        "references": [
+          "upstream/redsky/site/lib/base/math.js",
+          "upstream/redsky/site/lib/oil/historical.js",
+          "upstream/redsky/site/lib/oil/oil.js",
+          "upstream/redsky/site/lib/oil/paint.js",
+          "upstream/redsky/site/lib/oil/palette.js"
+        ],
+        "data": [
+          "upstream/shan-shui/landscape.js",
+          "upstream/palettes/colors.js"
+        ],
+        "linked": [
+          {
+            "source": "https://github.com/LingDong-/shan-shui-inf/blob/9f754d2b2e73495db7883d4d4055a7b0903b0454/index.html",
+            "language": "HTML",
+            "lines": 4361,
+            "sha256": "858792db2659e7d4c6604606d4ff2175f137f07061f8af51644f06ab0788215f"
+          },
+          {
+            "source": "https://github.com/BlakeRMills/MetBrewer/blob/36eef961106cfe1ae86115df1f5c829989b8d04a/R/PaletteCode.R",
+            "language": "R",
+            "lines": 772,
+            "sha256": "b31f8d24d49900bec533df45313ccfe4edc2a1926cb3fc695087885a43da8c9b"
+          },
+          {
+            "source": "https://github.com/BlakeRMills/MoMAColors/blob/0cc37c9231d18c99063c14974c3f5ddecb8fb8c2/R/Colors.R",
+            "language": "R",
+            "lines": 47,
+            "sha256": "cc8f01b786ff0952734ac6d385e61ecb64365cb6c14076d49bc54ccb06ecf1f9"
+          },
+          {
+            "source": "https://github.com/jakelawlor/PNWColors/blob/f16a14fcb0a1f93741e1acec221ce6391d93f0fa/R/PNWColors.R",
+            "language": "R",
+            "lines": 121,
+            "sha256": "d8661b15b85508f9042e65abf5037978cf6cb3e8b8c434666d5ec5ed6d7ed4f6"
+          }
+        ],
+        "dependencies": [
+          {
+            "license": "MIT",
+            "notice": "upstream/redsky/LICENSE",
+            "source": "https://github.com/Protonk/redsky/tree/1efeb9fb424dbafb30f9ac2f6fbf5c54f2197cf6",
+            "artist": "Adam Hyland (Protonk) · Red Sky"
+          },
+          {
+            "license": "MIT",
+            "notice": "upstream/palettes/MoMAColors-LICENSE.md",
+            "source": "https://github.com/BlakeRMills/MoMAColors/blob/0cc37c9231d18c99063c14974c3f5ddecb8fb8c2/R/Colors.R",
+            "artist": "Blake Robert Mills · MoMAColors"
+          },
+          {
+            "license": "CC0-1.0",
+            "notice": "upstream/palettes/CC0.txt",
+            "source": "https://github.com/BlakeRMills/MetBrewer/blob/36eef961106cfe1ae86115df1f5c829989b8d04a/R/PaletteCode.R",
+            "artist": "Blake Robert Mills · MetBrewer"
+          },
+          {
+            "license": "CC0-1.0",
+            "notice": "upstream/palettes/CC0.txt",
+            "source": "https://github.com/jakelawlor/PNWColors/blob/f16a14fcb0a1f93741e1acec221ce6391d93f0fa/R/PNWColors.R",
+            "artist": "Jake Lawlor · PNWColors"
+          }
+        ]
+      },
+      "adapter": "Stray Signals",
+      "changes": "Huang’s landscape draws into moving strips with a new implementation of the Processing / p5.js noise method. Far afield listens for phrases. Four palettes supply washes, melody brushes and bass pickup in Hyland’s oil film.",
+      "files": [
+        "redsky/mount.js",
+        "redsky/current.js",
+        "redsky/landscape.js",
+        "redsky/field.js",
+        "redsky/palettes.js",
+        "redsky/wash.js",
+        "redsky/river.js",
+        "redsky/studio.js",
+        "walk/chord-names.js",
+        "walk/listen.js",
+        "upstream/redsky/site/lib/base/math.js",
+        "upstream/redsky/site/lib/oil/historical.js",
+        "upstream/redsky/site/lib/oil/oil.js",
+        "upstream/redsky/site/lib/oil/paint.js",
+        "upstream/redsky/site/lib/oil/palette.js",
+        "upstream/shan-shui/landscape.js",
+        "upstream/palettes/colors.js"
+      ],
+      "assets": []
     }
   }
 }

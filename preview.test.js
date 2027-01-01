@@ -107,7 +107,9 @@ const events = Object.freeze(
 )
 
 test('multi-voice studies use the full queue, with separate credits and controls', () => {
-  assert.equal(catalogue.length, 30)
+  assert.equal(catalogue.length, 31)
+  assert.equal(galleryControls['The painted scroll'].key, 'drift')
+  assert.match(reference('The painted scroll').artist, /Huang and Adam Hyland/)
   assert.equal(galleryControls.Soundings.key, 'drift')
   assert.equal(reference('Soundings').artist, 'Sage Ross')
   assert.equal(galleryControls.Substrate.key, 'pigment')

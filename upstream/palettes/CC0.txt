@@ -1,0 +1,10 @@
+MetBrewer by Blake Robert Mills
+https://github.com/BlakeRMills/MetBrewer/blob/36eef961106cfe1ae86115df1f5c829989b8d04a/LICENSE.md
+
+PNWColors by Jake Lawlor
+https://github.com/jakelawlor/PNWColors/blob/f16a14fcb0a1f93741e1acec221ce6391d93f0fa/DESCRIPTION
+
+The two packages dedicate their palettes to the public domain under CC0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Stray Signals converted the swatches and their selection order to JavaScript.

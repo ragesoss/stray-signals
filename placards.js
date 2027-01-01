@@ -160,7 +160,26 @@ export function gartCard(title, href, date, description, response, code) {
   return card(title, 'Igor Spasić', 'Gȧrt', href, date, description, response, code)
 }
 
+const scrollSources = Object.freeze([
+  ['Landscape', 'Lingdong Huang · {Shan, Shui}*', 'https://lingdong-.github.io/shan-shui-inf/'],
+  ['Oil', 'Adam Hyland (Protonk) · Red Sky', 'https://protonk.github.io/redsky/'],
+  ['Noise method', 'Processing and p5.js contributors', 'https://p5js.org/reference/p5/noise/'],
+  ['Palettes', 'Blake Robert Mills · MetBrewer', 'https://github.com/BlakeRMills/MetBrewer'],
+  ['Palettes', 'Blake Robert Mills · MoMAColors', 'https://github.com/BlakeRMills/MoMAColors'],
+  ['Palettes', 'Jake Lawlor · PNWColors', 'https://github.com/jakelawlor/PNWColors'],
+  ['Prints', 'Katsushika Hokusai · Lake Suwa', 'https://www.metmuseum.org/art/collection/search/56240'],
+  ['Prints', 'Katsushika Hokusai · Yōrō Falls', 'https://www.metmuseum.org/art/collection/search/56146'],
+  ['Prints', 'Katsushika Hokusai · Sadaie', 'https://www.metmuseum.org/art/collection/search/56157'],
+  ['Prints', 'Utagawa Hiroshige · Yabase', 'https://www.metmuseum.org/art/collection/search/36534'],
+  ['Musical adaptation', 'Stray Signals · Far afield', 'https://github.com/ragesoss/stray-signals/tree/main/walk'],
+].map(([role, name, href]) => Object.freeze({ role, name, href })))
+
 const pieces = {
+  'The painted scroll': [
+    source('2018-12-11', 'https://github.com/LingDong-/shan-shui-inf/commit/9f754d2b2e73495db7883d4d4055a7b0903b0454'),
+    'Follow one ridge from the bare paper on the right. Lingdong Huang’s {Shan, Shui}* draws the mountains, trees and tiny boats from a seed. Colour reaches them a little later. In Adam Hyland’s Red Sky, a brush can lift wet oil and carry it to a neighbouring slope.',
+    'Stray Signals listens for phrases with Far afield, or brings back a palette when the harmony returns. Melody revisits the ink using each stretch’s own colours. Bass pulls wet paint sideways. Once the oil sets, the marks travel with the paper.',
+  ],
   SF12: [
     gartDate('2026-08-25', '73f777650a6930bb323d18dab44033744c76d272'),
     'A magnetic field in a bubble chamber bends a charged particle’s path. The sign of its charge sets the direction of the turn. As the particle loses momentum, the radius shrinks and the bubbles crowd into a spiral.',
@@ -384,6 +403,8 @@ export function labelsFor(name, credit, patterns) {
     description,
     response,
   )
+  if (name === 'The painted scroll')
+    return { placard: Object.freeze({ ...placard, sources: scrollSources }) }
   return { placard }
 }
 

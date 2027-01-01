@@ -120,6 +120,45 @@
       <section id="placard">
         <h2 id="work"></h2>
         <a id="artist" target="_blank" rel="noopener noreferrer"></a>
+        <div id="scrollTools" hidden>
+          <div class="scrollRow">
+            <label>Color changes
+              <select id="colorBy">
+                <option value="phrase">By phrase</option>
+                <option value="chord">By chord</option>
+                <option value="hold">Hold color</option>
+              </select>
+            </label>
+            <label>Scroll speed
+              <select id="scrollSpeed">
+                <option value="0">Still</option>
+                <option value="0.5">Slow</option>
+                <option value="1" selected>Steady</option>
+                <option value="1.5">Fast</option>
+              </select>
+            </label>
+          </div>
+          <div id="swatches" role="group" aria-label="Hold a palette for new paint"></div>
+          <details id="newScroll">
+            <summary>New scroll</summary>
+            <form id="scrollForm">
+              <div class="scrollRow">
+                <label>Seed<input id="scrollSeed" type="text" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9" required title="One to nine digits" value="2018"></label>
+                <label>Palettes
+                  <select id="scrollSet">
+                    <option value="mixed">Mixed</option>
+                    <option value="prints">Ukiyo-e</option>
+                    <option value="modern">MoMAColors</option>
+                    <option value="pnw">PNWColors</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </label>
+              </div>
+              <div id="scrollColors" class="scrollRow"></div>
+              <button type="submit">Start new scroll</button>
+            </form>
+          </details>
+        </div>
         <div id="inks" hidden>
           <label>Mark<select id="mark"><option value="pair">M + S</option><option value="m">Mode Collapse</option><option value="s">Stray Signals</option></select></label>
           <label>Palette<select id="palette"></select></label>

@@ -49,6 +49,8 @@ export async function integrate(host, input, output) {
   })
   const dir = join(dest, 'stray-signals')
   await mkdir(dir)
+  const manifest = JSON.parse(await readFile(join(root, 'release/selection.json'), 'utf8'))
+  const scroll = manifest.studies['The painted scroll']
   for (const name of [
     'index.html',
     'example.html',
@@ -120,6 +122,9 @@ export async function integrate(host, input, output) {
     'upstream/reflections/LICENSE',
     'upstream/ruby-trader',
     'upstream/swirl/LICENSE',
+    ...scroll.files,
+    scroll.upstream.notice,
+    ...new Set(scroll.upstream.dependencies.map((dep) => dep.notice)),
   ]) {
     await cp(join(root, name), join(dir, name), { recursive: true })
   }

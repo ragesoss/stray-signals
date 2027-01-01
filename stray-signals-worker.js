@@ -3,9 +3,13 @@ import { renderDynamic, snapshotPainter } from './surface.js'
 import { drawingContext, paintWorkerFrame } from './canvas.js'
 import { mapBuffers, relief } from './soundings/relief.js'
 
+import { stripPainter } from './redsky/mount.js'
+
+const strip = stripPainter((tile, transfer) => self.postMessage(tile, transfer))
 let render, paint, width, height
 self.onmessage = ({ data }) => {
-  if (data.raise) {
+  if (data.scroll) strip(data.scroll)
+  else if (data.raise) {
     const map = relief(data.raise)
     self.postMessage(map, mapBuffers(map))
   } else if (data.prepare) {

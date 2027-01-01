@@ -23,6 +23,9 @@ def measure(path, href=None):
 
 def link(upstream, path):
     url = upstream['source']
+    if path.startswith('upstream/redsky/'):
+        src = next(d['source'] for d in upstream['dependencies'] if d['notice'] == 'upstream/redsky/LICENSE')
+        return src.replace('/tree/', '/blob/') + '/' + path.removeprefix('upstream/redsky/')
     if path.startswith('upstream/ruby-trader/'):
         return url.replace('/tree/', '/blob/') + '/' + path.split('/docs/js/')[1]
     if path.startswith('upstream/swirl/'):
@@ -62,6 +65,10 @@ def catalogue(selection):
         else:
             upstream = study['upstream']
             original = [measure(path, link(upstream, path)) for path in upstream['references']]
+            # Linked originals are measured at the pinned revision. Only
+            # the adapted generator and palette data go in the archive.
+            for ref in upstream.get('linked', []):
+                original.append([Path(ref['source']).name, ref['language'], ref['lines'], ref['source']])
             if name == 'Soundings':
                 # The 2019 Ruby experiment is linked only. Its last line has no newline.
                 original.insert(0, ['map_fetcher.rb', 'Ruby', 42,

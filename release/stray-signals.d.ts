@@ -26,6 +26,7 @@ export const studies: readonly [
   'Autumn leaves composite',
   'Soundings',
   'Light & Ink',
+  'The painted scroll',
 ]
 export type StudyName = (typeof studies)[number]
 export const collections: readonly [
@@ -74,7 +75,7 @@ export type Pulse =
       amount?: number
       /** Cents, 1200 per octave. */
       pitch?: number
-      /** Light & Ink. First three pitches of a chord voicing in cents, low to high. */
+      /** Chord tones in cents. Light & Ink takes the first three. The painted scroll takes the root first. */
       tones?: readonly number[]
       /** Licium Waves only. Direction along the thread. */
       direction?: 'up' | 'down'
@@ -188,7 +189,11 @@ export type LogoValues = {
 export type Values = LogoValues & Partial<Record<ControlKey, number>> & {
   /** Autumn leaves composite only. Each setting ranges from 0 to 1. */
   tune?: Partial<Record<AutumnKnob | 'photos', number>>
-  /** Soundings only. Case-sensitive first island name, up to 100 characters. */
+  /** The painted scroll. Choose by phrase, by chord, or hold a palette index. */
+  colorBy?: 'phrase' | 'chord' | 0 | 1 | 2 | 3
+  /** The painted scroll. Four palette names from MetBrewer, MoMAColors or PNWColors. */
+  scrollPalettes?: readonly [string, string, string, string]
+  /** Soundings takes an island name up to 100 characters. The painted scroll takes 1–9 digits. */
   seed?: string
   /** Soundings only. Hold the finished print with live voices. */
   hold?: boolean
@@ -226,6 +231,8 @@ export interface CodeSummary {
   readonly files: readonly CodeFile[]
 }
 export interface Placard {
+  /** Separate links for works with several contributing artists and projects. */
+  readonly sources?: readonly Readonly<{ role: string; name: string; href: string }>[]
   readonly title: string
   readonly artist: string
   /** Parent collection. Null for a collection itself or an independent work. */

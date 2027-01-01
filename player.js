@@ -304,6 +304,7 @@ function select(i) {
       name === 'Aestus Lagoon' ||
       name === 'Substrate' ||
       name === 'Soundings' ||
+      name === 'The painted scroll' ||
       Boolean(studyInfo(name)?.patterns),
   )
   get('credit').hidden = !source

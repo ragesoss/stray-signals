@@ -116,6 +116,7 @@ test('code credits are immutable and count exactly the linked files', async () =
   const { readFile } = await import('node:fs/promises')
   const { studies: manifest } = JSON.parse(await readFile('release/selection.json'))
   const originals = Object.values(manifest).flatMap((record) => record.upstream?.references ?? [])
+  const linked = Object.values(manifest).flatMap((record) => record.upstream?.linked ?? [])
   function localPath({ name, href }) {
     // Flow and Entropy both have p9.fnl, and Flow and Circles both have p6.fnl.
     const group = href.match(/\/tree\/art\/(\w+)\//)?.[1]
@@ -165,6 +166,12 @@ test('code credits are immutable and count exactly the linked files', async () =
         if (summary === code.adaptation) {
           assert.equal(href, new URL('./' + name, import.meta.url).href)
           assert.equal(lines, await lineCount(name))
+        } else if (linked.some((f) => f.source === href)) {
+          const entry = linked.find((f) => f.source === href)
+          assert.match(href, /\/blob\/[0-9a-f]{40}\//)
+          assert.match(entry.sha256, /^[0-9a-f]{64}$/)
+          assert.equal(lines, entry.lines)
+          assert.equal(language, entry.language)
         } else if (language === 'Ruby') {
           assert.equal(
             href,

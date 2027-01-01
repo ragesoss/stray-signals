@@ -11,6 +11,8 @@ import '../reflections.test.js'
 import '../swirl.test.js'
 import '../soundings/test.js'
 import '../placards.test.js'
+import '../redsky/river.test.js'
+import '../redsky/mount.test.js'
 import '../studies/test.js'
 import { test } from 'node:test'
 import { fitPrint, mountCollectionGL } from '../collection-gl.js'
@@ -55,6 +57,7 @@ test('the release has a rights record for every study', async () => {
     'Autumn leaves composite',
     'Soundings',
     'Light & Ink',
+    'The painted scroll',
   ])
   assert.deepEqual(Object.keys(selection.studies), studies)
   const types = await readFile('release/stray-signals.d.ts', 'utf8')
@@ -137,6 +140,18 @@ test('the release has a rights record for every study', async () => {
       continue
     }
     assert.deepEqual(credit.sourceLicense, { status: 'published', spdx: record.upstream.license })
+    if (id === 'The painted scroll') {
+      assert.equal(record.upstream.license, 'MIT')
+      assert.match(record.upstream.source, /LingDong-\/shan-shui-inf\/blob\/[a-f0-9]{40}\/index.html/)
+      assert.match(await readFile(record.upstream.notice, 'utf8'), /2018 Lingdong Huang/)
+      const deps = record.upstream.dependencies
+      assert.deepEqual(deps.map(d => d.license), ['MIT', 'MIT', 'CC0-1.0', 'CC0-1.0'])
+      assert.match(await readFile(deps[0].notice, 'utf8'), /2026 Adam Hyland/)
+      assert.match(await readFile(deps[1].notice, 'utf8'), /MoMAColors authors/)
+      assert.equal(record.upstream.linked.length, 4)
+      assert.ok(record.files.every(f => !/slipway|audio|brush|beach|study|scrolls\//i.test(f)))
+      continue
+    }
     if (id === 'Soundings') {
       assert.equal(credit.work, 'The Ruby Trader')
       assert.equal(credit.artist, 'Sage Ross')

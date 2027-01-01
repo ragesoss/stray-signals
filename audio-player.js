@@ -1,5 +1,6 @@
 import { analyseAudio, analyseMicrophone } from './stray-signals-audio.js'
 import { mountStudy, studies, studyInfo, placardFor } from './stray-signals.js'
+import { palettes, groups, presets } from './redsky/palettes.js'
 import { showCode, showOriginal } from './code-links.js'
 
 const $ = (id) => document.getElementById(id)
@@ -143,6 +144,14 @@ function monitor(time, pulses, bpm) {
 }
 
 function caption() {
+  if (study.value === scrollTitle) {
+    const active = Number(view?.canvas.dataset.scrollInk ?? held)
+    Array.from($('swatches').children).forEach((button, i) => {
+      const on = String(active === i)
+      if (button.getAttribute('aria-pressed') !== on) button.setAttribute('aria-pressed', on)
+    })
+    return
+  }
   const layers = view?.blend ?? []
   const label =
     layers.length > 1
@@ -206,7 +215,106 @@ $('inks').oninput = () => {
   select(study.value)
   view?.frame(now(), [], values())
 }
+// The palette on the paper follows the painter's last completed frame.
+// Tapping one of the four palettes only changes the incoming brush.
+const scrollTitle = 'The painted scroll'
+const colorBy = $('colorBy')
+let scrollKeys = presets.mixed,
+  scrollSeed = '2018',
+  held = 0
+const scrollChoices = Array.from({ length: 4 }, (_, i) => {
+  const select = document.createElement('select')
+  select.setAttribute('aria-label', 'Palette ' + (i + 1))
+  for (const [name, keys] of Object.entries(groups)) {
+    const group = document.createElement('optgroup')
+    group.label = name
+    for (const key of keys) group.append(new Option(palettes[key].name, key))
+    select.append(group)
+  }
+  select.onchange = () => {
+    $('scrollSet').value = 'custom'
+  }
+  $('scrollColors').append(select)
+  return select
+})
+function deck(keys) {
+  scrollChoices.forEach((select, i) => {
+    select.value = keys[i]
+  })
+  $('scrollSet').value =
+    Object.keys(presets).find((k) => presets[k].join() === keys.join()) ?? 'custom'
+}
+function updateScroll() {
+  select(scrollTitle)
+  // The media element can stop a few milliseconds past the last picture.
+  // Changing a setting while paused must leave that exact column in place.
+  view?.frame(lastTime ?? now(), [], values())
+}
+function swatches() {
+  $('swatches').replaceChildren(
+    ...scrollKeys.map((key, i) => {
+      const button = document.createElement('button')
+      const { name, hex, collection } = palettes[key]
+      button.textContent = name
+      button.title = 'Hold ' + name + ' · ' + collection
+      const strip = document.createElement('span')
+      for (const c of hex) {
+        const chip = document.createElement('i')
+        chip.style.backgroundColor = c
+        strip.append(chip)
+      }
+      button.append(strip)
+      button.onclick = () => {
+        held = i
+        colorBy.value = 'hold'
+        updateScroll()
+      }
+      return button
+    }),
+  )
+  $('scrollSeed').value = scrollSeed
+  deck(scrollKeys)
+  $('newScroll').querySelector('summary').textContent = 'New scroll · Seed ' + scrollSeed
+  caption()
+}
+function scrollSelection(query) {
+  const seed = query.get('seed')
+  scrollSeed = /^\d{1,9}$/.test(seed) ? seed : '2018'
+  const keys = query.get('inks')?.split(',')
+  scrollKeys =
+    keys?.length === 4 && keys.every((key) => Object.hasOwn(palettes, key)) ? keys : presets.mixed
+  const mode = query.get('colorBy')
+  held = /^[0-3]$/.test(mode) ? Number(mode) : 0
+  colorBy.value = /^[0-3]$/.test(mode) ? 'hold' : mode === 'chord' ? 'chord' : 'phrase'
+  const speed = query.get('speed')
+  $('scrollSpeed').value = ['0', '0.5', '1', '1.5'].includes(speed) ? speed : '1'
+}
+$('scrollSet').onchange = () => {
+  const set = presets[$('scrollSet').value]
+  if (set) deck(set)
+}
+$('scrollForm').onsubmit = (e) => {
+  e.preventDefault()
+  scrollKeys = scrollChoices.map((s) => s.value)
+  scrollSeed = $('scrollSeed').value
+  $('newScroll').open = false
+  swatches()
+  updateScroll()
+}
+colorBy.onchange = () => {
+  if (colorBy.value === 'hold') held = Number(view?.canvas.dataset.scrollInk ?? 0)
+  updateScroll()
+}
+$('scrollSpeed').onchange = updateScroll
+
 function values() {
+  if (study.value === scrollTitle)
+    return {
+      scrollPalettes: scrollKeys,
+      seed: scrollSeed,
+      drift: Number($('scrollSpeed').value),
+      colorBy: colorBy.value === 'hold' ? held : colorBy.value,
+    }
   if (study.value === 'Light & Ink')
     return {
       mark: $('mark').value,
@@ -224,6 +332,11 @@ function choose(print) {
   const info = studyInfo(study.value)
   document.title = info.name + ' · Stray Signals'
   $('studyName').textContent = info.name
+  $('scrollTools').hidden = info.name !== scrollTitle
+  if (info.name === scrollTitle) {
+    $('scrollSpeed').parentElement.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches
+    swatches()
+  }
   $('inks').hidden = !info.marks
   if (info.marks) updateInks()
   else $('picture').classList.remove('soloM')
@@ -253,8 +366,11 @@ function choose(print) {
       '--ratio',
       info.marks ? 1.5 : view.canvas.width / view.canvas.height || 1,
     )
-    labels.observe(view.canvas, { attributes: true, attributeFilter: ['data-pattern'] })
-    if (url || live) view.frame(now(), [], values())
+    labels.observe(view.canvas, {
+      attributes: true,
+      attributeFilter: ['data-pattern', 'data-scroll-ink'],
+    })
+    if (url || live) view.frame(info.name === scrollTitle ? lastTime ?? now() : now(), [], values())
   } catch (error) {
     artError(error)
   }
@@ -268,6 +384,7 @@ let scrollPosition = 0
 function gallery() {
   const featured = [
     'Harmonium',
+    scrollTitle,
     'Flow',
     'SF12',
     'Overtone',
@@ -350,6 +467,7 @@ function route() {
   if (info) {
     study.value = info.name
     if (info.marks) inkSelection(query)
+    if (info.name === scrollTitle) scrollSelection(query)
     choose(query.get('pattern'))
     window.scrollTo(0, 0)
     $('back').focus({ preventScroll: true })
@@ -367,6 +485,14 @@ function route() {
 function select(name, print) {
   const params = new URLSearchParams({ study: name })
   if (print) params.set('pattern', print)
+  if (name === scrollTitle) {
+    const v = values()
+    if (v.seed !== '2018') params.set('seed', v.seed)
+    if (v.scrollPalettes.join() !== presets.mixed.join())
+      params.set('inks', v.scrollPalettes.join())
+    if (v.colorBy !== 'phrase') params.set('colorBy', v.colorBy)
+    if (v.drift !== 1) params.set('speed', v.drift)
+  }
   if (name === 'Light & Ink') {
     for (const key of inkControls) params.set(key, $(key).value)
     if (!$('custom').hidden)
@@ -397,7 +523,7 @@ function placard() {
   // Cycle keeps the collection text steady while the live label shows the blend.
   const card = placardFor(info.name, pattern.value || undefined)
   $('work').textContent = card.title
-  $('artist').textContent = info.credit.text + ' ↗'
+  $('artist').textContent = info.credit.text + '\u00a0↗'
   $('artist').href = info.credit.href
   $('description').textContent = card.description
   $('response').textContent = card.response

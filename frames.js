@@ -1,3 +1,4 @@
+import { palettes as scrollInks } from './redsky/palettes.js'
 import { logoPicture } from './design/unison/input.js'
 import { patternChoice } from './patterns.js'
 import { chordChoice } from './chords.js'
@@ -26,6 +27,15 @@ export function pictureFor(info, t, pulses, values, reset) {
       amount: Math.min(amount, 1),
       source: typeof source === 'string' ? source : name,
     }
+    if (
+      info.name === 'The painted scroll' &&
+      name === 'chord' &&
+      Array.isArray(pulse.tones) &&
+      pulse.tones.length &&
+      pulse.tones.length <= 12 &&
+      Array.from(pulse.tones).every(Number.isFinite)
+    )
+      hit.tones = pulse.tones.map((p) => (((Math.round(p / 100) % 12) + 12) % 12) * 100)
     if (info.directions?.includes(pulse.direction)) hit.direction = pulse.direction
     if (Number.isFinite(pitch)) hit.pitch = pitch
     if (Number.isFinite(duration) && duration >= 0) hit.duration = duration
@@ -42,6 +52,17 @@ export function pictureFor(info, t, pulses, values, reset) {
     const value = values[key]
     if (control !== info.control && !Number.isFinite(value)) continue
     picture.values[key] = Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : initial
+  }
+  if (info.name === 'The painted scroll') {
+    const { seed, colorBy, scrollPalettes } = values
+    if (typeof seed === 'string' && /^\d{1,9}$/.test(seed)) picture.values.seed = seed
+    if (['phrase', 'chord', 0, 1, 2, 3].includes(colorBy)) picture.values.colorBy = colorBy
+    if (
+      Array.isArray(scrollPalettes) &&
+      scrollPalettes.length === 4 &&
+      Array.from(scrollPalettes).every((k) => typeof k === 'string' && Object.hasOwn(scrollInks, k))
+    )
+      picture.values.scrollPalettes = [...scrollPalettes]
   }
   if (info.name === 'Soundings') {
     if (typeof values.seed === 'string' && values.seed.trim())

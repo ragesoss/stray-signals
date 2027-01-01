@@ -491,6 +491,65 @@ header {
   width: 38px;
   display: block;
 }
+#scrollTools {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--dim);
+}
+#scrollTools .scrollRow, #swatches {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+  margin: 10px 0;
+}
+#scrollTools select, #scrollTools input, #scrollTools button {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  border: 1px solid #515257;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  border-radius: 5px;
+  height: 37px;
+  padding: 0 6px;
+}
+#scrollSeed { cursor: text }
+#swatches button {
+  height: auto;
+  padding: 6px 8px 8px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#swatches button[aria-pressed=true], #scrollTools button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#swatches span {
+  display: flex;
+  height: 14px;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+#swatches i { flex: 1 }
+#newScroll summary { cursor: pointer; padding: 4px 0 }
+#newScroll summary:hover { color: var(--accent) }
+.source-credits { padding: 0 0 10px; margin: 0; display: grid; gap: 7px }
+#placard .source-credits { list-style: none; padding-left: 0 }
+#placard .source-credits a { color: var(--ink) }
+#stage:has(canvas[data-scroll-loading=true])::after {
+  content: 'Drawing the scroll…';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+  background: var(--paper);
+  pointer-events: none;
+}
 #inks,
 #custom {
   display: grid;

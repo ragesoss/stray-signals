@@ -1,11 +1,12 @@
 {
   "name": "stray-signals",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "license": "BSD-2-Clause",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node signals.test.js && node preview.test.js && node walk/walk.test.js && node release/test.js",
+    "test:redsky": "node redsky/river.test.js && node redsky/mount.test.js",
     "build:gallery": "python3 walk/build.py --gallery",
     "build:walk": "python3 walk/build.py",
     "build:audio": "python3 release/audio.py",

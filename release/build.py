@@ -215,6 +215,8 @@ def collect(selection, version):
         raise ValueError('Swirl module differs from its sources. Run python3 release/swirl.py')
     if Path('soundings/island.js').read_text() != runpy.run_path('soundings/generate.py')['module']():
         raise ValueError('Island generator differs from its sources. Run python3 soundings/generate.py')
+    sources.update(['upstream/shan-shui/README.md', 'upstream/palettes/README.md',
+                    'redsky/river.test.js', 'redsky/mount.test.js'])
     sources.update(['upstream/ruby-trader/README.md', 'soundings.html', 'soundings/test.js'])
     sources.update('studies/' + path for path in (
         'README.md', 'atlas.js', 'build.py', 'catalogue.js', 'index.html', 'index.js',
@@ -269,6 +271,8 @@ def collect(selection, version):
                       f"Adaptation · {study['adapter']}", study['changes']])
         for dep in dependencies:
             notes.append(f"Dependencies · {terms(dep)} · {dep['notice']}")
+            if 'source' in dep:
+                notes.extend([dep['artist'], dep['source']])
 
     source = {file: Path(file).read_bytes() for file in sources | code}
     # Keep the source archive runnable on its own, without the gallery or preview servers.

@@ -185,6 +185,20 @@ register(
   { marks, palettes },
 )
 
+register(
+  'The painted scroll',
+  full,
+  {
+    artist: 'Lingdong Huang and Adam Hyland',
+    work: '{Shan, Shui}* and Red Sky',
+    href: 'https://lingdong-.github.io/shan-shui-inf/',
+    text: 'After Lingdong Huang and Adam Hyland (Protonk)',
+    sourceLicense: publishedLicense('MIT'),
+  },
+  'drift',
+  'Pace',
+)
+
 export const studies = Object.freeze([...catalogue.keys()])
 // Accept saved v0.2 selections without listing those experiments as Swirl titles.
 const replacements = new Map([

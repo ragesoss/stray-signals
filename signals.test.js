@@ -170,12 +170,17 @@ for (const host of ['ud', 'mc']) {
     const staged = (file) => import(pathToFileURL(join(out, 'stray-signals', file)).href)
     const { catalogue } = await staged('catalogue.js')
     assert.ok(catalogue.includes('Soundings'))
+    assert.ok(catalogue.includes('The painted scroll'))
     if (host === 'mc') await staged('mode-stage.js')
     for (const asset of [
       'example.html',
       'soundings.html',
       'upstream/ruby-trader/LICENSE',
       'upstream/ruby-trader/docs/js/vendor/LICENSES.txt',
+      'upstream/shan-shui/LICENSE',
+      'upstream/redsky/LICENSE',
+      'upstream/palettes/MoMAColors-LICENSE.md',
+      'upstream/palettes/CC0.txt',
       'chamber.js',
       'timing.js',
       'sf12.js',

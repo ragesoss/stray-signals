@@ -14,6 +14,19 @@ function link(file) {
 }
 
 export function showOriginal(root, card, credit, prefix = '') {
+  if (card.sources) {
+    const files = document.createElement('div')
+    showCode(files, card.code.original, prefix)
+    const list = document.createElement('ul')
+    list.className = 'source-credits'
+    for (const source of card.sources) {
+      const item = document.createElement('li')
+      item.append(source.role + ' · ', link(source))
+      list.append(item)
+    }
+    root.replaceChildren(list, files)
+    return
+  }
   if (credit?.relation === 'original') {
     root.replaceChildren(link({ href: card.href, name: 'How the marks are drawn' }))
     return
