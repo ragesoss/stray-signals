@@ -1,5 +1,4 @@
-// Optional research and evaluation add-on. See README.md before mounting.
-// One active worker cost about 550–620 MiB of browser RSS on desktop.
+// Optional Spindle cover renderer. See README.md for the worker budget.
 import { listener, loopScore } from './listen.js'
 
 export const studyInfo = (name) =>
@@ -62,7 +61,6 @@ export function mountStudy(
     previousSample = -Infinity,
     printed = -Infinity,
     previousMarks
-  // The next inference can take longer when the remembered turn changes.
   // Crossfade only two finished prints. Seeking and exporting are exact.
   let veil, fade
   function settle() {

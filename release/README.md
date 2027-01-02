@@ -1,10 +1,12 @@
 # Stray Signals · Browser API
 
-**Version 0.19.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [The painted scroll](#the-painted-scroll) · [Light & Ink](#light--ink) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
+**Version 0.20.0** · [Try it](#try-it) · [Studies](#choose-a-study) · [The painted scroll](#the-painted-scroll) · [Light & Ink](#light--ink) · [Playback](#drive-a-mount) · [Melody](#melody-input) · [Sound input](#sound-input) · [Placards](#placards) · [Source and credits](#source-and-credits)
 
 Your app chooses a drawing, provides a sized element and sends musical events on its own clock. Stray Signals adds a canvas to that element. You can run several drawings on the same events. Your app manages playback, sound and the controls it offers.
 
 The 27 study names give you 79 playable selections. Open `entropy.html` from the extracted ZIP. Choose **Fifths** and add a note on the keyboard to see it pull the drawing towards another print. The keyboard and the other demos all run offline.
+
+**Upgrading from 0.19.0** — [Unravel](#unravel) now uses Spindle v1 at 8,000 kimg. Replace the whole add-on and refresh saved thumbnails before combining them with the live renderer. The same written melody now has a different opening. The host API and regular kit are unchanged.
 
 **Upgrading from 0.18.3** — The regular kit and catalogue work as before. [Unravel](#unravel) is a separate download for evaluating album covers that follow a written melody. Hosts can also render stills ahead of time.
 
@@ -84,11 +86,11 @@ Here is a minimal page to put beside the two scripts. It sends one bass attack, 
 
 ## Unravel
 
-The [optional Unravel ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.19.0/stray-signals-unravel-0.19.0.zip) contains a 256 × 256 cover renderer for **noncommercial research and evaluation**. The regular kit has no dependency on it. It is absent from the study list and automatic selection. The host supplies the written tune and decides which images to offer.
+The [optional Unravel ZIP](https://github.com/ragesoss/stray-signals/releases/download/v0.20.0/stray-signals-unravel-0.20.0.zip) renders 256 × 256 covers with [Spindle v1 at 8,000 kimg](https://github.com/ragesoss/stray-signals-collection/releases/tag/spindle-v1-8000). It supports commercial use with BSD-2-Clause software and CC0 1.0 weights and calibration. Keep the included licences and notices with the software. The regular kit has no model dependency, and automatic selection never chooses the cover renderer.
 
-**Budget memory before enabling live rendering.** The model and runtime fetch about 61 MB. Loading one worker increased desktop browser process-tree RSS by roughly **550–620 MiB**, including shared pages. Slower updates reduce computation while the model stays resident. A narrow WebKit window does not establish a safe iPad or phone budget.
+Use `openingPNG(score)` in a build-time browser to serve a still without model files. For live covers, import the add-on on request, keep one worker, retain the still on errors or reduced motion, and call `dispose()` when closing the cover. Exclude it from preloads and offline caches.
 
-For a light player, use `openingPNG(score)` in a build-time browser and serve just the resulting image. For live tests import the module on request, keep one worker, retain the still on errors or reduced motion, and call `dispose()` when closing the cover. Keep the add-on out of preload and offline caches. [Host example, measurements and terms](https://github.com/ragesoss/stray-signals/blob/v0.19.0/covers/README.md).
+One active worker added about **42–43 MiB of browser RSS** during short desktop testing. The live files total about 2.57 MB. Check sustained playback on physical tablets and phones before enabling live covers there. See the [Unravel guide](https://github.com/ragesoss/stray-signals/blob/v0.20.0/covers/README.md) for the Mode Collapse adapter, measurements, credits and terms.
 
 ## Choose a study
 
@@ -270,7 +272,7 @@ Both inputs share these methods.
 - `levels` sets the sensitivity and strength of each voice from 0 to 2, for example `{ bass: 0.6, drum: 0 }`. The default is 1. Use `clock: 0` to withhold beats.
 - `dispose()` releases everything. Create a new adapter to listen again.
 
-The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.19.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
+The voices describe musical gestures. They are estimates and don’t identify instruments or recover a score. Pitch is in cents relative to C4. A microphone takes just under a second to learn the sound of the room, then ignores it. [How it listens](https://github.com/ragesoss/stray-signals/blob/v0.20.0/docs/audio.md#how-it-listens) describes the detection. TypeScript users can copy `web/stray-signals-audio.d.ts` as well.
 
 ## Six prints from Gȧrt
 
@@ -402,7 +404,7 @@ A pitched `bass` attack colours the low line, `melody` and `pluck` the high one.
 
 Colour takes 1.6 seconds per mark. An independent S starts at its dot immediately. In the pair, it receives the note from M. Each point fades back over 0.75 seconds. For a seek, send `frame(null)`, then one frame at the target time with the preceding 3.95 seconds of attacks and their original timestamps. A palette change through the third argument of `frame` preserves the notes in flight. As with all views, frame values override mount defaults for that call. Dispose each view when its element goes away.
 
-[Explore the score, compare keys and export SVG or PDF](https://ragesoss.github.io/stray-signals/unison/) · [Drawing rules and source](https://github.com/ragesoss/stray-signals/tree/v0.19.0/design/unison)
+[Explore the score, compare keys and export SVG or PDF](https://ragesoss.github.io/stray-signals/unison/) · [Drawing rules and source](https://github.com/ragesoss/stray-signals/tree/v0.20.0/design/unison)
 
 ### Collections and blends
 

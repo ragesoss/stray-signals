@@ -1,4 +1,6 @@
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { listener, loopScore } from './listen.js'
 import { edition, pulse, coverHost } from './mode-collapse.js'
@@ -6,6 +8,17 @@ import { bends } from './bends.js'
 import { opening } from './opening.js'
 import { openingPNG, mountStudy } from './study.js'
 
+const asset = (name) => readFileSync(new URL('./spindle/' + name, import.meta.url))
+const bank = JSON.parse(asset('profiles.json'))
+const gains = JSON.parse(asset('bends.json'))
+test('the vendored Spindle inputs and notices match the reviewed release', () => {
+  const pins = readFileSync(new URL('./inputs.sha256', import.meta.url), 'utf8')
+  for (const line of pins.trim().split('\n')) {
+    const [hash, name] = line.split('  ')
+    if (['model.json', 'weights.bin', 'conv.c', 'conv.wasm'].includes(name)) continue
+    assert.equal(createHash('sha256').update(asset(name)).digest('hex'), hash, name)
+  }
+})
 const score = {
   beats: 4,
   notes: [
@@ -92,18 +105,36 @@ test('a canonical pickup stays first in the seed and moves to the end for playba
     [1, 1, 200],
     [3, 1, 400],
   ])
-  const bank = {
-    center: [0, 0, 0, 0, 0],
-    scale: [1, 1, 1, 1, 1],
-    profile: [[0, 0, 0, 0, 0]],
-    vectors: [Array(512).fill(1)],
-    width: 1,
-    contour: 1,
-    references: [],
-  }
+  const { z, weights } = opening(bank, song)
+  assert.equal(z.length, 128)
+  assert.ok(z.every(Number.isFinite))
+  assert.equal(weights.length, 16)
+  assert.ok(Math.abs(weights.reduce((a, b) => a + b, 0) - 1) < 1e-12)
+  assert.throws(() => opening(bank, { beats: 4, notes: [] }), RangeError)
   const moved = { beats: 4, notes: notes.map(([a, d, p]) => [a, d, p + 700]) }
   assert.deepEqual(opening(bank, song), opening(bank, moved))
   assert.notDeepEqual(opening(bank, song), opening(bank, loopScore(song)))
+})
+
+test('Spindle uses the calibrated turn and restores both layers without drift', () => {
+  // The collection's first affected slot is 409 modulo 384.
+  const marks = [{ start: 25 / 384, width: 1 / 384 }]
+  const state = { marks, deep: { marks }, position: 26 / 384, hit: 1, bass: 0, chord: 0 }
+  const both = bends(state, {}, gains)
+  assert.equal(both.shape, 0.004214792240379512)
+  assert.equal(both.ink, -0.08215215676948502)
+  assert.deepEqual(bends(state, { mode: 'memory' }, gains), { shape: both.shape, ink: 0 })
+  assert.deepEqual(bends(state, { mode: 'recent' }, gains), { shape: 0, ink: both.ink })
+  const loud = { ...state, bass: 1, sound: new Int8Array(160).fill(80) }
+  assert.notEqual(bends(loud, {}, gains).ink, both.ink)
+  assert.deepEqual(bends(loud, { steer: false }, gains), both)
+  assert.deepEqual(bends({ ...loud, marks: [] }, {}, gains), {})
+  assert.deepEqual(bends(state, {}, gains), both)
+})
+test('changing tempo does not change the two bends at the same written position', () => {
+  const start = play([at(0, 0), at(1, 400), tick(2)]).at(0.8)
+  const slow = play([at(0, 0), at(1, 400), tick(2)].map((p) => ({ ...p, t: p.t * 4 }))).at(3.2)
+  assert.deepEqual(bends(start, {}, gains), bends(slow, {}, gains))
 })
 
 test('a Mode Collapse take keeps its edition, ignores future notes and resets on seek and stop', () => {

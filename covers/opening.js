@@ -1,72 +1,88 @@
-// Port of the collection's threshold_start.opening_inputs. Negative pickups
-// precede beat zero here, even when playback moves them to the end of a loop.
-const sum = (xs) => xs.reduce((s, x) => s + x, 0)
-const mean = (xs) => sum(xs) / Math.max(1, xs.length)
-const sd = (xs) => {
-  const m = mean(xs)
-  return Math.sqrt(mean(xs.map((v) => (v - m) ** 2)))
+// Adapted from Spindle v1, 8,000 kimg, melody.mjs (Sage Ross, 2027).
+// BSD-2-Clause, see spindle/LICENSE.txt. Return the normalized blend alongside
+// the original 128 coordinates for Unravel’s onOpening callback.
+// The host supplies the written line including pickups, in beats and cents.
+// No catalogue lookup. Relative pitches are anchored before floating-point sums.
+import { noise } from './spindle/render.mjs'
+
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length
+const rms = (a) => Math.sqrt(mean(a.map((x) => x * x)))
+function unit(a) {
+  const scale = rms(a) || 1
+  return a.map((x) => x / scale)
 }
-const subtract = (xs) => xs.slice(1).map((x, i) => x - xs[i])
-function coordinates(data, score) {
-  const { beats, notes } = score
-  if (!notes.length || !(beats > 0)) throw Error('Choose a written line with notes.')
-  const pitches = notes.map((n) => (n[2] - notes[0][2]) / 100)
+
+export function opening(bank, { beats, notes }) {
+  if (
+    !(Number.isFinite(beats) && beats > 0 && notes?.length) ||
+    !notes.every(([t, d, p]) => [t, d, p].every(Number.isFinite) && t < beats && d > 0)
+  )
+    throw RangeError('Expected a nonempty written line')
+  const from = Math.min(0, notes[0][0])
+  const step = (beats - from) / 128
+  const pitch = notes.map((n) => (n[2] - notes[0][2]) / 100)
+  const centre = mean(pitch)
   const lengths = notes.map((n) => n[1])
-  const steps = subtract(pitches),
-    dirs = steps.map((v) => Math.tanh(v / 2))
-  const measures = [
-    notes.length / beats,
-    mean(steps.map(Math.abs)),
-    sd(pitches),
-    -mean(dirs.slice(1).map((v, i) => v * dirs[i])),
-    sd(lengths) / mean(lengths),
-  ]
-  const q = measures.map((x, i) => (x - data.center[i]) / data.scale[i])
-  const dist = data.profile.map((row) => sum(row.map((x, i) => (x - q[i]) ** 2)))
-  const d = Math.min(...dist)
-  const w = dist.map((x) => Math.exp((d - x) / (2 * data.width ** 2)))
-  const total = sum(w),
-    weights = w.map((x) => x / total)
-  const seeds = data.vectors
-  const z = new Float32Array(512)
-  for (let s = 0; s < weights.length; s++) {
-    for (let i = 0; i < 512; i++) z[i] += Math.fround(weights[s]) * seeds[s][i]
-  }
-  const scale = Math.sqrt(512 / z.reduce((acc, v) => acc + v * v, 0)),
-    centre = mean(pitches)
-  const start = Math.min(0, notes[0][0]),
-    dt = (beats - start) / 512
-  const contour = new Float64Array(512)
-  for (let i = 0; i < 512; i++) {
-    const t = start + i * dt
-    let amount = 0,
-      height = 0
-    for (let j = 0; j < notes.length; j++) {
-      const [at, l] = notes[j]
-      const span = Math.max(0, Math.min(at + l, t + dt) - Math.max(at, t))
-      amount += span
-      height += span * (pitches[j] - centre)
+  const average = mean(lengths)
+  const leap = pitch.slice(1).map((p, i) => p - pitch[i])
+  const turns = leap.slice(1).filter((d, i) => d * leap[i] < 0).length
+  const properties = [
+    (notes.length / beats - 1.45) / 0.55,
+    ((mean(leap.map(Math.abs)) || 0) - 2.6) / 1.1,
+    (rms(pitch.map((p) => p - centre)) - 4.5) / 1.8,
+    (turns / Math.max(1, leap.length) - 0.38) / 0.18,
+    (rms(lengths.map((d) => d - average)) / average - 0.85) / 0.55,
+  ].map((x) => Math.tanh(x))
+  const weights = bank.standardized.map((v) =>
+    Math.exp(-0.42 * v.reduce((s, x, i) => s + (x - properties[i]) ** 2, 0)),
+  )
+  const anchors = bank.seeds.map(noise)
+  const mix = unit(
+    Array.from({ length: 128 }, (_, k) => weights.reduce((s, w, i) => s + w * anchors[i][k], 0)),
+  )
+
+  // Integrate each sounding span against a uniform beat grid. A rest has zero mass.
+  const line = Array(128).fill(0)
+  notes.forEach(([t, d], i) => {
+    const a = (t - from) / step,
+      b = Math.min(128, (t + d - from) / step)
+    for (let j = Math.max(0, Math.floor(a)); j < b; j++) {
+      const share = Math.min(b, j + 1) - Math.max(a, j)
+      line[j] += share * Math.tanh((pitch[i] - centre) / 6)
     }
-    contour[i] = height / Math.max(1e-8, amount)
-    z[i] = z[i] * scale + 2 * data.contour * Math.tanh(contour[i] / 6)
-  }
-  return { z, contour, weights }
-}
-export function opening(data, score) {
-  const { z, contour, weights } = coordinates(data, score)
-  const pull = data.references.map(({ shape }) => {
-    const delta = contour.map((v, i) => v - shape[i]).sort()
-    const centre = (delta[255] + delta[256]) / 2
-    const gap = mean(delta.map((x) => Math.min(1, Math.abs(x - centre) / 3)))
-    return 0.94 * Math.max(0, 1 - (gap / 0.35) ** 2) ** 3
   })
-  const norm = Math.max(1, sum(pull))
-  for (let i = 0; i < 512; i++) {
-    let shift = 0
-    data.references.forEach((r, j) => {
-      shift += ((r.z[i] - z[i]) * pull[j]) / norm
-    })
-    z[i] += shift
+  const contour = unit(line)
+  const signs = noise(104729)
+  const z = mix.map((x, i) => 0.7 * x + 0.72 * Math.sign(signs[i]) * contour[(i * 53) % 128])
+  const total = weights.reduce((a, b) => a + b, 0)
+  return { z: Float32Array.from(unit(z)), weights: weights.map((w) => w / total) }
+}
+
+// Replace each position when it comes around again. An identical edited pass
+// repeats exactly. A complete written pass evicts all prior edits.
+export class Memory {
+  constructor(slots, { shape, ink }) {
+    this.history = new Float32Array(slots)
+    this.shape = shape
+    this.ink = ink
   }
-  return { z, weights, pull }
+  put(index, change) {
+    this.history[index] = Math.min(1, Math.max(0, change))
+    this.last = index
+  }
+  bends() {
+    const h = this.history
+    let energy = 0,
+      trace = 0
+    for (let i = 0; i < h.length; i++) {
+      energy += h[i] ** 2
+      trace += h[i] * (1 + 0.5 * Math.sin((2 * Math.PI * i) / h.length))
+    }
+    let recent = 0
+    for (let j = 0; j < 10; j++) recent += h[((this.last ?? 0) - j + h.length * 10) % h.length] / 10
+    return {
+      shape: (this.shape * trace) / h.length,
+      ink: this.ink * (0.7 * Math.sqrt(energy / h.length) + 0.3 * recent),
+    }
+  }
 }

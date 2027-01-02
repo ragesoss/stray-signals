@@ -1,93 +1,59 @@
-import * as ort from './runtime/ort.wasm.min.mjs'
+// Load only inside Unravel's worker. The pinned release owns the SIMD
+// kernel, the layout of the weights and the two editable convolutions.
+import { renderer } from './spindle/render.mjs'
 
-ort.env.wasm.numThreads = 1
-ort.env.wasm.wasmPaths = new URL('./runtime/', import.meta.url).href
-
-async function resource(name) {
-  const r = await fetch(new URL(name, import.meta.url))
-  if (!r.ok) throw Error('Could not load ' + name)
-  return r
-}
-const tensor = (data, shape) => new ort.Tensor('float32', data, shape)
-function free(obj) {
-  if (obj) for (const v of Object.values(obj)) v.dispose()
-}
-
-function kernel(shape, half) {
-  const [rows, cols] = shape
-  const data = new Float32Array(half.length)
-  const base = Float32Array.from(half, (x) => {
-    const exponent = (x >> 10) & 31
-    return (
-      (x & 32768 ? -1 : 1) *
-      ((x & 1023) + (exponent ? 1024 : 0)) *
-      2 ** (Math.max(1, exponent) - 25)
-    )
-  })
-  const rms = Math.sqrt(base.reduce((s, v) => s + v * v, 0) / base.length)
-  const power = new Float32Array(rows * cols)
-  // The demodulator multiplies the squared styles by [input, output].
-  // Every modified connection contributes its new power, even at 6x.
-  function update(change) {
-    data.set(base)
-    change?.(data, rms, base)
-    if (rows === 3) return
-    let i = 0
-    for (let row = 0; row < rows; row++)
-      for (let col = 0; col < cols; col++) {
-        let ss = 0
-        for (let j = 0; j < 9; j++, i++) ss += data[i] * data[i]
-        power[col * rows + row] = ss
-      }
+async function read(name, expected) {
+  const r = await fetch(new URL('./spindle/' + name, import.meta.url))
+  if (!r.ok) throw Error('Could not load Spindle ' + name)
+  const bytes = await r.arrayBuffer()
+  if (expected) {
+    if (!crypto.subtle) throw Error('Spindle needs HTTPS or localhost to verify the model')
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+    if (Array.from(digest, (v) => v.toString(16).padStart(2, '0')).join('') !== expected)
+      throw Error('Wrong Spindle file: ' + name)
   }
-  return { values: tensor(data, shape), power: tensor(power, [cols, rows]), update }
+  return bytes
 }
 
+const text = (bytes) => new TextDecoder().decode(bytes)
 export async function engine() {
-  const shapes = await (await resource('kernels.json')).json()
-  const options = { executionProviders: ['wasm'], enableCpuMemArena: true }
-  const [field, ink, bytes] = await Promise.all([
-    ...['field.onnx', 'ink.onnx'].map(async (file) =>
-      ort.InferenceSession.create(await (await resource(file)).arrayBuffer(), options),
-    ),
-    resource('brushes.bin').then((r) => r.arrayBuffer()),
-  ])
-  const kernels = {},
-    head = {},
-    tail = {}
-  let offset = 0,
-    cache
-  for (const [key, shape] of Object.entries(shapes)) {
-    const n = shape.reduce((a, b) => a * b, 1)
-    const k = kernel(shape, new Uint16Array(bytes, offset, n))
-    offset += n * 2
-    const inputs = field.inputNames.includes(key) ? head : tail
-    const layer = key.slice(1)
-    kernels[layer] = k
-    inputs[key] = k.values
-    if (layer !== 'rgb') inputs['p' + layer] = k.power
-  }
-  if (offset !== bytes.byteLength) throw Error('Invalid kernel pack')
-  return async function draw(z, changes = {}, reuse = false) {
-    if (!reuse || !cache) {
-      for (const r of [8, 32, 128]) kernels[r].update(changes[r])
-      free(cache)
-      const point = tensor(z, [1, 512])
-      cache = await field.run({ ...head, z: point })
-      point.dispose()
-    }
-    for (const r of [256, 'rgb']) kernels[r].update(changes[r])
-    const { rgb } = await ink.run({ ...tail, ...cache })
-    const pixels = new Uint8ClampedArray(65536 * 4)
-    for (let i = 0; i < 65536; i++) {
-      for (let c = 0; c < 3; c++) {
-        const x = rgb.data[65536 * c + i]
-        if (!Number.isFinite(x)) throw Error('Invalid colour')
-        pixels[4 * i + c] = Math.floor(x * 127.5 + 128)
+  const pins = new Map(
+    text(await read('inputs.sha256'))
+      .trim()
+      .split('\n')
+      .map((line) => {
+        const [hash, file] = line.split('  ')
+        return [file, hash]
+      }),
+  )
+  const names = ['model.json', 'profiles.json', 'bends.json', 'conv.wasm', 'weights.bin']
+  const [model, profiles, bends, wasm, binary] = await Promise.all(
+    names.map((name) => {
+      if (!/^[a-f0-9]{64}$/.test(pins.get(name)))
+        throw Error('Missing Spindle checksum for ' + name)
+      return read(name, pins.get(name))
+    }),
+  )
+  const spec = JSON.parse(text(model))
+  if (
+    spec.id !== 'spindle-v1-spindle-01-8000000' ||
+    ['conv.wasm', 'weights.bin'].some((name) => spec.hashes[name] !== pins.get(name))
+  )
+    throw Error('Mismatched Spindle release')
+  const draw = await renderer(wasm, binary, spec)
+  return {
+    profiles: JSON.parse(text(profiles)),
+    gains: JSON.parse(text(bends)),
+    draw(z, { shape = 0, ink = 0 } = {}) {
+      const rgb = draw(z, shape, ink)
+      const out = new Uint8ClampedArray(256 * 256 * 4)
+      for (let i = 0, k = 0; i < rgb.length; ) {
+        out[k++] = rgb[i++]
+        out[k++] = rgb[i++]
+        out[k++] = rgb[i++]
+        out[k++] = 255
       }
-      pixels[4 * i + 3] = 255
-    }
-    rgb.dispose()
-    return pixels
+      return out
+    },
   }
 }

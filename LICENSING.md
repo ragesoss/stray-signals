@@ -31,7 +31,9 @@ The [v0.1.0 Mode Collapse patches](https://github.com/ragesoss/stray-signals/tre
 
 ## Unravel
 
-The optional [Unravel archive](covers/README.md) has separate terms. The regular browser kit contains none of its model files. The split generator graphs, exposed weights and their layout come from [Far afield at 1,000 kimg](https://github.com/ragesoss/stray-signals-collection/releases/tag/far-afield-1000). Keep the complete [NVIDIA StyleGAN3 licence](https://github.com/NVlabs/stylegan3/blob/c233a919a6faee6e36a316ddd4eddababad1adf9/LICENSE.txt) in `unravel/runtime/nvidia-license.txt` with them. Section 3 limits use to noncommercial research or evaluation. This applies even if inference runs only at build time. The archive includes ONNX Runtime Web 1.22.0 with its MIT licence and third-party notices. The original Stray Signals host code uses BSD-2-Clause. See the [credits](covers/README.md#credits-and-terms) for the seed bank, studies and musical sources.
+The separate [Unravel add-on](covers/README.md) uses [Spindle v1, 8,000 kimg](https://github.com/ragesoss/stray-signals-collection/releases/tag/spindle-v1-8000). The regular kit contains no model. Keep the Stray Signals BSD licence and [Spindle BSD licence](covers/spindle/LICENSE.txt) with the software, including binary distributions. Include [Spindle’s notices](covers/spindle/NOTICES.md) and accompanying licences. The generator weights, layout and calibration carry [CC0 1.0](covers/spindle/CC0-1.0.txt) to the extent of Sage Ross’s rights.
+
+Spindle allows commercial use and imposes no model-specific restrictions or credit requirement on finished covers. Check rights in songs and other input material separately. This grant excludes the training set. [Unravel 0.19.0](https://github.com/ragesoss/stray-signals/blob/v0.19.0/covers/README.md#credits-and-terms) retains its original terms. Replace the complete add-on when upgrading.
 
 ## Far afield and the melody gallery
 

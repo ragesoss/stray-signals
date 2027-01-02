@@ -58,6 +58,7 @@ export function listener({ written, secondsPerBeat }) {
     deep = current,
     next = -Infinity
   let last = -Infinity,
+    position = 0,
     peak = 0,
     leading = 0,
     bass = -Infinity,
@@ -82,7 +83,7 @@ export function listener({ written, secondsPerBeat }) {
     leading = hitAt(t)
     peak = Math.min(1.25, leading + 0.24 + 0.24 * Math.min(1.6, difference))
     last = t
-    // Restore the unmodified kernels as soon as the whole turn agrees.
+    // Clear both layers as soon as the whole turn agrees.
     if (!current.marks.length) {
       deep = current
       next = -Infinity
@@ -111,6 +112,7 @@ export function listener({ written, secondsPerBeat }) {
       if (p.name === 'melody' && (!(p.amount > 0) || !Number.isFinite(p.pitch))) continue
       let at = p.position ?? (secondsPerBeat ? p.t / secondsPerBeat : NaN)
       if (!Number.isFinite(at) || at < 0) continue
+      position = (at % beats) / beats
       // An onset is still possible until the timing tolerance has passed.
       // Snap only to a nearby written slot. Do not quantise intentional moves.
       const jitter = 0.004 / underBeat
@@ -155,6 +157,7 @@ export function listener({ written, secondsPerBeat }) {
     read: track.read,
     at(t) {
       return {
+        position,
         amount: current.amount,
         marks: current.marks,
         deep: t >= next ? current : deep,

@@ -6,7 +6,9 @@ A player can use Stray Signals anywhere it can provide a sized element, an audib
 
 ## Album covers
 
-[Unravel](../covers/README.md) is an optional download for noncommercial research and evaluation. A host can generate a still before deployment and show it without shipping the model. For live experiments, wait for an explicit choice, keep the still visible during setup and dispose of the worker on close. One model added about **550–620 MiB of browser memory** in desktop measurements, even with seconds between changes. The model and runtime download is about 61 MB. Avoid preloading and concurrent mounts. Check sustained audio and memory on physical phones and tablets before offering live rendering there.
+[Unravel](../covers/README.md) uses [Spindle at 8,000 kimg](https://github.com/ragesoss/stray-signals-collection/releases/tag/spindle-v1-8000) with BSD-2-Clause software and CC0 weights and calibration. Replace the entire previous add-on and regenerate any thumbnails that will switch to live rendering. The score API stays the same and the pixels change. The host can serve a finished image without any model files.
+
+Live rendering fetches about 2.57 MB and added **42–43 MiB of browser RSS** with one active worker in a short desktop test. Wait for an explicit choice, keep the still visible during setup, avoid preloading, and call `dispose()` on close. Check sustained audio and memory on physical phones and tablets before offering live rendering there.
 
 ## Choosing a mapping
 
